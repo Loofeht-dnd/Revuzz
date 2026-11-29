@@ -735,7 +735,7 @@ function step3(){const un=$('#nm').value.trim(),d=DB.get();if(!$('#confirmChk').
 if(Object.values(d).some(x=>x.user.toLowerCase()===un.toLowerCase()))return er(3,'That username is taken. Try another.');
 Object.assign(S,{sn:R.sn,name:un,full:R.full,last:R.last,first:R.first,middle:R.middle,email:R.email,grade:R.grade,strand:R.strand,yr:R.yr,xp:0,lvl:1,coins:0,av:rnd(),x:X0()});save();newlyRegistered=R.sn;showAccountCreated(R.sn,un)}
 function joinRoom(){$('#jc').value.length<6?toast('Enter the 6-character room code'):toast('Joining online rooms needs the multiplayer server (next step)')}
-function initPick(){$('#pick h1').textContent=S.solo?'Solo Study':'Pick your game';$('#pick header p').textContent=S.solo?'Practice at your own pace. Tap ? on a game to see how it works':'Choose a game for your lobby';$('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}${g[0]}${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
+function initPick(){S.src=S.src||defaultSrc();if(S.src==='mine')syncTypesToDeck();$('#pick h1').textContent=S.solo?'Solo Study':'Pick your game';$('#pick header p').textContent=S.solo?'Practice at your own pace. Tap ? on a game to see how it works':'Choose a game for your lobby';$('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}${g[0]}${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
 S.types=S.types||[S.type||'Multiple choice'];$('#types').innerHTML=QTYPE_NAMES.map(t=>`<button class="chip${S.types.includes(t)?' sel':''}" onclick="toggleType('${t}')">${t}</button>`).join('')+'<button class="chip" onclick="selectAllTypes()">Select all</button><small style="grid-column:1/-1;color:var(--muted)">Choose one or more formats. Questions will be mixed during the match.</small>'}
 function initTypes(){$('#types').innerHTML=QTYPE_NAMES.map(t=>`<button class=\"chip${S.types.includes(t)?' sel':''}\" onclick=\"toggleType('${t}')\">${t}</button>`).join('')+'<button class=\"chip\" onclick=\"selectAllTypes()\">Select all</button><small style=\"grid-column:1/-1;color:var(--muted)\">Choose one or more formats. Questions will be mixed during the match.</small>'}
 function toggleType(t){S.types=S.types||[S.type];if(S.types.includes(t)){if(S.types.length===1)return toast('Select at least one question type');S.types=S.types.filter(x=>x!==t)}else S.types.push(t);S.type=S.types.length===1?S.types[0]:'Mixed questions';initTypes()}
@@ -785,12 +785,12 @@ function music(){mus=mus?0:1;try{localStorage.setItem('rv_music',mus?'on':'off')
 document.addEventListener('visibilitychange',()=>{if(!AC||!AMB.m)return;document.hidden?AC.suspend():(AC.resume())});
 function pulse(s,c){const e=$(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
 function mkQs(){const n={Race:12,'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10}[S.mode]||8;let b=S.src==='mine'&&S.x.quiz.length?S.x.quiz:Q,codes=selectedCodes(),p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)}
-function setSrc(k){if(k==='mine'&&!S.x.quiz.length)return toast('Add questions in Create first');S.src=k;srcUI()}
+function setSrc(k){if(k==='mine'&&!S.x.quiz.length)return toast('Add questions in Create first');S.src=k;if(k==='mine')syncTypesToDeck();rvSrcWrite(k);srcUI()}
 function srcUI(){dfUI();$('#srcs').innerHTML=[['built','Built-in'],['mine','My quiz ('+S.x.quiz.length+')']].map(([k,l])=>`<button class="chip${(S.src||'built')===k?' sel':''}" onclick="setSrc('${k}')">${l}</button>`).join('')}
-let cT='quiz',qt='mc',tfv=true,fs='missed',fi=0,LT='all',qGenTypes=['mc','tf','id','en'],qGenCount=8;
+let cT='quiz',qt='mc',tfv=true,fs='missed',fi=0,LT='all',qGenTypes=['mc','tf','id','en'],qGenCount=12;
 function qGenToggle(t){if(qGenTypes.includes(t)){if(qGenTypes.length===1)return toast('Choose at least one question type');qGenTypes=qGenTypes.filter(x=>x!==t)}else qGenTypes.push(t);cUI()}
 let soloQuizQs=[],soloQuizAt=0,soloQuizScore=0,soloQuizLocked=false;
-function startBankQuiz(){const count=Math.max(1,Math.min(40,Number($('#qGenCount')?.value)||8));const types=qGenTypes.slice();if(!types.length)return toast('Select at least one type');const bank={mc:[{q:'What is the main source of energy for photosynthesis?',a:['Sunlight','Soil minerals','Oxygen','Wind']},{q:'Which pigment captures light energy?',a:['Chlorophyll','Glucose','Carbon dioxide','Water']},{q:'Where does photosynthesis mainly occur?',a:['Leaves','Roots','Flowers','Seeds']}],tf:[{q:'Photosynthesis uses carbon dioxide and water to produce glucose and oxygen.',c:true},{q:'Chlorophyll is found mainly in the mitochondria.',c:false},{q:'Sunlight provides energy for photosynthesis.',c:true}],id:[{q:'What is the green pigment that absorbs light energy?',c:['chlorophyll']},{q:'What sugar is produced during photosynthesis?',c:['glucose']},{q:'What organelle contains chlorophyll and is the site of photosynthesis?',c:['chloroplast','chloroplasts']}],en:[{q:'Name the two raw materials used in photosynthesis.',c:['water','carbon dioxide']},{q:'Name the two products of photosynthesis.',c:['glucose','oxygen']},{q:'Name the two main stages of photosynthesis.',c:['light-dependent reactions','calvin cycle']} ]};soloQuizQs=[];for(let i=0;i<count;i++){let t=types[i%types.length],pool=bank[t],item=pool[Math.floor(Math.random()*pool.length)];soloQuizQs.push(t==='mc'?{t,q:item.q,a:item.a.slice()}:t==='tf'?{t,q:item.q,c:item.c}:{t,q:item.q,c:item.c.slice()})}soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;renderSoloQuestion();}
+function startBankQuiz(){const count=Math.max(1,Math.min(25,Number($('#qGenCount')?.value)||12));const types=qGenTypes.slice();if(!types.length)return toast('Select at least one type');const bank={mc:[{q:'What is the main source of energy for photosynthesis?',a:['Sunlight','Soil minerals','Oxygen','Wind']},{q:'Which pigment captures light energy?',a:['Chlorophyll','Glucose','Carbon dioxide','Water']},{q:'Where does photosynthesis mainly occur?',a:['Leaves','Roots','Flowers','Seeds']}],tf:[{q:'Photosynthesis uses carbon dioxide and water to produce glucose and oxygen.',c:true},{q:'Chlorophyll is found mainly in the mitochondria.',c:false},{q:'Sunlight provides energy for photosynthesis.',c:true}],id:[{q:'What is the green pigment that absorbs light energy?',c:['chlorophyll']},{q:'What sugar is produced during photosynthesis?',c:['glucose']},{q:'What organelle contains chlorophyll and is the site of photosynthesis?',c:['chloroplast','chloroplasts']}],en:[{q:'Name the two raw materials used in photosynthesis.',c:['water','carbon dioxide']},{q:'Name the two products of photosynthesis.',c:['glucose','oxygen']},{q:'Name the two main stages of photosynthesis.',c:['light-dependent reactions','calvin cycle']} ]};soloQuizQs=[];for(let i=0;i<count;i++){let t=types[i%types.length],pool=bank[t],item=pool[Math.floor(Math.random()*pool.length)];soloQuizQs.push(t==='mc'?{t,q:item.q,a:item.a.slice()}:t==='tf'?{t,q:item.q,c:item.c}:{t,q:item.q,c:item.c.slice()})}soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;renderSoloQuestion();}
 function renderSoloQuestion(){const q=soloQuizQs[soloQuizAt];$('#ctabs').style.display='none';$('#cbody').innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><span class="chip sel">${LB[q.t]}</span><span class="hint">Question ${soloQuizAt+1} / ${soloQuizQs.length}</span></div><div class="hpb" style="margin:12px 0"><i style="width:${soloQuizAt/soloQuizQs.length*100}%"></i></div><h2 style="margin:16px 0">${q.q}</h2><div id="soloQuizAnswer">${q.t==='mc'?sh(q.a.map((v,k)=>({v,ok:k===0}))).map(o=>`<button class="ans" onclick="soloQuizSubmit('${encodeURIComponent(o.v)}')">${o.v}</button>`).join(''):q.t==='tf'?`<div class="types"><button class="chip" onclick="soloQuizSubmit('true')">True</button><button class="chip" onclick="soloQuizSubmit('false')">False</button></div>`:`<input class="in nm2" id="soloQuizInput" placeholder="${q.t==='en'?'Answers separated by commas':'Type your answer'}"><button class="btn yellow" onclick="soloQuizSubmit(document.getElementById('soloQuizInput').value)">Submit answer</button>`}</div><div id="soloQuizFeedback"></div><button class="btn" style="margin-top:14px" onclick="soloQuizExit()">Exit quiz</button></div>`}
 function soloQuizSubmit(value){if(soloQuizLocked)return;const q=soloQuizQs[soloQuizAt],v=decodeURIComponent(value).trim().toLowerCase();if(!v)return;let ok=q.t==='mc'?v===q.a[0].toLowerCase():q.t==='tf'?v===(q.c?'true':'false'):q.t==='en'?q.c.every(a=>v.split(',').map(x=>x.trim()).includes(a.toLowerCase()))&&new Set(v.split(',').map(x=>x.trim())).size===v.split(',').length:q.c.some(a=>a.toLowerCase()===v);soloQuizLocked=true;if(ok)soloQuizScore++;$('#soloQuizAnswer').innerHTML='';$('#soloQuizFeedback').innerHTML=`<div class="solo-demo"><b>${ok?'✅ Correct!':'❌ Not quite.'}</b><p>Answer: ${q.t==='mc'?q.a[0]:q.t==='tf'?(q.c?'True':'False'):q.c.join(', ')}</p></div><button class="btn yellow" onclick="soloQuizNext()">${soloQuizAt===soloQuizQs.length-1?'See results':'Next question'}</button>`}
 function soloQuizNext(){soloQuizAt++;soloQuizLocked=false;if(soloQuizAt>=soloQuizQs.length){$('#cbody').innerHTML=`<div class="box" style="text-align:center"><h1>Quiz complete!</h1><h2>${soloQuizScore} / ${soloQuizQs.length}</h2><p>${Math.round(soloQuizScore/soloQuizQs.length*100)}% score</p><button class="btn yellow" onclick="soloQuizExit()">Back to quiz settings</button><button class="btn cyan" onclick="generateQuiz()">Try again</button></div>`;return}renderSoloQuestion()}
@@ -818,7 +818,7 @@ function soloHome(){
 }
 
 function soloUpload(){
-  soloPanel('Upload notes','Add a lesson to study',`<div class="box"><h2>📤 Upload notes</h2><p class="hint">PDF, DOCX, PPTX, TXT or MD, up to 8 MB. The file is read on this device — only its text is saved to your account.</p><input class="solo-upload" type="file" accept=".txt,.md,.pdf,.docx,.pptx" onchange="soloReadFile(this)"><div class="hint" id="soloUpStatus" style="margin-top:10px;min-height:18px"></div><div class="solo-demo" style="margin-top:14px"><h3>Or paste your notes</h3><input class="in nm2" id="soloPasteTitle" maxlength="120" placeholder="Lesson title"><textarea class="in nm2" id="soloPasteBody" placeholder="Paste at least a paragraph…" style="margin-top:8px;min-height:110px"></textarea><button class="btn yellow" style="margin-top:10px" onclick="soloSavePaste()">Save these notes</button></div><div id="soloLessonList"></div><button class="btn" style="margin-top:14px" onclick="soloHome()">Done</button></div>`);
+  soloPanel('Upload notes','Add a lesson to study',`<div class="box"><h2>📤 Upload notes</h2><p class="hint">PDF, DOCX, PPTX, TXT or MD, up to 8 MB. The file is read on this device; its text is saved to your account and sent to the AI service, which writes your practice questions.</p><input class="solo-upload" type="file" accept=".txt,.md,.pdf,.docx,.pptx" onchange="soloReadFile(this)"><div class="hint" id="soloUpStatus" style="margin-top:10px;min-height:18px"></div><div class="solo-demo" style="margin-top:14px"><h3>Or paste your notes</h3><input class="in nm2" id="soloPasteTitle" maxlength="120" placeholder="Lesson title"><textarea class="in nm2" id="soloPasteBody" placeholder="Paste at least a paragraph…" style="margin-top:8px;min-height:110px"></textarea><button class="btn yellow" style="margin-top:10px" onclick="soloSavePaste()">Save these notes</button></div><div id="soloLessonList"></div><button class="btn" style="margin-top:14px" onclick="soloHome()">Done</button></div>`);
   soloLessonList();
 }
 
@@ -827,7 +827,7 @@ function soloReadFile(inp){
   const out=$('#soloUpStatus'),say=m=>{if(out)out.textContent=m};
   if(!window.RVAI)return say('The cloud bridge did not load. Check config.js and reload.');
   say('Reading '+f.name+'…');
-  RVAI.extractFile(f).then(d=>{say('Saving “'+d.title+'”…');return RVAI.saveLesson(d)}).then(l=>{say('');toast('Notes saved ✓ ('+Number(l.chars).toLocaleString()+' characters)');soloUpload()}).catch(e=>say(RVAI.friendly(e)));
+  RVAI.extractFile(f).then(d=>{say('Saving “'+d.title+'”…');return RVAI.saveLesson(d)}).then(l=>{say('');toast('Notes saved ✓ ('+Number(l.chars).toLocaleString()+' characters)');soloAutoQuestions(l)}).catch(e=>say(RVAI.friendly(e)));
 }
 
 function soloSavePaste(){
@@ -837,7 +837,52 @@ function soloSavePaste(){
   if(!window.RVAI)return say('The cloud bridge did not load. Check config.js and reload.');
   if(body.length<20)return say('Paste at least a paragraph (20+ characters).');
   say('Saving…');
-  RVAI.saveLesson({title,sourceName:'Pasted notes',kind:'paste',text:body}).then(()=>{say('');toast('Notes saved ✓');soloUpload()}).catch(e=>say(RVAI.friendly(e)));
+  RVAI.saveLesson({title,sourceName:'Pasted notes',kind:'paste',text:body}).then(l=>{say('');toast('Notes saved ✓');soloAutoQuestions(l)}).catch(e=>say(RVAI.friendly(e)));
+}
+
+/* The question source ("Built-in" or "My quiz") is remembered per student, so
+   a handout that generated questions keeps driving their games after a reload. */
+function rvSrcKey(){return 'rv_src_'+(S.sn||'guest')}
+function rvSrcRead(){try{const v=localStorage.getItem(rvSrcKey());return v==='mine'||v==='built'?v:''}catch(e){return ''}}
+function rvSrcWrite(v){try{localStorage.setItem(rvSrcKey(),v)}catch(e){}}
+function defaultSrc(){const k=rvSrcRead(),has=!!(S.x&&S.x.quiz&&S.x.quiz.length);if(k==='mine'&&!has)return 'built';if(k)return k;return has?'mine':'built'}
+
+/* A deck from a handout usually mixes formats. Ticking only the formats it
+   actually contains stops the game from quietly discarding most of it (and
+   repeating the same three questions for a whole match). */
+function syncTypesToDeck(){const codes=new Set((S.x.quiz||[]).map(q=>q.t));const labels=QTYPE_NAMES.filter(l=>(TY[l]||[]).some(c=>codes.has(c)));if(labels.length)S.types=labels}
+
+/* Upload -> questions in one step: the handout is saved, then the AI writes a
+   match-sized set of questions and that deck becomes the game source. If the
+   AI is unavailable the notes stay saved and the built-in bank still plays. */
+function soloAutoQuestions(l){
+  const title=(l&&l.title)||'your notes';
+  soloPanel('Making questions','From “'+title+'”',`<div class="box"><h2>✨ Writing questions…</h2><p class="hint">Reading “${soloEsc(title)}” and writing questions for the game modes. This takes a few seconds.</p></div>`);
+  if(!soloHasAI()||!window.RVAI.lesson)return soloGenDone(l,[],0,'AI needs a login and internet. Your notes are saved.');
+  RVAI.checkStatus(true).then(s=>{
+    if(!s.configured)throw Object.assign(new Error('AI is not set up on this deployment.'),{code:'ai_not_configured'});
+    return RVAI.questions({count:15,types:['mc','tf','id','en']});
+  }).then(r=>{
+    const qs=r.rows||[];
+    if(!qs.length)throw new Error('The AI returned no usable questions. Try a longer handout.');
+    const added=RVAI.addToDeck(qs);
+    S.src='mine';syncTypesToDeck();rvSrcWrite('mine');
+    soloGenDone(l,qs,added,'');
+  }).catch(e=>soloGenDone(l,[],0,RVAI.friendly(e)));
+}
+
+function soloGenDone(l,qs,added,note){
+  const title=soloEsc((l&&l.title)||'your notes');
+  const deckN=(S.x&&S.x.quiz?S.x.quiz.length:0);
+  const acts='<div style="display:grid;gap:8px;margin-top:14px">';
+  if(!qs.length){
+    soloPanel('Notes saved','AI did not write questions',`<div class="box"><h2>📘 “${title}” is saved</h2><p class="hint">${soloEsc(note||'The AI could not write questions right now.')}</p><p class="hint">You can still play with the built-in questions, or upload again later.</p>${acts}<button class="btn yellow" onclick="S.solo=false;go('pick')">🎮 Play with built-in questions</button><button class="btn cyan" onclick="soloHome()">Back to Solo</button></div></div>`);
+    return;
+  }
+  const list=qs.slice(0,5).map(q=>`<li>${soloEsc(q.q)}</li>`).join('');
+  const more=qs.length>5?`<li>…and ${qs.length-5} more</li>`:'';
+  const full=added<qs.length?`<p class="hint">My quiz holds 40 questions, so ${qs.length-added} did not fit. Delete a few in Quiz creation to make room.</p>`:'';
+  soloPanel('Questions ready','They are in My quiz',`<div class="box"><h2>✓ ${added} questions from your notes</h2><p class="hint">Saved from “${title}”. They are in <b>My quiz</b> (${deckN} total) and already set as the question source for every game mode.</p>${full}<ul class="hint" style="margin:10px 0 0 18px">${list}${more}</ul>${acts}<button class="btn yellow" onclick="S.solo=false;go('pick')">🎮 Play a game with them</button><button class="btn cyan" onclick="soloQuiz()">✍️ Review in Quiz creation</button><button class="btn" onclick="soloHome()">Done</button></div></div>`);
 }
 
 function soloLessonList(){
@@ -896,7 +941,7 @@ function soloAnswer(){
 /* Generate questions from the current lesson when AI is ready; the built-in
    practice bank is the fallback so the button always does something. */
 function generateQuiz(){
-  const count=Math.max(1,Math.min(40,Number($('#qGenCount')?.value)||8));
+  const count=Math.max(1,Math.min(25,Number($('#qGenCount')?.value)||12));
   const types=qGenTypes.slice();
   if(!types.length)return toast('Select at least one type');
   if(!soloHasAI()||!window.RVAI.lesson)return startBankQuiz(count,types);
@@ -918,7 +963,7 @@ function soloPanel(title,sub,html){soloView='sub';$('#soloTitle').textContent=ti
 function soloQuiz(){soloView='quiz';$('#soloTitle').textContent='Quiz creation';$('#soloSub').textContent='Make or generate questions from your notes';$('#soloHome').style.display='none';$('#ctabs').style.display='block';$('#cbody').style.display='block';cT='quiz';cUI()}
 function soloFlash(){soloView='flash';$('#soloTitle').textContent='Flashcards';$('#soloSub').textContent='Flip and review';$('#soloHome').style.display='none';$('#ctabs').style.display='block';$('#cbody').style.display='block';cT='flash';fs='built';fi=0;cUI()}
 function cUI(){$('#ctabs').innerHTML=[['quiz','✏️ Quiz maker'],['flash','🃏 Flashcards']].map(([k,l])=>`<button class="chip${cT===k?' sel':''}" onclick="cT='${k}';cUI()">${l}</button>`).join('');
-if(cT==='quiz'){$('#cbody').innerHTML=`<div class="box" style="margin-bottom:14px"><h2>✨ AI Quiz Generator</h2><p class="hint">Choose any combination of question formats. Generate writes them from your current lesson when AI is ready — otherwise you get built-in practice questions.</p><div class="types" style="grid-template-columns:repeat(2,1fr)">${['mc','tf','id','en'].map(t=>`<button class="chip${qGenTypes.includes(t)?' sel':''}" onclick="qGenToggle('${t}')">${LB[t]}</button>`).join('')}</div><label class="hint" style="display:block;margin:12px 0 6px">Number of questions</label><input class="in nm2" id="qGenCount" type="number" min=1 max=40 value="${qGenCount}" onchange="qGenCount=Math.max(1,Math.min(40,+this.value||8))"><button class="btn yellow" style="margin-top:10px" onclick="generateQuiz()">Generate & Start Quiz</button></div>`}
+if(cT==='quiz'){$('#cbody').innerHTML=`<div class="box" style="margin-bottom:14px"><h2>✨ AI Quiz Generator</h2><p class="hint">Choose any combination of question formats. Generate writes them from your current lesson when AI is ready — otherwise you get built-in practice questions.</p><div class="types" style="grid-template-columns:repeat(2,1fr)">${['mc','tf','id','en'].map(t=>`<button class="chip${qGenTypes.includes(t)?' sel':''}" onclick="qGenToggle('${t}')">${LB[t]}</button>`).join('')}</div><label class="hint" style="display:block;margin:12px 0 6px">Number of questions</label><input class="in nm2" id="qGenCount" type="number" min=1 max=25 value="${qGenCount}" onchange="qGenCount=Math.max(1,Math.min(25,+this.value||12))"><button class="btn yellow" style="margin-top:10px" onclick="generateQuiz()">Generate & Start Quiz</button></div>`}
 else{const d=deck(),n=d.length,ch=(k,l)=>`<button class="chip${fs===k?' sel':''}" onclick="fs='${k}';fi=0;cUI()">${l}</button>`;if(fi>=n)fi=0;
 $('#cbody').innerHTML=`<div class="types" style="margin-bottom:6px">${ch('missed','Missed ('+(S.x.mq||[]).length+')')}${ch('mine','My quiz ('+S.x.quiz.length+')')}${ch('built','Built-in')}</div>`+(n?`<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${d[fi].q}</div><div class="fb">${ans(d[fi])}</div></div></div><p class="hint" style="text-align:center">Tap the card to flip</p><div class="row"><button class="btn cyan" onclick="fnav(-1)">‹ Prev</button><span style="align-self:center;flex:1;text-align:center">${fi+1} / ${n}</span><button class="btn yellow" onclick="fnav(1)">Next ›</button></div>`:'<p class="tag">Nothing here yet.</p>')}}
 function addQ(){const v=id=>($('#'+id)?$('#'+id).value.trim():''),q=v('qq');let o;

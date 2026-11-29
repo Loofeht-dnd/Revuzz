@@ -206,6 +206,16 @@ the **Solo** screen. The file is read **on the device** — `vendor/` holds the
 PDF, DOCX and PPTX parsers, so no CDN and no school-network proxy is involved —
 and only the extracted text is sent to the server.
 
+Saving the notes is also the moment questions are written: the upload screen
+shows "Writing questions…", the AI returns a match-sized set (15 asked, up to
+25 by hand), the items are added to **My quiz**, and that deck becomes the
+question source automatically. From then on, **Pick your game** opens with
+"My quiz (N)" already selected and the formats the deck actually contains
+already ticked, so a 12-slot Race uses 12 different questions from the handout
+instead of repeating three. The choice is remembered per student in
+`localStorage`; if the AI is unavailable the notes are still saved and the
+built-in bank plays instead.
+
 ```
 browser: file -> text -> insert into `lessons` (owner-only row)
            |
@@ -237,6 +247,7 @@ AI_PROVIDER=openai
 AI_BASE_URL=https://api.groq.com/openai/v1
 AI_MODEL=openai/gpt-oss-20b
 AI_API_KEY=<Groq key>
+AI_MAX_QUESTIONS=25        optional, 1–40 (default 20)
 ```
 
 `AI_PROVIDER` must be exactly `openai` for live mode; `mock` forces the demo
@@ -250,15 +261,16 @@ What the AI can do, and what it is checked for:
 | Action | Request body | Validation |
 |---|---|---|
 | summary | `{action:'summary', lesson_id}` | text trimmed to the lesson cap |
-| questions | `{action:'questions', lesson_id, count, types}` | 1–20 questions; `mc` needs exactly 4 choices, `tf` a boolean, `id`/`en` at least one answer |
+| questions | `{action:'questions', lesson_id, count, types}` | 1–25 questions (`AI_MAX_QUESTIONS`, max 40); `mc` needs exactly 4 choices, `tf` a boolean, `id`/`en` at least one answer |
 | ask | `{action:'ask', lesson_id, question}` | question length 3–300, answer cites sentences from the handout |
 
 Deploying the function (the dashboard editor is enough):
 
 1. **Edge Functions → revuzz-ai** (create it if missing), paste
    `supabase/functions/revuzz-ai/index.ts`, **Deploy**.
-2. **Functions → Secrets**: add `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`.
-   Remove `AI_PROVIDER=mock` once a real key is set.
+2. **Functions → Secrets**: add `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` and set
+   `AI_PROVIDER=openai`. (`mock` forces the rule-based demo answers; there is no
+   delete button for a secret, so change the value rather than removing it.)
 3. The quota RPCs (`revuzz_ai_quota`, `revuzz_ai_class_used`,
    `revuzz_ai_reserve`, `revuzz_ai_refund`) come from `ALL.sql` /
    `02_functions.sql`; re-run it if the Edge Function reports a missing RPC.
