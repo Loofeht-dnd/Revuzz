@@ -230,6 +230,21 @@ questions. `AI_PROVIDER=mock` makes the function answer with rule-based sample
 output for demos — the UI labels it **“Demo AI — not a model”** so it is never
 mistaken for real AI.
 
+The project runs on **Groq** today (free tier, OpenAI-compatible):
+
+```
+AI_PROVIDER=openai
+AI_BASE_URL=https://api.groq.com/openai/v1
+AI_MODEL=openai/gpt-oss-20b
+AI_API_KEY=<Groq key>
+```
+
+`AI_PROVIDER` must be exactly `openai` for live mode; `mock` forces the demo
+answers and anything else leaves AI off. Groq retires models without notice —
+if the function starts returning `provider_error`, check
+`GET /openai/v1/models` with the same key and update `AI_MODEL`. The key never
+appears in the browser bundle, and rotating it is a one-field change.
+
 What the AI can do, and what it is checked for:
 
 | Action | Request body | Validation |
