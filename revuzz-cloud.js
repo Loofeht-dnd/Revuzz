@@ -915,11 +915,23 @@
         limits: d.limits || null
       };
       AI.pending = null;
+      /* A brand-new isolate can boot before the secrets are visible and answer
+         "not configured" once. Re-check quietly a few seconds later. */
+      if (!AI.statusInfo.configured && !AI.softRetried) {
+        AI.softRetried = true;
+        setTimeout(function () { aiCheckStatus(true); }, 4000);
+      }
       return AI.statusInfo;
     }).catch(function (e) {
-      AI.statusInfo = { checked: true, configured: false, mode: 'error', quota: null };
+      /* A cold start or a secret change can make the first call fail. Leave the
+         status "unchecked" so the next call retries, and try twice on its own. */
+      AI.statusInfo = { checked: false, configured: false, mode: 'error', quota: null };
       AI.lastError = AI.friendly(e);
       AI.pending = null;
+      AI.retries = (AI.retries || 0) + 1;
+      if (AI.retries <= 2) {
+        setTimeout(function () { aiCheckStatus(true); }, 5000 * AI.retries);
+      }
       return AI.statusInfo;
     });
     return AI.pending;
@@ -931,12 +943,12 @@
   AI.statusLabel = function () {
     var s = AI.statusInfo;
     if (!aiSignedIn()) return 'AI needs internet and a login';
+    if (s.mode === 'error') return AI.lastError || 'AI is unavailable right now';
     if (!s.checked) return 'Checking AI…';
     if (s.mode === 'demo') return 'Demo AI — questions are built by rules, not a model';
     if (s.configured) {
       return 'AI ready' + (s.quota ? ' · ' + s.quota.left + ' of ' + s.quota.cap + ' calls left today' : '');
     }
-    if (s.mode === 'error') return AI.lastError || 'AI is unavailable right now';
     return 'AI not configured — uploads and local study still work';
   };
 
@@ -1312,7 +1324,7 @@
       return aiPost({
         action: 'questions',
         lesson_id: AI.lesson.id,
-        count: Math.min(Math.max(Number(opts.count) || 8, 1), 20),
+        count: Math.min(Math.max(Number(opts.count) || 8, 1), 25),
         types: opts.types && opts.types.length ? opts.types : ['mc', 'tf']
       });
     }).then(function (d) {

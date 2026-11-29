@@ -33,11 +33,13 @@ text that was pulled out of it, and only to that student's own `lessons` rows.
   Only a database change (SQL) can give someone the admin role; a student cannot
   promote themselves. A teacher **cannot** read a student's uploaded handouts:
   `lessons` has owner-only policies and no admin read path.
-- **The AI provider** receives the text of the handout the student chose to
-  analyse, plus the prompt, for the few seconds it takes to answer. The key used
-  to call it is stored in Supabase secrets and is never sent to the browser. If
-  no key is configured, nothing leaves the server and the Solo screen uses
-  on-device fallbacks.
+- **The AI provider** receives the text of a handout when the student saves it
+  (that is when the practice questions are written), and again for each summary
+  or question they ask for, plus the prompt, for the few seconds it takes to
+  answer. The key used to call it is stored in Supabase secrets and is never sent
+  to the browser. If no key is configured, nothing leaves the server and the Solo
+  screen uses on-device fallbacks. A student who does not want their notes sent
+  anywhere should not upload them.
 - **Nobody else.** The public key shipped in the browser is not a password: the
   database refuses every row that does not belong to the caller. This is checked
   by 61 automated tests, including attempts to read another student's row and to
