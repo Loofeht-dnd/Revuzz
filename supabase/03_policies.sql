@@ -268,3 +268,61 @@ alter table public.ai_usage enable row level security;
 revoke all on public.ai_usage from anon, authenticated;
 
 grant usage, select on all sequences in schema public to authenticated;
+
+-- ---------- Online rooms ----------
+-- A room is public to signed-in players (that is the point: anyone with the
+-- code can join), but only its host can change it or delete it. A player can
+-- only ever write their own roster row, and only while the room is still in
+-- the lobby - once the match starts the roster is frozen so a late joiner
+-- cannot appear mid-game.
+alter table public.rooms enable row level security;
+alter table public.room_players enable row level security;
+
+drop policy if exists rooms_select on public.rooms;
+create policy rooms_select on public.rooms
+  for select to authenticated using (true);
+
+drop policy if exists rooms_insert on public.rooms;
+create policy rooms_insert on public.rooms
+  for insert to authenticated
+  with check (host_id = auth.uid());
+
+drop policy if exists rooms_update on public.rooms;
+create policy rooms_update on public.rooms
+  for update to authenticated
+  using (host_id = auth.uid())
+  with check (host_id = auth.uid());
+
+drop policy if exists rooms_delete on public.rooms;
+create policy rooms_delete on public.rooms
+  for delete to authenticated
+  using (host_id = auth.uid());
+
+drop policy if exists room_players_select on public.room_players;
+create policy room_players_select on public.room_players
+  for select to authenticated using (true);
+
+drop policy if exists room_players_insert on public.room_players;
+create policy room_players_insert on public.room_players
+  for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and exists (
+      select 1 from public.rooms r
+      where r.code = room_code and r.status = 'lobby'
+    )
+  );
+
+drop policy if exists room_players_update on public.room_players;
+create policy room_players_update on public.room_players
+  for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+drop policy if exists room_players_delete on public.room_players;
+create policy room_players_delete on public.room_players
+  for delete to authenticated
+  using (user_id = auth.uid());
+
+grant select, insert, update, delete on public.rooms, public.room_players
+  to authenticated;

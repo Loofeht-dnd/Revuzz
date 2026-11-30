@@ -27,6 +27,9 @@ with expect(kind, name) as (
     -- AI handouts + quota
     ('table', 'lessons'),
     ('table', 'ai_usage'),
+    -- online rooms
+    ('table', 'rooms'),
+    ('table', 'room_players'),
     -- row level security
     ('rls',   'profiles'),
     ('rls',   'player_badges'),
@@ -37,6 +40,8 @@ with expect(kind, name) as (
     ('rls',   'coin_ledger'),
     ('rls',   'lessons'),
     ('rls',   'ai_usage'),
+    ('rls',   'rooms'),
+    ('rls',   'room_players'),
     -- views
     ('view',  'leaderboard'),
     ('view',  'public_profiles'),
@@ -88,6 +93,13 @@ select 'badges',      count(*) from public.badges
 union all
 select 'accessories', count(*) from public.accessories
 order by catalog;
+
+-- Online rooms: usually empty between matches. Old rows are safe to delete
+-- (deleting a room also deletes its seats), e.g. `delete from public.rooms;`.
+select count(*) as rooms,
+       coalesce(sum(jsonb_array_length(questions)), 0) as stored_questions,
+       count(*) filter (where status = 'lobby') as open_lobbies
+from public.rooms;
 
 -- Accounts created so far (empty until you sign up in the game).
 select student_number, username, role, level, xp, coins, created_at

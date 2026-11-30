@@ -245,6 +245,50 @@ create table if not exists public.ai_usage (
   constraint ai_usage_questions_check check (questions >= 0)
 );
 
+-- ---------- Online rooms ----------
+-- A room is a six-character code plus the match its host started. Clients poll
+-- these two tables every couple of seconds instead of using Realtime: the lobby
+-- roster, the question set every player answers, and the live scoreboard.
+--
+-- The host writes `questions` once, when it starts the match; guests only read
+-- it. Scores are device-reported (the same honesty caveat as game_sessions) but
+-- a player can only ever write their own row.
+create table if not exists public.rooms (
+  code       text primary key,
+  host_id    uuid not null references public.profiles(id) on delete cascade,
+  mode       text not null default 'Race',
+  types      jsonb not null default '["Multiple choice"]'::jsonb,
+  questions  jsonb not null default '[]'::jsonb,
+  status     text not null default 'lobby',
+  started_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint rooms_code_check check (code ~ '^[A-Z0-9]{6}$'),
+  constraint rooms_status_check check (status in ('lobby', 'playing', 'ended')),
+  constraint rooms_mode_check check (length(mode) between 1 and 40),
+  constraint rooms_types_check check (jsonb_typeof(types) = 'array'),
+  constraint rooms_questions_check check (jsonb_typeof(questions) = 'array'),
+  constraint rooms_questions_size_check check (jsonb_array_length(questions) <= 40)
+);
+
+create table if not exists public.room_players (
+  room_code text not null references public.rooms(code) on delete cascade,
+  user_id   uuid not null references public.profiles(id) on delete cascade,
+  name      text not null,
+  avatar    jsonb,
+  score     integer not null default 0,
+  finished  boolean not null default false,
+  seen_at   timestamptz not null default now(),
+  joined_at timestamptz not null default now(),
+  primary key (room_code, user_id),
+  constraint room_players_name_check check (length(name) between 1 and 24),
+  constraint room_players_score_check check (score >= 0)
+);
+
+create index if not exists rooms_host_idx on public.rooms (host_id);
+create index if not exists rooms_status_idx on public.rooms (status, updated_at desc);
+create index if not exists room_players_room_idx on public.room_players (room_code);
+
 -- ########## 02_functions.sql ##########
 -- ============================================================
 -- Revuzz online database - helper functions, triggers, RPCs
@@ -1407,6 +1451,64 @@ alter table public.ai_usage enable row level security;
 revoke all on public.ai_usage from anon, authenticated;
 
 grant usage, select on all sequences in schema public to authenticated;
+
+-- ---------- Online rooms ----------
+-- A room is public to signed-in players (that is the point: anyone with the
+-- code can join), but only its host can change it or delete it. A player can
+-- only ever write their own roster row, and only while the room is still in
+-- the lobby - once the match starts the roster is frozen so a late joiner
+-- cannot appear mid-game.
+alter table public.rooms enable row level security;
+alter table public.room_players enable row level security;
+
+drop policy if exists rooms_select on public.rooms;
+create policy rooms_select on public.rooms
+  for select to authenticated using (true);
+
+drop policy if exists rooms_insert on public.rooms;
+create policy rooms_insert on public.rooms
+  for insert to authenticated
+  with check (host_id = auth.uid());
+
+drop policy if exists rooms_update on public.rooms;
+create policy rooms_update on public.rooms
+  for update to authenticated
+  using (host_id = auth.uid())
+  with check (host_id = auth.uid());
+
+drop policy if exists rooms_delete on public.rooms;
+create policy rooms_delete on public.rooms
+  for delete to authenticated
+  using (host_id = auth.uid());
+
+drop policy if exists room_players_select on public.room_players;
+create policy room_players_select on public.room_players
+  for select to authenticated using (true);
+
+drop policy if exists room_players_insert on public.room_players;
+create policy room_players_insert on public.room_players
+  for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and exists (
+      select 1 from public.rooms r
+      where r.code = room_code and r.status = 'lobby'
+    )
+  );
+
+drop policy if exists room_players_update on public.room_players;
+create policy room_players_update on public.room_players
+  for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+drop policy if exists room_players_delete on public.room_players;
+create policy room_players_delete on public.room_players
+  for delete to authenticated
+  using (user_id = auth.uid());
+
+grant select, insert, update, delete on public.rooms, public.room_players
+  to authenticated;
 
 -- ########## 04_seed.sql ##########
 -- ============================================================

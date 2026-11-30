@@ -170,6 +170,40 @@ themselves; the role is set in SQL (`supabase/demo-reset.sql` has the line).
 If the network or Supabase is unavailable, the game keeps working locally and
 shows “Cloud save failed - kept on this device”.
 
+## Multiplayer rooms
+
+**Create Lobby** makes a real room, not a preview. The host picks a game and the
+question formats, the app inserts a row into `rooms` with a six-character code,
+and the lobby shows the seats that are actually taken. **🔑 Join a room** on
+another device takes the code, inserts that student into `room_players`, and the
+seat appears on both screens within about two seconds.
+
+```
+rooms          code (PK), host_id, mode, types, questions, status, started_at
+room_players   (room_code, user_id) PK, name, avatar, score, finished, seen_at
+```
+
+- **No Realtime.** Both clients poll those two tables every 2 s (and refresh
+  their own `seen_at`, so a closed tab drops out after 45 s). That needs no
+  dashboard setting, survives a school proxy, and every step is a plain REST
+  call that can be read in the network tab.
+- **One question set.** When the host presses **▶ Start game**, the questions it
+  built (up to 40) are written into the room and the status becomes `playing`.
+  Guests see it on their next poll and start with the same array, so a 12-slot
+  Race is the same twelve questions on every device.
+- **Shared scoreboard.** Each device reports its own score when the match ends;
+  the results screen lists the room's players and updates as the others finish.
+  Scores are device-reported, exactly like the match history.
+- **Leaving.** A guest's row is deleted when they leave the lobby; the host
+  leaving deletes the room and the other devices are told. Leaving the results
+  screen keeps the row so the others still see the final score.
+
+What a room does **not** do: the game engine still fills the other seats with
+local bots, because it was written for one device, and there is no server
+referee for answers or timing. The honest summary is *"classmates play the same
+questions at the same time and see each other's scores"*, not *"a hosted,
+refereed match"*. That is on the limitations list.
+
 ## Money is server-owned
 
 `coins`, `xp`, `level`, `total_correct` and the whole `daily_activity` row can
