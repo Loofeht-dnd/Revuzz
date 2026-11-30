@@ -1375,6 +1375,238 @@
 
   window.RVAI = AI;
 
+  /* ---------------- online rooms (multiplayer) ----------------
+     A room is one row in `rooms` (code, host, mode, the questions the host
+     started with) plus one `room_players` row per player (name, avatar, score).
+     Clients poll every two seconds instead of using Realtime: it needs no
+     dashboard setting, it works behind a school proxy, and every step is a
+     plain REST call that can be inspected.
+
+     What is authoritative and what is not: the host chooses the question set
+     and the start time, so every device answers the same questions. The score
+     each device reports is its own - there is no referee - exactly like the
+     match history, and a player can only ever write their own row. */
+
+  var MP = {
+    room: null,
+    players: [],
+    host: false,
+    timer: null,
+    lastError: null,
+    onUpdate: null
+  };
+
+  function mpReady() { return !!(state.online && state.user && state.client); }
+
+  function mpError(code, message) {
+    var e = new Error(message || code);
+    e.code = code;
+    return e;
+  }
+
+  MP.canUse = mpReady;
+  MP.me = function () { return (state.user && state.user.id) || ''; };
+
+  MP.friendly = function (e) {
+    var code = (e && e.code) || '';
+    var msg = (e && e.message) || String(e || '');
+    if (code === 'offline') return 'Rooms need internet and a login.';
+    if (code === 'no_room' || /no_room/.test(msg)) return 'No room with that code. Check the six characters.';
+    if (code === 'started') return 'That game has already started. Ask the host for a new code.';
+    if (code === 'code_taken') return 'That code was just taken. Try again.';
+    if (code === 'not_host') return 'Only the host can start the game.';
+    if (/relation .* does not exist|schema cache/i.test(msg)) {
+      return 'The rooms table is missing. Run supabase/ALL.sql in the SQL editor.';
+    }
+    return friendly(e);
+  };
+
+  function mpJoinSelf(code) {
+    var row = {
+      room_code: code,
+      user_id: MP.me(),
+      name: String((typeof S !== 'undefined' && S.name) || 'Player').slice(0, 24),
+      avatar: (typeof S !== 'undefined' && S.av) || null,
+      seen_at: new Date().toISOString()
+    };
+    return state.client.from('room_players')
+      .upsert(row, { onConflict: 'room_code,user_id' })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return true;
+      });
+  }
+
+  MP.create = function (code, mode, types) {
+    if (!mpReady()) return Promise.reject(mpError('offline'));
+    /* A reload loses the local code, so the old room would sit in the lobby
+       forever with guests waiting for a host who is gone. One host, one room. */
+    return state.client.from('rooms').delete().eq('host_id', MP.me())
+      .then(function () {
+        return state.client.from('rooms').insert({
+          code: code,
+          host_id: MP.me(),
+          mode: mode || 'Race',
+          types: Array.isArray(types) && types.length ? types : ['Multiple choice'],
+          status: 'lobby'
+        }).select().single();
+      }).then(function (res) {
+        if (res.error) {
+          if (String(res.error.code) === '23505') throw mpError('code_taken');
+          throw res.error;
+        }
+        MP.room = res.data;
+        MP.host = true;
+        return mpJoinSelf(code).then(function () { return res.data; });
+      });
+  };
+
+  MP.join = function (code) {
+    if (!mpReady()) return Promise.reject(mpError('offline'));
+    var up = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (up.length !== 6) return Promise.reject(mpError('bad_code', 'Room codes are six characters.'));
+    return state.client.from('rooms').select('*').eq('code', up).maybeSingle().then(function (res) {
+      if (res.error) throw res.error;
+      if (!res.data) throw mpError('no_room');
+      if (res.data.status !== 'lobby') throw mpError('started');
+      MP.room = res.data;
+      MP.host = res.data.host_id === MP.me();
+      return mpJoinSelf(res.data.code).then(function () { return res.data; });
+    });
+  };
+
+  /* A player who closed the tab stops heartbeating. Anyone silent for 45 s
+     drops out of the roster (finishers are kept so their score stays). */
+  function mpFresh(p) {
+    if (!p) return false;
+    if (p.user_id === MP.me()) return true;
+    if (p.finished) return true;
+    var t = Date.parse(p.seen_at || '') || 0;
+    return Date.now() - t < 45000;
+  }
+
+  function mpEmit() {
+    if (typeof MP.onUpdate !== 'function') return;
+    try { MP.onUpdate(MP.room, MP.players); } catch (e) {
+      console.warn('[Revuzz] room update handler failed', e);
+    }
+  }
+
+  MP.refresh = function () {
+    if (!mpReady() || !MP.room) return Promise.resolve(null);
+    var code = MP.room.code;
+    return Promise.all([
+      state.client.from('rooms').select('*').eq('code', code).maybeSingle(),
+      state.client.from('room_players').select('*').eq('room_code', code).order('joined_at')
+    ]).then(function (r) {
+      if (r[0].error) throw r[0].error;
+      if (r[1].error) throw r[1].error;
+      MP.lastError = null;
+      MP.room = r[0].data || null;
+      MP.players = (r[1].data || []).filter(mpFresh);
+      if (!MP.room) MP.stop();
+      mpEmit();
+      return MP.room;
+    }).catch(function (e) {
+      MP.lastError = e;
+      return null;
+    });
+  };
+
+  function mpBeat() {
+    if (!mpReady() || !MP.room) return;
+    state.client.from('room_players')
+      .update({ seen_at: new Date().toISOString() })
+      .eq('room_code', MP.room.code).eq('user_id', MP.me())
+      .then(function () {}, function () {});
+  }
+
+  MP.watch = function (fn) {
+    if (typeof fn === 'function') MP.onUpdate = fn;
+    if (MP.timer) return;
+    MP.timer = setInterval(function () {
+      MP.refresh();
+      mpBeat();
+    }, 2000);
+    MP.refresh();
+    mpBeat();
+  };
+
+  MP.stop = function () {
+    if (MP.timer) clearInterval(MP.timer);
+    MP.timer = null;
+  };
+
+  /* The host freezes the question set into the room, so every device plays the
+     same items. Guests see status 'playing' on their next poll and start. */
+  MP.start = function (questions) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    if (!MP.host) return Promise.reject(mpError('not_host'));
+    var qs = (Array.isArray(questions) ? questions : []).slice(0, 40);
+    return state.client.from('rooms').update({
+      questions: qs,
+      status: 'playing',
+      started_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }).eq('code', MP.room.code).select().single().then(function (res) {
+      if (res.error) throw res.error;
+      MP.room = res.data;
+      mpEmit();
+      return res.data;
+    });
+  };
+
+  MP.postScore = function (score) {
+    if (!mpReady() || !MP.room) return Promise.resolve(null);
+    return state.client.from('room_players').update({
+      score: Math.max(0, Math.round(Number(score) || 0)),
+      finished: true,
+      seen_at: new Date().toISOString()
+    }).eq('room_code', MP.room.code).eq('user_id', MP.me()).then(function (res) {
+      if (res.error) throw res.error;
+      return true;
+    });
+  };
+
+  MP.end = function () {
+    if (!mpReady() || !MP.room || !MP.host) return Promise.resolve(false);
+    return state.client.from('rooms')
+      .update({ status: 'ended', updated_at: new Date().toISOString() })
+      .eq('code', MP.room.code)
+      .then(function (res) { return !res.error; }, function () { return false; });
+  };
+
+  /* Leaving the lobby removes the player; the host also removes the room, so
+     nobody is left waiting in a lobby that can never start. */
+  MP.leave = function () {
+    var room = MP.room;
+    MP.stop();
+    MP.room = null;
+    MP.players = [];
+    MP.host = false;
+    if (!mpReady() || !room) return Promise.resolve(false);
+    return state.client.from('room_players')
+      .delete().eq('room_code', room.code).eq('user_id', MP.me())
+      .then(function () {
+        if (room.host_id === MP.me()) {
+          return state.client.from('rooms').delete().eq('code', room.code);
+        }
+        return null;
+      })
+      .then(function () { return true; }, function () { return false; });
+  };
+
+  /* Leaving the results screen keeps the row, so the other players still see
+     the final score. */
+  MP.detach = function () {
+    MP.stop();
+    MP.room = null;
+    MP.players = [];
+    MP.host = false;
+  };
+
+  window.RVMP = MP;
+
   /* ---------------- teacher mode ---------------- */
 
   /* The Master Control screen was written against the local cache, so it could

@@ -550,12 +550,12 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 </section>
 
 <section id="lobby" class="screen">
-  <header class="top"><button class="back" onclick="go('pick')" aria-label="Back">‹</button><div><h1>Game lobby</h1><p>8-player lobby · bots fill seats in this preview</p></div></header>
-  <div class="box" style="text-align:center"><small>Room code</small><div id="code"></div><button class="btn cyan" style="width:auto;height:46px;margin:0 auto;padding:0 28px;font-size:20px" onclick="navigator.clipboard&&navigator.clipboard.writeText(S.code);toast('Room code copied')">Copy</button></div>
+  <header class="top"><button class="back" onclick="leaveLobby()" aria-label="Back">‹</button><div><h1>Game lobby</h1><p id="lobbySub">8-player lobby · bots fill seats in this preview</p></div></header>
+  <div class="box" style="text-align:center"><small>Room code</small><div id="code"></div><button class="btn cyan" style="width:auto;height:46px;margin:0 auto;padding:0 28px;font-size:20px" onclick="copyCode()">Copy</button><p class="hint" id="lobbyShare" style="margin:10px 0 0"></p></div>
   <ul class="info2"><li><small>Mode</small><b id="lm"></b></li><li><small>Question type</small><b id="lt"></b></li></ul>
   <div class="sh"><h2 style="margin:0">Players</h2><span id="cnt"></span></div><div id="plist"></div>
-  <h2>Lessons in this game</h2><div class="lessons"><span>Sample questions (built in)</span><span>Ready</span></div>
-  <div class="foot"><button class="btn yellow glow" onclick="startGame()">▶ Start game</button></div>
+  <h2>Questions in this game</h2><div class="lessons" id="lobbyQ"><span>Sample questions (built in)</span><span>Ready</span></div>
+  <div class="foot"><button class="btn yellow glow" id="lobbyStartBtn" onclick="lobbyStart()">▶ Start game</button></div>
 </section>
 
 <section id="game" class="screen">
@@ -734,7 +734,20 @@ function renderConfirm(){const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>
 function step3(){const un=$('#nm').value.trim(),d=DB.get();if(!$('#confirmChk').checked)return er(3,'Please confirm that your information is correct.');if(!/^\w{3,16}$/.test(un))return er(3,'3–16 letters, numbers or _');
 if(Object.values(d).some(x=>x.user.toLowerCase()===un.toLowerCase()))return er(3,'That username is taken. Try another.');
 Object.assign(S,{sn:R.sn,name:un,full:R.full,last:R.last,first:R.first,middle:R.middle,email:R.email,grade:R.grade,strand:R.strand,yr:R.yr,xp:0,lvl:1,coins:0,av:rnd(),x:X0()});save();newlyRegistered=R.sn;showAccountCreated(R.sn,un)}
-function joinRoom(){$('#jc').value.length<6?toast('Enter the 6-character room code'):toast('Joining online rooms needs the multiplayer server (next step)')}
+/* Joining by code: the room row already knows the mode and the question
+   formats the host picked, so the guest adopts them instead of choosing. */
+function joinRoom(){
+  const code=($('#jc').value||'').trim().toUpperCase();
+  if(code.length!==6)return toast('Enter the 6-character room code');
+  if(!window.RVMP||!RVMP.canUse())return toast('Joining a room needs internet and a login');
+  toast('Looking for room '+code+'…');
+  RVMP.join(code).then(room=>{
+    S.code=room.code;S.mp='guest';
+    if(room.mode)S.mode=room.mode;
+    if(Array.isArray(room.types)&&room.types.length)S.types=room.types;
+    go('lobby');
+  }).catch(e=>toast(RVMP.friendly(e)));
+}
 function initPick(){S.src=S.src||defaultSrc();if(S.src==='mine')syncTypesToDeck();$('#pick h1').textContent=S.solo?'Solo Study':'Pick your game';$('#pick header p').textContent=S.solo?'Practice at your own pace. Tap ? on a game to see how it works':'Choose a game for your lobby';$('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}${g[0]}${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
 S.types=S.types||[S.type||'Multiple choice'];$('#types').innerHTML=QTYPE_NAMES.map(t=>`<button class="chip${S.types.includes(t)?' sel':''}" onclick="toggleType('${t}')">${t}</button>`).join('')+'<button class="chip" onclick="selectAllTypes()">Select all</button><small style="grid-column:1/-1;color:var(--muted)">Choose one or more formats. Questions will be mixed during the match.</small>'}
 function initTypes(){$('#types').innerHTML=QTYPE_NAMES.map(t=>`<button class=\"chip${S.types.includes(t)?' sel':''}\" onclick=\"toggleType('${t}')\">${t}</button>`).join('')+'<button class=\"chip\" onclick=\"selectAllTypes()\">Select all</button><small style=\"grid-column:1/-1;color:var(--muted)\">Choose one or more formats. Questions will be mixed during the match.</small>'}
@@ -742,8 +755,134 @@ function toggleType(t){S.types=S.types||[S.type];if(S.types.includes(t)){if(S.ty
 function selectAllTypes(){S.types=[...QTYPE_NAMES];S.type='Mixed questions';initTypes()}
 function selectedCodes(){return (S.types&&S.types.length?S.types:[S.type]).flatMap(t=>TY[t]||[])}
 function pickGame(m,ok){if(!ok)return toast(m+' is coming soon');S.mode=m;const run=()=>S.solo?startGame():go('lobby');if(!S.x.seen.includes(m)){S.x.seen.push(m);save();how(m,run)}else run()}
-function initLobby(){S.code=S.code||rc();$('#code').innerHTML=[...S.code].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');$('#lm').textContent=S.mode;$('#lt').textContent=(S.types||[S.type]).join(' + ');
-const ps=[S.name,...BOT.map(b=>b[0])];const draw=()=>{$('#cnt').textContent=ps.length+' / 8';$('#plist').innerHTML=ps.map((n,i)=>`<div><div class="av ${i?'':'host'}" style="--c:${PC[i%4]}">${svg(i?BOT[i-1][1]:S.av)}</div><div>${n}</div><span class="badge ${i?'':'h'}">${i?'Ready':'Host'}</span></div>`).join('')};draw();}
+/* ---------- Lobby: a real room when signed in, bots when offline ----------
+   Signed in, the lobby creates (host) or watches (guest) a `rooms` row and
+   polls its roster every two seconds. Offline, or before the SQL is applied,
+   the original bot preview stays so the game is still demoable. */
+let lobbyTries=0;
+
+function mpLive(){return !!(window.RVMP&&RVMP.canUse&&RVMP.canUse()&&RVMP.room)}
+
+function initLobby(){
+  S.code=(S.code||rc()).toUpperCase();lobbyTries=0;
+  paintLobby();
+  if(!(window.RVMP&&RVMP.canUse()))return;
+  const room=RVMP.room;
+  if(room&&room.code===S.code&&room.mode===S.mode){RVMP.watch(onRoomUpdate);paintLobby();return}
+  if(room)RVMP.leave();
+  RVMP.create(S.code,S.mode,S.types||[S.type]).then(()=>{
+    S.mp='host';RVMP.watch(onRoomUpdate);paintLobby();
+  }).catch(e=>{
+    if(e&&e.code==='code_taken'&&lobbyTries++<4){S.code=rc();return initLobby()}
+    toast(RVMP.friendly(e));paintLobby();
+  });
+}
+
+function paintLobby(){
+  const live=mpLive(),room=live?RVMP.room:null,players=live?RVMP.players:[];
+  if($('#code').dataset.code!==S.code){$('#code').dataset.code=S.code;$('#code').innerHTML=[...S.code].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}
+  $('#lm').textContent=(room&&room.mode)||S.mode;
+  $('#lt').textContent=((room&&room.types)||S.types||[S.type]).join(' + ');
+  $('#lobbySub').textContent=live
+    ?(RVMP.host?'You are the host · '+players.length+' in the room':'Room '+room.code+' · waiting for the host')
+    :'8-player lobby · bots fill seats in this preview';
+  $('#lobbyShare').textContent=live&&RVMP.host?'Share this code — classmates type it under 🔑 Join a room on their own device.':'';
+  const btn=$('#lobbyStartBtn');
+  btn.textContent=live?(RVMP.host?'▶ Start game':'Waiting for the host…'):'▶ Start game';
+  btn.disabled=live&&!RVMP.host;
+  const qn=room&&Array.isArray(room.questions)?room.questions.length:0;
+  $('#lobbyQ').innerHTML=live
+    ?`<span>${S.src==='mine'?'My quiz':'Built-in questions'}</span><span>${qn?qn+' ready':'Chosen when the host starts'}</span>`
+    :'<span>Sample questions (built in)</span><span>Ready</span>';
+  const rows=[];
+  if(live){
+    players.forEach((p,k)=>{
+      const host=p.user_id===room.host_id,me=p.user_id===RVMP.me();
+      rows.push(`<div><div class="av ${host?'host':''}" style="--c:${PC[k%4]}">${svg(p.avatar||S.av)}</div><div>${soloEsc(p.name)}${me?' (you)':''}</div><span class="badge ${host?'h':''}">${host?'Host':'Ready'}</span></div>`);
+    });
+    for(let k=players.length;k<8;k++)rows.push(`<div><div class="av" style="--c:${PC[k%4]}">?</div><div>Waiting…</div><span class="badge">Open</span></div>`);
+  }else{
+    const ps=[S.name,...BOT.map(b=>b[0])];
+    ps.forEach((n,i)=>rows.push(`<div><div class="av ${i?'':'host'}" style="--c:${PC[i%4]}">${svg(i?BOT[i-1][1]:S.av)}</div><div>${n}</div><span class="badge ${i?'':'h'}">${i?'Ready':'Host'}</span></div>`));
+  }
+  $('#cnt').textContent=(live?players.length:5)+' / 8';
+  $('#plist').innerHTML=rows.join('');
+}
+
+/* Polled every two seconds by RVMP. */
+let mpRunKey='';
+function onRoomUpdate(room,players){
+  if(!room){
+    if($('#lobby').classList.contains('on')){toast('The host closed the room');S.mp='';go('menu')}
+    return;
+  }
+  if($('#lobby').classList.contains('on'))paintLobby();
+  if($('#victory').classList.contains('on'))mpBoardRender();
+  /* Start once per host start, not once per page: a player who already played
+     a match still has G, and a rematch keeps the same room. */
+  const key=room.code+':'+(room.started_at||'');
+  if(room.status==='playing'&&Array.isArray(room.questions)&&room.questions.length&&mpRunKey!==key){
+    mpRunKey=key;
+    startGame(room.questions);
+  }
+}
+
+function copyCode(){
+  try{if(navigator.clipboard)navigator.clipboard.writeText(S.code).catch(()=>{})}catch(e){}
+  toast('Room code copied: '+S.code);
+}
+
+function lobbyStart(){
+  if(!mpLive())return startGame();
+  if(!RVMP.host)return toast('Waiting for the host to start…');
+  const qs=mkQs(),btn=$('#lobbyStartBtn');
+  if(btn){btn.disabled=true;btn.textContent='Starting…'}
+  RVMP.start(qs).then(room=>{
+    mpRunKey=room.code+':'+(room.started_at||'');
+    startGame(qs);
+  }).catch(e=>{
+    toast(RVMP.friendly(e));
+    if(btn){btn.disabled=false;btn.textContent='▶ Start game'}
+  });
+}
+
+function leaveLobby(){
+  if(window.RVMP&&RVMP.room)RVMP.leave();
+  S.mp='';mpRunKey='';go('pick');
+}
+
+/* Rematch in a room replays the room's questions, not the local deck. */
+function rematch(){
+  if(window.RVMP&&RVMP.room&&Array.isArray(RVMP.room.questions)&&RVMP.room.questions.length)return startGame(RVMP.room.questions);
+  startGame();
+}
+
+/* The results screen of a room match: report this device's score, then show
+   the room's standings, kept live by the two-second poll. */
+function mpVictory(){
+  const box=$('#mpBoard');if(!box)return;
+  if(!(window.RVMP&&RVMP.room))return;
+  const pts=(G&&G.res&&G.res.pts)||0;
+  box.innerHTML=`<h2>Room ${RVMP.room.code}</h2><p class="hint">Posting your score…</p>`;
+  RVMP.postScore(pts).then(()=>RVMP.refresh()).then(mpBoardRender).catch(()=>{box.innerHTML=''});
+}
+
+function mpBoardRender(){
+  const out=$('#mpBoard');if(!out||!window.RVMP||!RVMP.room)return;
+  const rows=[...RVMP.players].sort((a,b)=>(b.score||0)-(a.score||0));
+  const me=RVMP.me(),n=(RVMP.room.questions||[]).length;
+  out.innerHTML=`<h2>Room ${RVMP.room.code}</h2><p class="hint">${n} questions, the same for everyone. Each device reports its own score when the match ends.</p>`+
+    rows.map((p,k)=>`<div class="row4"><span class="rk">${k+1}</span><span class="av" style="--c:${PC[k%4]}">${svg(p.avatar||S.av)}</span><span class="nm">${soloEsc(p.name)}${p.user_id===me?' (you)':''}</span><b>${p.finished?p.score:'…'}</b></div>`).join('');
+}
+
+function leaveVictory(){
+  if(window.RVMP&&RVMP.room){
+    if(RVMP.host)RVMP.end();
+    RVMP.detach();
+  }
+  mpRunKey='';
+  go('menu');
+}
 
 const X0=()=>({q:{d:'',n:0,done:0},streak:0,last:'',rec:null,bd:[],tot:0,th:['cosmic'],t:'cosmic',tu:0,quiz:[],mq:[],own:[],seen:[],spin:'',inv:{f:0,t:0,s:0},opt:{noVib:0,ts:0,rm:0,hc:0}}),td=(o=0)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()-o*864e5)).reduce((a,x)=>(x.type!=='literal'&&(a[x.type]=x.value),a),{});return p.year+'-'+p.month+'-'+p.day};
 const BD=[['win','🏆','First Win'],['fire','🔥','5 Streak'],['perf','💯','Perfect'],['sch','🎓','Scholar'],['quest','🎯','Quest'],['boss','⚔️','Boss Slayer'],['bomb','💣','Defuser'],['tower','🏰','Defender'],['summit','🏔️','Summit'],['royale','👑','Last Standing']],TH=[['cosmic','Cosmic',0],['ocean','Ocean',50],['sunset','Sunset',100],['forest','Forest',150],['neon','Neon',200],['candy','Candy',250]];
@@ -1259,7 +1398,7 @@ G.left=Math.max(0,G.left-10);clock();flash('#ff4f6baa');snd('no');shake();toast(
 cbRender()}
 function cbEnd(win,winner){if(G.over)return;G.over=1;clearInterval(G.tick);document.body.classList.remove('alarm');G.win=win;G.cbWinner=win?S.name:(winner||'Time ran out');if(win){G.P[0].s+=300+(G.left>>1);toast('🏆 You cracked the master vault!');burst(innerWidth/2,220,70);snd('win')}else{toast(winner?'🏆 '+winner+' cracked the master vault first!':'⏰ Time is up! No one cracked the master vault');snd('no')}board();setTimeout(finish,1700)}
 let G;
-function startGame(){lt.forEach(clearTimeout);const roster=BOT;G={qs:mkQs(),i:0,combo:0,right:0,missed:[],P:[[S.name,S.av],...roster].map(([n,a],k)=>({n,a,s:0,me:!k,c:S.mode==='Territory Conquest'?HEX_COLORS[k]:PC[k%PC.length]}))};
+function startGame(shared){lt.forEach(clearTimeout);const roster=BOT,qs=(Array.isArray(shared)&&shared.length?shared:mkQs());G={qs,i:0,combo:0,right:0,missed:[],P:[[S.name,S.av],...roster].map(([n,a],k)=>({n,a,s:0,me:!k,c:S.mode==='Territory Conquest'?HEX_COLORS[k]:PC[k%PC.length]}))};
 go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;$('#board').innerHTML='';board();loader(()=>countdown(S.mode==='Codebreaker'?cbStart:showQ))}
 function bossArenaHTML(){const avatars=G.P.map((p,k)=>`<div class="ba-player ${k===0?'human':''}" id="baP${k}"><span class="ba-avatar">${svg(p.a)}</span><b>${p.n}</b><small id="baAct${k}">READY</small></div>`).join('');return `<section class="boss-arena"><header class="ba-top"><span>⚔️ CLASS RAID</span><b id="baStage">STAGE 1 / 3</b><span id="baTurn">ROUND 1</span></header><div class="ba-boss-zone"><div class="ba-boss-name" id="baName">THE WARDEN</div><div class="ba-boss" id="baBoss"><span class="be">🦠</span><div class="ba-aura"></div></div><div class="ba-boss-hp"><div class="ba-hp-label"><b id="baBossLabel">BOSS HP</b><span class="bn">300 / 300</span></div><div class="hpb"><i class="bi2"></i></div></div><div class="ba-warning" id="baWarning">The boss is watching your team…</div></div><div class="ba-team-grid">${avatars}</div><div class="ba-team-hp"><div><b>❤️ SHARED TEAM HP</b><strong id="baTeamLabel">100 / 100</strong></div><div class="hpb th"><i></i></div></div><div class="boss-stats" id="bossStats"></div><div class="boss-log" id="bossLog">Answer the question to coordinate your team's action.</div></section>`}
 function mvInit(){const m=S.mode,o=$('#mv');G.cells=Array(16).fill(-1);G.rev=0;G.code=Array.from({length:4},()=>Math.random()*10|0);
@@ -1415,8 +1554,9 @@ ${up?`<div class="lvlup">LEVEL UP! Lv ${S.lvl}</div>`:''}
 <div class="rewards"><div class="rw r1" style="--k:0">+<span data-n="${gain}">0</span> XP</div><div class="rw r2" style="--k:1">🪙 +<span data-n="${coins}">0</span></div><div class="rw r3" style="--k:2">${right}/${tot} right</div></div>
 <div class="review"${G.missed.length?' onclick="openFlash(\'missed\')" style="cursor:pointer"':''}>${G.missed.length?G.missed.length+' missed. Tap to study them as flashcards ›':'No missed questions!'}</div>
 <div class="row" style="margin:12px 0"><button class="chip" style="flex:1" onclick="rvOpen()">📋 Review answers</button><button class="chip" style="flex:1" onclick="shareCard()">📸 Share card</button></div>
-<div class="foot"><div class="row"><button class="btn" onclick="go('menu')">Home</button><button class="btn yellow glow" onclick="startGame()">Rematch</button></div></div>`;
-go('victory');snd(pos===1?'win':'ok');setTimeout(()=>$$('.rw span').forEach(e=>count(e,+e.dataset.n)),2100);
+<div id="mpBoard"></div>
+<div class="foot"><div class="row"><button class="btn" onclick="leaveVictory()">Home</button><button class="btn yellow glow" onclick="rematch()">Rematch</button></div></div>`;
+go('victory');snd(pos===1?'win':'ok');mpVictory();setTimeout(()=>$$('.rw span').forEach(e=>count(e,+e.dataset.n)),2100);
 const W=innerWidth;if(pos===1)for(let k=0;k<7;k++)setTimeout(()=>burst(W*(.15+Math.random()*.7),120,44),1600+k*450);else setTimeout(()=>burst(W/2,200,30),1700)}
 
 $$('.logo').forEach(h=>h.innerHTML=[...'Revuzz'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join(''));
@@ -1426,6 +1566,6 @@ go('login');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
-<script src="revuzz-cloud.js?v=2026-11-25c"></script>
+<script src="revuzz-cloud.js?v=2026-11-29b"></script>
 </body>
 </html>

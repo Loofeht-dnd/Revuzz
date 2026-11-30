@@ -22,6 +22,11 @@ erDiagram
     GAME_SESSIONS ||--o{ GAME_PLAYERS : includes
     PROFILES ||--o{ COIN_LEDGER : "audit trail"
     GAME_SESSIONS ||--o{ COIN_LEDGER : "reward source"
+    PROFILES ||--o{ LESSONS : uploads
+    PROFILES ||--o{ AI_USAGE : spends
+    PROFILES ||--o{ ROOMS : hosts
+    ROOMS ||--o{ ROOM_PLAYERS : seats
+    PROFILES ||--o{ ROOM_PLAYERS : joins
 ```
 
 ## Data dictionary
@@ -113,6 +118,24 @@ per Manila day. RLS is on with **zero policies and no browser grant**: the
 numbers are only reachable through `revuzz_ai_reserve`, `revuzz_ai_quota`,
 `revuzz_ai_class_used` (and `revuzz_ai_refund` from the service role).
 
+### `rooms` — one row per online lobby
+
+`code` (6 characters `[A-Z0-9]`, primary key), `host_id`, `mode`, `types`
+(jsonb array of format labels), `questions` (jsonb array, max 40), `status`
+(`lobby` / `playing` / `ended`), `started_at`, `updated_at`. The host writes the
+question set once when it presses Start, so every device in the room plays the
+same items. Anyone signed in can read a room by code; only the host can insert,
+update or delete it (`host_id = auth.uid()`).
+
+### `room_players` — the seats in a room
+
+`(room_code, user_id)` primary key, `name`, `avatar`, `score`, `finished`,
+`seen_at`, `joined_at`. A player inserts only their own row, and only while the
+room is still in the lobby, so nobody can appear mid-match; updates are limited
+to their own row. `seen_at` is refreshed by the two-second poll and a row silent
+for 45 s is treated as gone (finished rows are kept). Scores are
+device-reported, like `game_players`.
+
 ### Catalogs
 
 `themes(id, name, price)`, `badges(id, name, icon, description, sort_order)`,
@@ -174,6 +197,8 @@ moved into RPCs later.
 | `coin_ledger` | owner or admin | no direct writes |
 | `lessons` | owner only (no admin path) | owner only |
 | `ai_usage` | nobody (RPC numbers only) | nobody (RPC only) |
+| `rooms` | any signed-in player (that is how a code works) | host only |
+| `room_players` | any signed-in player | own row only, and only while the room is in the lobby |
 | catalogs | anyone | no writes |
 
 ## Why some fields are `jsonb`
