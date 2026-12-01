@@ -540,7 +540,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <button class="btn cyan" onclick="S.solo=true;go('pick')">📚 Solo Study</button>
   <button class="btn orange" onclick="go('lead')">🏆 Leaderboard</button>
   <button class="btn green" onclick="go('opts')">⚙️ Options</button>
-  <button class="btn pink" onclick="askConfirm('Log out?','You will go back to the login screen.','Log out',()=>go('login'))">🚪 Log out</button>
+  <button class="btn pink" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button>
 </div></section>
 
 <section id="pick" class="screen">
@@ -559,7 +559,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 </section>
 
 <section id="game" class="screen">
-  <header class="top"><button class="back" onclick="pauseGame()" aria-label="Pause">⏸</button><div class="prog"><div class="row"><span id="gm"></span><span id="timer"></span></div><div class="bar tall"><i id="qbar"></i><span id="qnum"></span></div></div><button class="game-fullscreen" onclick="toggleGameFullscreen()" aria-label="Toggle full screen" title="Toggle full screen">⛶</button></header>
+  <header class="top"><button class="back" onclick="pauseGame()" aria-label="Pause or quit" title="Pause / quit this match">⏸</button><div class="prog"><div class="row"><span id="gm"></span><span id="timer"></span></div><div class="bar tall"><i id="qbar"></i><span id="qnum"></span></div></div><button class="game-fullscreen" onclick="toggleGameFullscreen()" aria-label="Toggle full screen" title="Toggle full screen">⛶</button></header>
   <div class="bar"><i id="tbar"></i></div>
   <div id="board"></div><div id="mv" hidden></div>
   <div class="qcard" id="qcard"><div class="chips"><span class="chip c1" id="qt"></span><span class="chip c2">100 pts</span><span class="chip c3" id="combo" hidden></span></div><h2 id="qtext" style="font-size:26px;line-height:1.25"></h2></div>
@@ -571,7 +571,6 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <header class="top"><button class="back" id="pvback" onclick="go('lead')" aria-label="Back to leaderboard">‹</button><div><h1 id="pfh">Profile</h1><p id="pfsub"></p></div></header>
   <div class="box" style="text-align:center"><div class="av big" id="pvw"></div><div class="tabs" id="tabs"></div><div class="tiles" id="tiles"></div><div id="pvctl" style="display:flex;justify-content:center;align-items:center;gap:10px;margin:8px auto 0;flex-wrap:wrap"><button class="btn cyan" style="width:auto;height:46px;margin:0;padding:0 24px;font-size:20px" onclick="randAv()">🎲 Randomize</button><button class="color-launch" id="colorLaunch" onclick="openColorWheel()" aria-label="Open avatar color wheel" title="Choose avatar color"><span id="avSwatch"></span> 🎨</button></div></div>
   <div id="colorModal" class="color-modal" onclick="if(event.target===this)closeColorWheel()"><div class="color-dialog"><button class="color-close" onclick="closeColorWheel()" aria-label="Close">✕</button><h2>Choose avatar color</h2><canvas id="avWheel" width="260" height="260" aria-label="Circular avatar color wheel" role="slider" tabindex="0" onpointerdown="pickWheel(event)" onpointermove="if(event.buttons)pickWheel(event)" style="width:min(260px,70vw);height:min(260px,70vw);touch-action:none;cursor:crosshair;filter:drop-shadow(0 3px 5px #0002)"></canvas><p class="hint">Tap or drag around the wheel to select a color</p><button class="btn yellow" onclick="closeColorWheel()">Done</button></div></div>
-  <div id="askModal" class="color-modal" onclick="if(event.target===this)askNo()"><div class="color-dialog" role="alertdialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT"></h2><p class="hint" id="askM" style="margin:6px 0 18px"></p><div class="row" style="justify-content:center"><button class="btn" id="askNo" style="background:var(--panel);border:3px solid var(--soft);color:#fff;box-shadow:none" onclick="askNo()">Cancel</button><button class="btn pink" id="askYes" onclick="askYes()">OK</button></div></div></div>
   <div id="confirmModal" class="color-modal" onclick="if(event.target===this)closeConfirmProf()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="cfT"><button class="color-close" onclick="closeConfirmProf()" aria-label="Close">✕</button><h2 id="cfT">Save your changes?</h2><p class="hint" id="cfSum" style="margin:6px 0 18px"></p><button class="btn yellow" style="margin-bottom:0" onclick="confirmProf()">✓ Confirm changes</button></div></div>
   <div class="box" id="pvstats" style="margin-top:16px"></div>
   <div class="box pf"><h2>Edit profile</h2><small>Student number</small><div class="ro" id="pfsn"></div><small>Username</small><input class="in nm2" id="pu" maxlength="16" autocomplete="off"><small>Student name</small><input class="in nm2" id="pln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="pfn" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="pmn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="types" id="pg"></div><small>Strand</small><div class="types" id="ps"></div><small>School year</small><div class="types" id="py"></div><p class="err" id="e4"></p><button class="btn yellow" style="margin:0" onclick="saveProf()">Save changes</button></div>
@@ -579,7 +578,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 </div></section>
 <section id="create" class="screen"><div class="st"><header class="top"><div><h1 id="soloTitle">Solo</h1><p id="soloSub">Study on your own with your notes</p></div></header><div id="soloHome"></div><div class="types" id="ctabs" style="margin-bottom:16px;display:none"></div><div id="cbody" style="display:none"></div></div></section>
 <section id="lead" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Leaderboard</h1><p>Players on this device</p></div></header><div class="types" id="ltabs" style="margin-bottom:16px"></div><div id="llist"></div></div></section>
-<section id="opts" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Options</h1><p>Sound, comfort, and account</p></div></header><div id="olist"></div><button class="btn cyan" style="margin-top:8px" onclick="go('menu');setTimeout(gdStart,900)">🧭 Replay guided tour</button><button class="btn pink" style="margin-top:8px" onclick="askConfirm('Log out?','You will go back to the login screen.','Log out',()=>go('login'))">🚪 Log out</button></div></section>
+<section id="opts" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Options</h1><p>Sound, comfort, and account</p></div></header><div id="olist"></div><button class="btn cyan" style="margin-top:8px" onclick="go('menu');setTimeout(gdStart,900)">🧭 Replay guided tour</button><button class="btn pink" style="margin-top:8px" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button></div></section>
 <section id="shop" class="screen"><div class="st">
   <header class="top"><div><h1>Shop</h1><p id="shc"></p></div></header>
   <div class="box" style="text-align:center"><h2>🎡 Daily spin</h2><div id="spinbox"></div></div>
@@ -620,6 +619,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 <div id="cq"><div class="box"><small id="cqs"></small><h2 id="cqt" style="margin:6px 0 14px"></h2><div id="cqa"></div><button class="lnk" id="cqb" onclick="cbClose()">Back to the wall</button></div></div>
 <div id="cd"></div><div id="wipe"></div>
 <div id="ld"><div class="box"><h2>Preparing your game…</h2><div class="shim"></div><p id="tip"></p></div></div>
+<div id="askModal" class="color-modal" onclick="if(event.target===this)askNo()"><div class="color-dialog" role="alertdialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT"></h2><p class="hint" id="askM" style="margin:6px 0 18px"></p><div class="row" style="justify-content:center"><button class="btn" id="askNo" style="background:var(--panel);border:3px solid var(--soft);color:#fff;box-shadow:none" onclick="askNo()">Cancel</button><button class="btn pink" id="askYes" onclick="askYes()">OK</button></div></div></div>
 <div id="pz"><div class="box"><h2>Paused</h2><button class="btn yellow" onclick="resume()">▶ Resume</button><button class="btn cyan" onclick="toggleMute()"><span class="mi">🔊</span> Sound</button><button class="btn green" id="mbtn" onclick="music()">🎵 Music: on</button><button class="btn pink" style="margin:0" onclick="askConfirm('Quit this match?','Your progress in this game will be lost.','Quit match',quitGame)">Quit match</button></div></div>
 <div id="gd"><div class="gd-hole" id="gdHole"></div><div class="box gd-card" id="gdCard"><div class="gd-top"><b id="gdStep"></b><button class="lnk" onclick="gdEnd()">Skip tour</button></div><h3 id="gdT"></h3><p id="gdX"></p><div class="gd-nav"><button class="btn ghost" id="gdBack" onclick="gdMove(-1)">‹ Back</button><button class="btn yellow" id="gdNext" onclick="gdMove(1)">Next ›</button></div></div></div>
 <div id="tu"><div class="box"><div class="tue" id="tue"></div><h2 id="tut"></h2><p id="tup"></p><div class="dots" id="tud"></div><button class="btn yellow" id="tub" style="margin:0" onclick="tuNext()">Next</button><button class="lnk" onclick="tuEnd()">Skip</button></div></div>
@@ -810,7 +810,7 @@ function paintLobby(){
 }
 
 /* Polled every two seconds by RVMP. */
-let mpRunKey='';
+let mpRunKey='',mpEndedNote='';
 function onRoomUpdate(room,players){
   if(!room){
     if($('#lobby').classList.contains('on')){toast('The host closed the room');S.mp='';go('menu')}
@@ -818,6 +818,13 @@ function onRoomUpdate(room,players){
   }
   if($('#lobby').classList.contains('on'))paintLobby();
   if($('#victory').classList.contains('on'))mpBoardRender();
+  /* The host ending the room mid-match (quit or log out) should not leave the
+     guests guessing. They can still finish - their own row still accepts a
+     score - so this is information, not an eviction. */
+  if(room.status==='ended'&&!RVMP.host&&$('#game').classList.contains('on')&&mpEndedNote!==room.code){
+    mpEndedNote=room.code;
+    toast('The host ended the match');
+  }
   /* Start once per host start, not once per page: a player who already played
      a match still has G, and a rematch keeps the same room. */
   const key=room.code+':'+(room.started_at||'');
@@ -1541,7 +1548,28 @@ const got=[ok,...G.P.slice(1).map(b=>{const w=Math.random()<[.45,.6,.75][df()];w
 $$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===k&&b.classList.add('no')});
 if(q.t==='id'||q.t==='en'){$('#ans').disabled=true;el&&(el.disabled=true);$('#box').insertAdjacentHTML('beforeend',`<p class="note">${ok?'Correct!':'Answer: '+ans(q)}</p>`)}
 board();setTimeout(()=>$('#qcard').classList.add('out'),2000);setTimeout(()=>{G.i++;if(G.i<G.qs.length&&!G.over){if(S.mode==='Race'&&G.race){G.race.paused=false;G.race.throttle=1;G.race.steer=0;setTimeout(()=>{if(!G.over)showQ()},1800)}else showQ()}else if(S.mode==='Race'&&G.race){G.race.paused=false;G.race.throttle=1;G.race.steer=0}else if(S.mode==='Tower Defense'&&G.td&&!G.over&&tdBusy()){G.td.endWait=1}else finish()},2700)}
-function quitGame(){if(G.race?.raf)cancelAnimationFrame(G.race.raf);clearInterval(G.tick);$('#pz').classList.remove('on');go('menu')}
+function quitGame(){
+  if(G.race?.raf)cancelAnimationFrame(G.race.raf);
+  clearInterval(G.tick);
+  $('#pz').classList.remove('on');
+  /* Leaving mid-match must also leave the room: a host ends it so the guests
+     are told, a guest drops their seat, and the poll stops. */
+  if(window.RVMP&&RVMP.room){
+    try{if(RVMP.host)RVMP.end();else RVMP.leave()}catch(e){}
+    try{RVMP.detach()}catch(e){}
+  }
+  mpRunKey='';
+  go('menu');
+}
+
+/* Log out: leave any room first, then hand over to the bridge, whose go('login')
+   wrapper signs the Supabase session out and clears the cached accounts. */
+function logoutApp(){
+  const done=()=>{mpRunKey='';if(window.RVMP)try{RVMP.detach()}catch(e){}go('login')};
+  if(window.RVMP&&RVMP.room){
+    Promise.resolve().then(()=>RVMP.host?RVMP.end():RVMP.leave()).catch(()=>{}).then(done).catch(done);
+  }else done();
+}
 function finish(){if(G.finished)return;G.finished=true;lbRecord();if(G.race?.raf)cancelAnimationFrame(G.race.raf);const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
 if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}x.tot+=G.right;x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);x.rec={mode:S.mode,pos,pts:m.s};
 const cd={win:pos===1,fire:(G.maxc||0)>=5,perf:G.right===G.qs.length,sch:x.tot>=50,quest:!!x.q.done,boss:S.mode==='Boss Battle'&&!!G.win,bomb:S.mode==='Bomb Defuse'&&!!G.win,tower:S.mode==='Tower Defense'&&!!G.win,summit:S.mode==='Sky Climb'&&pos===1,royale:S.mode==='Quiz Royale'&&pos===1};BD.filter(b=>cd[b[0]]&&!x.bd.includes(b[0])).forEach((b,k)=>{x.bd.push(b[0]);setTimeout(()=>{toast('🏅 Badge: '+b[1]+' '+b[2]);snd('win')},3600+k*2700)});save()}
