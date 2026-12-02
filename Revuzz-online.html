@@ -224,6 +224,75 @@ body[data-m=Codebreaker] .qcard,body[data-m=Codebreaker] #box,body[data-m=Codebr
 body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;box-shadow:inset 0 0 120px 20px #ff4f6b;animation:alm 1s infinite}@keyframes alm{50%{opacity:.15}}body.alarm .vlt{animation:vshk .5s infinite}@keyframes vshk{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
 
 .color-launch{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:20px;display:flex;align-items:center;justify-content:center;gap:3px;box-shadow:0 3px 10px #0002}.color-launch span{width:19px;height:19px;border-radius:50%;border:2px solid #fff;display:inline-block;background:#7b5cff}.color-modal{display:none;position:fixed;inset:0;z-index:9999;background:#09051dcc;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:18px}.color-modal.on{display:flex}.color-dialog{position:relative;width:min(390px,100%);padding:24px 18px 20px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 20px 70px #0008;text-align:center}.color-dialog h2{margin:0 0 16px}.color-dialog .hint{margin:10px 0 16px}.color-close{position:absolute;right:12px;top:10px;border:0;border-radius:50%;width:34px;height:34px;background:var(--line);color:var(--text);font-size:17px}
+/* Sign-up confirmation card (item: info confirmation) */
+.cf-card{border:2px solid var(--line);border-radius:18px;background:#1b1750;overflow:hidden;margin:14px 0 0}
+.cf-head{padding:11px 15px;background:#ffffff12;font-weight:700;font-size:14px;letter-spacing:.4px}
+.cf-row{display:flex;justify-content:space-between;gap:14px;padding:9px 15px;border-top:1px solid #ffffff12;font-size:14px}
+.cf-row span{color:var(--muted);flex:none}
+.cf-row b{text-align:right;overflow-wrap:anywhere}
+.cf-note{margin:10px 2px 0;text-align:left}
+.cf-consent{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.45;margin:12px 0;padding:12px;border:2px solid var(--line);border-radius:14px;background:#14123fdd;cursor:pointer}
+.cf-consent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--gold)}
+.cf-consent b{color:var(--gold)}
+.cf-consent span{min-width:0}
+.pw-box{margin:14px 0 4px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#14123fdd;text-align:left}
+.pw-lab{display:block;margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--muted)}
+.pw-box .in{width:100%;letter-spacing:2px}
+.pw-box .pw-lab:nth-of-type(2){margin-top:12px}
+.pw-box .lnk{margin-top:10px}
+/* Typed answers: Erase + Submit sit side by side */
+.typed-row{display:flex;gap:10px;align-items:stretch}
+.typed-row .btn{margin:0}
+.typed-row .btn.ghost{flex:0 0 38%}
+.typed-row .btn.yellow{flex:1}
+.note .lnk{display:inline-block;margin-left:8px;font-size:15px}
+/* Create hub: play/host cards + handout list */
+.solo-cta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.solo-go{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border:0;border-radius:20px;text-align:left;color:#17103b;box-shadow:0 6px 0 #0003;min-height:96px}
+.solo-go .si{font-size:26px;line-height:1}
+.solo-go b{font-size:19px;line-height:1.15}
+.solo-go small{font-size:12px;font-weight:700;color:#2a1f55;opacity:.85}
+.solo-go.play{background:#ffc83d}
+.solo-go.host{background:#28dc8c}
+.ho-sec{margin:20px 0 0}
+.ho-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.ho-head h2{margin:0;font-size:19px}
+.ho-head small{color:var(--muted);font-weight:700;font-size:12px}
+.ho-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;margin-bottom:10px;background:#14123fdd;border:2px solid var(--line);border-radius:18px}
+.ho-row.sel{border-color:var(--gold);box-shadow:0 0 0 2px #ffc83d33}
+.ho-main{min-width:0;flex:1 1 150px}
+.ho-main b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ho-main small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.ho-actions{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end}
+.ho-actions .chip{min-height:38px;padding:6px 12px;font-size:12px}
+.ho-add{margin-top:2px}
+.solo-actions{display:grid;gap:8px;margin-top:14px}
+.solo-ai{display:block;margin-top:10px;color:#9b93d8}
+/* Room results: spectate list while the room finishes */
+.mp-wait{margin:14px 0 4px;padding:16px;text-align:center;border:2px dashed #7b5cff;border-radius:20px;background:#14123fcc}
+.mp-wait b{display:block;font-size:18px;margin-bottom:6px}
+.mp-wait .hint{margin:0}
+.mp-dots{display:flex;gap:6px;justify-content:center;margin:12px 0 2px}
+.mp-dots i{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:mpdot 1.1s infinite}
+.mp-dots i:nth-child(2){animation-delay:.15s}.mp-dots i:nth-child(3){animation-delay:.3s}
+@keyframes mpdot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.mp-state{font:900 11px var(--body)!important;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.mp-state.ok{color:var(--green)}
+.mp-who{opacity:.92}
+/* Panels and dialogs: scroll instead of clipping on short screens */
+.color-modal{overflow-y:auto}
+.color-dialog{max-height:calc(100dvh - 36px);overflow-y:auto;margin:auto}
+#pz .box,#ld .box,#tu .box,#hw .box,#rv .box,#sc .box{max-height:calc(100dvh - 48px);overflow-y:auto}
+@media(max-width:380px){
+ .solo-cta{grid-template-columns:1fr}
+ .solo-go{min-height:74px;flex-direction:row;align-items:center;gap:10px}
+ .solo-go b{font-size:17px}
+ .solo-grid{grid-template-columns:1fr}
+ .solo-card{min-height:112px}
+ .row4{padding:0 12px;gap:10px}
+ .row4 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .color-dialog{padding:20px 14px 16px}
+}
 /* Master Control (offline preview tools) */
 .master-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .master-nav{display:flex;flex-direction:column;gap:8px;padding:14px;border:2px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#21185f,#14123f);color:#fff;font:900 14px var(--body);text-align:left}
@@ -527,8 +596,8 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <h1 class="logo"></h1><p class="tag">Log in with your student number</p>
   <div class="box"><div class="dots"><i class="on"></i><i></i><i></i></div>
   <div class="step on" id="s1"><input class="in" id="sn" inputmode="numeric" maxlength="15" placeholder="STUDENT NUMBER" autocomplete="off"><p class="err" id="e1"></p><div id="verifyBox" style="display:none;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)"></div><button class="btn yellow" style="margin:0" onclick="step1()">Continue</button><p class="hint">First time here? We’ll set up your profile in two quick steps.</p><button class="lnk" onclick="demo()">▶ Demo mode (no login)</button></div>
-  <div class="step" id="s2"><small>Student name</small><input class="in nm2" id="ln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="fnm" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="mn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Gmail address (school contact — never used to log in)</small><input class="in" id="gmail" type="email" maxlength="100" placeholder="YOURNAME@gmail.com" autocomplete="email"><small>Grade</small><div class="types" id="cg"></div><small>Strand</small><div class="types" id="cs"></div><small>School year</small><div class="types" id="cy"></div><p class="err" id="e2"></p><button class="btn yellow" style="margin:0" onclick="step2()">Next</button><button class="lnk" onclick="stepTo(1)">‹ Back</button></div>
-  <div class="step" id="s3"><p class="hint" style="margin:0 0 12px;font-size:15px">Last step! Make a username other players will see.</p><input class="in" id="nm" maxlength="16" placeholder="USERNAME" autocomplete="off" style="letter-spacing:2px"><div id="confirmBox" style="margin:12px 0;padding:12px;border-radius:12px;background:#251c78;font-size:14px;line-height:1.6;text-align:left"></div><label style="display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:14px;margin:10px 0;cursor:pointer"><input type="checkbox" id="confirmChk" style="width:20px;height:20px;flex:none;margin-top:2px"><span>I confirm the information above is mine and correct. I agree that Revuzz may store my name, student number, grade, strand, Gmail and game progress in the school's database so my progress follows me to other devices, and I can ask the administrator to delete my account at any time.</span></label><p class="err" id="e3"></p><button class="btn yellow" style="margin:0" onclick="step3()">Confirm &amp; create account</button><button class="lnk" onclick="stepTo(2)">‹ Back</button></div>
+  <div class="step" id="s2"><small>Student name</small><input class="in nm2" id="ln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="fnm" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="mn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="types" id="cg"></div><small>Strand</small><div class="types" id="cs"></div><small>School year</small><div class="types" id="cy"></div><p class="err" id="e2"></p><button class="btn yellow" style="margin:0" onclick="step2()">Next</button><button class="lnk" onclick="stepTo(1)">‹ Back</button></div>
+  <div class="step" id="s3"><p class="hint" style="margin:0 0 12px;font-size:15px">Last step! Make a username other players will see, then choose a password.</p><input class="in" id="nm" maxlength="16" placeholder="USERNAME" autocomplete="off" style="letter-spacing:2px"><div id="confirmBox"></div><label class="cf-consent"><input type="checkbox" id="confirmChk"><span>I confirm the information above is mine and correct. I agree that Revuzz may store my <b>name, student number, grade, strand and game progress</b> in the school's database so my progress follows me to other devices, and I can ask the administrator to delete my account at any time.</span></label><p class="err" id="e3"></p><button class="btn yellow" style="margin:0" onclick="step3()">Confirm &amp; create account</button><button class="lnk" onclick="stepTo(2)">‹ Back</button></div>
 </div></div></section>
 
 <section id="menu" class="screen"><div class="st">
@@ -536,17 +605,16 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <h1 class="logo"></h1><p class="tag">Battle with your friends</p>
   <div class="dash"><div class="q"><small>🎯 Daily quest</small><b id="dq"></b><div class="xp"><i id="dqb"></i></div></div><div><small>🔥 Streak</small><b id="ds"></b></div><div><small>Last match</small><b id="dl"></b></div></div>
   <div class="box row join"><input class="in" id="jc" maxlength="6" placeholder="ROOM CODE" oninput="this.value=this.value.toUpperCase()"><button class="btn green" onclick="joinRoom()">Join</button></div>
-  <button class="btn yellow" onclick="S.solo=false;S.code=rc();go('pick')">👥 Create Lobby</button>
-  <button class="btn cyan" onclick="S.solo=true;go('pick')">📚 Solo Study</button>
+  <button class="btn yellow" onclick="go('create')">✏️ Create</button>
   <button class="btn orange" onclick="go('lead')">🏆 Leaderboard</button>
   <button class="btn green" onclick="go('opts')">⚙️ Options</button>
   <button class="btn pink" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button>
 </div></section>
 
 <section id="pick" class="screen">
-  <header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Pick your game</h1><p>Game modes</p></div></header>
+  <header class="top"><button class="back" onclick="go('create')" aria-label="Back">‹</button><div><h1>Pick your game</h1><p>Game modes</p></div></header>
   <div class="games st" id="games"></div>
-  <div class="picker"><h2>Question types</h2><div class="types" id="types"></div><h2 style="margin-top:16px">Questions from</h2><div class="types" id="srcs"></div><h2 style="margin-top:16px">Difficulty</h2><div class="types" id="dfs"></div><p class="hint">Want no timer? Choose 🧘 Practice (no time limit, no rewards).</p></div>
+  <div class="picker"><h2>Question types</h2><div class="types" id="types"></div><h2 style="margin-top:16px">Questions from</h2><div class="types" id="srcs"></div><p class="hint" id="srcNote" style="margin:8px 0 0"></p><h2 style="margin-top:16px">Difficulty</h2><div class="types" id="dfs"></div><p class="hint">Want no timer? Choose 🧘 Practice (no time limit, no rewards).</p></div>
 </section>
 
 <section id="lobby" class="screen">
@@ -576,7 +644,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <div class="box pf"><h2>Edit profile</h2><small>Student number</small><div class="ro" id="pfsn"></div><small>Username</small><input class="in nm2" id="pu" maxlength="16" autocomplete="off"><small>Student name</small><input class="in nm2" id="pln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="pfn" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="pmn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="types" id="pg"></div><small>Strand</small><div class="types" id="ps"></div><small>School year</small><div class="types" id="py"></div><p class="err" id="e4"></p><button class="btn yellow" style="margin:0" onclick="saveProf()">Save changes</button></div>
   <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="bgs" id="bgs"></div></div>
 </div></section>
-<section id="create" class="screen"><div class="st"><header class="top"><div><h1 id="soloTitle">Solo</h1><p id="soloSub">Study on your own with your notes</p></div></header><div id="soloHome"></div><div class="types" id="ctabs" style="margin-bottom:16px;display:none"></div><div id="cbody" style="display:none"></div></div></section>
+<section id="create" class="screen"><div class="st"><header class="top"><div><h1 id="soloTitle">Create</h1><p id="soloSub">Handouts, questions and your own games</p></div></header><div id="soloHome"></div><div class="types" id="ctabs" style="margin-bottom:16px;display:none"></div><div id="cbody" style="display:none"></div></div></section>
 <section id="lead" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Leaderboard</h1><p>Players on this device</p></div></header><div class="types" id="ltabs" style="margin-bottom:16px"></div><div id="llist"></div></div></section>
 <section id="opts" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Options</h1><p>Sound, comfort, and account</p></div></header><div id="olist"></div><button class="btn cyan" style="margin-top:8px" onclick="go('menu');setTimeout(gdStart,900)">🧭 Replay guided tour</button><button class="btn pink" style="margin-top:8px" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button></div></section>
 <section id="shop" class="screen"><div class="st">
@@ -609,7 +677,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <div class="box" style="margin-top:14px"><h2>🧰 Preview utilities</h2><div class="master-actions"><button class="chip" onclick="masterMoneyForCurrent(1000)">Give current player +1,000 coins</button><button class="chip" onclick="masterMoneyForCurrent(5000)">Give current player +5,000 coins</button><button class="chip" onclick="masterAllUsers()">Refresh account list</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="if(confirm('Clear all locally saved Revuzz accounts on this browser?')){localStorage.removeItem('rv_users');localStorage.removeItem('rv_leaderboard');masterUI();toast('Preview accounts cleared')}" >Clear preview accounts</button></div><p class="master-note">Demo access number: 02000444475. This standalone HTML check is not secure authentication; never use it as a production admin credential. Protect the real admin role with Supabase Auth and server-side authorization.</p></div>
 </div></section>
 <section id="victory" class="screen"></section>
-<nav id="nav"><button data-s="menu" onclick="go('menu')"><i>🏠</i>Home</button><button data-s="pick" onclick="S.solo=true;go('pick')"><i>🎮</i>Play</button><button data-s="create" onclick="go('create')"><i>✏️</i>Solo</button><button data-s="profile" onclick="PV=null;go('profile')"><i>👤</i>Profile</button><button data-s="shop" onclick="go('shop')"><i>🛍️</i>Shop</button><button data-s="master" style="display:none" onclick="go('master')"><i>👑</i>Master</button></nav>
+<nav id="nav"><button data-s="menu" onclick="go('menu')"><i>🏠</i>Home</button><button data-s="pick" onclick="S.solo=true;go('pick')"><i>🎮</i>Play</button><button data-s="create" onclick="go('create')"><i>✏️</i>Create</button><button data-s="profile" onclick="PV=null;go('profile')"><i>👤</i>Profile</button><button data-s="shop" onclick="go('shop')"><i>🛍️</i>Shop</button><button data-s="master" style="display:none" onclick="go('master')"><i>👑</i>Master</button></nav>
 <button id="mute" class="mi" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
 <div id="gt"><div class="box"><div class="gt-top"><b id="gtName"></b><span class="gt-step" id="gtStep"></span></div><div class="gtd" id="gtDemo"></div><h3 id="gtTitle"></h3><p class="gtp" id="gtText"></p><div class="gtdots" id="gtDots"></div><div class="gt-nav"><button class="btn ghost" id="gtBack" onclick="gtMove(-1)">‹ Back</button><button class="btn yellow" id="gtNext" onclick="gtMove(1)">Next</button></div><button class="lnk" onclick="gtClose()">Skip tutorial</button></div></div>
 <div id="acModal" class="color-modal"><div class="color-dialog" role="alertdialog" aria-modal="true" aria-labelledby="acT"><div style="font-size:64px;line-height:1;margin-bottom:8px">✅</div><h2 id="acT" style="margin-bottom:8px">Account created successfully!</h2><p class="hint" style="margin:0 0 14px">Your Revuzz account is ready. Log in with your student number to start playing.</p><div id="acSum" style="margin:0 0 16px;padding:12px;border-radius:12px;background:#251c78;font-size:14px;line-height:1.7"></div><button class="btn yellow" id="acBtn" style="margin:0" onclick="acContinue()">Continue to log in</button></div></div>
@@ -695,7 +763,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function burst(x,y,n=24){for(let k=0;k<n;k++){const e=document.createElement('i'),a=Math.random()*6.28,d=60+Math.random()*130;e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;--r:${Math.random()*720-360}deg;background:${CF[k%6]}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 function flash(c){const f=$('#flash');f.style.setProperty('--fc',c);f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 function count(el,to){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
-const INIT={login:()=>{S.isMaster=false;R={};pendingLogin=null;previewCode=null;$('#verifyBox').style.display='none';$('#verifyBox').innerHTML='';['#sn','#ln','#fnm','#mn','#gmail','#nm'].forEach(s=>$(s).value='');[1,2,3].forEach(n=>er(n,''));chips();stepTo(1)},menu:()=>{$('#pnm').textContent=S.name;$('#psub').textContent='Grade '+S.grade+' · '+S.strand;$('#pin').innerHTML=svg(S.av);$('#plv').textContent='Lv '+S.lvl;document.body.dataset.t=S.x.t;applyO();const x=S.x,qn=x.q.d===td()?x.q.n:0;$('#dq').textContent=qn+'/10 correct today · +50 🪙';$('#dqb').style.width=Math.min(100,qn*10)+'%';$('#ds').textContent=((x.last===td()||x.last===td(1))?x.streak:0)+' days';$('#dl').textContent=x.rec?['🥇','🥈','🥉','4th'][x.rec.pos-1]+' '+x.rec.mode:'None yet';$('#pco').textContent='🪙 '+S.coins;$('#pxp').style.width='0';setTimeout(()=>$('#pxp').style.width=S.xp/(S.lvl*100)*100+'%',300)},pick:()=>{initPick();srcUI()},lobby:initLobby,profile:initProf,create:soloHome,lead:leadUI,opts:optsUI,shop:shopUI,master:masterUI};
+const INIT={login:()=>{S.isMaster=false;R={};pendingLogin=null;$('#verifyBox').style.display='none';$('#verifyBox').innerHTML='';['#sn','#ln','#fnm','#mn','#nm'].forEach(s=>$(s).value='');[1,2,3].forEach(n=>er(n,''));chips();stepTo(1)},menu:()=>{$('#pnm').textContent=S.name;$('#psub').textContent='Grade '+S.grade+' · '+S.strand;$('#pin').innerHTML=svg(S.av);$('#plv').textContent='Lv '+S.lvl;document.body.dataset.t=S.x.t;applyO();const x=S.x,qn=x.q.d===td()?x.q.n:0;$('#dq').textContent=qn+'/10 correct today · +50 🪙';$('#dqb').style.width=Math.min(100,qn*10)+'%';$('#ds').textContent=((x.last===td()||x.last===td(1))?x.streak:0)+' days';$('#dl').textContent=x.rec?['🥇','🥈','🥉','4th'][x.rec.pos-1]+' '+x.rec.mode:'None yet';$('#pco').textContent='🪙 '+S.coins;$('#pxp').style.width='0';setTimeout(()=>$('#pxp').style.width=S.xp/(S.lvl*100)*100+'%',300)},pick:()=>{initPick();srcUI()},lobby:initLobby,profile:initProf,create:soloHome,lead:leadUI,opts:optsUI,shop:shopUI,master:masterUI};
 function masterUI(){const d=DB.get(),sel=$('#masterUser');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Select student account</option>'+Object.entries(d).map(([sn,a])=>`<option value="${sn}">${a.user||'Student'} · ${sn}</option>`).join('');if(d[old])sel.value=old;else if(S.sn&&d[S.sn])sel.value=S.sn;masterSelect()}
 function masterSelect(){const sn=$('#masterUser').value,d=DB.get(),a=d[sn],el=$('#masterStats');if(!a){el.innerHTML='<div><small>Coins</small><b>—</b></div><div><small>Level</small><b>—</b></div><div><small>XP</small><b>—</b></div>';return}el.innerHTML=`<div><small>Coins</small><b>🪙 ${a.coins||0}</b></div><div><small>Level</small><b>Lv ${a.lvl||1}</b></div><div><small>XP</small><b>${a.xp||0}</b></div>`;$('#masterError').textContent=''}
 function masterTarget(){const sn=$('#masterUser').value,d=DB.get();if(!sn||!d[sn]){toast('Select a student account first');return null}return {sn,d,a:d[sn]}}
@@ -721,16 +789,30 @@ const er=(n,m)=>$('#e'+n).textContent=m;
 let pendingLogin=null,previewCode=null,newlyRegistered=null;
 function showAccountCreated(sn,un){const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));$('#acSum').innerHTML='<small>Username:</small> <b>'+esc(un)+'</b><br><small>Student number:</small> <b>'+esc(sn)+'</b>';$('#acBtn').dataset.sn=sn;$('#acModal').classList.add('on');try{snd('ok');vib(30);const r=$('#acBtn').getBoundingClientRect();burst(innerWidth/2,innerHeight/3,36)}catch(e){}$('#acBtn').focus()}
 function acContinue(){const sn=$('#acBtn').dataset.sn||'';$('#acModal').classList.remove('on');go('login');setTimeout(()=>{const i=$('#sn');if(i){i.value=sn;i.focus()}},450)}
-function step1(){const sn=$('#sn').value.trim();if(sn==='02000444475'){Object.assign(S,{sn:'02000444475',name:'MASTER ADMIN',full:'Revuzz Master Administrator',last:'MASTER',first:'ADMIN',middle:'',email:'',grade:'—',strand:'ADMIN',yr:'PREVIEW',xp:0,lvl:99,coins:999999,av:rnd(),x:X0(),isMaster:true});er(1,'');$('#verifyBox').style.display='none';toast('👑 Master account unlocked');go('master');return}const a=DB.get()[sn];if(!/^\d{6,15}$/.test(sn))return er(1,'Student number should be 6–15 digits.');
-if(a){pendingLogin={sn,a};$('#verifyBox').style.display='block';
-if(!a.email){$('#verifyBox').innerHTML=`<b>✉️ Upgrade your existing account</b><p class="hint">This student number already has an account. Enter your Gmail address to continue. Your username, progress, scores, coins, level and saved data will be kept.</p><input class="in" id="migrationEmail" type="text" maxlength="100" placeholder="YOURNAME@gmail.com" autocomplete="email"><p class="err" id="verifyError"></p><button class="btn green" onclick="startAccountMigration()">Continue with this account</button>`;return}
-previewCode=String(Math.floor(100000+Math.random()*900000));$('#verifyBox').innerHTML=`<b>✉️ Verification code</b><p class="hint">A code would be sent to <b>${a.email}</b>. In this offline preview, no email is actually sent.</p><div style="padding:10px;border-radius:10px;background:#251c78;text-align:center;margin:8px 0"><small>DEMO CODE</small><div style="font-size:28px;letter-spacing:8px;color:var(--gold)">${previewCode}</div></div><input class="in" id="verifyInput" inputmode="numeric" maxlength="6" placeholder="ENTER 6-DIGIT CODE"><p class="err" id="verifyError"></p><button class="btn green" onclick="verifyPreviewCode()">Verify and log in</button>`;return}
-R.sn=sn;er(1,'');stepTo(2)}
-function startAccountMigration(){if(!pendingLogin)return;const email=$('#migrationEmail').value.trim();if(!email){$('#verifyError').textContent='Enter your Gmail address to continue.';return}const {sn,a}=pendingLogin;a.email=email;const d=DB.get();d[sn]=a;DB.set(d);Object.assign(S,{sn,name:a.user,email:a.email,full:a.full,last:a.last,first:a.first,middle:a.middle,grade:a.grade,strand:a.strand,yr:a.yr,xp:a.xp,lvl:a.lvl,coins:a.coins,av:a.av||rnd(),x:Object.assign(X0(),a.x)});pendingLogin=null;previewCode=null;go('menu');if(newlyRegistered===sn){newlyRegistered=null;setTimeout(gdStart,900)}}
-function cancelMigration(){pendingLogin=null;previewCode=null;$('#verifyBox').style.display='none';$('#verifyBox').innerHTML=''}
-function verifyPreviewCode(){if(!pendingLogin)return;const entered=$('#verifyInput').value.trim();if(entered!==previewCode){$('#verifyError').textContent='Incorrect code. Please try again.';return}const {sn,a}=pendingLogin;const verifiedEmail=pendingLogin.newEmail||a.email;if(!verifiedEmail){$('#verifyError').textContent='Add a Gmail address before verifying.';return}if(pendingLogin.newEmail){a.email=verifiedEmail;const d=DB.get();d[sn]=a;DB.set(d)}Object.assign(S,{sn,name:a.user,email:verifiedEmail,full:a.full,last:a.last,first:a.first,middle:a.middle,grade:a.grade,strand:a.strand,yr:a.yr,xp:a.xp,lvl:a.lvl,coins:a.coins,av:a.av||rnd(),x:Object.assign(X0(),a.x)});pendingLogin=null;previewCode=null;go('menu');if(newlyRegistered===sn){newlyRegistered=null;setTimeout(gdStart,900)}}
-function step2(){const l=$('#ln').value.trim(),f=$('#fnm').value.trim(),m=$('#mn').value.trim(),email=$('#gmail').value.trim();if(l.length<2||f.length<2)return er(2,'Enter your last name and first name.');if(!/^[^\s@]+@gmail\.com$/i.test(email))return er(2,'Enter a valid Gmail address ending in @gmail.com.');if(!R.grade||!R.strand||!R.yr)return er(2,'Pick your grade, strand and school year.');Object.assign(R,{last:l,first:f,middle:m,email,full:l+', '+f+(m?' '+m:'')});er(2,'');renderConfirm();stepTo(3)}
-function renderConfirm(){const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));$('#confirmBox').innerHTML='<b>📋 Please confirm your information</b><br>'+'<small>Student number:</small> <b>'+esc(R.sn)+'</b><br>'+'<small>Name:</small> <b>'+esc(R.full)+'</b><br>'+'<small>Gmail:</small> <b>'+esc(R.email)+'</b><br>'+'<small>Grade:</small> <b>'+esc(R.grade)+'</b> · <small>Strand:</small> <b>'+esc(R.strand)+'</b><br>'+'<small>School year:</small> <b>'+esc(R.yr)+'</b>'+'<br><small style="color:var(--muted)">Wrong something? Tap Back to fix it before you continue.</small>';const c=$('#confirmChk');if(c)c.checked=false}
+function step1(){
+  const sn=$('#sn').value.trim();
+  if(sn==='02000444475'){
+    Object.assign(S,{sn:'02000444475',name:'MASTER ADMIN',full:'Revuzz Master Administrator',last:'MASTER',first:'ADMIN',middle:'',email:'',grade:'—',strand:'ADMIN',yr:'PREVIEW',xp:0,lvl:99,coins:999999,av:rnd(),x:X0(),isMaster:true});
+    er(1,'');$('#verifyBox').style.display='none';toast('👑 Master account unlocked');go('master');return
+  }
+  if(!/^\d{6,15}$/.test(sn))return er(1,'Student number should be 6–15 digits.');
+  const a=DB.get()[sn];
+  if(a){
+    /* Local account: no email and no code any more - log straight in. */
+    Object.assign(S,{sn,name:a.user,email:'',full:a.full,last:a.last,first:a.first,middle:a.middle,grade:a.grade,strand:a.strand,yr:a.yr,xp:a.xp,lvl:a.lvl,coins:a.coins,av:a.av||rnd(),x:Object.assign(X0(),a.x)});
+    er(1,'');$('#verifyBox').style.display='none';$('#verifyBox').innerHTML='';go('menu');return
+  }
+  R.sn=sn;er(1,'');stepTo(2)
+}
+function step2(){const l=$('#ln').value.trim(),f=$('#fnm').value.trim(),m=$('#mn').value.trim();if(l.length<2||f.length<2)return er(2,'Enter your last name and first name.');if(!R.grade||!R.strand||!R.yr)return er(2,'Pick your grade, strand and school year.');Object.assign(R,{last:l,first:f,middle:m,email:'',full:l+', '+f+(m?' '+m:'')});er(2,'');renderConfirm();stepTo(3)}
+function renderConfirm(){
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const row=(k,v)=>`<div class="cf-row"><span>${k}</span><b>${esc(v)}</b></div>`;
+  $('#confirmBox').innerHTML='<div class="cf-card"><div class="cf-head">📋 Check your details</div>'+
+    row('Student number',R.sn)+row('Name',R.full)+row('Grade',R.grade)+row('Strand',R.strand)+row('School year',R.yr)+
+    '</div><p class="hint cf-note">Something wrong? Tap ‹ Back to fix it before you create the account.</p>';
+  const c=$('#confirmChk');if(c)c.checked=false
+}
 function step3(){const un=$('#nm').value.trim(),d=DB.get();if(!$('#confirmChk').checked)return er(3,'Please confirm that your information is correct.');if(!/^\w{3,16}$/.test(un))return er(3,'3–16 letters, numbers or _');
 if(Object.values(d).some(x=>x.user.toLowerCase()===un.toLowerCase()))return er(3,'That username is taken. Try another.');
 Object.assign(S,{sn:R.sn,name:un,full:R.full,last:R.last,first:R.first,middle:R.middle,email:R.email,grade:R.grade,strand:R.strand,yr:R.yr,xp:0,lvl:1,coins:0,av:rnd(),x:X0()});save();newlyRegistered=R.sn;showAccountCreated(R.sn,un)}
@@ -748,7 +830,8 @@ function joinRoom(){
     go('lobby');
   }).catch(e=>toast(RVMP.friendly(e)));
 }
-function initPick(){S.src=S.src||defaultSrc();if(S.src==='mine')syncTypesToDeck();$('#pick h1').textContent=S.solo?'Solo Study':'Pick your game';$('#pick header p').textContent=S.solo?'Practice at your own pace. Tap ? on a game to see how it works':'Choose a game for your lobby';$('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}${g[0]}${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
+function initPick(){S.src=S.src||defaultSrc();if(S.src==='mine')syncTypesToDeck();$('#pick h1').textContent=S.solo?'Pick your game':'Host a game';$('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';$('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}${g[0]}${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
+if(window.RVAI&&RVAI.canUse())RVAI.listLessons().then(rows=>{soloLessons=rows;srcUI()}).catch(()=>{});
 S.types=S.types||[S.type||'Multiple choice'];$('#types').innerHTML=QTYPE_NAMES.map(t=>`<button class="chip${S.types.includes(t)?' sel':''}" onclick="toggleType('${t}')">${t}</button>`).join('')+'<button class="chip" onclick="selectAllTypes()">Select all</button><small style="grid-column:1/-1;color:var(--muted)">Choose one or more formats. Questions will be mixed during the match.</small>'}
 function initTypes(){$('#types').innerHTML=QTYPE_NAMES.map(t=>`<button class=\"chip${S.types.includes(t)?' sel':''}\" onclick=\"toggleType('${t}')\">${t}</button>`).join('')+'<button class=\"chip\" onclick=\"selectAllTypes()\">Select all</button><small style=\"grid-column:1/-1;color:var(--muted)\">Choose one or more formats. Questions will be mixed during the match.</small>'}
 function toggleType(t){S.types=S.types||[S.type];if(S.types.includes(t)){if(S.types.length===1)return toast('Select at least one question type');S.types=S.types.filter(x=>x!==t)}else S.types.push(t);S.type=S.types.length===1?S.types[0]:'Mixed questions';initTypes()}
@@ -829,7 +912,7 @@ function onRoomUpdate(room,players){
      a match still has G, and a rematch keeps the same room. */
   const key=room.code+':'+(room.started_at||'');
   if(room.status==='playing'&&Array.isArray(room.questions)&&room.questions.length&&mpRunKey!==key){
-    mpRunKey=key;
+    mpRunKey=key;mpWaitFrom=0;
     startGame(room.questions);
   }
 }
@@ -855,7 +938,7 @@ function lobbyStart(){
 
 function leaveLobby(){
   if(window.RVMP&&RVMP.room)RVMP.leave();
-  S.mp='';mpRunKey='';go('pick');
+  S.mp='';mpRunKey='';go('create');
 }
 
 /* Rematch in a room replays the room's questions, not the local deck. */
@@ -870,16 +953,37 @@ function mpVictory(){
   const box=$('#mpBoard');if(!box)return;
   if(!(window.RVMP&&RVMP.room))return;
   const pts=(G&&G.res&&G.res.pts)||0;
+  mpWaitFrom=Date.now();
   box.innerHTML=`<h2>Room ${RVMP.room.code}</h2><p class="hint">Posting your score…</p>`;
   RVMP.postScore(pts).then(()=>RVMP.refresh()).then(mpBoardRender).catch(()=>{box.innerHTML=''});
 }
 
+let mpWaitFrom=0;
 function mpBoardRender(){
   const out=$('#mpBoard');if(!out||!window.RVMP||!RVMP.room)return;
   const rows=[...RVMP.players].sort((a,b)=>(b.score||0)-(a.score||0));
   const me=RVMP.me(),n=(RVMP.room.questions||[]).length;
-  out.innerHTML=`<h2>Room ${RVMP.room.code}</h2><p class="hint">${n} questions, the same for everyone. Each device reports its own score when the match ends.</p>`+
-    rows.map((p,k)=>`<div class="row4"><span class="rk">${k+1}</span><span class="av" style="--c:${PC[k%4]}">${svg(p.avatar||S.av)}</span><span class="nm">${soloEsc(p.name)}${p.user_id===me?' (you)':''}</span><b>${p.finished?p.score:'…'}</b></div>`).join('');
+  const total=rows.length,done=rows.filter(p=>p.finished).length;
+  const waiting=total>0&&done<total;
+  /* A player who closed the tab must not lock the board forever. */
+  const timeout=waiting&&mpWaitFrom&&Date.now()-mpWaitFrom>90000;
+  const head='<h2>Room '+RVMP.room.code+'</h2>';
+  const who=p=>'<div class="row4 mp-who"><span class="rk">'+(p.finished?'✓':'…')+'</span>'+
+    '<span class="av" style="--c:'+PC[(rows.indexOf(p))%4]+'">'+svg(p.avatar||S.av)+'</span>'+
+    '<span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+'</span>'+
+    '<b class="mp-state'+(p.finished?' ok':'')+'">'+(p.finished?'finished':'still playing')+'</b></div>';
+  if(waiting&&!timeout){
+    out.innerHTML=head+
+      '<div class="mp-wait"><span class="mp-dots"><i></i><i></i><i></i></span>'+
+      '<b>'+done+' of '+total+' players finished</b>'+
+      '<p class="hint">Everyone plays the same '+n+' questions at their own pace. The leaderboard unlocks when the last player finishes — you can spectate here meanwhile.</p></div>'+
+      rows.map(who).join('');
+    return;
+  }
+  out.innerHTML=head+'<p class="hint">'+(timeout&&waiting
+      ?'Some players did not finish. Showing the scores reported so far.'
+      :'All players finished — final room standings.')+' '+n+' questions, the same for everyone. Each device reports its own score.</p>'+
+    rows.map((p,k)=>'<div class="row4"><span class="rk">'+(k+1)+'</span><span class="av" style="--c:'+PC[k%4]+'">'+svg(p.avatar||S.av)+'</span><span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+'</span><b>'+(p.finished?p.score:'—')+'</b></div>').join('');
 }
 
 function leaveVictory(){
@@ -930,9 +1034,13 @@ function music(){mus=mus?0:1;try{localStorage.setItem('rv_music',mus?'on':'off')
 {const b=document.getElementById('mbtn');b&&(b.textContent='🎵 Music: '+(mus?'on':'off'))}
 document.addEventListener('visibilitychange',()=>{if(!AC||!AMB.m)return;document.hidden?AC.suspend():(AC.resume())});
 function pulse(s,c){const e=$(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
-function mkQs(){const n={Race:12,'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10}[S.mode]||8;let b=S.src==='mine'&&S.x.quiz.length?S.x.quiz:Q,codes=selectedCodes(),p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)}
+function mkQs(){const n={Race:12,'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10}[S.mode]||8;const b=deckPool(),codes=selectedCodes(),p=b.filter(q=>codes.includes(q.t));if(!p.length)p=deckPool();const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)}
 function setSrc(k){if(k==='mine'&&!S.x.quiz.length)return toast('Add questions in Create first');S.src=k;if(k==='mine')syncTypesToDeck();rvSrcWrite(k);srcUI()}
-function srcUI(){dfUI();$('#srcs').innerHTML=[['built','Built-in'],['mine','My quiz ('+S.x.quiz.length+')']].map(([k,l])=>`<button class="chip${(S.src||'built')===k?' sel':''}" onclick="setSrc('${k}')">${l}</button>`).join('')}
+function srcUI(){dfUI();$('#srcs').innerHTML=[['built','Built-in'],['mine','My quiz ('+S.x.quiz.length+')']].map(([k,l])=>`<button class="chip${(S.src||'built')===k?' sel':''}" onclick="setSrc('${k}')">${l}</button>`).join('');
+const note=$('#srcNote');
+if(note){const h=S.src==='mine'?gameHandout():null;
+note.innerHTML=h?(deckForLes(h.id).length?'Games use the '+deckForLes(h.id).length+' questions from <b>'+soloEsc(h.title)+'</b>':'<b>'+soloEsc(h.title)+'</b> has no questions yet. Tap ✨ Questions in Create.')+' · <button class="lnk" onclick="go(\'create\')">change</button>':(S.src==='mine'?'All questions in My quiz. Pick a handout in ✏️ Create to narrow this.':'Built-in questions. Upload a handout in ✏️ Create to study your own notes.');
+}}
 let cT='quiz',qt='mc',tfv=true,fs='missed',fi=0,LT='all',qGenTypes=['mc','tf','id','en'],qGenCount=12;
 function qGenToggle(t){if(qGenTypes.includes(t)){if(qGenTypes.length===1)return toast('Choose at least one question type');qGenTypes=qGenTypes.filter(x=>x!==t)}else qGenTypes.push(t);cUI()}
 let soloQuizQs=[],soloQuizAt=0,soloQuizScore=0,soloQuizLocked=false;
@@ -952,19 +1060,90 @@ function soloAiLabel(){return window.RVAI?RVAI.statusLabel():'AI needs the cloud
 function soloLessonTitle(){return RVAI&&RVAI.lesson?RVAI.lesson.title:'Photosynthesis — Example lesson'}
 function soloLessonSub(){const l=RVAI&&RVAI.lesson;return l?String(l.kind||'txt').toUpperCase()+' · '+Number(l.chars||0).toLocaleString()+' characters':'Sample notes are loaded. Upload a handout to study your own lesson.'}
 
+/* ---------- Create: handouts, questions and the two ways to play -------- */
+function hostFriends(){S.solo=false;S.code=rc();go('pick')}
+
+/* Which deck questions came from which handout. The questions themselves are
+   stored in the account; this small index stays on the device so the chosen
+   handout keeps filtering games after a reload. */
+function lesIdxKey(){return 'rv_les_idx_'+(S.sn||'guest')}
+function lesIndex(){try{return JSON.parse(localStorage.getItem(lesIdxKey())||'{}')}catch(e){return{}}}
+function lesIndexWrite(m){try{localStorage.setItem(lesIdxKey(),JSON.stringify(m))}catch(e){}}
+function lesIndexAdd(id,qs){
+  if(!id)return;
+  const m=lesIndex(),k=String(id),set=new Set(m[k]||[]);
+  (qs||[]).forEach(q=>{const t=String((q&&q.q)||'').trim().toLowerCase();if(t)set.add(t)});
+  m[k]=[...set].slice(0,60);lesIndexWrite(m);
+}
+function lesIndexDrop(id){const m=lesIndex();delete m[String(id)];lesIndexWrite(m)}
+function deckForLes(id){const set=new Set((lesIndex()[String(id)]||[]));return (S.x.quiz||[]).filter(q=>set.has(String(q.q||'').trim().toLowerCase()))}
+/* The chosen handout survives a reload and a fresh login on this device. */
+function rvLesKey(){return 'rv_les_'+(S.sn||'guest')}
+function rvLesRead(){try{return localStorage.getItem(rvLesKey())||''}catch(e){return ''}}
+function setGameLes(id){const v=id?String(id):'';if(S.x)S.x.les=v;try{v?localStorage.setItem(rvLesKey(),v):localStorage.removeItem(rvLesKey())}catch(e){}}
+function gameHandout(){const id=(S.x&&S.x.les)||rvLesRead();return id?((soloLessons||[]).find(r=>String(r.id)===String(id))||null):null}
+
+/* The pool a match draws from. A selected handout narrows "My quiz" to the
+   questions written from it; anything else falls back to the whole deck. */
+function deckPool(){
+  if(!(S.x&&S.x.quiz&&S.x.quiz.length)||S.src!=='mine')return Q;
+  const h=gameHandout();
+  if(h){const sub=deckForLes(h.id);if(sub.length)return sub}
+  return S.x.quiz;
+}
+
 function soloHome(){
   soloView='home';
-  $('#soloTitle').textContent='Solo';
-  $('#soloSub').textContent='Study on your own with your notes';
+  $('#soloTitle').textContent='Create';
+  $('#soloSub').textContent='Handouts, questions and your own games';
   $('#soloHome').style.display='block';
   $('#ctabs').style.display='none';
   $('#cbody').style.display='none';
-  $('#soloHome').innerHTML=`<div class="solo-current"><h3>📘 CURRENT LESSON</h3><p><b>${soloEsc(soloLessonTitle())}</b><br>${soloEsc(soloLessonSub())}</p><small style="display:block;margin-top:10px;color:#9b93d8">${soloEsc(soloAiLabel())}</small></div><div class="solo-grid"><button class="solo-card upload" onclick="soloUpload()"><span class="si">📤</span><b>Upload notes</b><small>PDF, DOCX, PPTX, TXT or MD</small></button><button class="solo-card summary" onclick="soloSummary()"><span class="si">📄</span><b>Auto summary</b><small>Short version and key terms</small></button><button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Quiz creation</b><small>Make or generate questions</small></button><button class="solo-card flash" onclick="soloFlash()"><span class="si">📚</span><b>Flashcards</b><small>Flip and review</small></button><button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI-assisted review</b><small>Ask about your notes</small></button></div>`;
+  if(S.x&&!S.x.les){const saved=rvLesRead();if(saved)S.x.les=saved}
+  const picked=gameHandout();
+  $('#soloHome').innerHTML=
+    `<div class="solo-current"><h3>📘 CURRENT LESSON</h3><p><b>${soloEsc(soloLessonTitle())}</b><br>${soloEsc(soloLessonSub())}</p><small class="solo-ai">${soloEsc(picked?'Games use “'+picked.title+'”':soloAiLabel())}</small></div>`+
+    '<div class="solo-cta"><button class="solo-go play" onclick="S.solo=true;go(\'pick\')"><span class="si">🎮</span><b>Play solo</b><small>You against the bots</small></button><button class="solo-go host" onclick="hostFriends()"><span class="si">👥</span><b>Host with friends</b><small>Share a room code</small></button></div>'+
+    '<div class="solo-grid"><button class="solo-card upload" onclick="soloUpload()"><span class="si">📤</span><b>Upload notes</b><small>PDF, DOCX, PPTX, TXT or MD</small></button><button class="solo-card summary" onclick="soloSummary()"><span class="si">📄</span><b>Auto summary</b><small>Short version and key terms</small></button><button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Quiz creation</b><small>Make or generate questions</small></button><button class="solo-card flash" onclick="soloFlash()"><span class="si">📚</span><b>Flashcards</b><small>Flip and review</small></button><button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI-assisted review</b><small>Ask about your notes</small></button></div>'+
+    '<div class="ho-sec" id="soloHandouts"></div>';
+  soloHandoutList();
   if(window.RVAI&&!RVAI.statusInfo.checked)RVAI.checkStatus().then(()=>{if(soloView==='home')soloHome()});
 }
 
+function soloHandoutList(){
+  if(!window.RVAI||!RVAI.canUse()){
+    const box=$('#soloHandouts');
+    if(box)box.innerHTML='<div class="ho-head"><h2>📚 Your handouts</h2></div><p class="hint">Log in to see the handouts saved to your account.</p>';
+    return;
+  }
+  RVAI.listLessons().then(rows=>{soloLessons=rows;paintHandouts()}).catch(e=>{
+    const box=$('#soloHandouts');
+    if(box)box.innerHTML='<div class="ho-head"><h2>📚 Your handouts</h2></div><p class="hint">'+soloEsc(RVAI.friendly(e))+'</p>';
+  });
+}
+
+/* The same list is shown on the Create home and inside the upload panel. */
+function paintHandouts(){
+  const targets=['#soloHandouts','#soloLessonList'].map(x=>$(x)).filter(Boolean);
+  if(!targets.length||!window.RVAI||!RVAI.canUse())return;
+  const rows=soloLessons||[],sel=String((S.x&&S.x.les)||rvLesRead()||'');
+  const body=rows.length?rows.map(r=>{
+    const on=String(r.id)===sel,n=deckForLes(r.id).length;
+    return '<div class="ho-row'+(on?' sel':'')+'"><div class="ho-main"><b>'+soloEsc(r.title)+'</b><small>'+
+      soloEsc(String(r.source_kind||'txt').toUpperCase())+' · '+Number(r.chars||0).toLocaleString()+' characters · '+
+      (n?n+' question'+(n>1?'s':''):'no questions yet')+'</small></div><div class="ho-actions">'+
+      '<button class="chip'+(on?' sel':'')+'" onclick="soloUseLesson(\''+r.id+'\')">'+(on?'✓ In games':'Use in games')+'</button>'+
+      '<button class="chip" onclick="soloGenFor(\''+r.id+'\')">✨ Questions</button>'+
+      '<button class="chip" onclick="soloDropLesson(\''+r.id+'\')">🗑</button></div></div>';
+  }).join(''):'<p class="hint">No handouts yet. Upload notes or paste one and it will appear here, ready to reuse.</p>';
+  targets.forEach(t=>{
+    t.innerHTML='<div class="ho-head"><h2>📚 Your handouts</h2>'+(rows.length?'<small>'+rows.length+' saved</small>':'')+'</div>'+body+
+      (t.id==='soloHandouts'?'<button class="chip ho-add" onclick="soloUpload()">＋ Upload or paste a handout</button>':'');
+  });
+}
+
 function soloUpload(){
-  soloPanel('Upload notes','Add a lesson to study',`<div class="box"><h2>📤 Upload notes</h2><p class="hint">PDF, DOCX, PPTX, TXT or MD, up to 8 MB. The file is read on this device; its text is saved to your account and sent to the AI service, which writes your practice questions.</p><input class="solo-upload" type="file" accept=".txt,.md,.pdf,.docx,.pptx" onchange="soloReadFile(this)"><div class="hint" id="soloUpStatus" style="margin-top:10px;min-height:18px"></div><div class="solo-demo" style="margin-top:14px"><h3>Or paste your notes</h3><input class="in nm2" id="soloPasteTitle" maxlength="120" placeholder="Lesson title"><textarea class="in nm2" id="soloPasteBody" placeholder="Paste at least a paragraph…" style="margin-top:8px;min-height:110px"></textarea><button class="btn yellow" style="margin-top:10px" onclick="soloSavePaste()">Save these notes</button></div><div id="soloLessonList"></div><button class="btn" style="margin-top:14px" onclick="soloHome()">Done</button></div>`);
+  soloPanel('Upload notes','Add a lesson to study',`<div class="box"><h2>📤 Upload notes</h2><p class="hint">PDF, DOCX, PPTX, TXT or MD, up to 8 MB. The file is read on this device; its text is saved to your account and sent to the AI service, which writes your practice questions.</p><input class="solo-upload" type="file" accept=".txt,.md,.pdf,.docx,.pptx" onchange="soloReadFile(this)"><div class="hint" id="soloUpStatus" style="margin-top:10px;min-height:18px"></div><div class="solo-demo" style="margin-top:14px"><h3>Or paste your notes</h3><input class="in nm2" id="soloPasteTitle" maxlength="120" placeholder="Lesson title"><textarea class="in nm2" id="soloPasteBody" placeholder="Paste at least a paragraph…" style="margin-top:8px;min-height:110px"></textarea><button class="btn yellow" style="margin-top:10px" onclick="soloSavePaste()">Save these notes</button></div><div id="soloLessonList" class="ho-sec"></div><button class="btn" style="margin-top:14px" onclick="go('create')">Done</button></div>`);
   soloLessonList();
 }
 
@@ -1012,7 +1191,8 @@ function soloAutoQuestions(l){
     const qs=r.rows||[];
     if(!qs.length)throw new Error('The AI returned no usable questions. Try a longer handout.');
     const added=RVAI.addToDeck(qs);
-    S.src='mine';syncTypesToDeck();rvSrcWrite('mine');
+    if(l&&l.id){lesIndexAdd(l.id,qs);setGameLes(l.id)}
+    S.src='mine';syncTypesToDeck();rvSrcWrite('mine');save();
     soloGenDone(l,qs,added,'');
   }).catch(e=>soloGenDone(l,[],0,RVAI.friendly(e)));
 }
@@ -1020,41 +1200,46 @@ function soloAutoQuestions(l){
 function soloGenDone(l,qs,added,note){
   const title=soloEsc((l&&l.title)||'your notes');
   const deckN=(S.x&&S.x.quiz?S.x.quiz.length:0);
-  const acts='<div style="display:grid;gap:8px;margin-top:14px">';
   if(!qs.length){
-    soloPanel('Notes saved','AI did not write questions',`<div class="box"><h2>📘 “${title}” is saved</h2><p class="hint">${soloEsc(note||'The AI could not write questions right now.')}</p><p class="hint">You can still play with the built-in questions, or upload again later.</p>${acts}<button class="btn yellow" onclick="S.solo=false;go('pick')">🎮 Play with built-in questions</button><button class="btn cyan" onclick="soloHome()">Back to Solo</button></div></div>`);
+    soloPanel('Notes saved','AI did not write questions',`<div class="box"><h2>📘 “${title}” is saved</h2><p class="hint">${soloEsc(note||'The AI could not write questions right now.')}</p><p class="hint">You can still play with the built-in questions, or tap ✨ Questions on this handout later.</p><div class="solo-actions"><button class="btn yellow" onclick="S.solo=true;go('pick')">🎮 Play with built-in questions</button><button class="btn cyan" onclick="go('create')">✏️ Create</button></div></div>`);
     return;
   }
   const list=qs.slice(0,5).map(q=>`<li>${soloEsc(q.q)}</li>`).join('');
   const more=qs.length>5?`<li>…and ${qs.length-5} more</li>`:'';
   const full=added<qs.length?`<p class="hint">My quiz holds 40 questions, so ${qs.length-added} did not fit. Delete a few in Quiz creation to make room.</p>`:'';
-  soloPanel('Questions ready','They are in My quiz',`<div class="box"><h2>✓ ${added} questions from your notes</h2><p class="hint">Saved from “${title}”. They are in <b>My quiz</b> (${deckN} total) and already set as the question source for every game mode.</p>${full}<ul class="hint" style="margin:10px 0 0 18px">${list}${more}</ul>${acts}<button class="btn yellow" onclick="S.solo=false;go('pick')">🎮 Play a game with them</button><button class="btn cyan" onclick="soloQuiz()">✍️ Review in Quiz creation</button><button class="btn" onclick="soloHome()">Done</button></div></div>`);
+  soloPanel('Questions ready','They are in My quiz',`<div class="box"><h2>✓ ${added} questions from your notes</h2><p class="hint">Saved from “${title}”. They are in <b>My quiz</b> (${deckN} total) and this handout is now the one games use.</p>${full}<ul class="hint" style="margin:10px 0 0 18px">${list}${more}</ul><div class="solo-actions"><button class="btn yellow" onclick="S.solo=true;go('pick')">🎮 Play with these questions</button><button class="btn cyan" onclick="go('create')">✏️ Create</button><button class="btn" onclick="hostFriends()">👥 Host with friends</button></div></div>`);
 }
 
-function soloLessonList(){
-  const box=$('#soloLessonList');if(!box||!window.RVAI)return;
-  if(!RVAI.canUse()){box.innerHTML='<p class="hint" style="margin-top:14px">Log in to see the handouts saved to your account.</p>';return}
-  RVAI.listLessons().then(rows=>{
-    soloLessons=rows;
-    if(!rows.length){box.innerHTML='';return}
-    box.innerHTML='<h3 style="margin:18px 0 8px">Your saved handouts</h3>'+rows.map(r=>{
-      const cur=RVAI.lesson&&RVAI.lesson.id===r.id;
-      return `<div class="row" style="justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff14"><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${soloEsc(r.title)}</b><small class="hint">${soloEsc(String(r.source_kind||'txt').toUpperCase())} · ${Number(r.chars||0).toLocaleString()} characters</small></div><div style="display:flex;gap:6px;flex:none"><button class="chip${cur?' sel':''}" onclick="soloUseLesson('${r.id}')">${cur?'In use':'Use'}</button><button class="chip" onclick="soloDropLesson('${r.id}')">Delete</button></div></div>`;
-    }).join('');
-  }).catch(e=>{box.innerHTML='<p class="hint" style="margin-top:14px">'+soloEsc(RVAI.friendly(e))+'</p>'});
-}
+function soloLessonList(){soloHandoutList()}
 
 function soloUseLesson(id){
-  const r=(soloLessons||[]).find(x=>x.id===id);
+  const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
   if(!r||!window.RVAI)return;
   RVAI.useLesson(r);
-  toast('Using “'+r.title+'”');
-  soloHome();
+  setGameLes(r.id);
+  if(S.x.quiz&&S.x.quiz.length){S.src='mine';rvSrcWrite('mine');syncTypesToDeck()}
+  save();
+  const n=deckForLes(r.id).length;
+  toast(n?'Using “'+r.title+'” · '+n+' questions':'Using “'+r.title+'” — tap ✨ Questions to write some');
+  if(soloView==='home')soloHome();else paintHandouts();
+}
+
+function soloGenFor(id){
+  const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
+  if(!r||!window.RVAI)return;
+  RVAI.useLesson(r);
+  setGameLes(r.id);save();
+  soloAutoQuestions(r);
 }
 
 function soloDropLesson(id){
-  if(!confirm('Delete this handout from your account?'))return;
-  RVAI.deleteLesson(id).then(()=>{toast('Handout deleted');soloUpload()}).catch(e=>toast(RVAI.friendly(e)));
+  if(!confirm('Delete this handout from your account? The questions made from it stay in My quiz.'))return;
+  RVAI.deleteLesson(id).then(()=>{
+    lesIndexDrop(id);
+    if(String((S.x&&S.x.les)||rvLesRead())===String(id)){setGameLes('');save()}
+    toast('Handout deleted');
+    paintHandouts();
+  }).catch(e=>toast(RVAI.friendly(e)));
 }
 
 function soloSummary(){
@@ -1100,12 +1285,13 @@ function generateQuiz(){
     const qs=(r.rows||[]).slice(0,count);
     if(!qs.length)throw new Error('The AI returned no usable questions. Try a longer handout.');
     RVAI.addToDeck(qs);
+    if(RVAI.lesson&&RVAI.lesson.id)lesIndexAdd(RVAI.lesson.id,qs);
     soloQuizQs=qs;soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;
     renderSoloQuestion();
     toast(r.mode==='demo'?'Demo AI: sample questions':'✨ '+qs.length+' questions ready');
   }).catch(e=>{toast(RVAI.friendly(e));startBankQuiz(count,types)});
 }
-function soloPanel(title,sub,html){soloView='sub';$('#soloTitle').textContent=title;$('#soloSub').textContent=sub;$('#soloHome').style.display='block';$('#ctabs').style.display='none';$('#cbody').style.display='block';$('#soloHome').innerHTML=`<button class="chip solo-back" onclick="soloHome()">‹ Back to Solo</button><div class="solo-content">${html}</div>`}
+function soloPanel(title,sub,html){soloView='sub';$('#soloTitle').textContent=title;$('#soloSub').textContent=sub;$('#soloHome').style.display='block';$('#ctabs').style.display='none';$('#cbody').style.display='block';$('#soloHome').innerHTML=`<button class="chip solo-back" onclick="soloHome()">‹ Back to Create</button><div class="solo-content">${html}</div>`}
 function soloQuiz(){soloView='quiz';$('#soloTitle').textContent='Quiz creation';$('#soloSub').textContent='Make or generate questions from your notes';$('#soloHome').style.display='none';$('#ctabs').style.display='block';$('#cbody').style.display='block';cT='quiz';cUI()}
 function soloFlash(){soloView='flash';$('#soloTitle').textContent='Flashcards';$('#soloSub').textContent='Flip and review';$('#soloHome').style.display='none';$('#ctabs').style.display='block';$('#cbody').style.display='block';cT='flash';fs='built';fi=0;cUI()}
 function cUI(){$('#ctabs').innerHTML=[['quiz','✏️ Quiz maker'],['flash','🃏 Flashcards']].map(([k,l])=>`<button class="chip${cT===k?' sel':''}" onclick="cT='${k}';cUI()">${l}</button>`).join('');
@@ -1190,12 +1376,11 @@ const GD=[
  {s:'#menu .prof',t:'👤 Your profile',x:'Your avatar, level, XP bar and coins live here. Tap it any time to customize your look.'},
  {s:'#menu .dash',t:'🎯 Daily quest & streak',x:'Answer 10 questions a day to finish your daily quest and earn 50 coins. Play every day to grow your 🔥 streak.'},
  {s:'#menu .join',t:'🔑 Join a room',x:'Got a 6-character room code from a friend or teacher? Type it here and tap Join.'},
- {s:'#menu .btn.yellow',t:'🎮 Create Lobby',x:'Host your own game room, pick a game mode and play with up to 8 players.'},
- {s:'#menu .btn.cyan',t:'📚 Solo Study',x:'Study and practice on your own at your own pace. Perfect for learning how each game works.'},
+ {s:'#menu .btn.yellow',t:'✏️ Create',x:'Your study hub. Upload a handout, keep a list of everything you uploaded, pick which one a game uses, and make your own questions.'},
  {s:'#menu .btn.orange',t:'🏆 Leaderboard',x:'See the top players on this device and how you rank.'},
  {s:'#menu .st > .btn.green',t:'⚙️ Options',x:'Sound, comfort settings and your account. You can replay this tour here any time.'},
  {s:'#nav [data-s="pick"]',t:'🎮 Play',x:'Browse every game mode here. Tap the ? on a game to see how it works.'},
- {s:'#nav [data-s="create"]',t:'✏️ Solo',x:'Study on your own with your notes. Make your own quiz and practice it.'},
+ {s:'#nav [data-s="create"]',t:'✏️ Create',x:'Upload handouts, review saved notes and build your own quiz.'},
  {s:'#nav [data-s="profile"]',t:'👤 Profile',x:'Check your level, badges and avatar, and wear the accessories you unlock.'},
  {s:'#nav [data-s="shop"]',t:'🛍️ Shop',x:'Spin the daily wheel, then spend your coins on lifelines, accessories and themes.'},
  {s:'#nav [data-s="menu"]',t:'🏠 Home',x:'Tap here any time to come back to this dashboard.'},
@@ -1353,7 +1538,7 @@ function queueItem(){if(G.done||!G.it[0]||G.useQ)return;G.useQ=G.it[0];snd('ok')
 function giveItems(){rkO().forEach((k,pos)=>{if(G.it[k])return;const pool=pos===0?['🛡️','🛢️','🎯']:pos===3?['🚀','🚀','🎯','❄️']:['🚀','🎯','🛢️','🛡️','❄️'];G.it[k]=pool[Math.random()*pool.length|0]})}
 function raceStep(got){const r=G.race;if(!r)return;const items=[];if(G.useQ){items.push([0,G.useQ]);G.useQ=null;G.it[0]=null}for(let k=1;k<4;k++)if(G.it[k]&&Math.random()<.45){items.push([k,G.it[k]]);G.it[k]=null}items.forEach(([k,it])=>{if(it==='🚀'){if(k===0)r.speed=Math.min(1.3,r.speed+.5);else G.kd[k]=Math.min(1,G.kd[k]+.025)}else if(it==='🛡️')G.sh[k]=1;else{const target=k===0?rkO().find(x=>x!==0):0;if(target!==undefined&&!G.sh[target]){if(it==='🎯')G.kd[target]=Math.max(0,G.kd[target]-.025);else{G.kd[target]=Math.max(0,G.kd[target]-.018);if(target===0)r.slow=900}}else if(target!==undefined)G.sh[target]=0}});got.forEach((w,k)=>{if(k===0){if(w){r.speed=Math.min(1.25,r.speed+.35);r.slow=0;G.drift=Math.min(100,(G.drift||0)+22);toast('✅ Correct! Turbo boost!');pulse('#k0 .kb','boost')}else{r.slow=1100;r.speed*=.45;toast('❌ Wrong answer! Engine stalled for a moment');pulse('#k0 .kb','spin')}}else if(w){G.kd[k]=Math.min(1,G.kd[k]+.012)}});if(G.driftBoost){G.kd[0]=Math.min(1,G.kd[0]+G.driftBoost);G.driftBoost=0}G.P.forEach((p,k)=>p.s=Math.round(G.kd[k]*1000));raceUI()}
 const VC=['#ff4f8b','#22d3ee','#ffc83d','#2fe08a'],fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function cbBuild(){const base=S.src==='mine'&&S.x.quiz.length?S.x.quiz:Q;let pool=base.filter(q=>selectedCodes().includes(q.t));if(pool.length<6)pool=base;
+function cbBuild(){const base=deckPool();let pool=base.filter(q=>selectedCodes().includes(q.t));if(pool.length<6)pool=base;
 const gp={};pool.forEach(q=>{const k=q.topic||'Notes';(gp[k]=gp[k]||[]).push(q)});let gs=Object.entries(gp);
 if(gs.length===1&&gs[0][1].length>5){const a=sh(gs[0][1]);gs=[];for(let i=0;i<a.length;i+=4)gs.push(['Notes '+(gs.length+1),a.slice(i,i+4)])}
 const big=gs.filter(g=>g[1].length>=3),small=gs.filter(g=>g[1].length<3).flatMap(g=>g[1]);
@@ -1405,7 +1590,10 @@ G.left=Math.max(0,G.left-10);clock();flash('#ff4f6baa');snd('no');shake();toast(
 cbRender()}
 function cbEnd(win,winner){if(G.over)return;G.over=1;clearInterval(G.tick);document.body.classList.remove('alarm');G.win=win;G.cbWinner=win?S.name:(winner||'Time ran out');if(win){G.P[0].s+=300+(G.left>>1);toast('🏆 You cracked the master vault!');burst(innerWidth/2,220,70);snd('win')}else{toast(winner?'🏆 '+winner+' cracked the master vault first!':'⏰ Time is up! No one cracked the master vault');snd('no')}board();setTimeout(finish,1700)}
 let G;
-function startGame(shared){lt.forEach(clearTimeout);const roster=BOT,qs=(Array.isArray(shared)&&shared.length?shared:mkQs());G={qs,i:0,combo:0,right:0,missed:[],P:[[S.name,S.av],...roster].map(([n,a],k)=>({n,a,s:0,me:!k,c:S.mode==='Territory Conquest'?HEX_COLORS[k]:PC[k%PC.length]}))};
+function startGame(shared){lt.forEach(clearTimeout);/* Race is a four-kart track: one human plus three bots. Giving it the full
+   eight-seat roster left four seats with no position, so their scores read
+   "NaN" on the board (and on the results podium). */
+const roster=S.mode==='Race'?BOT.slice(0,3):BOT,qs=(Array.isArray(shared)&&shared.length?shared:mkQs());G={qs,i:0,gen:0,combo:0,right:0,missed:[],P:[[S.name,S.av],...roster].map(([n,a],k)=>({n,a,s:0,me:!k,c:S.mode==='Territory Conquest'?HEX_COLORS[k]:PC[k%PC.length]}))};
 go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;$('#board').innerHTML='';board();loader(()=>countdown(S.mode==='Codebreaker'?cbStart:showQ))}
 function bossArenaHTML(){const avatars=G.P.map((p,k)=>`<div class="ba-player ${k===0?'human':''}" id="baP${k}"><span class="ba-avatar">${svg(p.a)}</span><b>${p.n}</b><small id="baAct${k}">READY</small></div>`).join('');return `<section class="boss-arena"><header class="ba-top"><span>⚔️ CLASS RAID</span><b id="baStage">STAGE 1 / 3</b><span id="baTurn">ROUND 1</span></header><div class="ba-boss-zone"><div class="ba-boss-name" id="baName">THE WARDEN</div><div class="ba-boss" id="baBoss"><span class="be">🦠</span><div class="ba-aura"></div></div><div class="ba-boss-hp"><div class="ba-hp-label"><b id="baBossLabel">BOSS HP</b><span class="bn">300 / 300</span></div><div class="hpb"><i class="bi2"></i></div></div><div class="ba-warning" id="baWarning">The boss is watching your team…</div></div><div class="ba-team-grid">${avatars}</div><div class="ba-team-hp"><div><b>❤️ SHARED TEAM HP</b><strong id="baTeamLabel">100 / 100</strong></div><div class="hpb th"><i></i></div></div><div class="boss-stats" id="bossStats"></div><div class="boss-log" id="bossLog">Answer the question to coordinate your team's action.</div></section>`}
 function mvInit(){const m=S.mode,o=$('#mv');G.cells=Array(16).fill(-1);G.rev=0;G.code=Array.from({length:4},()=>Math.random()*10|0);
@@ -1535,10 +1723,53 @@ mv()}
 function clock(){G.left<=5&&G.left>0&&snd('tick');const tm=$('#timer');tm.style.setProperty('--p',G.left/(G.lim||15)*100);tm.style.setProperty('--rc',G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)');$('#timer').textContent=Math.floor(G.left/60)+':'+String(G.left%60).padStart(2,'0');$('#timer').classList.toggle('low',G.left<=5);const t=$('#tbar');t.style.width=G.left/(G.lim||15)*100+'%';t.style.background=G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)'}
 function showQ(){if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(S.mode==='Race'&&G.race){G.race.paused=true;G.race.throttle=0;G.race.steer=0;raceUI()}if(S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()];clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
 $('#qt').textContent=LB[q.t];$('#qtext').textContent=q.q;const c=$('#qcard');c.classList.remove('slide','out');void c.offsetWidth;c.classList.add('slide');
-if(q.t==='id'||q.t==='en'){$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><button class="btn yellow" onclick="chk()">Submit</button>';$('#ans').onkeydown=e=>e.key==='Enter'&&chk()}
+if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn ghost" onclick="clearTyped()">⌫ Erase</button><button class="btn yellow" onclick="chk()">Submit</button></div>';$('#ans').onkeydown=e=>e.key==='Enter'&&chk()}
 else{G.o=q.t==='mc'?sh(q.a.map((t,k)=>({t,ok:!k}))):[{t:'True',ok:q.c},{t:'False',ok:!q.c}];$('#box').innerHTML='<div id="answers">'+G.o.map((o,k)=>`<button class="ans" style="--k:${k}" onclick="end(G.o[${k}].ok,${k},this)"><span class="l" style="background:${LC[k]}">${'▲◆●■'[k]}</span>${o.t}</button>`).join('')+'</div>'}
 $('#box').insertAdjacentHTML('beforeend',llBar(q));if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick()}
-function chk(){const q=G.qs[G.i],raw=$('#ans').value.trim().toLowerCase();if(!raw)return;G.typed=raw;let ok;if(q.t==='en'){const entered=raw.split(',').map(x=>x.trim()).filter(Boolean);ok=q.c.every(a=>entered.includes(a))&&new Set(entered).size===entered.length}else ok=q.c.some(a=>a.toLowerCase()===raw);end(ok,-1,$('#box .btn'))}
+function clearTyped(){
+  const i=$('#ans');if(!i)return;
+  i.value='';G.typed='';
+  i.disabled=false;
+  try{i.focus()}catch(e){}
+  snd('tap');
+}
+
+function chk(){
+  const q=G.qs[G.i],inp=$('#ans');
+  if(G.done||!inp)return;
+  const raw=inp.value.trim().toLowerCase();
+  if(!raw)return toast('Type an answer first');
+  G.typed=raw;
+  /* Snapshot the score before the answer is recorded, so "↺ Change answer"
+     can put the question back exactly as it was. */
+  G.typedUndo={at:G.i,gen:G.gen||0,score:G.P[0].s,right:G.right,combo:G.combo,maxc:G.maxc||0,missed:G.missed.length,mq:(G.mq||[]).length,rv:(G.rv||[]).length};
+  let ok;
+  if(q.t==='en'){const entered=raw.split(',').map(x=>x.trim()).filter(Boolean);ok=q.c.every(a=>entered.includes(a))&&new Set(entered).size===entered.length}
+  else ok=q.c.some(a=>a.toLowerCase()===raw);
+  end(ok,-1,$('#box .btn.yellow'))
+}
+
+/* Undo a typed answer during the reveal: restore the score, drop it from the
+   review list, and show the same question again with the text still there. */
+function undoTyped(){
+  const s=G.typedUndo;
+  if(!s||G.i!==s.at||(G.gen||0)!==s.gen)return;
+  const me=G.P[0];
+  me.s=s.score;G.right=s.right;G.combo=s.combo;G.maxc=s.maxc;
+  G.missed.length=s.missed;
+  if(G.mq)G.mq.length=s.mq;
+  if(G.rv)G.rv.length=s.rv;
+  G.typedUndo=null;G.done=false;G.gen=(G.gen||0)+1;
+  clearInterval(G.tick);
+  $('#combo').hidden=G.combo<2;
+  const q=G.qs[G.i];G.left=G.lim=BASE[df()];
+  $('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn ghost" onclick="clearTyped()">⌫ Erase</button><button class="btn yellow" onclick="chk()">Submit</button></div>';
+  const inp=$('#ans');
+  inp.value=G.typed||'';
+  inp.onkeydown=e=>e.key==='Enter'&&chk();
+  try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
+  board();runTick();
+}
 function end(ok,k,el,sk){if(G.done)return;G.answerIndex=k;G.done=true;clearInterval(G.tick);const q=G.qs[G.i],me=G.P[0];(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q)});
 if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p);
 if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
@@ -1546,8 +1777,8 @@ if(G.combo>1){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.
 else if(!sk){G.missed.push(q.q);(G.mq=G.mq||[]).push(q);G.combo=0;$('#combo').hidden=true;flash('#ff4f6baa');snd('no');vib([70,40,70]);shake()}
 const got=[ok,...G.P.slice(1).map(b=>{const w=Math.random()<[.45,.6,.75][df()];w&&(b.s+=100+(Math.random()*40|0));return w})];if(S.mode==='Territory Conquest'){hexAfterAnswer(got,ok&&G.left>=G.lim-8);return}if(S.mode==='Boss Battle'){G.P.forEach((p,k)=>p.mood=got[k]?'':'sad');const pending={got,k,ok,q};if(ok){G.bossPending=pending;$('#box').innerHTML='<div class="boss-pick"><b>Correct! Choose your team action</b><p>Your bots are choosing their actions too.</p><div class="boss-actions"><button class="btn red" onclick="bossChoose(\'attack\')">🗡️ Attack</button><button class="btn blue" onclick="bossChoose(\'defend\')">🛡️ Defend</button><button class="btn green" onclick="bossChoose(\'heal\')">💚 Heal</button></div></div>';return}else{bossResolve(pending,null);return}}modeStep(got);G.P.forEach((p,k)=>p.mood=got[k]?'':'sad');if(G.combo>=3)G.P[0].mood='wow';if(Math.random()<.3)setTimeout(()=>emote(['🔥','👏','😂'][Math.random()*3|0],1),600);
 $$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===k&&b.classList.add('no')});
-if(q.t==='id'||q.t==='en'){$('#ans').disabled=true;el&&(el.disabled=true);$('#box').insertAdjacentHTML('beforeend',`<p class="note">${ok?'Correct!':'Answer: '+ans(q)}</p>`)}
-board();setTimeout(()=>$('#qcard').classList.add('out'),2000);setTimeout(()=>{G.i++;if(G.i<G.qs.length&&!G.over){if(S.mode==='Race'&&G.race){G.race.paused=false;G.race.throttle=1;G.race.steer=0;setTimeout(()=>{if(!G.over)showQ()},1800)}else showQ()}else if(S.mode==='Race'&&G.race){G.race.paused=false;G.race.throttle=1;G.race.steer=0}else if(S.mode==='Tower Defense'&&G.td&&!G.over&&tdBusy()){G.td.endWait=1}else finish()},2700)}
+if(q.t==='id'||q.t==='en'){$('#ans').disabled=true;el&&(el.disabled=true);$('#box').insertAdjacentHTML('beforeend',`<p class="note">${ok?'Correct!':'Answer: '+ans(q)} <button class="lnk" onclick="undoTyped()">↺ Change answer</button></p>`)}
+board();setTimeout(()=>$('#qcard').classList.add('out'),2000);const genAt=G.gen||0;setTimeout(()=>{if((G.gen||0)!==genAt)return;G.typedUndo=null;G.i++;if(G.i<G.qs.length&&!G.over){if(S.mode==='Race'&&G.race){G.race.paused=false;G.race.throttle=1;G.race.steer=0;setTimeout(()=>{if(!G.over)showQ()},1800)}else showQ()}else if(S.mode==='Race'&&G.race){G.race.paused=false;G.race.throttle=1;G.race.steer=0}else if(S.mode==='Tower Defense'&&G.td&&!G.over&&tdBusy()){G.td.endWait=1}else finish()},2700)}
 function quitGame(){
   if(G.race?.raf)cancelAnimationFrame(G.race.raf);
   clearInterval(G.tick);
@@ -1575,9 +1806,10 @@ if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}x.tot+=G.right;x.
 const cd={win:pos===1,fire:(G.maxc||0)>=5,perf:G.right===G.qs.length,sch:x.tot>=50,quest:!!x.q.done,boss:S.mode==='Boss Battle'&&!!G.win,bomb:S.mode==='Bomb Defuse'&&!!G.win,tower:S.mode==='Tower Defense'&&!!G.win,summit:S.mode==='Sky Climb'&&pos===1,royale:S.mode==='Quiz Royale'&&pos===1};BD.filter(b=>cd[b[0]]&&!x.bd.includes(b[0])).forEach((b,k)=>{x.bd.push(b[0]);setTimeout(()=>{toast('🏅 Badge: '+b[1]+' '+b[2]);snd('win')},3600+k*2700)});save()}
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${p.n} · ${p.s}</div><div class="block">${c[1]}</div></div>`;
 const right=G.right,tot=G.qs.length;G.res={pos,pts:m.s};
-$('#victory').innerHTML=`<h1 class="title">${pos===1?'Victory!':'Well played!'}</h1><p class="sub">You placed #${pos} with ${m.s} pts${S.prac?' (practice, no rewards)':''}</p>${S.mode==='Codebreaker'?`<p class="hint">${G.win?'You won the vault race!':(G.cbWinner+' won the vault race.')}</p>`:''}${scene()}
-<div class="podium">${pd(r[1],'b2',.3)}${pd(r[0],'b1',.9,1)}${pd(r[2],'b3',.1)}</div>
-<div class="row4"><span class="rk">4</span><span class="av" style="--c:${r[3].c}">${svg(r[3].a)}</span><span class="nm">${r[3].n}</span><b>${r[3].s}</b></div>
+const inRoom=!!(window.RVMP&&RVMP.room);
+$('#victory').innerHTML=`<h1 class="title">${inRoom?'Match finished!':(pos===1?'Victory!':'Well played!')}</h1><p class="sub">${inRoom?'You scored '+m.s+' pts. The room board below unlocks when every player finishes.':`You placed #${pos} with ${m.s} pts${S.prac?' (practice, no rewards)':''}`}</p>${S.mode==='Codebreaker'?`<p class="hint">${G.win?'You won the vault race!':(G.cbWinner+' won the vault race.')}</p>`:''}${scene()}
+${inRoom?'':`<div class="podium">${pd(r[1],'b2',.3)}${pd(r[0],'b1',.9,1)}${pd(r[2],'b3',.1)}</div>
+<div class="row4"><span class="rk">4</span><span class="av" style="--c:${r[3].c}">${svg(r[3].a)}</span><span class="nm">${r[3].n}</span><b>${r[3].s}</b></div>`}
 ${up?`<div class="lvlup">LEVEL UP! Lv ${S.lvl}</div>`:''}
 <div class="rewards"><div class="rw r1" style="--k:0">+<span data-n="${gain}">0</span> XP</div><div class="rw r2" style="--k:1">🪙 +<span data-n="${coins}">0</span></div><div class="rw r3" style="--k:2">${right}/${tot} right</div></div>
 <div class="review"${G.missed.length?' onclick="openFlash(\'missed\')" style="cursor:pointer"':''}>${G.missed.length?G.missed.length+' missed. Tap to study them as flashcards ›':'No missed questions!'}</div>
@@ -1594,6 +1826,6 @@ go('login');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
-<script src="revuzz-cloud.js?v=2026-11-29b"></script>
+<script src="revuzz-cloud.js?v=2026-12-02a"></script>
 </body>
 </html>
