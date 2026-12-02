@@ -268,6 +268,11 @@ body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:no
 .ho-add{margin-top:2px}
 .solo-actions{display:grid;gap:8px;margin-top:14px}
 .solo-ai{display:block;margin-top:10px;color:#9b93d8}
+.qz-list{margin:4px 0 0}
+.qz-row{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-top:8px;background:#14123fdd;border:2px solid var(--line);border-radius:14px}
+.qz-row .rk{flex:none;min-width:18px;font:400 16px var(--display);color:#8f86d6}
+.qz-row .nm{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.qz-row .chip{flex:none;min-height:36px;padding:4px 10px}
 /* Room results: spectate list while the room finishes */
 .mp-wait{margin:14px 0 4px;padding:16px;text-align:center;border:2px dashed #7b5cff;border-radius:20px;background:#14123fcc}
 .mp-wait b{display:block;font-size:18px;margin-bottom:6px}
@@ -1295,7 +1300,7 @@ function soloPanel(title,sub,html){soloView='sub';$('#soloTitle').textContent=ti
 function soloQuiz(){soloView='quiz';$('#soloTitle').textContent='Quiz creation';$('#soloSub').textContent='Make or generate questions from your notes';$('#soloHome').style.display='none';$('#ctabs').style.display='block';$('#cbody').style.display='block';cT='quiz';cUI()}
 function soloFlash(){soloView='flash';$('#soloTitle').textContent='Flashcards';$('#soloSub').textContent='Flip and review';$('#soloHome').style.display='none';$('#ctabs').style.display='block';$('#cbody').style.display='block';cT='flash';fs='built';fi=0;cUI()}
 function cUI(){$('#ctabs').innerHTML=[['quiz','✏️ Quiz maker'],['flash','🃏 Flashcards']].map(([k,l])=>`<button class="chip${cT===k?' sel':''}" onclick="cT='${k}';cUI()">${l}</button>`).join('');
-if(cT==='quiz'){$('#cbody').innerHTML=`<div class="box" style="margin-bottom:14px"><h2>✨ AI Quiz Generator</h2><p class="hint">Choose any combination of question formats. Generate writes them from your current lesson when AI is ready — otherwise you get built-in practice questions.</p><div class="types" style="grid-template-columns:repeat(2,1fr)">${['mc','tf','id','en'].map(t=>`<button class="chip${qGenTypes.includes(t)?' sel':''}" onclick="qGenToggle('${t}')">${LB[t]}</button>`).join('')}</div><label class="hint" style="display:block;margin:12px 0 6px">Number of questions</label><input class="in nm2" id="qGenCount" type="number" min=1 max=25 value="${qGenCount}" onchange="qGenCount=Math.max(1,Math.min(25,+this.value||12))"><button class="btn yellow" style="margin-top:10px" onclick="generateQuiz()">Generate & Start Quiz</button></div>`}
+if(cT==='quiz'){$('#cbody').innerHTML=`<div class="box" style="margin-bottom:14px"><h2>✨ AI Quiz Generator</h2><p class="hint">Choose any combination of question formats. Generate writes them from your current lesson when AI is ready — otherwise you get built-in practice questions.</p><div class="types" style="grid-template-columns:repeat(2,1fr)">${['mc','tf','id','en'].map(t=>`<button class="chip${qGenTypes.includes(t)?' sel':''}" onclick="qGenToggle('${t}')">${LB[t]}</button>`).join('')}</div><label class="hint" style="display:block;margin:12px 0 6px">Number of questions</label><input class="in nm2" id="qGenCount" type="number" min=1 max=25 value="${qGenCount}" onchange="qGenCount=Math.max(1,Math.min(25,+this.value||12))"><button class="btn yellow" style="margin-top:10px" onclick="generateQuiz()">Generate & Start Quiz</button></div>`+myQuizList()}
 else{const d=deck(),n=d.length,ch=(k,l)=>`<button class="chip${fs===k?' sel':''}" onclick="fs='${k}';fi=0;cUI()">${l}</button>`;if(fi>=n)fi=0;
 $('#cbody').innerHTML=`<div class="types" style="margin-bottom:6px">${ch('missed','Missed ('+(S.x.mq||[]).length+')')}${ch('mine','My quiz ('+S.x.quiz.length+')')}${ch('built','Built-in')}</div>`+(n?`<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${d[fi].q}</div><div class="fb">${ans(d[fi])}</div></div></div><p class="hint" style="text-align:center">Tap the card to flip</p><div class="row"><button class="btn cyan" onclick="fnav(-1)">‹ Prev</button><span style="align-self:center;flex:1;text-align:center">${fi+1} / ${n}</span><button class="btn yellow" onclick="fnav(1)">Next ›</button></div>`:'<p class="tag">Nothing here yet.</p>')}}
 function addQ(){const v=id=>($('#'+id)?$('#'+id).value.trim():''),q=v('qq');let o;
@@ -1303,7 +1308,18 @@ if(q.length<3)return er(5,'Type your question.');
 if(qt==='mc'){const a=[v('a0'),v('a1'),v('a2'),v('a3')];if(a.some(x=>!x)||new Set(a.map(x=>x.toLowerCase())).size<4)return er(5,'Fill in 4 different answers. The first one is correct.');o={t:'mc',q,a}}
 else if(qt==='tf')o={t:'tf',q,c:tfv};else if(qt==='en'){const c=v('a0').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(c.length<2)return er(5,'Enter at least two answers, separated by commas.');if(new Set(c).size!==c.length)return er(5,'Answers must be unique.');o={t:'en',q,c}}else{if(!v('a0'))return er(5,'Type the answer.');o={t:'id',q,c:[v('a0').toLowerCase()]}}
 if(S.x.quiz.length>=40)return er(5,'You can keep up to 40 questions.');S.x.quiz.push(o);save();cUI();toast('Question added ✓');snd('ok')}
-function delQ(i){S.x.quiz.splice(i,1);save();cUI()}
+function delQ(i){const q=S.x.quiz[i];S.x.quiz.splice(i,1);save();cUI();if(!q||!window.RVAI||!RVAI.dropDeckQuestion)return;RVAI.dropDeckQuestion(q.q).then(ok=>{if(!ok)toast('Deleted on this device only — it will return when you log in again')})}
+
+/* "My quiz" is the deck every mode can draw from. It is stored in the account
+   and capped at 40, so the list also shows how much room is left and lets a
+   question be removed (locally and in the account). */
+function myQuizList(){
+  const qs=S.x.quiz||[];
+  if(!qs.length)return '<div class="box" style="margin-top:14px"><h2>📝 My quiz (0)</h2><p class="hint">Questions written from your handouts land here, and every game can use them. Upload a handout in ✏️ Create to fill this up.</p></div>';
+  return '<div class="box" style="margin-top:14px"><h2>📝 My quiz ('+qs.length+' of 40)</h2><p class="hint">Every game mode can draw from these. Remove one to make room for the next handout.</p><div class="qz-list">'+
+    qs.map((q,i)=>'<div class="qz-row"><span class="rk">'+(i+1)+'</span><span class="nm">'+soloEsc(q.q)+'</span><button class="chip" onclick="delQ('+i+')" aria-label="Delete this question">🗑</button></div>').join('')+
+    '</div></div>';
+}
 function fnav(n){const l=deck().length;fi=(fi+n+l)%l;cUI()}
 function openFlash(s){fs=s;cT='flash';fi=0;go('create')}
 const LBKEY='rv_leaderboard';
@@ -1826,6 +1842,6 @@ go('login');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
-<script src="revuzz-cloud.js?v=2026-12-02a"></script>
+<script src="revuzz-cloud.js?v=2026-12-02b"></script>
 </body>
 </html>
