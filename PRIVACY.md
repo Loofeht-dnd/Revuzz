@@ -10,7 +10,6 @@ know exactly what is kept, who can see it, and how to get it removed.
 |---|---|---|
 | Last, first and middle name | so the teacher and other players can tell students apart | `profiles` |
 | Student number | the login name (the password is separate) | `profiles`, first column of `auth.users` email |
-| Gmail address | school contact only — it is **never** used to log in or to "verify" anything | `profiles.email` |
 | Grade, strand, school year | so results can be grouped by class | `profiles` |
 | Game progress: level, XP, coins, streak, badges, unlocked items, daily quest/spin, missed questions, questions the student wrote | the whole point of the game | `profiles` and related tables |
 | Match history: mode, score, rank, right/wrong counts, date | leaderboard and class results | `game_sessions`, `game_players` |
@@ -28,7 +27,7 @@ text that was pulled out of it, and only to that student's own `lessons` rows.
 - **The student** sees their own profile, progress and match history.
 - **Other signed-in players** see the leaderboard only: username, avatar, level,
   XP, coins, grade, strand, best score, games, wins, badges. No student number,
-  no Gmail, no real name.
+  no real name.
 - **A teacher (admin role)** can see the class list and can correct coins/XP.
   Only a database change (SQL) can give someone the admin role; a student cannot
   promote themselves. A teacher **cannot** read a student's uploaded handouts:

@@ -86,9 +86,8 @@ Delete the two `test_…` accounts in **Authentication → Users** afterwards.
 - Turn **Confirm email** off.
 
 The game uses a synthetic login address (`<student-number>@students.revuzz.app`)
-and a password, so no email is ever sent. The student's real Gmail is stored as
-contact information in `profiles.email`. This avoids Supabase's small built-in
-email quota, which would block a class.
+and a password, so no email is ever sent and the app never asks for one. This
+avoids Supabase's small built-in email quota, which would block a class.
 
 ### 4. Connect the game
 
@@ -172,11 +171,11 @@ shows “Cloud save failed - kept on this device”.
 
 ## Multiplayer rooms
 
-**Create Lobby** makes a real room, not a preview. The host picks a game and the
-question formats, the app inserts a row into `rooms` with a six-character code,
-and the lobby shows the seats that are actually taken. **🔑 Join a room** on
-another device takes the code, inserts that student into `room_players`, and the
-seat appears on both screens within about two seconds.
+**✏️ Create → 👥 Host with friends** makes a real room, not a preview. The host
+picks a game and the question formats, the app inserts a row into `rooms` with a
+six-character code, and the lobby shows the seats that are actually taken.
+**🔑 Join a room** on another device takes the code, inserts that student into
+`room_players`, and the seat appears on both screens within about two seconds.
 
 ```
 rooms          code (PK), host_id, mode, types, questions, status, started_at
@@ -191,8 +190,10 @@ room_players   (room_code, user_id) PK, name, avatar, score, finished, seen_at
   built (up to 40) are written into the room and the status becomes `playing`.
   Guests see it on their next poll and start with the same array, so a 12-slot
   Race is the same twelve questions on every device.
-- **Shared scoreboard.** Each device reports its own score when the match ends;
-  the results screen lists the room's players and updates as the others finish.
+- **Shared scoreboard, gated.** Each device reports its own score when the match
+  ends. Until every seat reports `finished`, the results screen shows who is
+  still playing instead of a ranking (a 90-second fallback covers a player who
+  closed the tab); once everyone is done it switches to the ranked room board.
   Scores are device-reported, exactly like the match history.
 - **Leaving.** A guest's row is deleted when they leave the lobby; the host
   leaving deletes the room and the other devices are told. Leaving the results

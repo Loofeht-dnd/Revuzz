@@ -472,16 +472,16 @@
     }
   }
 
-  function showLoginBox(masked) {
+  function showLoginBox() {
     var box = $('#verifyBox');
     if (!box) return;
     box.style.display = 'block';
     box.innerHTML =
       '<b>🔐 Welcome back</b>' +
-      '<p class="hint">Enter the password for this student account.' +
-      (masked ? ' Code emails go to <b>' + esc(masked) + '</b>.' : '') + '</p>' +
+      '<p class="hint">Enter the password for this student account.</p>' +
       '<input class="in" id="cloudPassLogin" type="password" maxlength="72" ' +
       'autocomplete="current-password" placeholder="PASSWORD" style="letter-spacing:2px">' +
+      '<button class="lnk" id="cloudPassLoginEye" type="button" style="margin:6px 0 0">👁 Show password</button>' +
       '<p class="err" id="verifyError"></p>' +
       '<button class="btn green" onclick="RVCloud.loginPassword()">Log in</button>' +
       '<button class="lnk" onclick="RVCloud.forgot()">Forgot password?</button>';
@@ -493,14 +493,39 @@
         if (e.key === 'Enter') loginPassword();
       });
     }
+    wireReveal('cloudPassLogin', 'cloudPassLoginEye');
+  }
+
+  /* Show / hide a password field. Typing a password twice with no way to check
+     it is where most sign-ups go wrong, so both password boxes get this. */
+  function wireReveal(inputId, buttonId) {
+    var input = $('#' + inputId);
+    var btn = $('#' + buttonId);
+    if (!input || !btn || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈 Hide password' : '👁 Show password';
+      try { input.focus(); } catch (err) {}
+    });
   }
 
   function injectSignupPassword() {
     var box = $('#confirmBox');
     if (!box || $('#cloudPassSignup')) return;
     box.insertAdjacentHTML('afterend',
+      '<div class="pw-box">' +
+      '<small class="pw-lab">Password for this account (8+ characters)</small>' +
       '<input class="in nm2" id="cloudPassSignup" type="password" maxlength="72" ' +
-      'autocomplete="new-password" placeholder="PASSWORD (8+ CHARACTERS)" style="letter-spacing:2px">');
+      'autocomplete="new-password" placeholder="PASSWORD (8+ CHARACTERS)">' +
+      '<small class="pw-lab">Type the password again</small>' +
+      '<input class="in nm2" id="cloudPassSignup2" type="password" maxlength="72" ' +
+      'autocomplete="new-password" placeholder="CONFIRM PASSWORD">' +
+      '<button class="lnk" id="cloudPassSignupEye" type="button">👁 Show password</button>' +
+      '</div>');
+    wireReveal('cloudPassSignup', 'cloudPassSignupEye');
   }
 
   function loginPassword() {
@@ -551,7 +576,7 @@
       first_name: R.first,
       middle_name: R.middle,
       last_name: R.last,
-      email: R.email,
+      email: R.email || '',
       grade: R.grade,
       strand: R.strand,
       school_year: R.yr,
@@ -764,7 +789,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-11-25c',
+      build: '2026-12-02a',
       loginPassword: loginPassword,
       forgot: function () {
         toast('Ask the admin to reset your password. Self-service reset is not enabled yet.');
@@ -1859,7 +1884,7 @@
           stepTo(2);
           return;
         }
-        showLoginBox(info.masked_email);
+        showLoginBox();
       }).catch(function (e) {
         er(1, friendly(e));
       });
@@ -1874,8 +1899,11 @@
       if (!/^\w{3,16}$/.test(username)) return er(3, '3-16 letters, numbers or _');
 
       var passEl = $('#cloudPassSignup');
+      var pass2El = $('#cloudPassSignup2');
       var password = passEl ? passEl.value : '';
+      var again = pass2El ? pass2El.value : '';
       if (password.length < 8) return er(3, 'Choose a password with at least 8 characters.');
+      if (password !== again) return er(3, 'The two passwords do not match. Check them with 👁 Show password.');
 
       er(3, '');
       checkIdentity(R.sn, username).then(function (info) {
