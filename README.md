@@ -266,6 +266,11 @@ Edge Function `revuzz-ai`  (Deno, Supabase)
 
 Because generated questions land in the normal deck, they play in **every game
 mode** and appear under **My quiz**, with no changes to the quiz engine.
+**Create → Quiz creation** lists that deck (*My quiz (N of 40)*) with a delete
+button per question: the list edits the deck in memory, and the next save sends
+the whole set to `revuzz_save_account`, which replaces `custom_questions`. So
+removing a question frees a slot for the next handout, and the server still
+enforces the 40 cap.
 
 **The key never reaches the browser.** It lives in Supabase secrets:
 `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` (any OpenAI-compatible endpoint). With

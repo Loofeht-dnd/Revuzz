@@ -789,7 +789,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-02b',
+      build: '2026-12-02c',
       loginPassword: loginPassword,
       forgot: function () {
         toast('Ask the admin to reset your password. Self-service reset is not enabled yet.');
@@ -1396,20 +1396,6 @@
       try { cUI(); } catch (e) {}
     }
     return added;
-  };
-
-  /* Deleting a question in Quiz creation has to reach the account as well:
-     the deck is stored in custom_questions, so a local-only delete would come
-     back on the next login and the 40-question cap would never clear. */
-  AI.dropDeckQuestion = function (prompt) {
-    if (!state.online || !prompt) return Promise.resolve(false);
-    return aiUserId().then(function (uid) {
-      return state.client.from('custom_questions').delete()
-        .eq('user_id', uid).eq('prompt', prompt);
-    }).then(function (res) {
-      if (res && res.error) return false;
-      return true;
-    }).catch(function () { return false; });
   };
 
   window.RVAI = AI;

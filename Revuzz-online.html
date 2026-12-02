@@ -1308,7 +1308,10 @@ if(q.length<3)return er(5,'Type your question.');
 if(qt==='mc'){const a=[v('a0'),v('a1'),v('a2'),v('a3')];if(a.some(x=>!x)||new Set(a.map(x=>x.toLowerCase())).size<4)return er(5,'Fill in 4 different answers. The first one is correct.');o={t:'mc',q,a}}
 else if(qt==='tf')o={t:'tf',q,c:tfv};else if(qt==='en'){const c=v('a0').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(c.length<2)return er(5,'Enter at least two answers, separated by commas.');if(new Set(c).size!==c.length)return er(5,'Answers must be unique.');o={t:'en',q,c}}else{if(!v('a0'))return er(5,'Type the answer.');o={t:'id',q,c:[v('a0').toLowerCase()]}}
 if(S.x.quiz.length>=40)return er(5,'You can keep up to 40 questions.');S.x.quiz.push(o);save();cUI();toast('Question added ✓');snd('ok')}
-function delQ(i){const q=S.x.quiz[i];S.x.quiz.splice(i,1);save();cUI();if(!q||!window.RVAI||!RVAI.dropDeckQuestion)return;RVAI.dropDeckQuestion(q.q).then(ok=>{if(!ok)toast('Deleted on this device only — it will return when you log in again')})}
+/* Deleting a question only edits the local deck: save() schedules a cloud save
+   and revuzz_save_account replaces the whole set from the snapshot, so the
+   deletion reaches the account too (the deck is capped at 40 there). */
+function delQ(i){if(!S.x.quiz[i])return;S.x.quiz.splice(i,1);save();cUI();toast('Question removed from My quiz')}
 
 /* "My quiz" is the deck every mode can draw from. It is stored in the account
    and capped at 40, so the list also shows how much room is left and lets a
@@ -1842,6 +1845,6 @@ go('login');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
-<script src="revuzz-cloud.js?v=2026-12-02b"></script>
+<script src="revuzz-cloud.js?v=2026-12-02c"></script>
 </body>
 </html>
