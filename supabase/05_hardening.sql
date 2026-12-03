@@ -217,8 +217,8 @@ $$;
 --
 -- A 12-question round scores roughly 1,200-2,400 with speed bonuses, and the
 -- longest board (Codebreaker) asks a few dozen questions, so 120 answers and
--- 6,000 points are generous headroom. XP is capped at 600 on top of that, so
--- "score": 99999999 can no longer buy levels.
+-- 6,000 points are generous headroom. XP is capped at 600 per round and 2,000
+-- per day on top of that, so "score": 99999999 can no longer buy levels.
 drop function if exists public.revuzz_record_game(jsonb);
 
 create or replace function public.revuzz_record_game(p jsonb)
@@ -246,6 +246,8 @@ declare
   v_lvl      int;
   v_today_n  int;
   v_games    int;
+  v_day_coins int;
+  v_day_xp   int;
   v_out      jsonb;
 begin
   if v_uid is null then
@@ -279,11 +281,15 @@ begin
     v_xp    := least(round(v_score / 10.0)::int, 600);
   end if;
 
-  -- A script cannot loop this RPC: rewarded results stop after 80 a day. Real
-  -- play (even a heavy session) never comes close; the cap only bounds the
-  -- damage a forged client can do to the coin economy.
+  -- A script cannot loop this RPC: rewarded results stop after 80 a day, and
+  -- the day's total rewards stop at 600 coins / 2,000 XP. Real play (even a
+  -- heavy session of a dozen or so matches) never comes close; the caps only
+  -- bound the damage a forged client can do to the economy.
   if not v_practice then
-    select count(*) into v_games
+    select count(*),
+           coalesce(sum(gp.coins_gained), 0),
+           coalesce(sum(gp.xp_gained), 0)
+      into v_games, v_day_coins, v_day_xp
       from public.game_players gp
       join public.game_sessions gs on gs.id = gp.session_id
      where gp.user_id = v_uid
@@ -291,6 +297,8 @@ begin
     if v_games >= 80 then
       raise exception 'daily_game_cap';
     end if;
+    v_coins := least(v_coins, greatest(0, 600 - v_day_coins));
+    v_xp    := least(v_xp,    greatest(0, 2000 - v_day_xp));
   end if;
 
   insert into public.game_sessions (code, mode, question_types, host_id, started_at, ended_at)
@@ -509,7 +517,8 @@ end $$;
 -- Run these after the file; each should raise, not succeed.
 --
 --   select public.revuzz_record_game('{"pos":1,"score":99999999,"correct":12,"attempts":12}');
---     -> the recorded row has score 6000 at most (not 99999999) and XP 600
+--     -> the recorded row has score 6000 at most (not 99999999), XP <= 600,
+--        and the day's game coins/XP stop at 600 / 2,000
 --   select public.revuzz_save_account('{"username":"' || (select username from public.profiles where id = auth.uid()) || '","inventory":{"f":99,"t":99,"s":99}}');
 --     -> then: select inventory from public.profiles where id = auth.uid();
 --        f/t/s unchanged instead of 99
