@@ -2085,3 +2085,21 @@ end $$;
 --        f/t/s unchanged instead of 99
 --   select count(*) from public.custom_questions where user_id = auth.uid();  -- never above 40
 
+-- ---------- 8. Undo, if you ever need it ----------
+-- Re-running 02_functions.sql restores the older, trusting versions of the two
+-- RPCs. The caps below do not remove themselves; drop them with:
+--
+--   drop trigger if exists custom_questions_cap on public.custom_questions;
+--   drop trigger if exists lessons_cap           on public.lessons;
+--   drop trigger if exists rooms_guard           on public.rooms;
+--   drop trigger if exists room_players_guard    on public.room_players;
+--   drop function if exists public.revuzz_cap_deck();
+--   drop function if exists public.revuzz_cap_handouts();
+--   drop function if exists public.revuzz_rooms_guard();
+--   drop function if exists public.revuzz_room_player_guard();
+--   alter table public.room_players drop constraint if exists room_players_score_check;
+--   alter table public.profiles drop constraint if exists profiles_avatar_size;
+--   alter table public.profiles drop constraint if exists profiles_inventory_size;
+--   alter table public.profiles drop constraint if exists profiles_preferences_size;
+--   alter table public.profiles drop constraint if exists profiles_last_result_size;
+
