@@ -1239,11 +1239,14 @@ function soloGenFor(id){
 }
 
 function soloDropLesson(id){
-  if(!confirm('Delete this handout from your account? The questions made from it stay in My quiz.'))return;
+  if(!confirm('Remove this handout from your account? The questions made from it stay in My quiz.'))return;
   RVAI.deleteLesson(id).then(()=>{
     lesIndexDrop(id);
     if(String((S.x&&S.x.les)||rvLesRead())===String(id)){setGameLes('');save()}
-    toast('Handout deleted');
+    /* drop it from the list in memory too, or the row stays on screen until
+       the next visit reloads the list from the server */
+    soloLessons=(soloLessons||[]).filter(r=>String(r.id)!==String(id));
+    toast('Handout removed');
     paintHandouts();
   }).catch(e=>toast(RVAI.friendly(e)));
 }
