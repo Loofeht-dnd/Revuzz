@@ -1986,9 +1986,13 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Finished rooms are kept for two days so the history view still works, and
+  -- a lobby nobody has touched for a day is treated as abandoned (a closed
+  -- laptop leaves an empty lobby behind, and it would otherwise count against
+  -- the 3-room limit forever).
   delete from public.rooms r
-   where r.status = 'ended'
-     and r.updated_at < now() - interval '2 days';
+   where (r.status = 'ended' and r.updated_at < now() - interval '2 days')
+      or (r.status = 'lobby' and r.updated_at < now() - interval '24 hours');
 
   if (select count(*) from public.rooms
        where host_id = new.host_id and status <> 'ended') >= 3 then
