@@ -57,11 +57,17 @@ with expect(kind, name) as (
     ('function', 'public.revuzz_ai_quota()'),
     ('function', 'public.revuzz_ai_class_used()'),
     ('function', 'public.revuzz_ai_refund(uuid,integer,integer)'),
+    -- hardening pass (05_hardening.sql)
+    ('function', 'public.revuzz_min_inventory(jsonb,jsonb)'),
     -- triggers
     ('trigger', 'on_auth_user_created'),
     ('trigger', 'profiles_touch_updated'),
     ('trigger', 'profiles_protect_columns'),
-    ('trigger', 'lessons_touch_updated')
+    ('trigger', 'lessons_touch_updated'),
+    ('trigger', 'custom_questions_cap'),
+    ('trigger', 'lessons_cap'),
+    ('trigger', 'rooms_guard'),
+    ('trigger', 'room_players_guard')
 )
 select
   kind,
@@ -85,6 +91,16 @@ select t as "table", p as privilege,
 from unnest(array['profiles', 'daily_activity', 'game_players', 'coin_ledger']) t,
      unnest(array['INSERT', 'UPDATE', 'DELETE']) p
 order by 1, 2;
+
+-- 05_hardening.sql: the clamps must exist. Every row should be true.
+select 'profiles_avatar_size' as constraint_name,
+       exists (select 1 from pg_constraint where conname = 'profiles_avatar_size') as ok
+union all select 'profiles_inventory_size',
+       exists (select 1 from pg_constraint where conname = 'profiles_inventory_size')
+union all select 'room_players_score_check (<= 100000)',
+       coalesce((select pg_get_constraintdef(oid) like '%100000%'
+                   from pg_constraint where conname = 'room_players_score_check'), false)
+order by 1;
 
 -- Seed data: expect 6 themes, 10 badges, 7 accessories.
 select 'themes'      as catalog, count(*) as rows from public.themes
