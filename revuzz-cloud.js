@@ -67,6 +67,12 @@
     if (/duplicate key.*student_number/i.test(m)) return 'That student number is already registered.';
     if (/Invalid login credentials/i.test(m)) return 'Wrong student number or password.';
     if (/Email not confirmed/i.test(m)) return 'Confirm your email first, or turn off email confirmation in Supabase.';
+    /* Limit messages from supabase/05_hardening.sql. These come before the
+       generic "too many" rule, which would otherwise swallow them. */
+    if (/daily_game_cap/.test(m)) return 'That is a lot of matches today - rewards pause until midnight. You can still play.';
+    if (/too_many_handouts/.test(m)) return 'You have 50 handouts saved. Remove an old one first.';
+    if (/too_many_rooms/.test(m)) return 'You already have 3 open rooms. Finish one before hosting another.';
+    if (/deck_full/.test(m)) return 'My quiz is full (40 questions). Delete one first.';
     if (/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
     if (/profile_missing/.test(m)) return 'Your account profile is missing. Ask the admin to check the database.';
     if (/not_authenticated|JWT/i.test(m)) return 'Please log in again.';
@@ -789,7 +795,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-02c',
+      build: '2026-12-03a',
       loginPassword: loginPassword,
       forgot: function () {
         toast('Ask the admin to reset your password. Self-service reset is not enabled yet.');
