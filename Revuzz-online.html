@@ -265,6 +265,7 @@ body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:no
 .ho-main small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .ho-actions{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end}
 .ho-actions .chip{min-height:38px;padding:6px 12px;font-size:12px}
+.ho-actions .chip.danger{color:#ff9db2;border-color:#ff5d7d55}
 .ho-add{margin-top:2px}
 .solo-actions{display:grid;gap:8px;margin-top:14px}
 .solo-ai{display:block;margin-top:10px;color:#9b93d8}
@@ -1139,7 +1140,7 @@ function paintHandouts(){
       (n?n+' question'+(n>1?'s':''):'no questions yet')+'</small></div><div class="ho-actions">'+
       '<button class="chip'+(on?' sel':'')+'" onclick="soloUseLesson(\''+r.id+'\')">'+(on?'✓ In games':'Use in games')+'</button>'+
       '<button class="chip" onclick="soloGenFor(\''+r.id+'\')">✨ Questions</button>'+
-      '<button class="chip" onclick="soloDropLesson(\''+r.id+'\')">🗑</button></div></div>';
+      '<button class="chip danger" onclick="soloDropLesson(\''+r.id+'\')" aria-label="Remove this handout">🗑 Remove</button></div></div>';
   }).join(''):'<p class="hint">No handouts yet. Upload notes or paste one and it will appear here, ready to reuse.</p>';
   targets.forEach(t=>{
     t.innerHTML='<div class="ho-head"><h2>📚 Your handouts</h2>'+(rows.length?'<small>'+rows.length+' saved</small>':'')+'</div>'+body+
