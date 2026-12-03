@@ -589,6 +589,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 .gd-card h3{margin:8px 0 6px;font:400 24px/1.15 var(--display);color:var(--gold)}
 .gd-card p{margin:0 0 12px;color:var(--muted);line-height:1.5;font-size:15px;min-height:4.5em}
 .gd-nav{display:flex;gap:10px}
+@media (max-height:660px){.gd-card{padding:14px 16px}.gd-card h3{font-size:20px;margin:4px 0 4px}.gd-card p{font-size:13.5px;line-height:1.42;margin-bottom:10px;min-height:0}.gd-nav .btn{min-height:46px;font-size:15px}}
 .gd-nav .btn{flex:1;margin:0}
 .gd-nav .btn.ghost{background:#0b0a24;color:#fff;border:3px solid var(--line)}
 @keyframes gdPulse{0%,100%{border-color:var(--gold)}50%{border-color:#fff}}
@@ -1407,19 +1408,45 @@ const GD=[
  {s:'#nav [data-s="profile"]',t:'👤 Profile',x:'Check your level, badges and avatar, and wear the accessories you unlock.'},
  {s:'#nav [data-s="shop"]',t:'🛍️ Shop',x:'Spin the daily wheel, then spend your coins on lifelines, accessories and themes.'},
  {s:'#nav [data-s="menu"]',t:'🏠 Home',x:'Tap here any time to come back to this dashboard.'},
- {t:'🚀 You’re all set!',x:'Tip: faster answers earn bonus points, and streaks build combos. Ready to play your first game?'}
+ {v:'create',s:'.solo-cta',t:'🎮 Play solo or host friends',x:'Two ways in. Play solo puts you against bots. Host with friends makes a room code, and everyone in the room answers the same questions at their own pace — the leaderboard unlocks when the last player finishes.'},
+ {v:'create',s:'#soloHandouts',t:'📚 Your handouts',x:'Every handout you upload or paste is listed here. “Use in games” picks the one the next match draws its questions from, ✨ Questions asks the AI for more, and 🗑 Remove deletes the file — your questions stay in My quiz.'},
+ {v:'create',s:'.solo-grid .solo-card.upload',t:'✏️ Study tools',x:'Upload notes, get an auto summary, write a quiz, flip flashcards, or ask the AI about your notes. Questions written from a handout go to My quiz (40 max) — free a slot in Quiz creation when it is full.'},
+ {t:'🚀 You’re all set!',x:'Tip: faster answers earn bonus points, and streaks build combos. If you typed an answer and want it back, tap ↺ Change answer before the next question. Ready to play your first game?'}
 ];
-let gdI=0,gdEl=null;
-function gdVisible(st){if(!st.s)return true;const e=document.querySelector(st.s);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0}
-function gdStart(){if(!$('#menu').classList.contains('on'))return;gdI=0;$('#gd').classList.add('on');gdShow();burst(innerWidth/2,200,50)}
-function gdMove(d){let n=gdI+d;if(d>0&&gdI>=GD.length-1){gdEnd();S.solo=true;go('pick');return}while(n>0&&n<GD.length-1&&!gdVisible(GD[n]))n+=d;gdI=Math.max(0,Math.min(GD.length-1,n));gdShow()}
-function gdEnd(){$('#gd').classList.remove('on');gdEl=null;S.x.tu=1;save()}
-function gdShow(){const st=GD[gdI],card=$('#gdCard'),hole=$('#gdHole');$('#gdStep').textContent=gdI===0?'WELCOME':gdI===GD.length-1?'DONE':'STEP '+gdI+' / '+(GD.length-2);$('#gdT').textContent=st.t;$('#gdX').textContent=typeof st.x==='function'?st.x():st.x;$('#gdBack').style.display=gdI?'':'none';$('#gdNext').textContent=gdI===GD.length-1?'Let’s play!':gdI===0?'Show me around ›':'Next ›';
-gdEl=st.s?document.querySelector(st.s):null;
+let gdI=0,gdEl=null,gdHopT=0,gdSettle=0,gdNudged=0;
+function gdVisible(st){if(st.v)return true;if(!st.s)return true;const e=document.querySelector(st.s);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0}
+function gdScreen(){const e=document.querySelector('.screen.on');return e?e.id:''}
+function gdStart(){if(!$('#menu').classList.contains('on'))return;gdI=0;clearTimeout(gdHopT);$('#gd').classList.add('on');gdShow();burst(innerWidth/2,200,50)}
+function gdMove(d){clearTimeout(gdHopT);let n=gdI+d;if(d>0&&gdI>=GD.length-1){gdEnd();S.solo=true;go('pick');return}while(n>0&&n<GD.length-1&&!gdVisible(GD[n]))n+=d;gdI=Math.max(0,Math.min(GD.length-1,n));gdShow()}
+function gdEnd(){clearTimeout(gdHopT);$('#gd').classList.remove('on');gdEl=null;S.x.tu=1;save()}
+function gdShow(){
+ if(!$('#gd').classList.contains('on'))return;
+ const st=GD[gdI],card=$('#gdCard'),hole=$('#gdHole');
+ /* A step can point at another screen (st.v). Walk there first, then draw. */
+ const want=st.v||'menu';
+ if(gdScreen()!==want){hole.style.display='none';go(want);clearTimeout(gdHopT);gdHopT=setTimeout(gdShow,950);return}
+ $('#gdStep').textContent=gdI===0?'WELCOME':gdI===GD.length-1?'DONE':'STEP '+gdI+' / '+(GD.length-2);$('#gdT').textContent=st.t;$('#gdX').textContent=typeof st.x==='function'?st.x():st.x;$('#gdBack').style.display=gdI?'':'none';$('#gdNext').textContent=gdI===GD.length-1?'Let’s play!':gdI===0?'Show me around ›':'Next ›';
+gdNudged=0;gdEl=st.s?document.querySelector(st.s):null;
 if(!gdEl){hole.style.display='none';$('#gd').classList.add('dim');card.style.top=Math.max(12,(innerHeight-card.offsetHeight)/2)+'px';return}
-$('#gd').classList.remove('dim');if(!gdEl.closest('#nav'))gdEl.scrollIntoView({block:'center',behavior:'instant'});requestAnimationFrame(gdPlace)}
-function gdPlace(){if(!gdEl||!$('#gd').classList.contains('on'))return;const r=gdEl.getBoundingClientRect(),pad=6,card=$('#gdCard'),hole=$('#gdHole');hole.style.display='block';hole.style.left=(r.left-pad)+'px';hole.style.top=(r.top-pad)+'px';hole.style.width=(r.width+pad*2)+'px';hole.style.height=(r.height+pad*2)+'px';
-const ch=card.offsetHeight,below=r.top+r.height/2<innerHeight/2;let top=below?r.bottom+pad+14:r.top-pad-14-ch;top=Math.max(12,Math.min(innerHeight-ch-12,top));card.style.top=top+'px'}
+$('#gd').classList.remove('dim');if(!gdEl.closest('#nav'))gdEl.scrollIntoView({block:'center',behavior:'instant'});requestAnimationFrame(gdPlace);
+/* the Create hub fills its handout list from the network and can re-render
+   itself, so place the hole again once things have settled */
+clearTimeout(gdSettle);gdSettle=setTimeout(()=>{gdNudged=0;gdPlace()},850)}
+function gdPlace(){if(!$('#gd').classList.contains('on'))return;
+ const st=GD[gdI];if(st&&st.s){const fresh=document.querySelector(st.s);if(fresh)gdEl=fresh}
+ if(!gdEl)return;
+ const pad=6,edge=12,gap=14,card=$('#gdCard'),hole=$('#gdHole'),vh=innerHeight;
+ let r=gdEl.getBoundingClientRect();
+ const ch=card.offsetHeight;
+ /* If neither side of the target has room for the card, slide the page up
+    once so the card can sit underneath instead of covering the target. */
+ const room=rr=>Math.max(rr.top-pad-edge,vh-edge-(rr.bottom+pad));
+ if(room(r)<ch&&!gdNudged&&r.top>edge+2&&!gdEl.closest('#nav')){gdNudged=1;scrollBy(0,r.top-edge);r=gdEl.getBoundingClientRect()}
+ hole.style.display='block';hole.style.left=(r.left-pad)+'px';hole.style.top=(r.top-pad)+'px';hole.style.width=(r.width+pad*2)+'px';hole.style.height=(r.height+pad*2)+'px';
+ const belowRoom=vh-edge-(r.bottom+pad),aboveRoom=r.top-pad-edge;
+ const below=belowRoom>=ch&&(aboveRoom<ch||r.top+r.height/2<vh/2);
+ let top=below?r.bottom+pad+gap:r.top-pad-gap-ch;
+ card.style.top=Math.max(edge,Math.min(Math.max(edge,vh-ch-edge),top))+'px'}
 addEventListener('resize',gdPlace);addEventListener('scroll',gdPlace,{passive:true});
 
 let hwcb=null;
