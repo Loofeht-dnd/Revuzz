@@ -69,7 +69,7 @@
     if (/Email not confirmed/i.test(m)) return 'Confirm your email first, or turn off email confirmation in Supabase.';
     /* Limit messages from supabase/05_hardening.sql. These come before the
        generic "too many" rule, which would otherwise swallow them. */
-    if (/daily_game_cap/.test(m)) return 'That is a lot of matches today - rewards pause until midnight. You can still play.';
+    if (/daily_game_cap/.test(m)) return 'That is 80 matches today - scores stop saving until midnight. You can still play.';
     if (/too_many_handouts/.test(m)) return 'You have 50 handouts saved. Remove an old one first.';
     if (/too_many_rooms/.test(m)) return 'You already have 3 open rooms. Finish one before hosting another.';
     if (/deck_full/.test(m)) return 'My quiz is full (40 questions). Delete one first.';
@@ -795,7 +795,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-03a',
+      build: '2026-12-04a',
       loginPassword: loginPassword,
       forgot: function () {
         toast('Ask the admin to reset your password. Self-service reset is not enabled yet.');
