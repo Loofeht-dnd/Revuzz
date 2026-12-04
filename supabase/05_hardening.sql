@@ -281,22 +281,23 @@ begin
     v_xp    := least(round(v_score / 10.0)::int, 600);
   end if;
 
-  -- A script cannot loop this RPC: rewarded results stop after 80 a day, and
-  -- the day's total rewards stop at 600 coins / 2,000 XP. Real play (even a
-  -- heavy session of a dozen or so matches) never comes close; the caps only
-  -- bound the damage a forged client can do to the economy.
+  -- A script cannot loop this RPC: results are stored at most 80 a day (that
+  -- covers practice rows too, which are only ever written by hand), and the
+  -- day's rewards stop at 600 coins / 2,000 XP. Real play (even a heavy
+  -- session of a dozen or so matches) never comes close; the caps only bound
+  -- the damage a forged client can do to the economy.
+  select count(*),
+         coalesce(sum(gp.coins_gained), 0),
+         coalesce(sum(gp.xp_gained), 0)
+    into v_games, v_day_coins, v_day_xp
+    from public.game_players gp
+    join public.game_sessions gs on gs.id = gp.session_id
+   where gp.user_id = v_uid
+     and (gs.ended_at at time zone 'Asia/Manila')::date = v_today;
+  if v_games >= 80 then
+    raise exception 'daily_game_cap';
+  end if;
   if not v_practice then
-    select count(*),
-           coalesce(sum(gp.coins_gained), 0),
-           coalesce(sum(gp.xp_gained), 0)
-      into v_games, v_day_coins, v_day_xp
-      from public.game_players gp
-      join public.game_sessions gs on gs.id = gp.session_id
-     where gp.user_id = v_uid
-       and (gs.ended_at at time zone 'Asia/Manila')::date = v_today;
-    if v_games >= 80 then
-      raise exception 'daily_game_cap';
-    end if;
     v_coins := least(v_coins, greatest(0, 600 - v_day_coins));
     v_xp    := least(v_xp,    greatest(0, 2000 - v_day_xp));
   end if;
