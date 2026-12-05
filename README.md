@@ -252,13 +252,14 @@ and only the extracted text is sent to the server.
 
 Saving the notes is also the moment questions are written: the upload screen
 shows "Writing questions…", the AI returns a match-sized set (15 asked, up to
-25 by hand), the items are added to **My quiz**, and that deck becomes the
-question source automatically. From then on, **Pick your game** opens with
-"My quiz (N)" already selected and the formats the deck actually contains
-already ticked, so a 12-slot Race uses 12 different questions from the handout
-instead of repeating three. The choice is remembered per student in
-`localStorage`; if the AI is unavailable the notes are still saved and the
-built-in bank plays instead.
+25 by hand), and the items are added to **My quiz**. In the lobby the
+**Handouts** list shows every saved handout; tick one or more and the match
+mixes the questions written from those notes. The formats the deck actually
+contains are ticked automatically, so a 12-slot Race uses 12 different questions
+from the handout instead of repeating three. The ticked handouts are remembered
+per student in `localStorage`; if the AI is unavailable the notes are still
+saved, and an account with no questions at all falls back to the sample
+questions so the game can always start.
 
 ```
 browser: file -> text -> insert into `lessons` (owner-only row)
