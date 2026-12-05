@@ -30,6 +30,7 @@ with expect(kind, name) as (
     -- online rooms
     ('table', 'rooms'),
     ('table', 'room_players'),
+    ('table', 'room_messages'),
     -- row level security
     ('rls',   'profiles'),
     ('rls',   'player_badges'),
@@ -42,6 +43,7 @@ with expect(kind, name) as (
     ('rls',   'ai_usage'),
     ('rls',   'rooms'),
     ('rls',   'room_players'),
+    ('rls',   'room_messages'),
     -- views
     ('view',  'leaderboard'),
     ('view',  'public_profiles'),
@@ -59,6 +61,9 @@ with expect(kind, name) as (
     ('function', 'public.revuzz_ai_refund(uuid,integer,integer)'),
     -- hardening pass (05_hardening.sql)
     ('function', 'public.revuzz_min_inventory(jsonb,jsonb)'),
+    -- rooms + chat (06_rooms_chat.sql)
+    ('function', 'public.revuzz_chat_guard()'),
+    ('function', 'public.revuzz_purge_rooms()'),
     -- triggers
     ('trigger', 'on_auth_user_created'),
     ('trigger', 'profiles_touch_updated'),
@@ -67,7 +72,8 @@ with expect(kind, name) as (
     ('trigger', 'custom_questions_cap'),
     ('trigger', 'lessons_cap'),
     ('trigger', 'rooms_guard'),
-    ('trigger', 'room_players_guard')
+    ('trigger', 'room_players_guard'),
+    ('trigger', 'room_messages_guard')
 )
 select
   kind,
@@ -100,6 +106,14 @@ union all select 'profiles_inventory_size',
 union all select 'room_players_score_check (<= 100000)',
        coalesce((select pg_get_constraintdef(oid) like '%100000%'
                    from pg_constraint where conname = 'room_players_score_check'), false)
+order by 1;
+
+-- 06_rooms_chat.sql: the room setup + chat objects must exist.
+select 'rooms_difficulty_check' as constraint_name,
+       exists (select 1 from pg_constraint where conname = 'rooms_difficulty_check') as ok
+union all select 'room_messages_body_check (<= 140)',
+       coalesce((select pg_get_constraintdef(oid) like '%140%'
+                   from pg_constraint where conname = 'room_messages_body_check'), false)
 order by 1;
 
 -- Seed data: expect 6 themes, 10 badges, 7 accessories.
