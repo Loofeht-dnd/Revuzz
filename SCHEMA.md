@@ -26,7 +26,9 @@ erDiagram
     PROFILES ||--o{ AI_USAGE : spends
     PROFILES ||--o{ ROOMS : hosts
     ROOMS ||--o{ ROOM_PLAYERS : seats
+    ROOMS ||--o{ ROOM_MESSAGES : chat
     PROFILES ||--o{ ROOM_PLAYERS : joins
+    PROFILES ||--o{ ROOM_MESSAGES : sends
 ```
 
 ## Data dictionary
@@ -121,11 +123,21 @@ numbers are only reachable through `revuzz_ai_reserve`, `revuzz_ai_quota`,
 ### `rooms` — one row per online lobby
 
 `code` (6 characters `[A-Z0-9]`, primary key), `host_id`, `mode`, `types`
-(jsonb array of format labels), `questions` (jsonb array, max 40), `status`
+(jsonb array of format labels), `difficulty` (0 = Easy, 1 = Normal, 2 = Hard),
+`questions` (jsonb array, max 40), `status`
 (`lobby` / `playing` / `ended`), `started_at`, `updated_at`. The host writes the
 question set once when it presses Start, so every device in the room plays the
-same items. Anyone signed in can read a room by code; only the host can insert,
+same items. The host's difficulty is stored on the row so guests pick it up on
+the next poll. Anyone signed in can read a room by code; only the host can insert,
 update or delete it (`host_id = auth.uid()`).
+
+### `room_messages` — the in-room chat
+
+`id` (identity), `room_code`, `user_id`, `name` (1–24 chars), `body` (1–140
+chars), `created_at`. A player may insert only as themselves and only while the
+room is in `lobby` or `playing`, may read the room's messages, and may delete
+their own. `revuzz_chat_guard` caps a sender at 20 messages a minute. Chat rows
+disappear with their room (`on delete cascade`).
 
 ### `room_players` — the seats in a room
 
@@ -199,6 +211,7 @@ moved into RPCs later.
 | `ai_usage` | nobody (RPC numbers only) | nobody (RPC only) |
 | `rooms` | any signed-in player (that is how a code works) | host only |
 | `room_players` | any signed-in player | own row only, and only while the room is in the lobby |
+| `room_messages` | any signed-in player | insert as yourself while the room is live; delete your own |
 | catalogs | anyone | no writes |
 
 ## Why some fields are `jsonb`
