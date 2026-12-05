@@ -23,7 +23,8 @@ revuzz-online/
     03_policies.sql       row-level security + leaderboard views
     04_seed.sql           themes, badges, accessories
     05_hardening.sql      clamps forged scores, stops free cosmetics, row caps
-    ALL.sql               the five files above, joined (paste once)
+    06_rooms_chat.sql     rooms.difficulty + in-room chat (room_messages)
+    ALL.sql               the six files above, joined (paste once)
     verify.sql            read-only health check after setup
     demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
     functions/
@@ -31,7 +32,7 @@ revuzz-online/
   vendor/                 local PDF / DOCX / PPTX readers (no CDN needed)
   tools/
     live-test.mjs         end-to-end test against the real project (61 checks)
-    build-sql.mjs         rebuilds ALL.sql from the five numbered files
+    build-sql.mjs         rebuilds ALL.sql from the numbered files
     seed-demo.mjs         creates a populated demo class for the defense
   README.md               this file
   SCHEMA.md               data dictionary + ER diagram (for the paper)
@@ -60,11 +61,14 @@ Or run them one at a time:
 | 3 | `supabase/03_policies.sql` | row-level security and the `leaderboard` / `public_profiles` views |
 | 4 | `supabase/04_seed.sql` | the 10 badges, 6 themes and 7 accessories |
 | 5 | `supabase/05_hardening.sql` | clamps forged match numbers, stops lifelines/cosmetics being granted without coins, caps rows per student |
+| 6 | `supabase/06_rooms_chat.sql` | `rooms.difficulty` plus `room_messages` (in-room chat) with its RLS, spam guard and room purge |
 
 Each file is safe to run again. `05` is the security pass: it re-creates
 `revuzz_save_account` and `revuzz_record_game` with server-side clamps and adds
-the row caps and room guards. Running only 01–04 leaves the older, trusting
-versions in place.
+the row caps and room guards. `06` adds the host's difficulty to the room row and
+the chat table. Running only 01–04 leaves the older, trusting versions in place.
+
+Passing all six to Supabase in one go is easiest: run `supabase/ALL.sql`.
 
 ### 2b. Check it worked
 
