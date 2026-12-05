@@ -657,6 +657,7 @@
     };
 
     var originalLeadUI = window.leadUI;
+    var leadSig = '';
     window.leadUI = function () {
       var out = originalLeadUI.apply(this, arguments);
 
@@ -669,8 +670,17 @@
         state.leadBusy = true;
         fetchLeaderboard().then(function (rows) {
           var merged = mergeRows(lbGet(), rows);
+          /* Repaint only when the ranking actually changed. The two-second
+             poll used to rebuild the list and replay its entrance animation,
+             which looked like the board was blinking. */
+          var sig = JSON.stringify(merged.map(function (r) {
+            return [r.sn, r.name, r.score || 0, r.games || 0, r.wins || 0, r.lvl || 1, r.xp || 0];
+          }));
           lbSave(merged);
-          if ($('#lead') && $('#lead').classList.contains('on')) originalLeadUI();
+          if (sig !== leadSig) {
+            leadSig = sig;
+            if ($('#lead') && $('#lead').classList.contains('on')) originalLeadUI();
+          }
         }).catch(function (e) {
           console.warn('[Revuzz] leaderboard failed', e);
         }).then(function () {
@@ -795,7 +805,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-04a',
+      build: '2026-12-04b',
       loginPassword: loginPassword,
       forgot: function () {
         toast('Ask the admin to reset your password. Self-service reset is not enabled yet.');
@@ -1237,6 +1247,22 @@
     });
   };
 
+  /* Renaming only edits the label. The text, its questions and the saved
+     handout stay exactly as they were. */
+  AI.renameLesson = function (id, title) {
+    if (!state.online) return Promise.reject(aiError('not_signed_in', 'Log in first.'));
+    var name = String(title || '').trim().slice(0, 120);
+    if (!name) return Promise.reject(aiError('bad_title', 'Give the handout a title.'));
+    return state.client.from('lessons').update({ title: name }).eq('id', id).then(function (res) {
+      if (res.error) throw aiError('rename_failed', res.error.message);
+      if (AI.lesson && AI.lesson.id === id) {
+        AI.lesson.title = name;
+        writeLessonMeta(AI.lesson);
+      }
+      return name;
+    });
+  };
+
   AI.loadBody = function () {
     if (AI.body) return Promise.resolve(AI.body);
     aiOwnsLesson();
@@ -1468,19 +1494,38 @@
       });
   }
 
-  MP.create = function (code, mode, types) {
+  /* Until supabase/06_rooms_chat.sql is applied the rooms table has no
+     difficulty column. Rather than break room creation, drop that one field
+     and retry: the room still works, the host's difficulty just stays local. */
+  function mpMissingColumn(err, col) {
+    if (!err) return false;
+    var code = String(err.code || '');
+    var msg = String(err.message || '');
+    if (code === '42703' || code === 'PGRST204') return true;
+    return msg.indexOf(col) !== -1 && /column|schema|does not exist/i.test(msg);
+  }
+
+  MP.create = function (code, mode, types, difficulty) {
     if (!mpReady()) return Promise.reject(mpError('offline'));
+    var row = {
+      code: code,
+      host_id: MP.me(),
+      mode: mode || 'Race',
+      types: Array.isArray(types) && types.length ? types : ['Multiple choice'],
+      difficulty: Math.max(0, Math.min(2, Number(difficulty) || 0)),
+      status: 'lobby'
+    };
     /* A reload loses the local code, so the old room would sit in the lobby
        forever with guests waiting for a host who is gone. One host, one room. */
     return state.client.from('rooms').delete().eq('host_id', MP.me())
       .then(function () {
-        return state.client.from('rooms').insert({
-          code: code,
-          host_id: MP.me(),
-          mode: mode || 'Race',
-          types: Array.isArray(types) && types.length ? types : ['Multiple choice'],
-          status: 'lobby'
-        }).select().single();
+        return state.client.from('rooms').insert(row).select().single();
+      }).then(function (res) {
+        if (res.error && mpMissingColumn(res.error, 'difficulty')) {
+          delete row.difficulty;
+          return state.client.from('rooms').insert(row).select().single();
+        }
+        return res;
       }).then(function (res) {
         if (res.error) {
           if (String(res.error.code) === '23505') throw mpError('code_taken');
@@ -1489,6 +1534,28 @@
         MP.room = res.data;
         MP.host = true;
         return mpJoinSelf(code).then(function () { return res.data; });
+      });
+  };
+
+  /* The host edits the setup in the lobby; guests pick it up on the next poll. */
+  MP.setMeta = function (meta) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    if (!MP.host) return Promise.reject(mpError('not_host'));
+    var patch = { updated_at: new Date().toISOString() };
+    if (meta && meta.mode) patch.mode = String(meta.mode).slice(0, 40);
+    if (meta && Array.isArray(meta.types) && meta.types.length) patch.types = meta.types;
+    if (meta && meta.difficulty !== undefined) patch.difficulty = Math.max(0, Math.min(2, Number(meta.difficulty) || 0));
+    return state.client.from('rooms').update(patch).eq('code', MP.room.code)
+      .then(function (res) {
+        if (res.error && mpMissingColumn(res.error, 'difficulty')) {
+          delete patch.difficulty;
+          return state.client.from('rooms').update(patch).eq('code', MP.room.code);
+        }
+        return res;
+      }).then(function (res) {
+        if (res.error) throw res.error;
+        if (MP.room) Object.assign(MP.room, patch);
+        return MP.room;
       });
   };
 
@@ -1596,6 +1663,33 @@
     }).eq('room_code', MP.room.code).eq('user_id', MP.me()).then(function (res) {
       if (res.error) throw res.error;
       return true;
+    });
+  };
+
+  /* ---- room chat ---- */
+  MP.sendChat = function (body) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    var text = String(body || '').trim().slice(0, 140);
+    if (!text) return Promise.reject(mpError('empty_chat', 'Type a message first.'));
+    return state.client.from('room_messages').insert({
+      room_code: MP.room.code,
+      user_id: MP.me(),
+      name: String((typeof S !== 'undefined' && S.name) || 'Player').slice(0, 24),
+      body: text
+    }).select().single().then(function (res) {
+      if (res.error) throw res.error;
+      return res.data;
+    });
+  };
+
+  MP.fetchChat = function (afterId) {
+    if (!mpReady() || !MP.room) return Promise.resolve([]);
+    var q = state.client.from('room_messages').select('*')
+      .eq('room_code', MP.room.code).order('id', { ascending: true }).limit(60);
+    if (afterId) q = q.gt('id', afterId);
+    return q.then(function (res) {
+      if (res.error) throw res.error;
+      return res.data || [];
     });
   };
 

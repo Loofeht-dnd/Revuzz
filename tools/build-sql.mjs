@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dir = join(here, '..', 'supabase');
-const FILES = ['01_schema.sql', '02_functions.sql', '03_policies.sql', '04_seed.sql', '05_hardening.sql'];
+const FILES = ['01_schema.sql', '02_functions.sql', '03_policies.sql', '04_seed.sql', '05_hardening.sql', '06_rooms_chat.sql'];
 const OUT = join(dir, 'ALL.sql');
 
 const parts = FILES.map((name) => {
