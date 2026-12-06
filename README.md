@@ -14,6 +14,13 @@ The game still runs if the cloud is missing: it falls back to the old
 revuzz-online/
   index.html              entry point for a static host (redirects to the game)
   Revuzz-online.html      the game, with three extra <script> tags at the end
+  favicon.ico             multi-size tab icon (16/32/48)
+  favicon.png             single 32px PNG icon
+  icon-512.png            512px app icon (manifest + install prompt)
+  icon-192.png            192px app icon (manifest + Android home screen)
+  icon-180.png            Apple touch icon (iOS home screen)
+  icon-32.png, icon-16.png  PNG favicons for browsers that prefer them
+  manifest.webmanifest    web app manifest (name, colours, icons)
   config.js               your Supabase URL + publishable key (fill this in)
   revuzz-cloud.js         the bridge: login, sync, leaderboard, match history,
                           server-owned money, teacher mode
@@ -173,7 +180,21 @@ signed in as an account whose database role is `admin`, it lists every student
 from the server and writes coin/XP corrections through `revuzz_admin_grant`, so
 the change appears on the student's own device. Without that role it falls back
 to the local preview, which only edits this browser. Nobody can promote
-themselves; the role is set in SQL (`supabase/demo-reset.sql` has the line).
+themselves; the role is set in SQL (`supabase/demo-reset.sql` has the line that
+makes student number `02000444475` an admin).
+
+The owner account is a normal student-number account at the database level, so
+its password can be reset the same way, in the SQL Editor:
+
+```sql
+update auth.users
+   set encrypted_password = crypt('<new password>', gen_salt('bf')),
+       email_confirmed_at = coalesce(email_confirmed_at, now())
+ where email = '02000444475@students.revuzz.app';
+
+update public.profiles set username = 'Loofeht', role = 'admin'
+ where student_number = '02000444475';
+```
 
 If the network or Supabase is unavailable, the game keeps working locally and
 shows “Cloud save failed - kept on this device”.
@@ -279,11 +300,22 @@ Edge Function `revuzz-ai`  (Deno, Supabase)
 
 Because generated questions land in the normal deck, they play in **every game
 mode** and appear under **My quiz**, with no changes to the quiz engine.
-**Create → Quiz creation** lists that deck (*My quiz (N of 40)*) with a delete
-button per question: the list edits the deck in memory, and the next save sends
-the whole set to `revuzz_save_account`, which replaces `custom_questions`. So
-removing a question frees a slot for the next handout, and the server still
-enforces the 40 cap.
+**Create → Quiz creation** shows that deck as *My quiz (N of 40)* in a dropdown:
+one question at a time, with its answer underneath and a single delete button.
+Picking from the dropdown (or **‹ Prev / Next ›**) never grows the panel, so a
+full 40-question deck stays the same height as an empty one. Removing a question
+edits the deck in memory, and the next save sends the whole set to
+`revuzz_save_account`, which replaces `custom_questions`. So removing a question
+frees a slot for the next handout, and the server still enforces the 40 cap.
+
+## Review after a game
+
+When a game ends, the questions you missed are stored as flashcards. The result
+screen still shows the podium and rewards, and then the missed deck opens by
+itself (tap the card to flip, **‹ Prev / Next ›** to move, **Back to results** to
+close). The same deck is always available later under **Create → 🃏 Flashcards →
+Missed (N)**. A live room does not auto-open it, because the room board is still
+waiting for the other players.
 
 **The key never reaches the browser.** It lives in Supabase secrets:
 `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` (any OpenAI-compatible endpoint). With

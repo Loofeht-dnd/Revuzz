@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Revuzz</title>
+<meta name="description" content="Study games: play quizzes solo against bots or with friends, and review handouts with flashcards.">
+<meta name="theme-color" content="#0b0a24">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0a24;--panel:#14123f;--line:#2c2680;--card:#251c78;--cline:#7b5cff;--soft:#a99aff;--gold:#ffc83d;--muted:#b9b3e8;--green:#2fe08a;--red:#ff4f6b;--cyan:#22d3ee;--pink:#ff4f8b;--orange:#ff8a3d;--violet:#7b5cff;--text:#fff;--display:"Lilita One","Trebuchet MS",Arial,sans-serif;--body:"Nunito","Trebuchet MS",Arial,sans-serif}
@@ -56,6 +63,16 @@ h2{margin:0 0 12px;font:400 24px var(--display)}
 @keyframes bob{50%{transform:translateY(-6px) rotate(8deg)}}
 .game em{position:absolute;top:10px;left:10px;padding:2px 8px;font:900 10px var(--body);font-style:normal;letter-spacing:1px;background:#1a1340;color:#fff;border-radius:8px}
 .game.soon{filter:saturate(.55) brightness(.85)}
+/* Play board: the six modes stretch to fill the screen, so the tab ends just
+   above the nav instead of leaving a dead band of empty space at the bottom. */
+#pick.screen.on{display:flex;flex-direction:column;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#pick .games{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:700px;margin-bottom:0}
+#pick .game{justify-content:space-between;padding:14px}
+#pick .game .ico{position:static;margin:0;font-size:clamp(30px,9vw,46px);line-height:1}
+#pick .game .gt{display:block;min-width:0}
+#pick .game .gt b{display:block;font:400 19px/1.1 var(--display)}
+#pick .game .gt small{display:block;margin-top:5px;font:800 11.5px/1.35 var(--body);letter-spacing:0;text-transform:none;color:inherit;opacity:.72;overflow-wrap:anywhere}
+#pick .hq{top:10px;right:10px;bottom:auto}
 .picker{padding:16px;background:#14123fdd;border:3px solid var(--line);border-radius:24px}
 .types{display:flex;flex-wrap:wrap;gap:10px}
 .chip{padding:10px 16px;border-radius:16px;background:#0b0a24;border:3px solid var(--line);color:#fff;font-size:14px;font-weight:900;transition:.2s}
@@ -233,6 +250,7 @@ html[data-ts=l] body{zoom:1.12}body.hc #bg{opacity:.3}body.hc{--line:#9a8fff;--m
 .scene{margin:10px 0 0;text-align:center;font:400 20px var(--display);color:var(--gold)}.scene b{display:block;font-size:64px;font-weight:400;animation:scn 1.2s cubic-bezier(.2,1.8,.4,1) backwards}@keyframes scn{from{transform:scale(0) rotate(-30deg)}}
 .wp{margin-bottom:-16px;position:relative;z-index:2;font-size:26px;color:var(--gold)}.wheel{position:relative;width:176px;height:176px;margin:8px auto 16px;border-radius:50%;border:5px solid var(--gold);background:conic-gradient(#ff4f8b 0 60deg,#22d3ee 0 120deg,#ffc83d 0 180deg,#31e08a 0 240deg,#9b82ff 0 300deg,#ff8a3d 0 360deg);transition:transform 3.2s cubic-bezier(.15,.8,.2,1)}.wheel span{position:absolute;left:50%;top:50%;font:400 15px var(--display);color:#1a1340}
 #sc,#rv{position:fixed;inset:0;z-index:58;display:none;padding:20px;background:#0b0a24f4;overflow:auto}#sc.on,#rv.on{display:block}#sc .box,#rv .box{max-width:400px;margin:0 auto}
+#rv .fc{height:240px;margin:8px 0 0}#rv .ff,#rv .fb{font-size:20px;padding:16px;overflow:auto}
 .rvi{padding:12px;margin-bottom:10px;background:#14123f;border:3px solid var(--line);border-radius:16px;font-size:14px}.rvi.ok{border-color:var(--green)}.rvi.no{border-color:var(--red)}.rvi span{display:block;margin-top:4px;color:var(--muted)}
 .trk{display:block;width:100%;border-radius:18px;border:3px solid var(--line)}.cl{animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-32}}
 .kb{transform-box:fill-box;transform-origin:center}.kb.spin{animation:kspin .55s}@keyframes kspin{to{transform:rotate(720deg)}}.kb.boost{filter:drop-shadow(0 0 6px #22d3ee)}.kb.flame{filter:drop-shadow(0 0 9px #ff8a3d)}
@@ -299,11 +317,19 @@ body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:no
 .ho-add{margin-top:2px}
 .solo-actions{display:grid;gap:8px;margin-top:14px}
 .solo-ai{display:block;margin-top:10px;color:#9b93d8}
-.qz-list{margin:4px 0 0}
-.qz-row{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-top:8px;background:#14123fdd;border:2px solid var(--line);border-radius:14px}
-.qz-row .rk{flex:none;min-width:18px;font:400 16px var(--display);color:#8f86d6}
-.qz-row .nm{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
-.qz-row .chip{flex:none;min-height:36px;padding:4px 10px}
+/* My quiz: one question at a time in a dropdown, so a full 40-question deck
+   never turns the panel into a cramped wall of rows. */
+.qz-pick{display:flex;gap:8px;align-items:stretch;margin:2px 0 10px}
+.qz-sel{flex:1;min-width:0;height:52px;padding:0 12px;border-radius:14px;background:#0b0a24;border:3px solid var(--line);color:#fff;font:800 14px var(--body);appearance:none;text-overflow:ellipsis}
+.qz-sel:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qz-del{flex:none;width:52px;display:grid;place-items:center;font-size:19px;padding:0;min-height:52px;color:#ff9db2;border-color:#ff5d7d55}
+.qz-prev{padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#0b0a24}
+.qz-ty{display:block;font:900 11px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+.qz-q{margin:6px 0 8px;font:400 19px/1.3 var(--display);overflow-wrap:anywhere}
+.qz-a{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.qz-a b{color:#fff}
+.qz-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.qz-nav .chip{min-height:40px;padding:6px 14px}
 /* Room results: spectate list while the room finishes */
 .mp-wait{margin:14px 0 4px;padding:16px;text-align:center;border:2px dashed #7b5cff;border-radius:20px;background:#14123fcc}
 .mp-wait b{display:block;font-size:18px;margin-bottom:6px}
@@ -826,7 +852,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 <div id="gt"><div class="box"><div class="gt-top"><b id="gtName"></b><span class="gt-step" id="gtStep"></span></div><div class="gtd" id="gtDemo"></div><h3 id="gtTitle"></h3><p class="gtp" id="gtText"></p><div class="gtdots" id="gtDots"></div><div class="gt-nav"><button class="btn ghost" id="gtBack" onclick="gtMove(-1)">‹ Back</button><button class="btn yellow" id="gtNext" onclick="gtMove(1)">Next</button></div><button class="lnk" onclick="gtClose()">Skip tutorial</button></div></div>
 <div id="acModal" class="color-modal"><div class="color-dialog" role="alertdialog" aria-modal="true" aria-labelledby="acT"><div style="font-size:64px;line-height:1;margin-bottom:8px">✅</div><h2 id="acT" style="margin-bottom:8px">Account created successfully!</h2><p class="hint" style="margin:0 0 14px">Your Revuzz account is ready. Log in with your student number to start playing.</p><div id="acSum" style="margin:0 0 16px;padding:12px;border-radius:12px;background:#251c78;font-size:14px;line-height:1.7"></div><button class="btn yellow" id="acBtn" style="margin:0" onclick="acContinue()">Continue to log in</button></div></div>
 <div id="hw"><div class="box"><div class="tue" id="hwe"></div><h2 id="hwt"></h2><ul id="hwl"></ul><button class="btn yellow" style="margin:0" onclick="hwOk()">Got it</button></div></div>
-<div id="rv"><div class="box"><h2>Answer review</h2><div id="rvl"></div><button class="btn yellow" style="margin:0" onclick="$('#rv').classList.remove('on')">Close</button></div></div>
+<div id="rv" onclick="if(event.target===this)rvClose()"><div class="box"><h2 id="rvTitle">Answer review</h2><div id="rvl"></div><div class="row" id="rvNav" style="margin:12px 0 0"><button class="chip" style="flex:1" onclick="rvStep(-1)">‹ Prev</button><span id="rvPos" style="align-self:center;flex:1;text-align:center"></span><button class="chip" style="flex:1" onclick="rvStep(1)">Next ›</button></div><button class="btn yellow" id="rvBack" style="margin:14px 0 0" onclick="rvClose()">Close</button></div></div>
 <div id="sc"><div class="box" style="text-align:center"><img id="scimg" alt="Result card" style="width:100%;border-radius:18px"><p class="hint">Press and hold the image to save it</p><button class="btn yellow" onclick="scShare()">Share / Save</button><button class="btn pink" style="margin:0" onclick="$('#sc').classList.remove('on')">Close</button></div></div>
 <div id="cq"><div class="box"><small id="cqs"></small><h2 id="cqt" style="margin:6px 0 14px"></h2><div id="cqa"></div><button class="lnk" id="cqb" onclick="cbClose()">Back to the wall</button></div></div>
 <div id="cd"></div><div id="wipe"></div>
@@ -984,7 +1010,8 @@ function initPick(){
   syncTypesToDeck();
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
-  $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}${g[0]}${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
+  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'Three stages, one final boss','Tower Defense':'Build towers, hold the road, survive the waves'};
+  $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
   $('#pickNote').textContent='Difficulty, question types and handouts are set in the lobby.';
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
 }
@@ -1480,9 +1507,9 @@ function soloHome(){
   if(S.x&&!Array.isArray(S.x.lesL))setGameLesList(S.x.les?[S.x.les]:rvLesListRead());
   const picked=gameHandouts(),deckN=(S.x&&S.x.quiz)?S.x.quiz.length:0;
   const sum=picked.length===1?'Games use “'+picked[0].title+'”':picked.length>1?'Games mix questions from '+picked.length+' handouts':'No handout chosen yet — games use My quiz or the built-in questions';
-  const starter=!picked.length&&!deckN?'<div class="play-ready start"><small>Start here</small><p class="hint" style="margin:0;text-align:left">Upload a handout or write a few questions. Your <b>Solo against bots</b> and <b>With friends</b> buttons appear here as soon as your deck is ready.</p></div>':'';
+  const starter=!picked.length&&!deckN?'<div class="play-ready start"><small>Start here</small><p class="hint" style="margin:0;text-align:left">Upload a handout or write a few questions, then open <b>Play</b> at the bottom to pick a game. The <b>Solo against bots</b> and <b>With friends</b> buttons also appear here right after an upload.</p></div>':'';
   $('#soloHome').innerHTML=
-    (picked.length||deckN?playChoicesHTML('Ready to play'):starter)+
+    starter+
     '<div class="solo-grid">'+
       '<button class="solo-card upload" onclick="soloUpload()"><span class="si">📤</span><b>Upload</b><small>PDF, DOCX, PPTX, TXT or MD</small></button>'+
       '<button class="solo-card handouts" onclick="soloHandouts()"><span class="si">📚</span><b>Handouts</b><span class="solo-count">'+(lessonsLoaded?(soloLessons||[]).length:'…')+'</span><small>Choose, rename or remove</small></button>'+
@@ -1714,27 +1741,48 @@ function soloQuiz(){soloView='quiz';$('#soloTitle').textContent='Quiz creation';
 function soloFlash(){soloView='flash';$('#soloTitle').textContent='Flashcards';$('#soloSub').textContent='Flip and review';$('#soloHome').style.display='none';$('#ctabs').style.display='block';$('#cbody').style.display='block';cT='flash';fs='built';fi=0;cUI()}
 function cUI(){$('#ctabs').innerHTML=[['quiz','✏️ Quiz maker'],['flash','🃏 Flashcards']].map(([k,l])=>`<button class="chip${cT===k?' sel':''}" onclick="cT='${k}';cUI()">${l}</button>`).join('');
 if(cT==='quiz'){$('#cbody').innerHTML=`<div class="box" style="margin-bottom:14px"><h2>✨ AI Quiz Generator</h2><p class="hint">Choose any combination of question formats. Generate writes them from your current lesson when AI is ready — otherwise you get built-in practice questions.</p><div class="types" style="grid-template-columns:repeat(2,1fr)">${['mc','tf','id','en'].map(t=>`<button class="chip${qGenTypes.includes(t)?' sel':''}" onclick="qGenToggle('${t}')">${LB[t]}</button>`).join('')}</div><label class="hint" style="display:block;margin:12px 0 6px">Number of questions</label><input class="in nm2" id="qGenCount" type="number" min=1 max=25 value="${qGenCount}" onchange="qGenCount=Math.max(1,Math.min(25,+this.value||12))"><button class="btn yellow" style="margin-top:10px" onclick="generateQuiz()">Generate & Start Quiz</button></div>`+myQuizList()}
-else{const ch=(k,l)=>`<button class="chip${fs===k?' sel':''}" onclick="fs='${k}';fi=0;cUI()">${l}</button>`;if(fs==='mine'&&!S.x.quiz.length)fs='built';const d=deck(),n=d.length;if(fi>=n)fi=0;
-$('#cbody').innerHTML=`<div class="types" style="margin-bottom:6px">${ch('mine','My quiz ('+S.x.quiz.length+')')}${ch('built','Built-in')}</div>`+(n?`<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${d[fi].q}</div><div class="fb">${ans(d[fi])}</div></div></div><p class="hint" style="text-align:center">Tap the card to flip</p><div class="row"><button class="btn cyan" onclick="fnav(-1)">‹ Prev</button><span style="align-self:center;flex:1;text-align:center">${fi+1} / ${n}</span><button class="btn yellow" onclick="fnav(1)">Next ›</button></div>`:'<p class="tag">Nothing here yet.</p>')}}
+else{const ch=(k,l)=>`<button class="chip${fs===k?' sel':''}" onclick="fs='${k}';fi=0;cUI()">${l}</button>`;if(fs==='mine'&&!S.x.quiz.length)fs='built';if(fs==='missed'&&!(S.x.mq||[]).length)fs='built';const d=deck(),n=d.length;if(fi>=n)fi=0;
+$('#cbody').innerHTML=`<div class="types" style="margin-bottom:6px">${ch('mine','My quiz ('+S.x.quiz.length+')')}${ch('built','Built-in')}${ch('missed','Missed ('+(S.x.mq||[]).length+')')}</div>`+(n?`<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${d[fi].q}</div><div class="fb">${ans(d[fi])}</div></div></div><p class="hint" style="text-align:center">Tap the card to flip</p><div class="row"><button class="btn cyan" onclick="fnav(-1)">‹ Prev</button><span style="align-self:center;flex:1;text-align:center">${fi+1} / ${n}</span><button class="btn yellow" onclick="fnav(1)">Next ›</button></div>`:'<p class="tag">Nothing here yet.</p>')}}
 function addQ(){const v=id=>($('#'+id)?$('#'+id).value.trim():''),q=v('qq');let o;
 if(q.length<3)return er(5,'Type your question.');
 if(qt==='mc'){const a=[v('a0'),v('a1'),v('a2'),v('a3')];if(a.some(x=>!x)||new Set(a.map(x=>x.toLowerCase())).size<4)return er(5,'Fill in 4 different answers. The first one is correct.');o={t:'mc',q,a}}
 else if(qt==='tf')o={t:'tf',q,c:tfv};else if(qt==='en'){const c=v('a0').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(c.length<2)return er(5,'Enter at least two answers, separated by commas.');if(new Set(c).size!==c.length)return er(5,'Answers must be unique.');o={t:'en',q,c}}else{if(!v('a0'))return er(5,'Type the answer.');o={t:'id',q,c:[v('a0').toLowerCase()]}}
-if(S.x.quiz.length>=40)return er(5,'You can keep up to 40 questions.');S.x.quiz.push(o);save();cUI();toast('Question added ✓');snd('ok')}
+if(S.x.quiz.length>=40)return er(5,'You can keep up to 40 questions.');S.x.quiz.push(o);qzI=S.x.quiz.length-1;save();cUI();toast('Question added ✓');snd('ok')}
 /* Deleting a question only edits the local deck: save() schedules a cloud save
    and revuzz_save_account replaces the whole set from the snapshot, so the
    deletion reaches the account too (the deck is capped at 40 there). */
-function delQ(i){if(!S.x.quiz[i])return;S.x.quiz.splice(i,1);save();cUI();toast('Question removed from My quiz')}
+function delQ(i){if(!S.x.quiz[i])return;S.x.quiz.splice(i,1);if(qzI>=S.x.quiz.length)qzI=Math.max(0,S.x.quiz.length-1);save();cUI();toast('Question removed from My quiz')}
 
 /* "My quiz" is the deck every mode can draw from. It is stored in the account
-   and capped at 40, so the list also shows how much room is left and lets a
-   question be removed (locally and in the account). */
+   and capped at 40. A full deck would be a wall of rows, so the panel shows one
+   question at a time in a dropdown, with a preview and a single delete button. */
+let qzI=0;
+const QZ_TY={mc:'Multiple choice',tf:'True or false',id:'Identification',en:'Enumeration'};
+function qzLabel(q,i){const t=String(q.q||'').replace(/\s+/g,' ').trim();return (i+1)+'. '+(t.length>58?t.slice(0,55)+'…':t)}
+function qzPrevHTML(){
+  const qs=S.x.quiz||[],q=qs[qzI];
+  if(!q)return '';
+  return `<small class="qz-ty">Question ${qzI+1} · ${QZ_TY[q.t]||'Question'}</small><p class="qz-q">${soloEsc(q.q)}</p><p class="qz-a">Answer: <b>${soloEsc(ans(q))}</b></p>`;
+}
+function qzShow(){
+  const qs=S.x.quiz||[];
+  if(qzI>=qs.length)qzI=Math.max(0,qs.length-1);
+  const sel=$('#qzSel');if(sel)sel.value=String(qzI);
+  const p=$('#qzPrev');if(p)p.innerHTML=qzPrevHTML();
+  const n=$('#qzPos');if(n)n.textContent=(qzI+1)+' / '+qs.length;
+}
+function qzStep(n){const N=(S.x.quiz||[]).length;if(!N)return;qzI=(qzI+n+N)%N;qzShow()}
 function myQuizList(){
   const qs=S.x.quiz||[];
-  if(!qs.length)return '<div class="box" style="margin-top:14px"><h2>📝 My quiz (0)</h2><p class="hint">Questions written from your handouts land here, and every game can use them. Upload a handout in ✏️ Create to fill this up.</p></div>';
-  return '<div class="box" style="margin-top:14px"><h2>📝 My quiz ('+qs.length+' of 40)</h2><p class="hint">Every game mode can draw from these. Remove one to make room for the next handout.</p><div class="qz-list">'+
-    qs.map((q,i)=>'<div class="qz-row"><span class="rk">'+(i+1)+'</span><span class="nm">'+soloEsc(q.q)+'</span><button class="chip" onclick="delQ('+i+')" aria-label="Delete this question">🗑</button></div>').join('')+
-    '</div></div>';
+  if(!qs.length){qzI=0;return '<div class="box" style="margin-top:14px"><h2>📝 My quiz (0)</h2><p class="hint">Questions written from your handouts land here, and every game can use them. Upload a handout in ✏️ Create to fill this up.</p></div>'};
+  if(qzI>=qs.length)qzI=qs.length-1;
+  return '<div class="box" style="margin-top:14px"><h2>📝 My quiz ('+qs.length+' of 40)</h2><p class="hint">Every game mode can draw from these. Pick a question to read it, then remove it to make room for the next handout.</p>'+
+    '<div class="qz-pick"><select class="qz-sel" id="qzSel" aria-label="Choose a question from My quiz" onchange="qzI=+this.value;qzShow()">'+
+      qs.map((q,i)=>'<option value="'+i+'"'+(i===qzI?' selected':'')+'>'+soloEsc(qzLabel(q,i))+'</option>').join('')+
+    '</select><button class="chip qz-del" onclick="delQ(qzI)" aria-label="Delete this question" title="Delete this question">🗑</button></div>'+
+    '<div class="qz-prev" id="qzPrev">'+qzPrevHTML()+'</div>'+
+    '<div class="qz-nav"><button class="chip" onclick="qzStep(-1)">‹ Prev</button><span id="qzPos">'+(qzI+1)+' / '+qs.length+'</span><button class="chip" onclick="qzStep(1)">Next ›</button></div>'+
+    '</div>';
 }
 function fnav(n){const l=deck().length;fi=(fi+n+l)%l;cUI()}
 function openFlash(s){fs=s;cT='flash';fi=0;go('create')}
@@ -1966,7 +2014,35 @@ if(k==='f'){const bad=G.o.map((o,j)=>o.ok?-1:j).filter(j=>j>=0).sort(()=>Math.ra
 if(k==='t'){G.lim+=5;G.left+=5;clock()}
 S.x.inv[k]--;save();snd('ok');if(k==='s')return end(false,-1,null,true);const bar=$('#box .ll');bar&&(bar.outerHTML=llBar(q))}
 function emote(e,bot){const s=document.createElement('span');s.className='fe';s.textContent=e;s.style.left=(bot?45+Math.random()*45:6+Math.random()*25)+'%';document.body.appendChild(s);setTimeout(()=>s.remove(),1700)}
-function rvOpen(){$('#rvl').innerHTML=(G.rv||[]).map((r,i)=>`<div class="rvi ${r.ok?'ok':'no'}"><b>${i+1}. ${r.q}</b><span>Your answer: ${r.sk?'Skipped':r.my}</span>${r.ok?'':`<span>Correct: ${r.c}</span>`}</div>`).join('');$('#rv').classList.add('on')}
+/* Post-game study: the questions you missed come back as flashcards, and the
+   app opens them on its own after the result screen so nobody has to hunt for
+   a review button. Questions you got right still get the plain answer list. */
+let rvDeck=[],rvI=0;
+function rvClose(){$('#rv').classList.remove('on')}
+function rvCardHTML(q){return `<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${soloEsc(q.q)}</div><div class="fb">${soloEsc(ans(q))}</div></div></div>`}
+function rvShow(){
+  const n=rvDeck.length;if(!n)return;
+  if(rvI>=n)rvI=0;
+  $('#rvl').innerHTML=`<p class="hint" style="margin:0 0 2px;text-align:center">Tap the card to flip it · ${rvI+1} of ${n}</p>`+rvCardHTML(rvDeck[rvI]);
+  $('#rvPos').textContent=(rvI+1)+' / '+n;
+}
+function rvStep(d){const n=rvDeck.length;if(!n)return;rvI=(rvI+d+n)%n;rvShow();snd('ok')}
+function rvOpen(){
+  const mq=(G.mq||[]).slice();
+  rvDeck=mq;rvI=0;
+  if(mq.length){
+    $('#rvTitle').textContent='🃏 Missed questions';
+    $('#rvNav').style.display='flex';
+    $('#rvBack').textContent='Back to results';
+    rvShow();
+  }else{
+    $('#rvTitle').textContent='Answer review';
+    $('#rvNav').style.display='none';
+    $('#rvl').innerHTML=(G.rv||[]).map((r,i)=>`<div class="rvi ${r.ok?'ok':'no'}"><b>${i+1}. ${r.q}</b><span>Your answer: ${r.sk?'Skipped':r.my}</span>${r.ok?'':`<span>Correct: ${r.c}</span>`}</div>`).join('')||'<p class="hint" style="margin:0">Nothing to review.</p>';
+    $('#rvBack').textContent='Close';
+  }
+  $('#rv').classList.add('on');
+}
 function scene(){const m=S.mode,w=G.win,z=(e,tx)=>`<div class="scene"><b>${e}</b>${tx}</div>`;
 return m==='Sky Climb'?(G.skyTop?z('🏔️','Summit reached!'):z('🧗','You climbed '+Math.round(G.P[0].alt)+' m')):m==='Quiz Royale'?(G.P[0].out?z('💀','Knocked out in round '+G.P[0].out):z('👑','Last one standing!')):m==='Race'?z('🏁','Checkered flag!'):m==='Codebreaker'?(G.win?z('🔓','Master vault cracked!'):z('🔐','The vaults stayed locked')):m==='Territory Conquest'?z('🚩','You hold '+(G.hState?G.hState.own.filter(o=>o===0).length:0)+' hexes'):m==='Bomb Defuse'?(w?z('✅','Bomb defused!'):z('💥','The bomb exploded')):m==='Boss Battle'?(w?z('🐉','Boss defeated!'):z('☠️','Your team was defeated')):w?z('🏰','Base saved!'):z('🏰','The base fell')}
 let scUrl='';
@@ -2353,11 +2429,14 @@ ${inRoom?'':`<div class="podium">${pd(r[1],'b2',.3)}${pd(r[0],'b1',.9,1)}${pd(r[
 <div class="row4"><span class="rk">4</span><span class="av" style="--c:${r[3].c}">${svg(r[3].a)}</span><span class="nm">${r[3].n}</span><b>${r[3].s}</b></div>`}
 ${up?`<div class="lvlup">LEVEL UP! Lv ${S.lvl}</div>`:''}
 <div class="rewards"><div class="rw r1" style="--k:0">+<span data-n="${gain}">0</span> XP</div><div class="rw r2" style="--k:1">🪙 +<span data-n="${coins}">0</span></div><div class="rw r3" style="--k:2">${right}/${tot} right</div></div>
-<div class="review">${G.missed.length?G.missed.length+' missed — open Review answers to study them.':'No missed questions!'}</div>
-<div class="row" style="margin:12px 0"><button class="chip" style="flex:1" onclick="rvOpen()">📋 Review answers</button><button class="chip" style="flex:1" onclick="shareCard()">📸 Share card</button></div>
+<div class="review">${G.missed.length?G.missed.length+' missed — your flashcards open in a moment.':'No missed questions!'}</div>
+<div class="row" style="margin:12px 0"><button class="chip" style="flex:1" onclick="rvOpen()">${(G.mq&&G.mq.length)?'🃏 Study missed':'📋 Review answers'}</button><button class="chip" style="flex:1" onclick="shareCard()">📸 Share card</button></div>
 <div id="mpBoard"></div>
 <div class="foot"><div class="row"><button class="btn" onclick="leaveVictory()">Home</button><button class="btn yellow glow" onclick="rematch()">Rematch</button></div></div>`;
 go('victory');snd(pos===1?'win':'ok');mpVictory();setTimeout(()=>$$('.rw span').forEach(e=>count(e,+e.dataset.n)),2100);
+/* Missed questions become flashcards automatically: after the podium and the
+   rewards have played, the review deck opens on its own. */
+if(G.mq&&G.mq.length&&!inRoom)setTimeout(()=>{if($('#victory').classList.contains('on')&&!$('#rv').classList.contains('on'))rvOpen()},2700);
 const W=innerWidth;if(pos===1)for(let k=0;k<7;k++)setTimeout(()=>burst(W*(.15+Math.random()*.7),120,44),1600+k*450);else setTimeout(()=>burst(W/2,200,30),1700)}
 
 $$('.logo').forEach(h=>h.innerHTML=[...'Revuzz'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join(''));
