@@ -180,11 +180,14 @@ shows “Cloud save failed - kept on this device”.
 
 ## Multiplayer rooms
 
-**✏️ Create → 👥 Host with friends** makes a real room, not a preview. The host
-picks a game and the question formats, the app inserts a row into `rooms` with a
-six-character code, and the lobby shows the seats that are actually taken.
+**✏️ Create → 👥 With friends** (shown once your deck has handouts or questions)
+makes a real room, not a preview. The host picks a game and the question formats,
+the app inserts a row into `rooms` with a six-character code, and the lobby shows
+the seats that are actually taken.
 **🔑 Join a room** on another device takes the code, inserts that student into
 `room_players`, and the seat appears on both screens within about two seconds.
+Uploading a handout finishes on the same **Solo against bots / With friends**
+choice, so there is no separate Play button to hunt for.
 
 ```
 rooms          code (PK), host_id, mode, types, questions, status, started_at
