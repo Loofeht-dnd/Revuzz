@@ -65,7 +65,7 @@ h2{margin:0 0 12px;font:400 24px var(--display)}
 .game.soon{filter:saturate(.55) brightness(.85)}
 /* Play board: the six modes stretch to fill the screen, so the tab ends just
    above the nav instead of leaving a dead band of empty space at the bottom. */
-#pick.screen.on{display:flex;flex-direction:column;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#pick.screen.on{display:flex;flex-direction:column;padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 #pick .games{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:700px;margin-bottom:0}
 #pick .game{justify-content:space-between;padding:14px}
 #pick .game .ico{position:static;margin:0;font-size:clamp(30px,9vw,46px);line-height:1}
@@ -323,6 +323,7 @@ body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:no
 .qz-sel{flex:1;min-width:0;height:52px;padding:0 12px;border-radius:14px;background:#0b0a24;border:3px solid var(--line);color:#fff;font:800 14px var(--body);appearance:none;text-overflow:ellipsis}
 .qz-sel:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .qz-del{flex:none;width:52px;display:grid;place-items:center;font-size:19px;padding:0;min-height:52px;color:#ff9db2;border-color:#ff5d7d55}
+.qz-edit{flex:none;width:52px;display:grid;place-items:center;font-size:18px;padding:0;min-height:52px;color:#9fd0ff;border-color:#4f6fd055}
 .qz-prev{padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#0b0a24}
 .qz-ty{display:block;font:900 11px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
 .qz-q{margin:6px 0 8px;font:400 19px/1.3 var(--display);overflow-wrap:anywhere}
@@ -727,6 +728,46 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 .ho-pick{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#0f0d2c;color:#17103b;display:grid;place-items:center;font-size:19px;font-weight:900;padding:0}
 .ho-row.sel .ho-pick{background:var(--gold);border-color:var(--gold)}
 .ho-pick:disabled{opacity:.45}
+/* Lobby handout carousel: one large card at a time with arrows and dots, plus a
+   sheet for the full library so a long list never crowds the lobby. */
+.ho-car{display:flex;align-items:stretch;gap:8px}
+.ho-view{flex:1;min-width:0;overflow:hidden;border-radius:20px}
+.ho-track{display:flex;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+.ho-slide{flex:0 0 100%;min-width:0}
+.ho-card{display:flex;width:100%;min-height:98px;flex-direction:column;justify-content:space-between;gap:8px;padding:13px 15px;border:2px solid var(--line);border-radius:20px;background:#14123fdd;color:#fff;text-align:left}
+.ho-card.sel{border-color:var(--gold);box-shadow:0 0 0 2px #ffc83d33}
+.ho-card b{display:block;font:400 19px/1.15 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ho-card small{display:block;margin-top:3px;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ho-card .ho-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--muted)}
+.ho-card.sel .ho-state{color:var(--gold)}
+.ho-card .ho-state i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:11px;font-style:normal}
+.ho-card.sel .ho-state i{background:var(--gold);border-color:var(--gold);color:#1a1340}
+.ho-arrow{flex:none;width:40px;border:2px solid var(--line);border-radius:14px;background:#0f0d2c;color:#fff;font:900 20px var(--body);padding:0}
+.ho-arrow:disabled{opacity:.35}
+.ho-dots{display:flex;justify-content:center;gap:6px;margin:9px 0 0}
+.ho-dots i{width:7px;height:7px;border-radius:50%;background:#3a3380;cursor:pointer}
+.ho-dots i.on{background:var(--gold);width:16px;border-radius:4px}
+.ho-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.ho-bar .chip{min-height:38px;padding:6px 12px;font-size:12px}
+.ho-bar small{color:var(--muted);font-size:11px;font-weight:700}
+.ho-empty{padding:14px;border:2px dashed var(--line);border-radius:18px;color:var(--muted);font-size:13px;line-height:1.4}
+/* Full handout library sheet */
+#hoAll{position:fixed;inset:0;z-index:59;display:none;padding:20px;background:#0b0a24f4;overflow:auto}
+#hoAll.on{display:block}
+#hoAll .box{max-width:420px;margin:0 auto;max-height:calc(100dvh - 48px);overflow-y:auto}
+.ho-list .ho-row{margin-bottom:8px;padding:10px 12px}
+/* Question editor */
+.qed label{display:block;margin:12px 0 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:900}
+.qed textarea,.qed input{width:100%;margin:0;font:800 15px var(--body);color:#fff;background:#0b0a24;border:3px solid var(--line);border-radius:14px;padding:10px 12px}
+.qed textarea{min-height:74px;resize:vertical;line-height:1.35}
+.qed .qo{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qed .qo input{flex:1;min-width:0}
+.qed .qo .qpick{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#0f0d2c;color:var(--muted);font-size:16px;font-weight:900;padding:0}
+.qed .qo.correct .qpick{background:var(--green);border-color:var(--green);color:#06281a}
+.qed .warn{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#ffc83d1a;border:1px solid #ffc83d55;color:#ffe6a6;font-size:12px;line-height:1.4}
+.qed .qacts{display:flex;gap:8px;margin-top:14px}
+.qed .qacts .btn{flex:1;margin:0}
+.ho-body{margin-top:4px;padding:12px;border:2px solid var(--line);border-radius:14px;background:#0b0a24;max-height:260px;overflow:auto;white-space:pre-wrap;font:700 13px/1.5 var(--body);color:var(--muted)}
 /* Mobile pass */
 @media(max-width:520px){
  .st{padding-left:10px;padding-right:10px}
@@ -778,19 +819,18 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 <section id="pick" class="screen">
   <header class="top"><button class="back" onclick="go('create')" aria-label="Back">‹</button><div><h1>Pick your game</h1><p>Game modes</p></div></header>
   <div class="games st" id="games"></div>
-  <p class="hint" id="pickNote" style="text-align:center;margin-top:14px"></p>
 </section>
 
 <section id="lobby" class="screen">
   <header class="top"><button class="back" onclick="leaveLobby()" aria-label="Back">‹</button><div><h1 id="lobbyTitle">Game lobby</h1><p id="lobbySub">Set up the match</p></div></header>
   <div class="box lobby-code" style="text-align:center"><small>Room code</small><div id="code"></div><button class="btn cyan" style="width:auto;height:46px;margin:0 auto;padding:0 28px;font-size:20px" onclick="copyCode()">Copy</button><p class="hint" id="lobbyShare" style="margin:10px 0 0"></p></div>
   <div class="box" id="lobbySetup">
+    <h3>Handouts</h3>
+    <div id="lobbyLes" class="lobby-ho"></div>
     <h3>Difficulty</h3>
     <div class="pick" id="lobbyDiff"></div>
     <h3>Question types</h3>
     <div class="pick" id="lobbyTypes"></div>
-    <h3>Handouts</h3>
-    <div id="lobbyLes" class="lobby-ho"></div>
   </div>
   <div class="sh" style="margin-top:18px"><h2 style="margin:0">Players</h2><span id="cnt"></span></div><div id="plist"></div>
   <div class="foot"><button class="btn yellow glow" id="lobbyStartBtn" onclick="lobbyStart()">▶ Start game</button></div>
@@ -852,6 +892,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 <div id="gt"><div class="box"><div class="gt-top"><b id="gtName"></b><span class="gt-step" id="gtStep"></span></div><div class="gtd" id="gtDemo"></div><h3 id="gtTitle"></h3><p class="gtp" id="gtText"></p><div class="gtdots" id="gtDots"></div><div class="gt-nav"><button class="btn ghost" id="gtBack" onclick="gtMove(-1)">‹ Back</button><button class="btn yellow" id="gtNext" onclick="gtMove(1)">Next</button></div><button class="lnk" onclick="gtClose()">Skip tutorial</button></div></div>
 <div id="acModal" class="color-modal"><div class="color-dialog" role="alertdialog" aria-modal="true" aria-labelledby="acT"><div style="font-size:64px;line-height:1;margin-bottom:8px">✅</div><h2 id="acT" style="margin-bottom:8px">Account created successfully!</h2><p class="hint" style="margin:0 0 14px">Your Revuzz account is ready. Log in with your student number to start playing.</p><div id="acSum" style="margin:0 0 16px;padding:12px;border-radius:12px;background:#251c78;font-size:14px;line-height:1.7"></div><button class="btn yellow" id="acBtn" style="margin:0" onclick="acContinue()">Continue to log in</button></div></div>
 <div id="hw"><div class="box"><div class="tue" id="hwe"></div><h2 id="hwt"></h2><ul id="hwl"></ul><button class="btn yellow" style="margin:0" onclick="hwOk()">Got it</button></div></div>
+<div id="hoAll" onclick="if(event.target===this)hoAllClose()"><div class="box"><div class="ho-head"><h2>📚 All handouts</h2><button class="lnk" onclick="hoAllClose()">Close</button></div><div id="hoAllList" class="ho-list"></div><p class="hint">Tap the circle to include a handout in this match — pick more than one and the game mixes their questions.</p><button class="btn yellow" style="margin:0" onclick="hoAllClose()">Done</button></div></div>
 <div id="rv" onclick="if(event.target===this)rvClose()"><div class="box"><h2 id="rvTitle">Answer review</h2><div id="rvl"></div><div class="row" id="rvNav" style="margin:12px 0 0"><button class="chip" style="flex:1" onclick="rvStep(-1)">‹ Prev</button><span id="rvPos" style="align-self:center;flex:1;text-align:center"></span><button class="chip" style="flex:1" onclick="rvStep(1)">Next ›</button></div><button class="btn yellow" id="rvBack" style="margin:14px 0 0" onclick="rvClose()">Close</button></div></div>
 <div id="sc"><div class="box" style="text-align:center"><img id="scimg" alt="Result card" style="width:100%;border-radius:18px"><p class="hint">Press and hold the image to save it</p><button class="btn yellow" onclick="scShare()">Share / Save</button><button class="btn pink" style="margin:0" onclick="$('#sc').classList.remove('on')">Close</button></div></div>
 <div id="cq"><div class="box"><small id="cqs"></small><h2 id="cqt" style="margin:6px 0 14px"></h2><div id="cqa"></div><button class="lnk" id="cqb" onclick="cbClose()">Back to the wall</button></div></div>
@@ -1012,7 +1053,6 @@ function initPick(){
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
   const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'Three stages, one final boss','Tower Defense':'Build towers, hold the road, survive the waves'};
   $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
-  $('#pickNote').textContent='Difficulty, question types and handouts are set in the lobby.';
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
 }
 
@@ -1348,7 +1388,9 @@ function applyTheme(){document.body.dataset.t=(S.x&&S.x.t)||'cosmic'}
 function setTh(id){const t=TH.find(a=>a[0]===id);if(!S.x.th.includes(id)){if(S.coins<t[2])return toast('Need '+(t[2]-S.coins)+' more coins');S.coins-=t[2];S.x.th.push(id);toast('Unlocked '+t[1]+' theme!')}S.x.t=id;applyTheme();save();snd('ok');thUI();shopHead()}
 function loader(cb){$('#tip').textContent='💡 '+TIPS[Math.random()*TIPS.length|0];$('#ld').classList.add('on');setTimeout(()=>{$('#ld').classList.remove('on');cb()},1600)}
 function shake(){const g=$('#game');g.classList.remove('shk');void g.offsetWidth;g.classList.add('shk')}
-function runTick(){if(S.mode==='Codebreaker'){cbTick();return}if(S.prac){clearInterval(G.tick);$('#timer').textContent='∞';return}clearInterval(G.tick);G.tick=setInterval(()=>{G.left--;clock();G.left<=0&&end(false,-1)},1000)}
+/* keep=true is used by Skip: the question changes but the clock keeps running,
+   so the running interval is left alone instead of being restarted. */
+function runTick(keep){if(S.mode==='Codebreaker'){cbTick();return}if(S.prac){clearInterval(G.tick);$('#timer').textContent='∞';return}if(keep&&G.tick){return}clearInterval(G.tick);G.tick=setInterval(()=>{G.left--;clock();G.left<=0&&end(false,-1)},1000)}
 async function toggleGameFullscreen(){const target=$('#game');try{if(document.fullscreenElement){await document.exitFullscreen()}else if(target.requestFullscreen){await target.requestFullscreen()}else if(target.webkitRequestFullscreen){target.webkitRequestFullscreen()}else{toast('Your browser is already showing the full-screen game layout.')}}catch(e){toast('Full-screen is unavailable in this browser; the game will stay expanded to the screen.')}}
 function pauseGame(){if(G.done)return;$('#mbtn').textContent='🎵 Music: '+(mus?'on':'off');clearInterval(G.tick);$('#pz').classList.add('on')}
 function resume(){$('#pz').classList.remove('on');runTick()}
@@ -1378,7 +1420,10 @@ document.addEventListener('visibilitychange',()=>{if(!AC||!AMB.m)return;document
 function pulse(s,c){const e=$(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
 function mkQs(){const n={Race:12,'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10}[S.mode]||8;const b=deckPool(),codes=selectedCodes(),p=b.filter(q=>codes.includes(q.t));if(!p.length)p=deckPool();const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)}
 /* Handouts replace the old "built-in / my quiz" source switch. Ticking one or
-   more narrows the match to the questions written from those notes. */
+   more narrows the match to the questions written from those notes.
+   The lobby shows a one-card carousel (arrows, dots, swipe) so the setup box
+   stays short; the full library lives behind "All handouts". */
+let hoCarI=0;
 function lobbyLesUI(){
   const box=$('#lobbyLes');if(!box)return;
   const paint=html=>{if(box.innerHTML!==html)box.innerHTML=html};
@@ -1397,17 +1442,60 @@ function lobbyLesUI(){
   }
   const rows=soloLessons||[],ids=gameLesIds();
   if(!rows.length){
-    paint('<p class="hint">No handouts yet. <button class="lnk" onclick="go(\'create\')">Upload notes in ✏️ Create</button> to play your own questions, or start with the sample questions.</p>');
+    paint('<div class="ho-empty">No handouts yet. <button class="lnk" onclick="go(\'create\')">Upload notes</button> to play your own questions, or start with the sample questions.</div>');
     return;
   }
-  paint(rows.map(r=>{
+  if(hoCarI>=rows.length)hoCarI=rows.length-1;
+  const cards=rows.map(r=>{
     const on=ids.includes(String(r.id)),n=deckForLes(r.id).length;
+    return `<div class="ho-slide"><button class="ho-card${on?' sel':''}" onclick="toggleGameLes('${r.id}')" aria-pressed="${on}">`+
+      `<span class="ho-state"><i>${on?'✓':''}</i>${on?'In this match':'Tap to use'}</span>`+
+      `<span><b>${soloEsc(r.title)}</b><small>${n?n+' question'+(n>1?'s':''):'No questions yet'} · ${Number(r.chars||0).toLocaleString()} chars</small></span>`+
+    `</button></div>`;
+  }).join('');
+  paint(`<div class="ho-car">`+
+    `<button class="ho-arrow" onclick="hoCarStep(-1)" aria-label="Previous handout"${rows.length<2?' disabled':''}>‹</button>`+
+    `<div class="ho-view"><div class="ho-track" id="hoTrack" style="transform:translateX(-${hoCarI*100}%)">${cards}</div></div>`+
+    `<button class="ho-arrow" onclick="hoCarStep(1)" aria-label="Next handout"${rows.length<2?' disabled':''}>›</button>`+
+  `</div>`+
+  `<div class="ho-dots">${rows.map((_,i)=>`<i class="${i===hoCarI?'on':''}" onclick="hoCarGo(${i})" role="button" aria-label="Handout ${i+1}"></i>`).join('')}</div>`+
+  `<div class="ho-bar"><button class="chip" onclick="hoAllOpen()">📚 All handouts (${rows.length})</button><small>${ids.length?ids.length+' selected':'None selected'}</small></div>`);
+}
+function hoCarGo(i){const n=(soloLessons||[]).length;if(!n)return;hoCarI=Math.max(0,Math.min(n-1,i));hoCarPaint()}
+function hoCarStep(d){const n=(soloLessons||[]).length;if(n<2)return;hoCarI=(hoCarI+d+n)%n;hoCarPaint();snd('tap')}
+function hoCarPaint(){
+  const t=$('#hoTrack');if(t)t.style.transform='translateX(-'+(hoCarI*100)+'%)';
+  $$('#lobbyLes .ho-dots i').forEach((d,i)=>d.classList.toggle('on',i===hoCarI));
+}
+/* The full list, as a sheet: the same rows as Create → Handouts. */
+function hoAllOpen(){
+  if(!window.RVAI||!RVAI.canUse())return toast('Handouts need a login');
+  hoAllPaint();$('#hoAll').classList.add('on');
+  if(!lessonsLoaded&&!lessonsBusy)soloLoadLessons().then(()=>hoAllPaint());
+}
+function hoAllClose(){$('#hoAll').classList.remove('on')}
+function hoAllPaint(){
+  const box=$('#hoAllList');if(!box)return;
+  const rows=soloLessons||[],sel=gameLesIds();
+  if(!rows.length){box.innerHTML='<p class="hint">No handouts yet. Upload notes in ✏️ Create and they will appear here.</p>';return}
+  box.innerHTML=rows.map(r=>{
+    const on=sel.includes(String(r.id)),n=deckForLes(r.id).length;
     return `<div class="ho-row${on?' sel':''}">`+
-      `<button class="ho-pick" onclick="toggleGameLes('${r.id}')" aria-pressed="${on}" aria-label="Use this handout in this game"><span class="ho-tick">${on?'✓':''}</span></button>`+
-      `<div class="ho-main"><b>${soloEsc(r.title)}</b><small>${n?n+' question'+(n>1?'s':''):'No questions yet'}</small></div>`+
-    `</div>`;
-  }).join('')+
-  `<p class="hint">Tick one or more handouts — the match mixes their questions.</p>`);
+      `<button class="ho-pick" onclick="toggleGameLes('${r.id}')" aria-pressed="${on}" aria-label="Use this handout"><span class="ho-tick">${on?'✓':''}</span></button>`+
+      `<div class="ho-main"><b>${soloEsc(r.title)}</b><small>${soloEsc(String(r.source_kind||'txt').toUpperCase())} · ${Number(r.chars||0).toLocaleString()} chars · ${n?n+' question'+(n>1?'s':''):'no questions yet'}</small></div>`+
+      `<div class="ho-actions">`+
+        `<button class="chip" onclick="soloEditList('${r.id}')" aria-label="Check or edit this handout's questions">📝</button>`+
+        `<button class="chip" onclick="soloRename('${r.id}')" aria-label="Rename handout">✏️</button>`+
+        `<button class="chip" onclick="soloGenFor('${r.id}')" aria-label="Write questions from this handout">✨</button>`+
+        `<button class="chip danger" onclick="soloDropLesson('${r.id}')" aria-label="Delete this handout">🗑</button>`+
+      `</div></div>`;
+  }).join('');
+}
+/* Repaint every place a handout can be listed after a change. */
+function hoRefresh(){
+  if($('#lobby').classList.contains('on'))lobbyLesUI();
+  if($('#hoAll').classList.contains('on'))hoAllPaint();
+  if(soloView==='handouts')paintHandouts();
 }
 let cT='quiz',qt='mc',tfv=true,fs='mine',fi=0,LT='all',qGenTypes=['mc','tf','id','en'],qGenCount=12;
 function qGenToggle(t){if(qGenTypes.includes(t)){if(qGenTypes.length===1)return toast('Choose at least one question type');qGenTypes=qGenTypes.filter(x=>x!==t)}else qGenTypes.push(t);cUI()}
@@ -1559,13 +1647,16 @@ function paintHandouts(){
       '<button class="ho-pick" onclick="toggleGameLes(\''+r.id+'\')" aria-pressed="'+(on?'true':'false')+'" aria-label="Use this handout in games"><span class="ho-tick">'+(on?'✓':'')+'</span></button>'+
       '<div class="ho-main"><b>'+soloEsc(r.title)+'</b><small>'+soloEsc(String(r.source_kind||'txt').toUpperCase())+' · '+Number(r.chars||0).toLocaleString()+' chars · '+(n?n+' question'+(n>1?'s':''):'no questions yet')+'</small></div>'+
       '<div class="ho-actions">'+
+        '<button class="chip" onclick="soloEditList(\''+r.id+'\')" aria-label="Check or edit this handout\'s questions">📝</button>'+
         '<button class="chip" onclick="soloRename(\''+r.id+'\')" aria-label="Rename handout">✏️</button>'+
         '<button class="chip" onclick="soloGenFor(\''+r.id+'\')" aria-label="Write questions from this handout">✨</button>'+
         '<button class="chip danger" onclick="soloDropLesson(\''+r.id+'\')" aria-label="Delete this handout">🗑</button>'+
       '</div></div>';
   }).join(''):'<p class="hint">No handouts yet. Tap 📤 Upload and your notes will appear here, ready to reuse.</p>';
+  const chosen=sel.map(id=>(soloLessons||[]).find(r=>String(r.id)===id)).filter(Boolean);
+  const play=rows.length?playChoicesHTML(chosen.length?(chosen.length===1?'“'+chosen[0].title+'” is ready — pick how to play':chosen.length+' handouts selected — pick how to play'):'Pick a handout above, then choose how to play'):'';
   box.innerHTML='<div class="ho-head"><h2>📚 Your handouts</h2>'+(rows.length?'<small>'+rows.length+' saved</small>':'')+'</div>'+body+
-    '<p class="hint">Tap the circle to use a handout in games. Pick more than one and the match mixes their questions.</p>';
+    '<p class="hint">Tap the circle to use a handout in games. Pick more than one and the match mixes their questions.</p>'+play;
 }
 
 function soloUpload(){
@@ -1620,7 +1711,7 @@ function soloGenDone(l,qs,added,note){
   const list=qs.slice(0,5).map(q=>`<li>${soloEsc(q.q)}</li>`).join('');
   const more=qs.length>5?`<li>…and ${qs.length-5} more</li>`:'';
   const full=added<qs.length?`<p class="hint">My quiz holds 40 questions, so ${qs.length-added} did not fit. Delete a few in Quiz creation to make room.</p>`:'';
-  soloPanel('Questions ready','They are in My quiz',`<div class="box"><h2>✓ ${added} questions from your notes</h2><p class="hint">Saved from “${title}”. They are in <b>My quiz</b> (${deckN} total) and this handout is now used by games.</p>${full}<ul class="hint" style="margin:10px 0 0 18px">${list}${more}</ul>${playChoicesHTML('Your questions are ready')}<button class="btn cyan" onclick="soloHome()">✏️ Back to Create</button></div>`);
+  soloPanel('Questions ready','They are in My quiz',`<div class="box"><h2>✓ ${added} questions from your notes</h2><p class="hint">Saved from “${title}”. They are in <b>My quiz</b> (${deckN} total) and this handout is now used by games.</p>${full}<ul class="hint" style="margin:10px 0 0 18px">${list}${more}</ul>${playChoicesHTML('Your questions are ready')}${l&&l.id?`<button class="btn cyan" onclick="soloEditList('${l.id}')">📝 Check questions</button>`:''}<button class="btn" onclick="soloHome()">✏️ Back to Create</button></div>`);
 }
 
 function soloUseLesson(id){
@@ -1642,8 +1733,7 @@ function toggleGameLes(id){
   setGameLesList(next);
   if(next.length&&S.x.quiz&&S.x.quiz.length){S.src='mine';rvSrcWrite('mine');syncTypesToDeck()}
   save();
-  if(soloView==='handouts')paintHandouts();
-  if(document.getElementById('lobby').classList.contains('on'))paintLobby();
+  hoRefresh();
   const r=(soloLessons||[]).find(x=>String(x.id)===k);
   if(r)toast(next.includes(k)?'Games will use “'+r.title+'”':'“'+r.title+'” removed from games');
 }
@@ -1661,7 +1751,7 @@ function soloRename(id){
   RVAI.renameLesson(id,t).then(()=>{
     r.title=t;
     if(RVAI.lesson&&String(RVAI.lesson.id)===String(id))RVAI.lesson.title=t;
-    toast('Renamed ✓');paintHandouts();
+    toast('Renamed ✓');hoRefresh();
   }).catch(e=>toast(RVAI.friendly(e)));
 }
 
@@ -1683,7 +1773,9 @@ function soloDropLesson(id){
        the next visit reloads the list from the server */
     soloLessons=(soloLessons||[]).filter(r=>String(r.id)!==String(id));
     save();toast('Handout removed');
-    if(soloView==='handouts')paintHandouts();else soloHome();
+    if(soloView==='handouts')paintHandouts();else if($('#hoAll').classList.contains('on'))hoAllPaint();
+    if($('#lobby').classList.contains('on'))lobbyLesUI();
+    if(soloView==='home')soloHome();
   }).catch(e=>toast(RVAI.friendly(e)));
 }
 
@@ -1772,14 +1864,138 @@ function qzShow(){
   const n=$('#qzPos');if(n)n.textContent=(qzI+1)+' / '+qs.length;
 }
 function qzStep(n){const N=(S.x.quiz||[]).length;if(!N)return;qzI=(qzI+n+N)%N;qzShow()}
+
+/* ---------- Question editor ----------
+   Every question a handout produced can be opened, checked against the notes
+   and corrected. Multiple choice keeps one correct option (always stored
+   first); the editor warns when the correct option is obviously the longest,
+   because that is what students learn to game. */
+let eqI=-1,eqFrom='quiz',eqTF=false,editLesId='';
+function soloPanelAt(title,sub,html,backLabel,backFn){
+  soloView='sub';
+  $('#soloTitle').textContent=title;$('#soloSub').textContent=sub;
+  $('#soloHome').style.display='block';$('#ctabs').style.display='none';$('#cbody').style.display='block';
+  $('#soloHome').innerHTML=`<button class="chip solo-back" onclick="${backFn}">‹ ${backLabel}</button><div class="solo-content">${html}</div>`;
+}
+function qEditorHTML(q,i){
+  const ty=QZ_TY[q.t]||'Question';
+  let body='';
+  if(q.t==='mc'){
+    const a=(q.a||[]).slice(0,4);while(a.length<4)a.push('');
+    body='<label>Choices — tap the circle to mark the correct one</label><div id="eqOpts">'+
+      a.map((v,k)=>`<div class="qo${k===0?' correct':''}" data-k="${k}"><button class="qpick" onclick="eqPick(${k})" aria-label="Mark choice ${k+1} as correct">✓</button><input id="eqA${k}" value="${soloEsc(v)}" maxlength="40" oninput="eqCheck()" aria-label="Choice ${k+1}"></div>`).join('')+
+      '</div><p class="warn" id="eqWarn" hidden></p>';
+  }else if(q.t==='tf'){
+    body='<label>Answer</label><div class="types"><button class="chip" id="eqTrue" onclick="eqTFSet(true)">True</button><button class="chip" id="eqFalse" onclick="eqTFSet(false)">False</button></div>';
+  }else{
+    body='<label>Accepted answers (separate with commas)</label><input id="eqAns" value="'+soloEsc((q.c||[]).join(', '))+'" maxlength="140">'+
+      '<p class="hint" style="margin:6px 0 0">'+(q.t==='en'?'Enumeration needs at least two items.':'Any spelling listed here is accepted.')+'</p>';
+  }
+  return `<div class="box qed"><small class="qz-ty">Question ${i+1} · ${ty}</small>`+
+    `<label for="eqText">Question</label><textarea id="eqText" maxlength="140" oninput="eqCheck()">${soloEsc(q.q)}</textarea>`+
+    `<p class="hint" id="eqLen" style="margin:4px 0 0;text-align:right"></p>`+
+    body+
+    `<div class="qacts"><button class="btn ghost" onclick="soloEditCancel()">Cancel</button><button class="btn yellow" onclick="eqSave()">Save</button></div></div>`;
+}
+function soloEditQ(i,from){
+  const q=(S.x.quiz||[])[i];
+  if(!q)return toast('That question is no longer in My quiz');
+  eqI=i;eqFrom=from||'quiz';eqTF=!!q.c;
+  soloPanelAt('Edit question','Check it against the handout',qEditorHTML(q,i),'Back',eqFrom==='handouts'?'soloEditList(editLesId)':'soloQuiz()');
+  eqTFSet(!!q.c);eqCheck();
+}
+function eqPick(k){
+  $$('#eqOpts .qo').forEach((r,i)=>r.classList.toggle('correct',i===k));
+  eqCheck();snd('tap');
+}
+function eqTFSet(v){
+  eqTF=!!v;
+  const t=$('#eqTrue'),f=$('#eqFalse');
+  if(t)t.classList.toggle('sel',eqTF);
+  if(f)f.classList.toggle('sel',!eqTF);
+}
+function eqCheck(){
+  const t=$('#eqText'),n=$('#eqLen');
+  if(n&&t)n.textContent=t.value.length+' / 140';
+  const w=$('#eqWarn');if(!w)return;
+  const ins=$$('#eqOpts input').map(i=>i.value.trim());
+  if(ins.some(v=>!v)){w.hidden=true;return}
+  const lens=ins.map(v=>v.length),ci=+(document.querySelector('#eqOpts .qo.correct')?.dataset.k||0);
+  const others=lens.filter((_,k)=>k!==ci),maxOther=Math.max(...others);
+  const msgs=[];
+  if(lens[ci]>maxOther+8)msgs.push('The correct answer is the longest choice — shorten it or lengthen the others so the answer is not a giveaway.');
+  if(lens[ci]>32)msgs.push('Choices work best at 1–3 words (under 32 characters).');
+  w.hidden=!msgs.length;w.textContent=msgs.join(' ');
+}
+function soloEditCancel(){
+  if(eqFrom==='handouts')soloEditList(editLesId);else soloQuiz();
+}
+function lesIndexSwap(a,b){
+  const A=String(a||'').trim().toLowerCase(),B=String(b||'').trim().toLowerCase();
+  if(!A||!B||A===B)return;
+  const m=lesIndex();
+  Object.keys(m).forEach(k=>{m[k]=(m[k]||[]).map(t=>t===A?B:t)});
+  lesIndexWrite(m);
+  (S.x.mq||[]).forEach(q=>{if(String(q.q||'').trim().toLowerCase()===A)q.q=b});
+}
+function eqSave(){
+  const q=(S.x.quiz||[])[eqI];if(!q)return;
+  const text=($('#eqText')?.value||'').replace(/\s+/g,' ').trim();
+  if(text.length<5)return toast('Write the question first');
+  if(q.t==='mc'){
+    const vals=$$('#eqOpts input').map(i=>i.value.replace(/\s+/g,' ').trim());
+    if(vals.some(v=>!v))return toast('Fill in all four choices');
+    if(vals.some(v=>v.length>40))return toast('Keep each choice under 40 characters');
+    if(new Set(vals.map(v=>v.toLowerCase())).size<4)return toast('Choices must be different');
+    const ci=+(document.querySelector('#eqOpts .qo.correct')?.dataset.k||0);
+    q.a=[vals[ci],...vals.filter((_,k)=>k!==ci)];
+  }else if(q.t==='tf'){
+    q.c=!!eqTF;
+  }else{
+    const list=($('#eqAns').value||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+    if(!list.length)return toast('Add at least one answer');
+    if(q.t==='en'&&list.length<2)return toast('Enumeration needs at least two answers');
+    q.c=[...new Set(list)];
+  }
+  const old=String(q.q||'');
+  q.q=text;
+  lesIndexSwap(old,text);
+  save();
+  toast('Question updated ✓');
+  if(eqFrom==='handouts')soloEditList(editLesId);else soloQuiz();
+}
+/* Every question made from one handout, with an edit button per row. */
+function soloEditList(id){
+  editLesId=String(id);
+  const r=(soloLessons||[]).find(x=>String(x.id)===editLesId);
+  const qs=deckForLes(editLesId);
+  const rows=qs.map(q=>{
+    const k=String(q.q||'').trim().toLowerCase();
+    const gi=(S.x.quiz||[]).findIndex(x=>String(x.q||'').trim().toLowerCase()===k);
+    return `<div class="ho-row"><div class="ho-main"><b>${soloEsc(q.q)}</b><small>${QZ_TY[q.t]||''} · ${soloEsc(ans(q))}</small></div><div class="ho-actions"><button class="chip" onclick="soloEditQ(${gi},'handouts')" aria-label="Edit this question">✏️</button></div></div>`;
+  }).join('');
+  soloPanelAt('Questions from “'+(r?r.title:'handout')+'”','Check each one against the handout',
+    '<div class="box"><div class="ho-list">'+(rows||'<p class="hint">No questions from this handout yet. Tap ✨ on it to write some.</p>')+'</div>'+
+    (r?`<button class="btn cyan" onclick="soloShowLesson('${r.id}')">📖 Read the handout</button>`:'')+
+    '<button class="btn" onclick="soloHandouts()">Back to handouts</button></div>','Handouts','soloHandouts()');
+}
+function soloShowLesson(id){
+  const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
+  if(!r)return;
+  soloPanelAt('“'+r.title+'”','Read the handout while you check its questions',
+    '<div class="box"><div id="hoBody" class="ho-body">Loading the saved text…</div><button class="btn" style="margin-top:14px" onclick="soloEditList(\''+r.id+'\')">‹ Back to questions</button></div>','Questions','soloEditList(\''+r.id+'\')');
+  if(!window.RVAI||!RVAI.lessonBody){const b=$('#hoBody');if(b)b.textContent='The cloud bridge needs a reload to read handouts.';return}
+  RVAI.lessonBody(r.id).then(t=>{const b=$('#hoBody');if(b)b.textContent=t||'This handout has no saved text.'})
+    .catch(e=>{const b=$('#hoBody');if(b)b.textContent=RVAI.friendly(e)});
+}
 function myQuizList(){
   const qs=S.x.quiz||[];
   if(!qs.length){qzI=0;return '<div class="box" style="margin-top:14px"><h2>📝 My quiz (0)</h2><p class="hint">Questions written from your handouts land here, and every game can use them. Upload a handout in ✏️ Create to fill this up.</p></div>'};
   if(qzI>=qs.length)qzI=qs.length-1;
-  return '<div class="box" style="margin-top:14px"><h2>📝 My quiz ('+qs.length+' of 40)</h2><p class="hint">Every game mode can draw from these. Pick a question to read it, then remove it to make room for the next handout.</p>'+
+  return '<div class="box" style="margin-top:14px"><h2>📝 My quiz ('+qs.length+' of 40)</h2><p class="hint">Every game mode can draw from these. Pick a question to read it, edit it to fix a mistake, or remove it to make room for the next handout.</p>'+
     '<div class="qz-pick"><select class="qz-sel" id="qzSel" aria-label="Choose a question from My quiz" onchange="qzI=+this.value;qzShow()">'+
       qs.map((q,i)=>'<option value="'+i+'"'+(i===qzI?' selected':'')+'>'+soloEsc(qzLabel(q,i))+'</option>').join('')+
-    '</select><button class="chip qz-del" onclick="delQ(qzI)" aria-label="Delete this question" title="Delete this question">🗑</button></div>'+
+    '</select><button class="chip qz-edit" onclick="soloEditQ(qzI)" aria-label="Edit this question" title="Edit this question">✏️</button><button class="chip qz-del" onclick="delQ(qzI)" aria-label="Delete this question" title="Delete this question">🗑</button></div>'+
     '<div class="qz-prev" id="qzPrev">'+qzPrevHTML()+'</div>'+
     '<div class="qz-nav"><button class="chip" onclick="qzStep(-1)">‹ Prev</button><span id="qzPos">'+(qzI+1)+' / '+qs.length+'</span><button class="chip" onclick="qzStep(1)">Next ›</button></div>'+
     '</div>';
@@ -2306,28 +2522,35 @@ function board(){const b=$('#board'),old={};$$('.pl').forEach(e=>old[e.dataset.n
 b.innerHTML=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,c)=>c.s-a.s).map((p,k)=>`<div class="pl${p.me?' me':''}${k===0&&p.s>0?' lead':''}${p.out?' out':''}" data-n="${p.n}" data-s="${p.s}"><span class="pos">#${k+1}</span><div class="av" style="--c:${p.c}">${svg(p.a,p.mood)}</div><div class="n">${p.n}</div><div class="s${old[p.n]!==undefined&&old[p.n]!==p.s?' bump':''}">${p.s}</div></div>`).join('');
 mv()}
 function clock(){G.left<=5&&G.left>0&&snd('tick');const tm=$('#timer');tm.style.setProperty('--p',G.left/(G.lim||15)*100);tm.style.setProperty('--rc',G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)');$('#timer').textContent=Math.floor(G.left/60)+':'+String(G.left%60).padStart(2,'0');$('#timer').classList.toggle('low',G.left<=5);const t=$('#tbar');t.style.width=G.left/(G.lim||15)*100+'%';t.style.background=G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)'}
-function showQ(){if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(S.mode==='Race'&&G.race){G.race.paused=true;G.race.throttle=0;G.race.steer=0;raceUI()}if(S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()];clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
+function showQ(keep){if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(S.mode==='Race'&&G.race){G.race.paused=true;G.race.throttle=0;G.race.steer=0;raceUI()}if(S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
 $('#qt').textContent=LB[q.t];$('#qtext').textContent=q.q;const c=$('#qcard');c.classList.remove('slide','out');void c.offsetWidth;c.classList.add('slide');
 if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn ghost" onclick="clearTyped()">⌫ Erase</button><button class="btn yellow" onclick="chk()">Submit</button></div>';$('#ans').onkeydown=e=>e.key==='Enter'&&chk()}
 else{G.o=q.t==='mc'?sh(q.a.map((t,k)=>({t,ok:!k}))):[{t:'True',ok:q.c},{t:'False',ok:!q.c}];$('#box').innerHTML='<div id="answers">'+G.o.map((o,k)=>`<button class="ans" style="--k:${k}" onclick="end(G.o[${k}].ok,${k},this)"><span class="l" style="background:${LC[k]}">${'▲◆●■'[k]}</span>${o.t}</button>`).join('')+'</div>'}
 $('#box').insertAdjacentHTML('beforeend',llBar(q));
 $('#box').insertAdjacentHTML('beforeend','<div class="qhint"><button class="btn" id="hintBtn" onclick="hintQ()">💡 Hint</button>'+(canSkip()?'<button class="btn" onclick="skipQ()">⏭️ Skip</button>':'')+'</div><p class="hint" id="hintOut" hidden></p>');
-if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick()}
+if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick(keep)}
 
-/* A skip moves the question to the back of the queue so it returns once
-   before the match ends; a second skip on the same question ends the run. */
-function canSkip(){return ['Race','Sky Climb','Tower Defense','Bomb Defuse','Quiz Royale'].includes(S.mode)}
-function skipQ(){
-  if(!G||G.done||!G.qs||G.i>=G.qs.length)return;
+/* Skip is available in every game with a question queue. It swaps the current
+   question for the next one in place and pushes the skipped one to the back,
+   so it returns once before the match ends. The clock keeps running (no reset)
+   and a question can only be skipped once; there is no "skip twice to finish".
+   Codebreaker has no question queue, so it never shows the button. */
+function canSkip(){
+  if(S.mode==='Codebreaker')return false;
+  if(!G||!G.qs||!G.qs.length||G.i>=G.qs.length-1)return false;
+  if(G.left<=1)return false;
   const q=G.qs[G.i];
-  G.sk=G.sk||[];
-  if(G.sk.includes(q))return finish();
-  G.sk.push(q);
+  return G.skipLock!==q&&!(G.sk||[]).includes(q);
+}
+function skipQ(){
+  if(!canSkip()||G.done)return;
+  const q=G.qs[G.i];
+  G.sk=G.sk||[];G.sk.push(q);G.skipLock=q;
   G.qs.splice(G.i,1);G.qs.push(q);
-  G.done=true;G.typedUndo=null;clearInterval(G.tick);
-  snd('tap');toast('Skipped — this question comes back at the end');
+  G.done=true;G.typedUndo=null;
+  snd('tap');toast('Skipped — the clock keeps running');
   $('#qcard').classList.add('out');
-  setTimeout(()=>{if(G.over||G.finished)return;G.done=false;showQ()},320);
+  setTimeout(()=>{if(G.over||G.finished)return;G.done=false;showQ(true)},320);
 }
 /* A hint is free but only once per question: it narrows the answer without
    giving it away. */
