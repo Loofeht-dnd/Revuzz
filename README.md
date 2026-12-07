@@ -494,6 +494,15 @@ Netlify and GitHub Pages work the same way (drag the folder onto Netlify, or
 enable Pages on the repository root). No environment variables are needed: the
 project URL and publishable key live in `config.js`.
 
+Vercel only builds a commit whose author email belongs to the GitHub account.
+A push made with an unlinked address still creates a deployment, but it is
+**blocked** (`COMMIT_AUTHOR_REQUIRED`) and the site keeps serving the previous
+build — the push looks fine and nothing appears to change. `git config
+user.email` must be an address verified on that GitHub account (here
+`bennyscoggins921@gmail.com`; the older `bennyscoggins21@gmail.com` is missing a
+digit and maps to nobody). `https://api.vercel.com/v13/deployments/<id>` shows
+`readyStateReason` when a deploy is blocked.
+
 `.vercelignore` keeps `supabase/`, `tools/` and `DEFENSE.md` in the repository
 but off the public site — the SQL, the seeder (it contains the demo password)
 and the defense notes are for you, not for visitors. On Netlify or GitHub Pages,
