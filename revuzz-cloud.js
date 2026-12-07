@@ -1281,6 +1281,21 @@
       });
   };
 
+  /* Read one handout's text by id without switching the active lesson, so the
+     question editor can show the notes beside the questions it is checking. */
+  AI.lessonBody = function (id) {
+    if (!state.online) {
+      return Promise.reject(aiError('not_signed_in', 'Log in to read your saved notes.'));
+    }
+    if (!id) return Promise.reject(aiError('no_lesson', 'That handout has no saved id.'));
+    return state.client.from('lessons').select('body').eq('id', id).maybeSingle()
+      .then(function (res) {
+        if (res.error) throw aiError('lesson_not_found', res.error.message);
+        if (!res.data) throw aiError('lesson_not_found', 'That handout was deleted. Upload it again.');
+        return String(res.data.body || '');
+      });
+  };
+
   /* ---- local fallback: no key, no quota, no network ---- */
 
   function splitSentences(text) {
@@ -1360,12 +1375,54 @@
     });
   };
 
+  /* Questions are shown on a phone and answered in a few seconds, so the
+     bridge trims anything the model sends that is too long to read. A multiple
+     choice question whose correct option is obviously the longest is dropped:
+     students learn to pick the longest string instead of reading. */
+  function shortText(s, n) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    if (t.length <= n) return t;
+    t = t.slice(0, n);
+    var cut = t.lastIndexOf(' ');
+    if (cut > n * 0.6) t = t.slice(0, cut);
+    return t.replace(/[\s,;:.\-]+$/, '') + '…';
+  }
+
   function toGameQuestion(r) {
-    var q = { t: r.type, q: r.prompt };
-    if (r.type === 'mc') q.a = Array.isArray(r.choices) ? r.choices.slice(0, 4) : [];
-    else if (r.type === 'tf') q.c = !!r.answer;
-    else q.c = Array.isArray(r.answer) ? r.answer.slice(0, 4) : [String(r.answer || '')];
-    if (r.topic) q.topic = String(r.topic).slice(0, 60);
+    var type = String((r && r.type) || '').toLowerCase();
+    var prompt = shortText(r && r.prompt, 120);
+    if (prompt.length < 8) return null;
+    var q = { t: type, q: prompt };
+    if (type === 'mc') {
+      var seen = {};
+      var choices = (Array.isArray(r.choices) ? r.choices : [])
+        .map(function (c) { return shortText(c, 30); })
+        .filter(function (c) {
+          if (!c || seen[c.toLowerCase()]) return false;
+          seen[c.toLowerCase()] = 1;
+          return true;
+        });
+      if (choices.length !== 4) return null;
+      var correct = choices[0];
+      var maxOther = Math.max.apply(null, choices.slice(1).map(function (c) { return c.length; }));
+      if (correct.length > maxOther + 6) return null;
+      q.a = choices;
+    } else if (type === 'tf') {
+      q.c = !!r.answer;
+    } else if (type === 'id') {
+      var ids = (Array.isArray(r.answer) ? r.answer : [r.answer])
+        .map(function (a) { return shortText(a, 40); }).filter(Boolean);
+      if (!ids.length) return null;
+      q.c = ids.slice(0, 4);
+    } else if (type === 'en') {
+      var items = (Array.isArray(r.answer) ? r.answer : [r.answer])
+        .map(function (a) { return shortText(a, 30); }).filter(Boolean);
+      if (items.length < 2) return null;
+      q.c = items.slice(0, 4);
+    } else {
+      return null;
+    }
+    if (r.topic) q.topic = shortText(r.topic, 60);
     return q;
   }
 
@@ -1389,7 +1446,7 @@
         mode: d.mode,
         note: d.note || '',
         quota: d.quota,
-        rows: (d.questions || []).map(toGameQuestion)
+        rows: (d.questions || []).map(toGameQuestion).filter(Boolean)
       };
     });
   };

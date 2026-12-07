@@ -334,6 +334,9 @@ const SYSTEM = [
   'Never add facts that are not in the text, and never guess an answer.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
   'Write in the same language as the lesson (English, Filipino or Taglish).',
+  'Keep every question short and precise: a prompt of 40-90 characters (never more than 120).',
+  'Multiple-choice options are 1-3 words (24 characters at most), all about the same length, and the correct option is never the longest.',
+  'Use the plain words of the lesson; never pad a question to sound impressive.',
   'Reply with JSON only - no markdown, no commentary.',
 ].join(' ')
 
@@ -444,12 +447,13 @@ async function doQuestions(lesson: Lesson, count: number, types: QType[]): Promi
         `{"type":"id","prompt":"...","answer":["accepted answer"],"topic":"..."},` +
         `{"type":"en","prompt":"Name the two ...","answer":["item one","item two"],"topic":"..."}]}\n\n` +
         `Rules:\n` +
-        `- mc: exactly 4 choices, only one correct, "answer" must be one of the choices, wrong choices must be plausible but clearly wrong.\n` +
-        `- tf: a single statement, answer true or false.\n` +
-        `- id: one short answer, up to 3 accepted spellings in "answer".\n` +
-        `- en: the question must ask for 2-4 specific items; "answer" lists exactly those items.\n` +
+        `- Keep prompts short and precise: 40-90 characters, never more than 120. Ask one fact per question, in the wording of the lesson.\n` +
+        `- mc: exactly 4 choices, only one correct, "answer" must be one of the choices. Each choice is 1-3 words (24 characters at most) and the choices must be about the same length. The correct choice must never be the longest one. Wrong choices must be plausible but clearly wrong.\n` +
+        `- tf: a single short statement, answer true or false. No compound sentences.\n` +
+        `- id: one short answer (1-4 words), up to 3 accepted spellings in "answer".\n` +
+        `- en: the question must ask for 2-4 specific items; "answer" lists exactly those items, 1-3 words each.\n` +
         `- Spread the questions across the whole lesson, not just the first paragraph.\n` +
-        `- Do not repeat a question. Do not use "all of the above".\n\n` +
+        `- Do not repeat a question. Do not use "all of the above" or joke options.\n\n` +
         `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`,
     },
   ], Math.min(3500, 220 * count + 400))
@@ -525,24 +529,33 @@ function normalizeQuestion(raw: unknown, types: QType[]): Row | null {
   const o = (raw ?? {}) as Record<string, unknown>
   const type = String(o.type ?? '').toLowerCase() as QType
   if (!types.includes(type)) return null
-  const prompt = clean(String(o.prompt ?? ''), 280)
+  /* Short on purpose: a phone screen shows the prompt in a few lines. */
+  const prompt = clean(String(o.prompt ?? ''), 120)
   if (prompt.length < 8) return null
   const topic = clean(String(o.topic ?? ''), 60)
 
   if (type === 'mc') {
-    const choices = Array.isArray(o.choices)
-      ? (o.choices as unknown[]).map((c) => clean(String(c), 120)).filter(Boolean)
+    const given = Array.isArray(o.choices)
+      ? (o.choices as unknown[]).map((c) => clean(String(c), 60)).filter(Boolean)
       : []
+    /* Choices should be 1-3 words; anything much longer is rejected rather
+       than cut, because a cut answer reads as a different answer. */
+    if (given.some((c) => c.length > 34)) return null
+    const choices = given.map((c) => clean(c, 30))
     const uniq: string[] = []
     for (const c of choices) {
       if (!uniq.some((u) => u.toLowerCase() === c.toLowerCase())) uniq.push(c)
     }
     if (uniq.length !== 4) return null
-    const answer = clean(String(o.answer ?? ''), 120)
+    const answer = clean(String(o.answer ?? ''), 60)
     const correct = uniq.find((c) => c.toLowerCase() === answer.toLowerCase())
     if (!correct) return null
+    /* The longest option is the giveaway students learn to pick. */
+    const others = uniq.filter((c) => c !== correct)
+    const maxOther = Math.max(...others.map((c) => c.length))
+    if (correct.length > maxOther + 6) return null
     /* The game treats a[0] as the correct option. */
-    return { type, prompt, choices: [correct, ...uniq.filter((c) => c !== correct)], answer: null, topic }
+    return { type, prompt, choices: [correct, ...others], answer: null, topic }
   }
 
   if (type === 'tf') {
@@ -553,8 +566,10 @@ function normalizeQuestion(raw: unknown, types: QType[]): Row | null {
   }
 
   const answers = Array.isArray(o.answer)
-    ? (o.answer as unknown[]).map((a) => clean(String(a), 80)).filter(Boolean)
-    : [clean(String(o.answer ?? ''), 80)].filter(Boolean)
+    ? (o.answer as unknown[]).map((a) => clean(String(a), 60)).filter(Boolean)
+    : [clean(String(o.answer ?? ''), 60)].filter(Boolean)
+  const cap = type === 'id' ? 40 : 30
+  if (answers.some((a) => a.length > cap)) return null
   const uniq = Array.from(new Set(answers.map((a) => a.toLowerCase())))
   if (type === 'id') {
     if (!uniq.length || uniq.length > 3) return null
@@ -601,6 +616,18 @@ function terms(text: string): string[] {
     .map(([w]) => w)
 }
 
+/* A short window around the blank, so demo prompts stay phone-sized instead
+   of copying a whole 200-character sentence. */
+function blankSnippet(sent: string, target: string, max = 90): string {
+  const at = sent.toLowerCase().indexOf(target.toLowerCase())
+  const blanked = at >= 0 ? sent.slice(0, at) + '_____' + sent.slice(at + target.length) : sent
+  if (blanked.length <= max) return blanked
+  const b = blanked.indexOf('_____')
+  const start = Math.max(0, Math.min(b - 24, blanked.length - max))
+  return (start > 0 ? '…' : '') + blanked.slice(start, start + max).trim() +
+    (start + max < blanked.length ? '…' : '')
+}
+
 function mockSummary(lesson: Lesson): Record<string, unknown> {
   const sents = sentences(lesson.text)
   const top = terms(lesson.text).slice(0, 6)
@@ -631,19 +658,19 @@ function mockQuestions(lesson: Lesson, count: number, types: QType[]): Record<st
 
     if (type === 'mc') {
       rows.push({
-        type, prompt: sent.replace(target, '_____') + ' Which word completes the sentence?',
+        type, prompt: `Fill in: ${blankSnippet(sent, target)}`,
         choices: [target, ...distractors.slice(0, 3)], answer: null, topic: lesson.title,
       })
     } else if (type === 'tf') {
       const makeFalse = i % 2 === 1
       rows.push({
         type,
-        prompt: makeFalse ? 'It is not true that ' + sent.charAt(0).toLowerCase() + sent.slice(1) : sent,
+        prompt: makeFalse ? 'Not true: ' + clean(sent, 100) : clean(sent, 110),
         choices: [], answer: !makeFalse, topic: lesson.title,
       })
     } else if (type === 'id') {
       rows.push({
-        type, prompt: 'Which word is missing? ' + sent.replace(target, '_____'),
+        type, prompt: `Missing word: ${blankSnippet(sent, target)}`,
         choices: [], answer: [target], topic: lesson.title,
       })
     } else {

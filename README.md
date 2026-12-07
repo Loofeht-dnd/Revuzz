@@ -277,13 +277,16 @@ and only the extracted text is sent to the server.
 Saving the notes is also the moment questions are written: the upload screen
 shows "Writing questions…", the AI returns a match-sized set (15 asked, up to
 25 by hand), and the items are added to **My quiz**. In the lobby the
-**Handouts** list shows every saved handout; tick one or more and the match
-mixes the questions written from those notes. The formats the deck actually
-contains are ticked automatically, so a 12-slot Race uses 12 different questions
-from the handout instead of repeating three. The ticked handouts are remembered
-per student in `localStorage`; if the AI is unavailable the notes are still
-saved, and an account with no questions at all falls back to the sample
-questions so the game can always start.
+**Handouts** block sits above Difficulty and shows one large card at a time:
+arrows, dots or a swipe move through the saved handouts and tapping the card
+ticks it for this match. **📚 All handouts (N)** opens the full library as a
+sheet with the same per-handout actions as Create. Ticking more than one mixes
+the questions written from those notes. The formats the deck actually contains
+are ticked automatically, so a 12-slot Race uses 12 different questions from the
+handout instead of repeating three. The ticked handouts are remembered per
+student in `localStorage`; if the AI is unavailable the notes are still saved,
+and an account with no questions at all falls back to the sample questions so
+the game can always start.
 
 ```
 browser: file -> text -> insert into `lessons` (owner-only row)
@@ -301,12 +304,34 @@ Edge Function `revuzz-ai`  (Deno, Supabase)
 Because generated questions land in the normal deck, they play in **every game
 mode** and appear under **My quiz**, with no changes to the quiz engine.
 **Create → Quiz creation** shows that deck as *My quiz (N of 40)* in a dropdown:
-one question at a time, with its answer underneath and a single delete button.
+one question at a time, with its answer underneath plus edit and delete buttons.
 Picking from the dropdown (or **‹ Prev / Next ›**) never grows the panel, so a
-full 40-question deck stays the same height as an empty one. Removing a question
-edits the deck in memory, and the next save sends the whole set to
-`revuzz_save_account`, which replaces `custom_questions`. So removing a question
-frees a slot for the next handout, and the server still enforces the 40 cap.
+full 40-question deck stays the same height as an empty one. ✏️ opens the
+question editor (see below) and 🗑 removes the question. Both edit the deck in
+memory, and the next save sends the whole set to `revuzz_save_account`, which
+replaces `custom_questions`. So removing a question frees a slot for the next
+handout, and the server still enforces the 40 cap.
+
+After questions are written, **📝 Check questions** opens the same editor for
+that handout, and **📖 Read the handout** shows the saved text beside it, so a
+mistake can be checked against the notes without leaving the screen. The editor
+keeps the correct multiple-choice option first (the engine reads `a[0]`) and
+warns when the correct option is the longest by eight characters or more — the
+giveaway students learn to pick. Prompts are capped at 120 characters and
+choices at 30; the Edge Function also rejects a multiple-choice question whose
+correct option is obviously the longest. The same trimming runs in the browser,
+because a deployed function can lag behind the page.
+
+## In-game help: hint and skip
+
+Every question card has **💡 Hint** (once per question) and, in every game with
+a question queue, **⏭️ Skip**. Skipping swaps the current question for the next
+one in place and moves the skipped question to the back, so it returns once
+before the match ends. The timer keeps running — the clock is not reset — and a
+question can be skipped only once, so there is no "skip twice to finish" trick.
+Codebreaker has no question queue, so it shows no skip button. In a live room
+each device plays its own queue; the room board still waits for every player to
+finish before it unlocks.
 
 ## Review after a game
 
@@ -346,7 +371,7 @@ What the AI can do, and what it is checked for:
 | Action | Request body | Validation |
 |---|---|---|
 | summary | `{action:'summary', lesson_id}` | text trimmed to the lesson cap |
-| questions | `{action:'questions', lesson_id, count, types}` | 1–25 questions (`AI_MAX_QUESTIONS`, max 40); `mc` needs exactly 4 choices, `tf` a boolean, `id`/`en` at least one answer |
+| questions | `{action:'questions', lesson_id, count, types}` | 1-25 questions (`AI_MAX_QUESTIONS`, max 40); prompts ≤120 chars, `mc` needs exactly 4 choices (≤30 chars each, correct never the longest), `tf` a boolean, `id`/`en` short answers |
 | ask | `{action:'ask', lesson_id, question}` | question length 3–300, answer cites sentences from the handout |
 
 Deploying the function (the dashboard editor is enough):
