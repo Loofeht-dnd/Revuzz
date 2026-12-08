@@ -31,7 +31,9 @@ revuzz-online/
     04_seed.sql           themes, badges, accessories
     05_hardening.sql      clamps forged scores, stops free cosmetics, row caps
     06_rooms_chat.sql     rooms.difficulty + in-room chat (room_messages)
-    ALL.sql               the six files above, joined (paste once)
+    07_admin.sql          claim-aware is_admin(), role changes, content unlock
+    08_economy.sql        score recomputed from the answer list; grants
+    ALL.sql               the eight files above, joined (paste once)
     verify.sql            read-only health check after setup
     demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
     functions/
@@ -56,7 +58,7 @@ revuzz-online/
 
 ### 2. Run the SQL
 
-**Shortcut:** paste `supabase/ALL.sql` (the five files joined in order) into the
+**Shortcut:** paste `supabase/ALL.sql` (the eight files joined in order) into the
 SQL Editor and press Run once. Then skip to step 3.
 
 Or run them one at a time:
@@ -69,13 +71,18 @@ Or run them one at a time:
 | 4 | `supabase/04_seed.sql` | the 10 badges, 6 themes and 7 accessories |
 | 5 | `supabase/05_hardening.sql` | clamps forged match numbers, stops lifelines/cosmetics being granted without coins, caps rows per student |
 | 6 | `supabase/06_rooms_chat.sql` | `rooms.difficulty` plus `room_messages` (in-room chat) with its RLS, spam guard and room purge |
+| 7 | `supabase/07_admin.sql` | claim-aware `is_admin()`, `revuzz_admin_set_role`, `revuzz_admin_unlock`, and the existing-admin claim migration |
+| 8 | `supabase/08_economy.sql` | `revuzz_record_game` rebuilt from the submitted answers; client-supplied score/correct ignored |
 
-Each file is safe to run again. `05` is the security pass: it re-creates
-`revuzz_save_account` and `revuzz_record_game` with server-side clamps and adds
-the row caps and room guards. `06` adds the host's difficulty to the room row and
-the chat table. Running only 01–04 leaves the older, trusting versions in place.
+Each file is safe to run again. `05` is the first security pass: it re-creates
+`revuzz_save_account` and clamps the old result payload, adds the row caps and
+room guards. `06` adds the host's difficulty to the room row and the chat table.
+`07` makes the administrator role an Auth claim and removes the old profile-only
+assumption. `08` replaces `revuzz_record_game` with the answer-recomputing
+version — **run it before serving the new client bundle**, because the new client
+no longer sends `score`/`correct`.
 
-Passing all six to Supabase in one go is easiest: run `supabase/ALL.sql`.
+Passing all eight to Supabase in one go is easiest: run `supabase/ALL.sql`.
 
 ### 2b. Check it worked
 
@@ -165,39 +172,48 @@ cache and mirrors it:
   account snapshot in one transaction. Money is not part of that snapshot: the
   RPC returns the real balances and the client overwrites its local copy with
   them.
-- **Every finished match** calls `revuzz_record_game` with facts only (rank,
-  score, correct/wrong). Coins, XP, the level-up and the daily quest are
-  computed inside the database.
+- **Every finished match** calls `revuzz_record_game` with the answer list
+  (prompt, correct, seconds left) and the rank. The database recomputes the
+  correct count and the score, then pays coins, XP, the level-up and the daily
+  quest. A client-supplied `score`, `coins` or `correct` is ignored.
 - **Purchases and the daily spin** mirror to `revuzz_buy` / `revuzz_claim_daily`,
   which price the item and roll the reward server-side. If the server refuses,
   the local optimistic change is rolled back by re-pulling the profile.
 - **Leaderboard** loads local rows first, then merges the cloud `leaderboard`
-  view, so other devices appear.
+  view, so other devices appear. The header says “All Revuzz players —
+  cross-device ranking” online and “Players on this device — offline ranking”
+  with no connection.
+- **Online, `rv_users` is never written.** Names and progress stay in the
+  database; only the Supabase session token is kept in the browser. The cache
+  exists solely for offline play, and a successful login clears it.
 - **Logout** signs out of Supabase and clears the local account cache.
 
-**Teacher mode.** Master Control has two faces, and the header tells you which:
-signed in as an account whose database role is `admin`, it lists every student
-from the server and writes coin/XP corrections through `revuzz_admin_grant`, so
-the change appears on the student's own device. Without that role it falls back
-to the local preview, which only edits this browser. Nobody can promote
-themselves; the role is set in SQL (`supabase/demo-reset.sql` has the line that
-makes student number `02000444475` an admin).
+**Teacher mode.** Master Control is live admin, not a preview. It is only
+reachable by a signed-in account whose Auth `app_metadata.role` is `admin` (or,
+during the rollout, `profiles.role = 'admin'`). It lists every student from the
+server and writes coin/XP corrections through `revuzz_admin_grant`, unlock
+through `revuzz_admin_unlock`, role changes through `revuzz_admin_set_role`, and
+password resets through the `revuzz-ai` Edge Function's `admin_reset_password`
+action. The local-preview branch is gone. Nobody can promote themselves from the
+browser; run `supabase/07_admin.sql` to install the claim-aware `is_admin()` and
+promote existing administrator rows onto the Auth claim.
 
-The owner account is a normal student-number account at the database level, so
-its password can be reset the same way, in the SQL Editor:
+Password reset is a real action now: select a student in Master Control →
+**Account tools → 🔑 Reset password**. The server generates a temporary password
+and the teacher hands it to the student, who can change it in **Options →
+Change my password**. The SQL fallback still exists for the owner account:
 
 ```sql
 update auth.users
    set encrypted_password = crypt('<new password>', gen_salt('bf')),
        email_confirmed_at = coalesce(email_confirmed_at, now())
- where email = '02000444475@students.revuzz.app';
-
-update public.profiles set username = 'Loofeht', role = 'admin'
- where student_number = '02000444475';
+ where email = '<student-number>@students.revuzz.app';
 ```
 
-If the network or Supabase is unavailable, the game keeps working locally and
-shows “Cloud save failed - kept on this device”.
+If the network or Supabase is unavailable, the boot probe marks the session
+offline and the original local accounts take over, so solo play still works and
+shows “No internet - offline mode”. Results are not uploaded until the next
+online login.
 
 ## Multiplayer rooms
 

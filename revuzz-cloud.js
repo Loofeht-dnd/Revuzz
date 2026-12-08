@@ -61,6 +61,13 @@
   }
   function syntheticEmail(sn) { return String(sn).replace(/\D/g, '') + '@students.revuzz.app'; }
 
+  function isNetworkError(e) {
+    if (!e) return false;
+    var m = String(e.message || e || '');
+    if (e.name === 'AbortError') return true;
+    return /failed to fetch|networkerror|load failed|network request failed|fetch failed|timed? ?out|offline/i.test(m);
+  }
+
   function friendly(e) {
     var m = String((e && e.message) || e || '');
     if (/duplicate key.*username/i.test(m)) return 'That username is taken. Try another.';
@@ -119,22 +126,53 @@
     wrapGameFunctions();
     wrapLogin();
 
-    state.client.auth.getSession().then(function (res) {
-      var session = res && res.data && res.data.session;
-      if (!session || !session.user) return;
-      state.user = session.user;
-      return pullSelf().then(function (acct) {
-        if (!acct) return;
-        hydrate(acct);
-        go('menu');
-        aiCheckStatus();
-      });
-    }).catch(function (e) {
-      console.warn('[Revuzz] session restore failed', e);
-    });
-
     state.client.auth.onAuthStateChange(function (event, session) {
       state.user = session && session.user ? session.user : null;
+    });
+
+    /* The service worker makes the shell open with no connection. The game is
+       still playable offline, but only if the cloud wrappers step aside: probe
+       once, and fall back to the local accounts instead of blocking login. */
+    cloudReachable().then(function (ok) {
+      state.online = ok;
+      if (!ok) {
+        console.info('[Revuzz] No connection - running in offline mode.');
+        try { toast('No internet - offline mode'); } catch (e) {}
+        return;
+      }
+      return state.client.auth.getSession().then(function (res) {
+        var session = res && res.data && res.data.session;
+        if (!session || !session.user) return;
+        state.user = session.user;
+        return pullSelf().then(function (acct) {
+          if (!acct) return;
+          hydrate(acct);
+          go('menu');
+          aiCheckStatus();
+        });
+      }).catch(function (e) {
+        console.warn('[Revuzz] session restore failed', e);
+      });
+    });
+  }
+
+  /* A short health check, not a full request. If it cannot answer, treat the
+     device as offline rather than making every login wait for a timeout. */
+  function cloudReachable() {
+    var base = String(CFG.url || '').replace(/\/+$/, '');
+    if (!base) return Promise.resolve(false);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : 0;
+    return fetch(base + '/auth/v1/health', {
+      headers: { apikey: CFG.anonKey },
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return !!res && res.status < 500;
+    }).catch(function () {
+      return false;
+    }).then(function (ok) {
+      if (timer) clearTimeout(timer);
+      return ok;
     });
   }
 
@@ -239,15 +277,16 @@
     S.lvl = acct.lvl || 1;
     S.coins = acct.coins || 0;
     S.av = acct.av || rnd();
-    S.isMaster = acct.role === 'admin';
+    /* The service-role-only Auth claim wins; profiles.role is the fallback
+       while the claim is being rolled out. */
+    S.isMaster = acct.role === 'admin'
+      || !!(state.user && state.user.app_metadata && state.user.app_metadata.role === 'admin');
     S.x = Object.assign(X0(), acct.x || {});
 
-    try {
-      var d = DB.get();
-      d[S.sn] = acct;
-      DB.set(d);
-      lbSync();
-    } catch (e) { /* cache is best-effort */ }
+    /* The cloud account is the source of truth. Do not mirror names, coins or
+       progress into rv_users: on a shared school device that cache let the next
+       student open the previous student's account. */
+    try { lbSync(); } catch (e) { /* ranking paint is best-effort */ }
   }
 
   function snapshot() {
@@ -343,21 +382,25 @@
       var cmp = S.mode === 'Quiz Royale' ? qrCmp : function (a, b) { return b.s - a.s; };
       var ranked = [].concat(G.P).sort(cmp);
       var pos = ranked.map(function (p) { return p.me; }).indexOf(true) + 1;
-      var me = ranked[pos - 1] || { s: 0 };
 
-      /* Only the facts are sent. The server decides the coins and XP from
-         the rank and score, so faking "coins: 99999" here achieves nothing. */
+      /* Only the answers are sent. The server recomputes the correct count and
+         the score from them, so faking "score" or "coins" here achieves
+         nothing. `t` is the seconds left when the question was answered - the
+         same number the game's own formula uses. */
+      var answers = (G.rv || []).map(function (r) {
+        return {
+          p: String((r && r.q) || '').slice(0, 500),
+          ok: !!(r && r.ok),
+          t: Math.max(0, Math.min(40, Number(r && r.t) || 0))
+        };
+      });
       state.client.rpc('revuzz_record_game', {
         p: {
           mode: S.mode,
           code: S.code || '',
           types: S.types || [],
           pos: pos,
-          score: me.s || 0,
-          won: pos === 1,
-          correct: G.right || 0,
-          wrong: Math.max(0, (G.qs ? G.qs.length : 0) - (G.right || 0)),
-          attempts: G.qs ? G.qs.length : 0,
+          answers: answers,
           practice: false
         }
       }).then(function (res) {
@@ -555,9 +598,44 @@
     });
   }
 
+  /* Self-service password change. Re-authenticate with the current password
+     first so a left-open device cannot be taken over silently. */
+  function changePassword() {
+    if (!state.online || !state.user) return toast('Log in first');
+    var sn = (typeof S !== 'undefined' && S.sn) || state.pendingSn || '';
+    if (!sn) return toast('Log in first');
+
+    var current = window.prompt('Current password');
+    if (!current) return;
+    var next = window.prompt('New password (at least 8 characters)');
+    if (!next) return;
+    if (String(next).length < 8) return toast('Use at least 8 characters');
+    var again = window.prompt('Type the new password again');
+    if (again !== next) return toast('The two passwords do not match');
+
+    state.client.auth.signInWithPassword({
+      email: syntheticEmail(sn),
+      password: current
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      return state.client.auth.updateUser({ password: next });
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      toast('Password changed ✓');
+    }).catch(function (e) {
+      toast('Could not change the password: ' + friendly(e));
+    });
+  }
+
   function afterLogin(isNew) {
     return pullSelf().then(function (acct) {
       if (!acct) throw new Error('profile_missing');
+      /* A previous student on this device may have left an offline cache
+         behind. The signed-in cloud account replaces it. */
+      try {
+        localStorage.removeItem('rv_users');
+        localStorage.removeItem('rv_leaderboard');
+      } catch (e) {}
       hydrate(acct);
       state.pendingSn = '';
       go('menu');
@@ -663,7 +741,7 @@
 
       try {
         var sub = $('#lead .top p');
-        if (sub && state.online) sub.textContent = 'All Revuzz players';
+        if (sub && state.online) sub.textContent = 'All Revuzz players — cross-device ranking';
       } catch (e) {}
 
       if (state.online && !state.leadBusy) {
@@ -805,19 +883,22 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-04b',
+      build: '2026-12-08a',
       loginPassword: loginPassword,
+      /* Sign-in uses synthetic student-number emails, so a Supabase reset email
+         has nowhere to land. The teacher resets from Master Control instead. */
       forgot: function () {
-        toast('Ask the admin to reset your password. Self-service reset is not enabled yet.');
+        toast('Ask your teacher to reset your password from Master Control, then log in with the temporary one.');
       },
-      changePassword: function () {
-        toast('Password changes need an email link. Ask the admin for now.');
-      },
+      changePassword: changePassword,
       refresh: function () { return pullSelf().then(hydrate); },
       admin: {
         students: adminStudents,
         grant: adminGrant,
         resetDay: adminResetDay,
+        unlock: adminUnlock,
+        setRole: adminSetRole,
+        resetPassword: adminResetPassword,
         csv: adminCsv,
         isAdmin: isServerAdmin
       },
@@ -986,11 +1067,11 @@
     if (!aiSignedIn()) return 'AI needs internet and a login';
     if (s.mode === 'error') return AI.lastError || 'AI is unavailable right now';
     if (!s.checked) return 'Checking AI…';
-    if (s.mode === 'demo') return 'Demo AI — questions are built by rules, not a model';
+    if (s.mode === 'demo') return '⚠ DEMO AI — questions are built by rules, not a real model';
     if (s.configured) {
       return 'AI ready' + (s.quota ? ' · ' + s.quota.left + ' of ' + s.quota.cap + ' calls left today' : '');
     }
-    return 'AI not configured — uploads and local study still work';
+    return '⚠ No AI model — this is keyword search in your notes, not a model answer';
   };
 
   AI.friendly = function (e) {
@@ -1876,7 +1957,8 @@
     sel.innerHTML = '<option value="">Select student account</option>' +
       (adminRows || []).map(function (r) {
         return '<option value="' + r.student_number + '">' +
-          (r.username || 'Student') + ' · ' + r.student_number + '</option>';
+          (r.username || 'Student') + ' · ' + r.student_number +
+          (r.role === 'admin' ? ' · teacher' : '') + '</option>';
       }).join('');
     if (keep && (adminRows || []).some(function (r) { return r.student_number === keep; })) sel.value = keep;
     rvcMasterStats();
@@ -1887,26 +1969,61 @@
     try {
       if (/not_admin/.test(m)) toast('Only a teacher account can change another student');
       else if (/student_not_found/.test(m)) toast('That student no longer exists');
-      else if (/offline/.test(m)) toast('Not connected - using the local preview');
+      else if (/offline/.test(m)) toast('Not connected - admin actions need the internet');
       else toast('Admin action failed: ' + m.slice(0, 60));
     } catch (err) {}
   }
 
-  function wrapMasterControl() {
-    var origUI = window.masterUI;
-    var origSelect = window.masterSelect;
-    var origMoney = window.masterMoney;
-    var origXP = window.masterXP;
-    var origLevel = window.masterLevel;
-    var origReset = window.masterResetSpin;
-    var origAll = window.masterAllUsers;
+  function requireServerAdmin() {
+    if (isServerAdmin()) return true;
+    try { toast('Master Control is only available to a signed-in teacher account.'); } catch (e) {}
+    return false;
+  }
 
+  function adminUnlock(sn) {
+    return state.client
+      .rpc('revuzz_admin_unlock', { p: { student_number: String(sn) } })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data;
+      });
+  }
+
+  function adminSetRole(sn, role) {
+    return state.client
+      .rpc('revuzz_admin_set_role', { p: { student_number: String(sn), role: String(role) } })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        return res.data;
+      });
+  }
+
+  function adminResetPassword(sn) {
+    return aiPost({ action: 'admin_reset_password', student_number: String(sn) }).then(function (d) {
+      try {
+        window.prompt(
+          'Temporary password for ' + sn + '. Give it to the student, then ask them to change it in Options.',
+          d.password
+        );
+      } catch (e) {}
+      return d;
+    });
+  }
+
+  function selectedStudent() {
+    var sel = document.getElementById('masterUser');
+    var sn = sel ? sel.value : '';
+    if (!sn) { toast('Select a student account first'); return ''; }
+    return sn;
+  }
+
+  function wrapMasterControl() {
     function refresh() {
       return adminStudents().then(function (rows) {
         adminRows = rows;
         rvcMasterPaint();
         var sub = document.getElementById('masterSub');
-        if (sub) sub.textContent = 'Administrator · changes are saved for every device (' + rows.length + ' accounts)';
+        if (sub) sub.textContent = 'Live admin · writes to the database (' + rows.length + ' accounts)';
         var note = document.getElementById('masterNote');
         if (note) note.textContent = 'Pick any student in the class. Coins and XP are written to the server, so the change appears on their device too.';
       }).catch(function (e) {
@@ -1916,11 +2033,9 @@
     }
 
     window.masterUI = function () {
-      var sub = document.getElementById('masterSub');
-      if (!isServerAdmin()) {
-        adminRows = null;
-        if (sub) sub.textContent = 'Preview only · changes stay in this browser';
-        return origUI.apply(this, arguments);
+      if (!requireServerAdmin()) {
+        try { go('menu'); } catch (e) {}
+        return;
       }
       var sel = document.getElementById('masterUser');
       if (sel) sel.innerHTML = '<option value="">Loading students…</option>';
@@ -1928,14 +2043,14 @@
     };
 
     window.masterSelect = function () {
-      if (!isServerAdmin()) return origSelect.apply(this, arguments);
+      if (!requireServerAdmin()) return;
       rvcMasterStats();
     };
 
     window.masterMoney = function (sign) {
-      if (!isServerAdmin()) return origMoney.apply(this, arguments);
-      var sn = document.getElementById('masterUser').value;
-      if (!sn) return toast('Select a student account first');
+      if (!requireServerAdmin()) return;
+      var sn = selectedStudent();
+      if (!sn) return;
       var n = Math.floor(Number(document.getElementById('masterCoins').value));
       if (!Number.isFinite(n) || n < 1) return toast('Enter a valid coin amount');
       adminGrant(sn, sign * n, 0).then(function (b) {
@@ -1945,9 +2060,9 @@
     };
 
     window.masterXP = function () {
-      if (!isServerAdmin()) return origXP.apply(this, arguments);
-      var sn = document.getElementById('masterUser').value;
-      if (!sn) return toast('Select a student account first');
+      if (!requireServerAdmin()) return;
+      var sn = selectedStudent();
+      if (!sn) return;
       var n = Math.floor(Number(document.getElementById('masterXp').value));
       if (!Number.isFinite(n) || n < 1) return toast('Enter a valid XP amount');
       adminGrant(sn, 0, n).then(function (b) {
@@ -1957,9 +2072,9 @@
     };
 
     window.masterLevel = function (n) {
-      if (!isServerAdmin()) return origLevel.apply(this, arguments);
-      var sn = document.getElementById('masterUser').value;
-      if (!sn) return toast('Select a student account first');
+      if (!requireServerAdmin()) return;
+      var sn = selectedStudent();
+      if (!sn) return;
       var row = (adminRows || []).filter(function (r) { return r.student_number === sn; })[0];
       if (!row) return toast('Refresh the list first');
       adminGrant(sn, 0, xpForLevels(row, n)).then(function (b) {
@@ -1968,36 +2083,66 @@
       }).catch(rvcAdminError);
     };
 
+    window.masterUnlock = function () {
+      if (!requireServerAdmin()) return;
+      var sn = selectedStudent();
+      if (!sn) return;
+      adminUnlock(sn).then(function (r) {
+        toast('Unlocked ' + ((r && r.accessories_added) || 0) + ' accessories and ' +
+          ((r && r.themes_added) || 0) + ' themes');
+        return refresh();
+      }).catch(rvcAdminError);
+    };
+
     window.masterResetSpin = function () {
-      if (!isServerAdmin()) return origReset.apply(this, arguments);
-      var sel = document.getElementById('masterUser');
-      var sn = sel ? sel.value : '';
-      if (!sn) return toast('Select a student account first');
+      if (!requireServerAdmin()) return;
+      var sn = selectedStudent();
+      if (!sn) return;
       adminResetDay(sn).then(function (r) {
         toast('Daily spin and quest reset for ' + sn + ' (' + (r && r.rows_cleared) + ' row)');
         return refresh();
       }).catch(rvcAdminError);
     };
 
+    window.masterResetPassword = function () {
+      if (!requireServerAdmin()) return;
+      var sn = selectedStudent();
+      if (!sn) return;
+      if (!window.confirm('Reset the password for ' + sn + '? The student will need the temporary password.')) return;
+      adminResetPassword(sn).then(function () {
+        toast('Temporary password ready for ' + sn);
+      }).catch(function (e) {
+        var m = String((e && e.message) || e || '');
+        if (/not_admin/.test(m)) toast('Only a teacher account can reset a password');
+        else toast('Password reset failed: ' + m.slice(0, 70));
+      });
+    };
+
+    window.masterToggleRole = function () {
+      if (!requireServerAdmin()) return;
+      var sn = selectedStudent();
+      if (!sn) return;
+      var row = (adminRows || []).filter(function (r) { return r.student_number === sn; })[0];
+      if (!row) return toast('Refresh the list first');
+      var next = row.role === 'admin' ? 'student' : 'admin';
+      if (!window.confirm('Make ' + (row.username || sn) + ' a ' + (next === 'admin' ? 'teacher (admin)' : 'student') + '?')) return;
+      adminSetRole(sn, next).then(function () {
+        toast((row.username || sn) + ' is now a ' + next);
+        return refresh();
+      }).catch(function (e) {
+        var m = String((e && e.message) || e || '');
+        if (/last_admin/.test(m)) toast('That is the last admin account - promote someone else first');
+        else rvcAdminError(e);
+      });
+    };
+
     window.masterAllUsers = function () {
-      if (!isServerAdmin()) return origAll.apply(this, arguments);
+      if (!requireServerAdmin()) return;
       refresh().then(function () { toast('Student list refreshed'); }).catch(function () {});
     };
 
     window.masterExportCsv = function () {
-      if (!isServerAdmin()) {
-        // offline fallback: export the local cache
-        var d = DB.get();
-        var head = ['student_number', 'username', 'level_xp', 'xp', 'coins'];
-        var lines = [head.join(',')];
-        Object.keys(d).forEach(function (sn) {
-          var a = d[sn] || {};
-          lines.push([sn, a.user || '', a.lvl || 1, a.xp || 0, a.coins || 0]
-            .map(function (v) { return csvCell(v); }).join(','));
-        });
-        download('revuzz-local-accounts.csv', lines.join('\r\n'));
-        return;
-      }
+      if (!requireServerAdmin()) return;
       adminCsv().then(function (text) {
         download('revuzz-students-' + todayStr() + '.csv', text);
         toast('CSV downloaded');
@@ -2043,6 +2188,11 @@
         }
         showLoginBox();
       }).catch(function (e) {
+        if (isNetworkError(e)) {
+          state.online = false;
+          try { toast('No internet - offline mode'); } catch (err) {}
+          return originalStep1();
+        }
         er(1, friendly(e));
       });
     };
@@ -2068,6 +2218,11 @@
         if (info.username_taken) throw new Error('That username is taken. Try another.');
         return signUp(R.sn, username, password);
       }).catch(function (e) {
+        if (isNetworkError(e)) {
+          state.online = false;
+          try { toast('No internet - the account is saved on this device only'); } catch (err) {}
+          return originalStep3();
+        }
         er(3, friendly(e));
       });
     };
