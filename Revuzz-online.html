@@ -650,6 +650,9 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 .gd-nav .btn{flex:1;margin:0}
 .gd-nav .btn.ghost{background:#0b0a24;color:#fff;border:3px solid var(--line)}
 @keyframes gdPulse{0%,100%{border-color:var(--gold)}50%{border-color:#fff}}
+/* Loud stand-in warning: rules or keyword search must never look like a model. */
+.ai-warn{display:block;margin:0 0 10px;padding:10px 14px;border-radius:14px;border:2px solid #ff4f8b;background:#3a1630;color:#ffd7e6;font:900 13px/1.4 var(--body);letter-spacing:.2px}
+.ai-warn b{color:#fff}
 </style>
 <style>.chip{min-height:44px}#emo button,#mute{width:44px;height:44px}#nav button{min-height:52px;font-size:13px}.back{min-width:48px;min-height:48px}</style>
 <style>
@@ -800,7 +803,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 <section id="login" class="screen"><div class="st">
   <h1 class="logo"></h1><p class="tag">Log in with your student number</p>
   <div class="box"><div class="dots"><i class="on"></i><i></i><i></i></div>
-  <div class="step on" id="s1"><input class="in" id="sn" inputmode="numeric" maxlength="15" placeholder="STUDENT NUMBER" autocomplete="off"><p class="err" id="e1"></p><div id="verifyBox" style="display:none;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)"></div><button class="btn yellow" style="margin:0" onclick="step1()">Continue</button><p class="hint">First time here? We’ll set up your profile in two quick steps.</p><button class="lnk" onclick="demo()">▶ Demo mode (no login)</button></div>
+  <div class="step on" id="s1"><input class="in" id="sn" inputmode="numeric" maxlength="15" placeholder="STUDENT NUMBER" autocomplete="off"><p class="err" id="e1"></p><div id="verifyBox" style="display:none;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)"></div><button class="btn yellow" style="margin:0" onclick="step1()">Continue</button><p class="hint">First time here? We’ll set up your profile in two quick steps.</p><button class="lnk" id="demoBtn" style="display:none" onclick="demo()">▶ Demo mode (no login)</button></div>
   <div class="step" id="s2"><small>Student name</small><input class="in nm2" id="ln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="fnm" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="mn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="types" id="cg"></div><small>Strand</small><div class="types" id="cs"></div><small>School year</small><div class="types" id="cy"></div><p class="err" id="e2"></p><button class="btn yellow" style="margin:0" onclick="step2()">Next</button><button class="lnk" onclick="stepTo(1)">‹ Back</button></div>
   <div class="step" id="s3"><p class="hint" style="margin:0 0 12px;font-size:15px">Last step! Make a username other players will see, then choose a password.</p><input class="in" id="nm" maxlength="16" placeholder="USERNAME" autocomplete="off" style="letter-spacing:2px"><div id="confirmBox"></div><label class="cf-consent"><input type="checkbox" id="confirmChk"><span>I confirm the information above is mine and correct. I agree that Revuzz may store my <b>name, student number, grade, strand and game progress</b> in the school's database so my progress follows me to other devices, and I can ask the administrator to delete my account at any time.</span></label><p class="err" id="e3"></p><button class="btn yellow" style="margin:0" onclick="step3()">Confirm &amp; create account</button><button class="lnk" onclick="stepTo(2)">‹ Back</button></div>
 </div></div></section>
@@ -855,7 +858,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="bgs" id="bgs"></div></div>
 </div></section>
 <section id="create" class="screen"><div class="st"><header class="top"><div><h1 id="soloTitle">Create</h1><p id="soloSub">Handouts, questions and your own games</p></div></header><div id="soloHome"></div><div class="types" id="ctabs" style="margin-bottom:16px;display:none"></div><div id="cbody" style="display:none"></div></div></section>
-<section id="lead" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Leaderboard</h1><p>Players on this device</p></div></header><div class="types" id="ltabs" style="margin-bottom:16px"></div><div id="llist"></div></div></section>
+<section id="lead" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Leaderboard</h1><p id="leadSub">Players on this device — offline ranking</p></div></header><div class="types" id="ltabs" style="margin-bottom:16px"></div><div id="llist"></div></div></section>
 <section id="opts" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Options</h1><p>Sound, comfort, and account</p></div></header><div id="olist"></div><button class="btn cyan" style="margin-top:8px" onclick="go('menu');setTimeout(gdStart,900)">🧭 Replay guided tour</button><button class="btn pink" style="margin-top:8px" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button></div></section>
 <section id="shop" class="screen"><div class="st">
   <header class="top"><div><h1>Shop</h1><p id="shc"></p></div></header>
@@ -865,7 +868,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
   <div class="box" style="margin-top:16px"><h2>Themes</h2><div id="ths"></div></div>
 </div></section>
 <section id="master" class="screen"><div class="st">
-  <header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>👑 Master Control</h1><p id="masterSub">Preview only · changes stay in this browser</p></div></header>
+  <header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>👑 Master Control</h1><p id="masterSub">Live admin · writes to the database</p></div></header>
   <div class="box"><h2>🧭 Quick navigation</h2><p class="master-note">Jump directly to any part of Revuzz without going through the normal menu.</p><div class="master-grid">
     <button class="master-nav" onclick="go('menu')"><span>🏠</span>Home</button><button class="master-nav" onclick="go('pick')"><span>🎮</span>Game modes</button>
     <button class="master-nav" onclick="go('create')"><span>✏️</span>Create quiz</button><button class="master-nav" onclick="PV=null;go('profile')"><span>👤</span>Player profile</button>
@@ -876,7 +879,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
     <button class="master-nav" onclick="masterLaunch('Territory Conquest')"><span>🗺️</span>Territory Conquest</button><button class="master-nav" onclick="masterLaunch('Bomb Defuse')"><span>💣</span>Bomb Defuse</button><button class="master-nav" onclick="masterLaunch('Sky Climb')"><span>🧗</span>Sky Climb</button><button class="master-nav" onclick="masterLaunch('Quiz Royale')"><span>👑</span>Quiz Royale</button>
     <button class="master-nav" onclick="masterLaunch('Boss Battle')"><span>👾</span>Boss Battle</button><button class="master-nav" onclick="masterLaunch('Tower Defense')"><span>🏰</span>Tower Defense</button>
   </div></div>
-  <div class="box" style="margin-top:14px"><h2>💰 Player economy controls</h2><p class="master-note" id="masterNote">Choose a locally saved student account, then grant or remove coins and XP. Changes are saved in this browser.</p>
+  <div class="box" style="margin-top:14px"><h2>💰 Player economy controls</h2><p class="master-note" id="masterNote">Pick a student, then grant or remove coins and XP. Changes are written to the database and appear on every device.</p>
     <div class="master-field"><select class="in" id="masterUser" onchange="masterSelect()"><option value="">Select student account</option></select></div>
     <div id="masterStats" class="dash" style="margin:10px 0"><div><small>Coins</small><b>—</b></div><div><small>Level</small><b>—</b></div><div><small>XP</small><b>—</b></div></div>
     <small>Coin amount</small><div class="master-field"><input class="in" id="masterCoins" type="number" min="1" max="999999" value="500"><button class="btn green" style="margin:0;white-space:nowrap" onclick="masterMoney(1)">+ Add</button><button class="btn pink" style="margin:0;white-space:nowrap" onclick="masterMoney(-1)">− Remove</button></div>
@@ -884,7 +887,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
     <div class="master-actions"><button class="chip sel" onclick="masterLevel(1)">Level +1</button><button class="chip sel" onclick="masterLevel(10)">Level +10</button><button class="chip" onclick="masterUnlock()">Unlock all accessories</button><button class="chip" onclick="masterResetSpin()">Reset daily spin</button></div>
     <p class="err" id="masterError"></p>
   </div>
-  <div class="box" style="margin-top:14px"><h2>🧰 Preview utilities</h2><div class="master-actions"><button class="chip" onclick="masterMoneyForCurrent(1000)">Give current player +1,000 coins</button><button class="chip" onclick="masterMoneyForCurrent(5000)">Give current player +5,000 coins</button><button class="chip" onclick="masterAllUsers()">Refresh account list</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="if(confirm('Clear all locally saved Revuzz accounts on this browser?')){localStorage.removeItem('rv_users');localStorage.removeItem('rv_leaderboard');masterUI();toast('Preview accounts cleared')}" >Clear preview accounts</button></div><p class="master-note">Demo access number: 02000444475. This standalone HTML check is not secure authentication; never use it as a production admin credential. Protect the real admin role with Supabase Auth and server-side authorization.</p></div>
+  <div class="box" style="margin-top:14px"><h2>🧰 Account tools</h2><div class="master-actions"><button class="chip" onclick="masterResetPassword()">🔑 Reset password</button><button class="chip" onclick="masterToggleRole()">🎓 Toggle teacher role</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="masterAllUsers()">Refresh student list</button></div><p class="master-note">Password resets and role changes go through the server and require a signed-in administrator. Students never see this screen.</p></div>
 </div></section>
 <section id="victory" class="screen"></section>
 <nav id="nav"><button data-s="menu" onclick="go('menu')"><i>🏠</i>Home</button><button data-s="pick" onclick="S.solo=true;go('pick')"><i>🎮</i>Play</button><button data-s="create" onclick="go('create')"><i>✏️</i>Create</button><button data-s="profile" onclick="PV=null;go('profile')"><i>👤</i>Profile</button><button data-s="shop" onclick="go('shop')"><i>🛍️</i>Shop</button><button data-s="master" style="display:none" onclick="go('master')"><i>👑</i>Master</button></nav>
@@ -973,7 +976,7 @@ er(4,'');$('#cfSum').textContent='Username: '+u+' · '+l+', '+f+(m?' '+m:'');$('
 function closeConfirmProf(){$('#confirmModal').classList.remove('on')}
 function confirmProf(){closeConfirmProf();const l=$('#pln').value.trim(),f=$('#pfn').value.trim(),m=$('#pmn').value.trim(),u=$('#pu').value.trim();
 {const rows=lbGet(),e=lbFind(rows,S.sn,S.name);if(e){e.sn=S.sn;lbSave(rows)}}Object.assign(S,{name:u,last:l,first:f,middle:m,full:l+', '+f+(m?' '+m:''),grade:E.grade,strand:E.strand,yr:E.yr});save();er(4,'');toast('Profile saved ✓');snd('ok');vib(30)}
-const GM=[['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1]];
+const GM=[['Race','pink','🏎️',1],['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Bomb Defuse','orange','💣',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1]];
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function burst(x,y,n=24){for(let k=0;k<n;k++){const e=document.createElement('i'),a=Math.random()*6.28,d=60+Math.random()*130;e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;--r:${Math.random()*720-360}deg;background:${CF[k%6]}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
@@ -985,19 +988,26 @@ function masterSelect(){const sn=$('#masterUser').value,d=DB.get(),a=d[sn],el=$(
 function masterTarget(){const sn=$('#masterUser').value,d=DB.get();if(!sn||!d[sn]){toast('Select a student account first');return null}return {sn,d,a:d[sn]}}
 function masterCommit(t){t.d[t.sn]=t.a;DB.set(t.d);if(S.sn===t.sn){Object.assign(S,{coins:t.a.coins||0,xp:t.a.xp||0,lvl:t.a.lvl||1,x:Object.assign(X0(),t.a.x||{})});save();if($('#menu').classList.contains('on'))INIT.menu();}masterSelect();toast('Student account updated ✓')}
 function masterMoney(sign){const t=masterTarget();if(!t)return;const n=Math.floor(Number($('#masterCoins').value));if(!Number.isFinite(n)||n<1)return toast('Enter a valid coin amount');t.a.coins=Math.max(0,(t.a.coins||0)+sign*n);masterCommit(t)}
-function masterMoneyForCurrent(n){if(!S.sn||S.sn==='demo')return toast('Log in with a registered student account first');const d=DB.get(),a=d[S.sn];if(!a)return toast('Current account is not saved');a.coins=(a.coins||0)+n;d[S.sn]=a;DB.set(d);Object.assign(S,{coins:a.coins});save();toast('+'+n+' coins added to current player');masterUI()}
 function masterXP(){const t=masterTarget();if(!t)return;const n=Math.floor(Number($('#masterXp').value));if(!Number.isFinite(n)||n<1)return toast('Enter a valid XP amount');t.a.xp=(t.a.xp||0)+n;t.a.lvl=t.a.lvl||1;while(t.a.xp>=t.a.lvl*100){t.a.xp-=t.a.lvl*100;t.a.lvl++}masterCommit(t)}
 function masterLevel(n){const t=masterTarget();if(!t)return;t.a.lvl=Math.max(1,(t.a.lvl||1)+n);masterCommit(t)}
 function masterUnlock(){const t=masterTarget();if(!t)return;t.a.x=t.a.x||X0();t.a.x.own=Object.keys(PRICE);masterCommit(t);toast('All accessories unlocked')}
 function masterResetSpin(){const t=masterTarget();if(!t)return;t.a.x=t.a.x||X0();t.a.x.spin='';masterCommit(t);toast('Daily spin reset')}
 function masterAllUsers(){masterUI();toast('Account list refreshed')}
+function masterResetPassword(){toast('Password reset needs the cloud bridge, internet and a teacher account')}
+function masterToggleRole(){toast('Teacher roles need the cloud bridge, internet and a teacher account')}
 function masterLaunch(mode){S.mode=mode;S.solo=true;if(!S.x.seen.includes(mode)){S.x.seen.push(mode);save();how(mode,()=>startGame())}else startGame()}
 let lt=[];
 const MC={Race:'#ff4f8b',Codebreaker:'#ffc83d','Territory Conquest':'#31e08a','Bomb Defuse':'#ff8a3d','Boss Battle':'#7b5cff','Tower Defense':'#22d3ee','Sky Climb':'#ff4f8b','Quiz Royale':'#ff8a3d'};
-function go(n){if(n==='master'&&!S.isMaster){toast('Master Control is restricted. Enter the master access number on the login screen.');return}const w=$('#wipe');w.style.setProperty('--wc',n==='game'?(MC[S.mode]||'#7b5cff'):'#7b5cff');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');setTimeout(()=>goNow(n),290)}
+function go(n){if(n==='master'&&!S.isMaster){toast('Master Control is only available to a signed-in teacher account.');return}const w=$('#wipe');w.style.setProperty('--wc',n==='game'?(MC[S.mode]||'#7b5cff'):'#7b5cff');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');setTimeout(()=>goNow(n),290)}
 function goNow(n){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;document.body.classList.remove('alarm');$$('.screen').forEach(s=>s.classList.toggle('on',s.id===n));scrollTo(0,0);applyTheme();const nv=['menu','pick','profile','create','shop','master'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{chatSync()}catch(e){}}
 const DB={get:()=>{try{return JSON.parse(localStorage.getItem('rv_users')||'{}')}catch(e){return{}}},set:o=>{try{localStorage.setItem('rv_users',JSON.stringify(o))}catch(e){}}};
-function save(){if(S.sn==='demo')return;const d=DB.get();d[S.sn]={user:S.name,email:S.email,full:S.full,last:S.last,first:S.first,middle:S.middle,grade:S.grade,strand:S.strand,yr:S.yr,xp:S.xp,lvl:S.lvl,coins:S.coins,av:S.av,x:S.x};DB.set(d);lbSync()}
+function save(){if(S.sn==='demo')return;
+  /* Online, the cloud is the only account store. Writing names and progress to
+     rv_users on a shared school device left the next student able to read the
+     previous one's account. Offline keeps the local account so the game still
+     works with no connection. */
+  if(window.RVCloud&&RVCloud.state&&RVCloud.state.online){try{lbSync()}catch(e){};return}
+  const d=DB.get();d[S.sn]={user:S.name,email:S.email,full:S.full,last:S.last,first:S.first,middle:S.middle,grade:S.grade,strand:S.strand,yr:S.yr,xp:S.xp,lvl:S.lvl,coins:S.coins,av:S.av,x:S.x};DB.set(d);lbSync()}
 let R={};const OPT={grade:['11','12'],strand:['STEM','ABM','HUMSS','ICT','GAS'],yr:['2025–2026','2026–2027']};
 function chips(o=R,ids=['cg','cs','cy'],nm='R',fn='chips()'){[[ids[0],'grade','Grade '],[ids[1],'strand',''],[ids[2],'yr','']].forEach(([id,k,pre])=>{$('#'+id).innerHTML=OPT[k].map(v=>`<button class="chip${o[k]===v?' sel':''}" onclick="${nm}.${k}='${v}';${fn}">${pre}${v}</button>`).join('')})}
 function stepTo(n){$$('.step').forEach((s,i)=>s.classList.toggle('on',i===n-1));$$('.dots i').forEach((d,i)=>d.classList.toggle('on',i===n-1));['#sn','#ln','#nm'][n-1]&&$(['#sn','#ln','#nm'][n-1]).focus()}
@@ -1007,10 +1017,6 @@ function showAccountCreated(sn,un){const esc=t=>String(t).replace(/[&<>"]/g,c=>(
 function acContinue(){const sn=$('#acBtn').dataset.sn||'';$('#acModal').classList.remove('on');go('login');setTimeout(()=>{const i=$('#sn');if(i){i.value=sn;i.focus()}},450)}
 function step1(){
   const sn=$('#sn').value.trim();
-  if(sn==='02000444475'){
-    Object.assign(S,{sn:'02000444475',name:'MASTER ADMIN',full:'Revuzz Master Administrator',last:'MASTER',first:'ADMIN',middle:'',email:'',grade:'—',strand:'ADMIN',yr:'PREVIEW',xp:0,lvl:99,coins:999999,av:rnd(),x:X0(),isMaster:true});
-    er(1,'');$('#verifyBox').style.display='none';toast('👑 Master account unlocked');go('master');return
-  }
   if(!/^\d{6,15}$/.test(sn))return er(1,'Student number should be 6–15 digits.');
   const a=DB.get()[sn];
   if(a){
@@ -1051,7 +1057,7 @@ function initPick(){
   syncTypesToDeck();
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
-  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'Three stages, one final boss','Tower Defense':'Build towers, hold the road, survive the waves'};
+  const GM_SUB={'Race':'Answer at speed and outdrive the pack','Bomb Defuse':'Cut the right wire before the fuse runs out','Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'Three stages, one final boss','Tower Defense':'Build towers, hold the road, survive the waves'};
   $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
 }
@@ -1281,7 +1287,7 @@ function chatPoll(announce){
     chatPaint();
   }).catch(e=>{
     const note=$('#chatNote');
-    if(note&&/room_messages|relation|schema cache|does not exist/i.test(String((e&&(e.message||e.code))||'')))note.textContent='Room chat needs the latest database update (supabase/06_rooms_chat.sql).';
+    if(note&&/room_messages|relation|schema cache|does not exist/i.test(String((e&&(e.message||e.code))||'')))note.textContent='Room chat is unavailable right now. Ask your teacher to check the database.';
   });
 }
 function chatBadge(){const d=$('#chatDot');if(!d)return;d.hidden=CHAT.unread<1;d.textContent=CHAT.unread>9?'9+':String(CHAT.unread)}
@@ -1513,8 +1519,9 @@ let soloLessons=[];
 function soloEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function soloHasAI(){return !!(window.RVAI&&RVAI.canUse())}
 function soloAiLabel(){return window.RVAI?RVAI.statusLabel():'AI needs the cloud bridge (config.js) to load'}
-function soloLessonTitle(){return RVAI&&RVAI.lesson?RVAI.lesson.title:'Photosynthesis — Example lesson'}
-function soloLessonSub(){const l=RVAI&&RVAI.lesson;return l?String(l.kind||'txt').toUpperCase()+' · '+Number(l.chars||0).toLocaleString()+' characters':'Sample notes are loaded. Upload a handout to study your own lesson.'}
+function aiDemoMode(){const s=window.RVAI&&RVAI.statusInfo;return !!(s&&s.checked&&s.mode&&s.mode!=='live')}
+function soloLessonTitle(){return RVAI&&RVAI.lesson?RVAI.lesson.title:'No handout yet'}
+function soloLessonSub(){const l=RVAI&&RVAI.lesson;return l?String(l.kind||'txt').toUpperCase()+' · '+Number(l.chars||0).toLocaleString()+' characters':'Upload a handout in Create to study your own notes. Nothing is preloaded.'}
 
 /* ---------- Create: handouts, questions and the two ways to play -------- */
 function hostFriends(){S.solo=false;S.code=rc();go('pick')}
@@ -1604,7 +1611,7 @@ function soloHome(){
       '<button class="solo-card summary" onclick="soloSummary()"><span class="si">📄</span><b>Summary</b><small>Short version and key terms</small></button>'+
       '<button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Questions</b><span class="solo-count">'+deckN+'</span><small>Make or generate</small></button>'+
       '<button class="solo-card flash" onclick="soloFlash()"><span class="si">🃏</span><b>Flashcards</b><small>Flip and review</small></button>'+
-      '<button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI review</b><small>Ask about your notes</small></button>'+
+      '<button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI review</b><small>'+(aiDemoMode()?'⚠ Demo AI — rules, not a model':'Ask about your notes')+'</small></button>'+
     '</div>'+
     '<p class="hint" style="margin-top:14px;text-align:center">'+soloEsc(sum)+'</p>';
   if(!lessonsLoaded&&!lessonsBusy)soloLoadLessons();
@@ -1791,7 +1798,8 @@ function soloSummary(){
 }
 
 function soloAI(){
-  soloPanel('AI-assisted review','Ask questions about your notes',`<div class="box"><h2>✨ Ask about your lesson</h2><p class="hint" id="soloAiHead">${soloEsc(soloAiLabel())}</p><input class="in nm2" id="soloAsk" maxlength="300" placeholder="Ask a question about your notes..."><button class="btn purple" style="margin-top:10px" onclick="soloAnswer()">Ask</button><div id="soloAnswerBox" style="margin-top:12px"></div></div>`);
+  const warn=aiDemoMode()?'<div class="ai-warn"><b>⚠ Demo AI</b> — this is keyword search and rule-based text, not a real model. Do not treat it as graded feedback.</div>':'';
+  soloPanel('AI-assisted review','Ask questions about your notes',`<div class="box">${warn}<h2>✨ Ask about your lesson</h2><p class="hint" id="soloAiHead">${soloEsc(soloAiLabel())}</p><input class="in nm2" id="soloAsk" maxlength="300" placeholder="Ask a question about your notes..."><button class="btn purple" style="margin-top:10px" onclick="soloAnswer()">Ask</button><div id="soloAnswerBox" style="margin-top:12px"></div></div>`);
 }
 
 function soloAnswer(){
@@ -1802,7 +1810,8 @@ function soloAnswer(){
   box.innerHTML='<div class="hint">Thinking…</div>';
   RVAI.ask(q).then(r=>{
     const src=(r.sources&&r.sources.length)?'<h3>From your notes</h3><ul>'+r.sources.map(s=>`<li><i>“${soloEsc(s)}”</i></li>`).join('')+'</ul>':'';
-    box.innerHTML=`<div class="solo-demo"><p>${soloEsc(r.answer)}</p>${src}<small>${r.mode==='live'?'AI answer from your handout':(r.mode==='demo'?'Demo AI — keyword result, not a live model':'No AI key — keyword search in your notes')}</small></div>`;
+    const note=r.mode==='live'?'AI answer from your handout':(r.mode==='demo'?'⚠ Demo AI — keyword result, not a live model':'⚠ No AI key — keyword search in your notes, not a model answer');
+    box.innerHTML=`<div class="solo-demo"><p>${soloEsc(r.answer)}</p>${src}<small${r.mode==='live'?'':' class="ai-warn"'}>${note}</small></div>`;
   }).catch(e=>{box.innerHTML='<div class="hint">'+soloEsc(RVAI.friendly(e))+'</div>'});
 }
 
@@ -2007,7 +2016,7 @@ function lbGet(){try{return JSON.parse(localStorage.getItem(LBKEY)||'[]')}catch(
 function lbSave(rows){try{localStorage.setItem(LBKEY,JSON.stringify(rows))}catch(e){}}
 function lbNm(x){return String(x==null?'':x).trim().toLowerCase()}
 function lbFind(rows,sn,name){return rows.find(x=>sn&&x.sn===sn)||rows.find(x=>!x.sn&&lbNm(x.name)===lbNm(name))}
-function lbUpsert(rows,sn,a){if(!a||!a.user||sn==='02000444475'||/^master$/i.test(a.user))return null;let e=lbFind(rows,sn,a.user);if(!e){e={name:a.user,sn,score:0,games:0,wins:0,mode:'',joined:Date.now(),updated:Date.now()};rows.push(e)}Object.assign(e,{sn,name:a.user,bd:(a.x&&a.x.bd)||e.bd||[],av:a.av||e.av,lvl:a.lvl||1,xp:a.xp||0,full:a.full||'',grade:a.grade,strand:a.strand});return e}
+function lbUpsert(rows,sn,a){if(!a||!a.user||/^master$/i.test(a.user))return null;let e=lbFind(rows,sn,a.user);if(!e){e={name:a.user,sn,score:0,games:0,wins:0,mode:'',joined:Date.now(),updated:Date.now()};rows.push(e)}Object.assign(e,{sn,name:a.user,bd:(a.x&&a.x.bd)||e.bd||[],av:a.av||e.av,lvl:a.lvl||1,xp:a.xp||0,full:a.full||'',grade:a.grade,strand:a.strand});return e}
 function lbSync(){const rows=lbGet(),d=DB.get();Object.keys(d).forEach(sn=>lbUpsert(rows,sn,d[sn]));if(S.sn&&S.sn!=='demo'&&!S.isMaster)lbUpsert(rows,S.sn,{user:S.name,av:S.av,x:S.x,lvl:S.lvl,xp:S.xp,full:S.full,grade:S.grade,strand:S.strand});lbSave(rows);return rows}
 function lbRecord(){if(S.isMaster||S.sn==='demo'||!S.name)return;const rows=lbSync(),e=lbFind(rows,S.sn,S.name);if(!e)return;e.last=Date.now();e.updated=Date.now();if(!S.prac){const me=G.P[0],top=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s)[0],won=G.P.length>1&&top===me?1:0;e.score=Math.max(e.score||0,me?.s||0);e.games=(e.games||0)+1;e.wins=(e.wins||0)+won;e.mode=S.mode}lbSave(rows)}
 function lbEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2205,8 +2214,11 @@ function hwOk(){$('#hw').classList.remove('on');const c=hwcb;hwcb=null;c&&c()}
 function applyO(){const o=S.x.opt;document.body.classList.toggle('rm',!!o.rm);document.body.classList.toggle('hc',!!o.hc);document.documentElement.dataset.ts=o.ts?'l':'n'}
 function setO(k,i){if(k==='snd'){if(!!i!==mute)toggleMute()}else S.x.opt[k]=i;applyO();save();optsUI()}
 function optsUI(){const o=S.x.opt,row=(l,k,a,b,cur)=>`<div class="orow"><span>${l}</span><div class="types">${[a,b].map((v,i)=>`<button class="chip${cur===i?' sel':''}" onclick="setO('${k}',${i})">${v}</button>`).join('')}</div></div>`;
-$('#olist').innerHTML='<div class="box">'+row('Sound','snd','On','Off',mute?1:0)+row('Vibration','noVib','On','Off',o.noVib)+row('Text size','ts','Normal','Large',o.ts)+row('Reduce motion','rm','Off','On',o.rm)+row('High contrast','hc','Off','On',o.hc)+'</div>'}
-function demo(){Object.assign(S,{sn:'demo',name:'Demo',full:'Demo, Student',last:'Demo',first:'Student',middle:'',grade:'12',strand:'ICT',yr:'2026–2027',xp:40,lvl:3,coins:500,av:rnd(),x:Object.assign(X0(),{tu:1})});go('menu')}
+$('#olist').innerHTML='<div class="box">'+row('Sound','snd','On','Off',mute?1:0)+row('Vibration','noVib','On','Off',o.noVib)+row('Text size','ts','Normal','Large',o.ts)+row('Reduce motion','rm','Off','On',o.rm)+row('High contrast','hc','Off','On',o.hc)+'</div>'+
+'<div class="box" style="margin-top:16px"><h2>Account</h2><p class="hint" style="margin:0 0 10px">Forgot your password? Your teacher can reset it from Master Control. If you know it, you can change it here.</p><button class="btn cyan" style="margin:0" onclick="changePw()">Change my password</button></div>'}
+function changePw(){if(window.RVCloud&&RVCloud.changePassword)return RVCloud.changePassword();toast('Password changes need an internet connection and a login')}
+function demo(){if(!window.REVUZZ_DEMO)return toast('Demo mode is disabled in this build');Object.assign(S,{sn:'demo',name:'Demo',full:'Demo, Student',last:'Demo',first:'Student',middle:'',grade:'12',strand:'ICT',yr:'2026–2027',xp:40,lvl:3,coins:500,av:rnd(),x:Object.assign(X0(),{tu:1})});go('menu')}
+if(window.REVUZZ_DEMO){const db=$('#demoBtn');if(db)db.style.display=''}
 const BASE=[40,30,20],df=()=>S.diff??1,LL=[['f','🎯','50/50',30],['t','⏱️','+5 seconds',20],['s','⏭️','Skip',40]];
 function dfUI(){
   const box=$('#lobbyDiff');if(!box)return;
@@ -2349,7 +2361,7 @@ $('#cqa').innerHTML=G.cbo?'<div id="answers">'+G.cbo.map((x,j)=>`<button class="
 $('#cq').classList.add('on')}
 function cbId(){const v=$('#cbi').value.trim().toLowerCase();v&&cbAns(G.cbq.n.q.c.includes(v),v)}
 function cbAns(ok,my){if(!G.cbq||G.over)return;const{v,n}=G.cbq,q=n.q;G.cbq=null;$('#cq').classList.remove('on');
-(G.rv=G.rv||[]).push({q:q.q,ok,sk:false,my:my||'—',c:ans(q)});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
+(G.rv=G.rv||[]).push({q:q.q,ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:false,my:my||'—',c:ans(q)});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
 if(ok){n.got=1;v.fresh=n.pos;G.right++;G.P[0].s+=50;snd('ok');vib(40);flash('#2fe08a66');burst(innerWidth/2,300,24);
 if(n.risky){const rest=v.notes.filter(x=>!x.got);if(rest.length){rest[Math.random()*rest.length|0].got=1;G.P[0].s+=25;toast('⚠️ Risk paid off: bonus digit!')}}
 if(v.notes.every(x=>x.got))toast('All digits found! Turn the dial 🔓');
@@ -2610,7 +2622,7 @@ function undoTyped(){
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
-function end(ok,k,el,sk){if(G.done)return;G.answerIndex=k;G.done=true;clearInterval(G.tick);const q=G.qs[G.i],me=G.P[0];if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q)});
+function end(ok,k,el,sk){if(G.done)return;G.answerIndex=k;G.done=true;clearInterval(G.tick);const q=G.qs[G.i],me=G.P[0];if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q)});
 if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p);
 if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
 if(G.combo>1){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
@@ -2669,6 +2681,13 @@ go('login');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
-<script src="revuzz-cloud.js?v=2026-12-04b"></script>
+<script src="revuzz-cloud.js?v=2026-12-08a"></script>
+<script>
+/* The manifest makes Revuzz installable; this worker makes it actually open
+   offline. It never caches API responses, only the app shell and the library. */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){return r.update()}).catch(function(){})});
+}
+</script>
 </body>
 </html>

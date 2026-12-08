@@ -169,16 +169,18 @@ device-reported, like `game_players`.
 | `handle_new_user()` | trigger on `auth.users` | creates the profile + starter theme from sign-up metadata |
 | `protect_profile_columns()` | trigger on `profiles` | stops students changing role / student number / email / auth id |
 | `touch_updated_at()` | trigger on `profiles` | keeps `updated_at` honest |
-| `is_admin()` | policies | checks the caller's role without recursion |
+| `is_admin()` | policies | true when the Auth `app_metadata.role` claim is `admin` (service-role-writable) or the profile row says `admin` |
 | `revuzz_today()` | everyone | the school day in `Asia/Manila`, so the quest and spin roll over at Philippine midnight, not 08:00 |
 | `revuzz_check_identity(sn, username)` | anyone | masked-email login lookup + unique checks |
 | `revuzz_save_account(p jsonb)` | signed-in | one transaction that writes the whole account snapshot (cosmetics only) and returns the real balances |
-| `revuzz_record_game(p jsonb)` | signed-in | stores a match, computes coins/XP/level/quest from the result, appends to `coin_ledger`, returns the new balances |
+| `revuzz_record_game(p jsonb)` | signed-in | stores a match; recomputes correct/score from the answer list (owned prompts get the full formula, others are capped), then pays coins/XP/level/quest and appends to `coin_ledger` |
 | `revuzz_buy(p jsonb)` | signed-in | shop purchase; reads the price from the catalog, refuses if short, returns balances |
 | `revuzz_claim_daily(kind)` | signed-in | once-per-day spin; rolls the reward in the database, returns it with the balances |
 | `revuzz_balances()` | signed-in | the caller's `coins` / `xp` / `level` / `total_correct` |
 | `revuzz_admin_grant(p jsonb)` | admin only | teacher correction: adds/subtracts coins and XP for one student number, recomputes the level, writes the ledger |
 | `revuzz_admin_reset_day(p jsonb)` | admin only | clears one student's `daily_activity` row so the demo spin is fresh again |
+| `revuzz_admin_unlock(p jsonb)` | admin only | grants every accessory and theme in the catalogs to one student |
+| `revuzz_admin_set_role(p jsonb)` | admin only | sets `profiles.role` **and** the `auth.users.raw_app_meta_data.role` claim; refuses to demote the last admin |
 | `revuzz_ai_reserve(calls, questions)` | signed-in | atomically reserves today's AI quota; caps (30 calls / 300 questions) are constants, `calls` is clamped to 1–30 |
 | `revuzz_ai_quota()` | signed-in | the caller's used calls/questions today (used by the Edge Function for “N of 30 left”) |
 | `revuzz_ai_class_used()` | signed-in | total calls today, for the class-wide cap |
@@ -190,8 +192,10 @@ device-reported, like `game_players`.
 **server-only**. The browser has no write grant and no update policy on
 `profiles` or `daily_activity`, so the reward RPCs above are the only door.
 `revuzz_save_account` runs as `security definer` for that reason and ignores any
-money key in the payload; the two `revuzz_admin_*` functions re-check
-`is_admin()` in SQL, so opening the teacher panel is not enough to use them.
+money key in the payload. Every `revuzz_admin_*` function re-checks `is_admin()`
+in SQL, so opening the teacher panel is not enough to use them. `revuzz_buy`
+prices from the catalogs, and `revuzz_record_game` no longer accepts a
+client-supplied score or correct count.
 
 Deliberately still client-writable: `inventory` (lifeline counts), the unlock
 tables and the player's own question decks. They carry no balance and can be
