@@ -886,9 +886,10 @@
       build: '2026-12-08a',
       loginPassword: loginPassword,
       /* Sign-in uses synthetic student-number emails, so a Supabase reset email
-         has nowhere to land. The teacher resets from Master Control instead. */
+         has nowhere to land. A temporary password is issued from Master
+         Control instead, and the student changes it after signing in. */
       forgot: function () {
-        toast('Ask your teacher to reset your password from Master Control, then log in with the temporary one.');
+        toast('A temporary password can be issued from Master Control. Sign in with it, then change it to something you will remember.');
       },
       changePassword: changePassword,
       refresh: function () { return pullSelf().then(hydrate); },

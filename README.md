@@ -209,9 +209,10 @@ itself out of the panel.
 Password reset is a real action now: select a student in Master Control →
 **Account tools → 🔑 Reset password**. `revuzz_admin_reset_password` generates a
 temporary password, stores only its bcrypt hash, and returns it once to the
-teacher to hand over; the student can then change it in **Options → Change my
-password**. Only an administrator can call it, and a student called directly gets
-`not_admin`. The SQL fallback still exists for the owner account:
+administrator, who passes it to the student; the student can then change it in
+**Options → Change my password**. Only an administrator can call it, and a
+student called directly gets `not_admin`. The SQL fallback still exists for the
+owner account:
 
 ```sql
 update auth.users
