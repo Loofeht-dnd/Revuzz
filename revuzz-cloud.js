@@ -1999,15 +1999,19 @@
   }
 
   function adminResetPassword(sn) {
-    return aiPost({ action: 'admin_reset_password', student_number: String(sn) }).then(function (d) {
-      try {
-        window.prompt(
-          'Temporary password for ' + sn + '. Give it to the student, then ask them to change it in Options.',
-          d.password
-        );
-      } catch (e) {}
-      return d;
-    });
+    return state.client
+      .rpc('revuzz_admin_reset_password', { p: { student_number: String(sn) } })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        var d = res.data || {};
+        try {
+          window.prompt(
+            'Temporary password for ' + sn + '. Give it to the student, then ask them to change it in Options.',
+            d.password
+          );
+        } catch (e) {}
+        return d;
+      });
   }
 
   function selectedStudent() {

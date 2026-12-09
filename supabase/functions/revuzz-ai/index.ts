@@ -14,7 +14,6 @@
      summary    { lesson_id | text }       -> short summary + key terms
      questions  { lesson_id | text, count, types } -> ready-to-play questions
      ask        { lesson_id | text, question }      -> answer + quoted sentences
-     admin_reset_password { student_number } -> a temporary password (admin only)
 
    Secrets (Project Settings -> Edge Functions -> Secrets):
      AI_PROVIDER     none | mock | openai          (default none)
@@ -128,7 +127,6 @@ Deno.serve(async (req: Request) => {
   try {
     switch (action) {
       case 'status': return await status(userClient)
-      case 'admin_reset_password': return await adminResetPassword(uid, body)
       case 'summary':
       case 'questions':
       case 'ask': break
@@ -281,67 +279,6 @@ async function status(userClient: ReturnType<typeof createClient>) {
     class_quota: GLOBAL_DAILY > 0
       ? { used: globalUsed, cap: GLOBAL_DAILY, left: Math.max(0, GLOBAL_DAILY - globalUsed) }
       : null,
-  })
-}
-
-/* ---------------- administrator: password reset ---------------- */
-
-/* "Ask the admin" was a dead end. This gives the teacher one button in Master
-   Control that sets a fresh temporary password through the service-role Auth
-   API. The caller is checked against the Auth claim first, then the profile
-   role, because either can be the source of truth during the claim rollout. */
-function temporaryPassword(): string {
-  const bytes = new Uint8Array(9)
-  crypto.getRandomValues(bytes)
-  const body = Array.from(bytes).map((b) => b.toString(36).padStart(2, '0')).join('')
-  return `Rv-${body.slice(0, 12)}!7`
-}
-
-async function adminResetPassword(uid: string, body: Record<string, unknown>) {
-  const sn = String(body.student_number ?? '').trim()
-  if (!/^\d{6,15}$/.test(sn)) {
-    return fail('bad_request', 400, 'Send a valid student number.')
-  }
-
-  let claimAdmin = false
-  try {
-    const { data } = await admin.auth.admin.getUserById(uid)
-    claimAdmin = data?.user?.app_metadata?.role === 'admin'
-  } catch { /* fall through to the profile role */ }
-
-  if (!claimAdmin) {
-    const { data: prof, error } = await admin
-      .from('profiles')
-      .select('role')
-      .eq('id', uid)
-      .maybeSingle()
-    if (error) return fail('server_error', 500, 'Could not check the admin role.')
-    if (!prof || prof.role !== 'admin') {
-      return fail('not_admin', 403, 'Only a teacher account can reset a password.')
-    }
-  }
-
-  const { data: target, error: findError } = await admin
-    .from('profiles')
-    .select('id,username')
-    .eq('student_number', sn)
-    .maybeSingle()
-  if (findError) return fail('server_error', 500, 'Could not find that student.')
-  if (!target) return fail('student_not_found', 404, 'That student number is not registered.')
-
-  const password = temporaryPassword()
-  const { error: resetError } = await admin.auth.admin.updateUserById(target.id, { password })
-  if (resetError) {
-    console.error('[revuzz-ai] password reset failed:', resetError.message)
-    return fail('reset_failed', 500, 'The password could not be reset. Try again.')
-  }
-
-  return json({
-    ok: true,
-    student_number: sn,
-    username: target.username ?? '',
-    password,
-    note: 'Temporary password. Give it to the student and ask them to change it in Options.',
   })
 }
 

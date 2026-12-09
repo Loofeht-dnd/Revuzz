@@ -220,12 +220,22 @@ const snapshot = {
 
 /* ---------- 4. match rewards are computed by the server ---------- */
 {
+  /* The browser now sends the answers, not a summary. Ten attempts, eight
+     correct, and prompts this account does not own, so each correct answer
+     earns the flat 100 (the full formula needs an owned prompt). */
+  const answers = Array.from({ length: 10 }, (_, i) => ({
+    p: 'live test prompt ' + i,
+    ok: i < 8,
+    t: 0
+  }));
+
   const r1 = await rpc('revuzz_record_game', {
     p: {
       mode: 'Classic', code: 'TEST1', types: ['mc', 'tf'],
-      pos: 1, score: 900, won: true,
-      correct: 8, wrong: 2, attempts: 10,
+      pos: 1,
+      answers,
       /* a cheater would send these; they must be ignored */
+      score: 900, correct: 8, won: true,
       coins: 99999, xp: 99999,
       practice: false
     }
@@ -234,24 +244,24 @@ const snapshot = {
     `HTTP ${r1.status} ${JSON.stringify(r1.data)}`);
   const b1 = r1.data || {};
   check('CHEAT BLOCKED: match coins come from the rank table, not the client', b1.coins === 30, `coins ${b1.coins}`);
-  check('match xp = score / 10', b1.xp === 90, `xp ${b1.xp}`);
+  check('CHEAT BLOCKED: score is recomputed from the answers', b1.xp === 80, `xp ${b1.xp}`);
   check('match counts total correct', b1.total_correct === 8, `total_correct ${b1.total_correct}`);
 
   const gp = await call(`/rest/v1/game_players?select=score,rank,won,xp_gained,coins_gained&user_id=eq.${idA}&order=id.desc`, { token: tokenA });
   const row = (gp.data || [])[0] || {};
-  check('match row written with the server reward', row.score === 900 && row.rank === 1 && row.won === true &&
-    row.xp_gained === 90 && row.coins_gained === 30, JSON.stringify(row));
+  check('match row written with the server reward', row.score === 800 && row.rank === 1 && row.won === true &&
+    row.xp_gained === 80 && row.coins_gained === 30, JSON.stringify(row));
 
   const cl = await call(`/rest/v1/coin_ledger?select=amount,reason&user_id=eq.${idA}&reason=eq.game_reward`, { token: tokenA });
   check('coin ledger records the match', (cl.data || []).length === 1 && cl.data[0].amount === 30, JSON.stringify(cl.data));
 
   // second match: 8 + 8 = 16 correct today, so the daily quest pays 50
   const r2 = await rpc('revuzz_record_game', {
-    p: { mode: 'Classic', code: 'TEST2', types: ['mc'], pos: 2, score: 900, correct: 8, wrong: 2, attempts: 10, practice: false }
+    p: { mode: 'Classic', code: 'TEST2', types: ['mc'], pos: 2, answers, practice: false }
   }, tokenA);
   const b2 = r2.data || {};
   check('daily quest pays once at 10 correct', b2.coins === 30 + 20 + 50, `coins ${b2.coins}`);
-  check('level up uses the 100-per-level curve', b2.level === 2 && b2.xp === 80, `lvl ${b2.level}, xp ${b2.xp}`);
+  check('level up uses the 100-per-level curve', b2.level === 2 && b2.xp === 60, `lvl ${b2.level}, xp ${b2.xp}`);
   check('total correct accumulates', b2.total_correct === 16, `total_correct ${b2.total_correct}`);
 
   const da = await call(`/rest/v1/daily_activity?select=correct_count,quest_completed&user_id=eq.${idA}`, { token: tokenA });
@@ -259,9 +269,15 @@ const snapshot = {
   check('server counted the answers', day.correct_count === 16 && day.quest_completed === true, JSON.stringify(day));
 
   const r3 = await rpc('revuzz_record_game', {
-    p: { mode: 'Classic', code: 'TEST3', types: ['mc'], pos: 3, score: 500, correct: 2, wrong: 8, attempts: 10, practice: false }
+    p: { mode: 'Classic', code: 'TEST3', types: ['mc'], pos: 3, answers: answers.map(a => ({ ...a, ok: false })), practice: false }
   }, tokenA);
-  check('quest bonus is not paid twice', (r3.data || {}).coins === 110, `coins ${(r3.data || {}).coins}`);
+  check('quest bonus is not paid twice', (r3.data || {}).coins === 105, `coins ${(r3.data || {}).coins}`);
+
+  const r4 = await rpc('revuzz_record_game', {
+    p: { mode: 'Classic', code: 'TEST4', types: ['mc'], pos: 1, score: 6000, correct: 99, attempts: 99, practice: false }
+  }, tokenA);
+  check('CHEAT BLOCKED: a match with no answers is refused', !r4.ok && /no_answers|answers_required/.test(errOf(r4)),
+    `HTTP ${r4.status} ${errOf(r4)}`);
 }
 
 /* ---------- 5. shop: prices from the catalog, balances enforced ---------- */
@@ -326,7 +342,7 @@ const snapshot = {
   const lb = await call('/rest/v1/leaderboard?select=name,score,games,wins&limit=50', { token: tokenA });
   const me = (lb.data || []).find(r => r.name === studentA.user);
   check('leaderboard exposes the player', !!me, `HTTP ${lb.status}`);
-  check('leaderboard counts all three matches', me && me.games === 3 && me.wins === 1 && me.score === 900,
+  check('leaderboard counts all three matches', me && me.games === 3 && me.wins === 1 && me.score === 800,
     me ? `${me.games} games, ${me.wins} wins, best ${me.score}` : '');
   const clean = JSON.stringify(lb.data || []);
   check('leaderboard leaks no student numbers or emails', !/student_number|@students\.revuzz\.app|"email"/.test(clean));
