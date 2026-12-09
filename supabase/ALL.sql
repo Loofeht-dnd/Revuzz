@@ -2221,6 +2221,13 @@ begin
 end;
 $$;
 
+-- Maintenance helper, not a player action. trigger-only cleanup already runs
+-- from revuzz_rooms_guard, so nobody signed in (and certainly not an anonymous
+-- visitor) needs to call this.
+revoke all on function public.revuzz_purge_rooms() from public;
+revoke all on function public.revuzz_purge_rooms() from anon, authenticated;
+grant execute on function public.revuzz_purge_rooms() to service_role;
+
 -- ########## 07_admin.sql ##########
 -- 07_admin.sql
 -- A real administrator role, backed by Supabase Auth.
