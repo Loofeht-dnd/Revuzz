@@ -537,7 +537,7 @@ delete or move those folders before publishing, or keep the repository private.
 ### Before a demo or a defense
 
 ```
-node tools/live-test.mjs        # 61 checks must pass
+node tools/live-test.mjs        # 62 checks must pass
 node tools/seed-demo.mjs        # creates the demo class, prints the passwords
 ```
 
