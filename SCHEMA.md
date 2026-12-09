@@ -181,6 +181,7 @@ device-reported, like `game_players`.
 | `revuzz_admin_reset_day(p jsonb)` | admin only | clears one student's `daily_activity` row so the demo spin is fresh again |
 | `revuzz_admin_unlock(p jsonb)` | admin only | grants every accessory and theme in the catalogs to one student |
 | `revuzz_admin_set_role(p jsonb)` | admin only | sets `profiles.role` **and** the `auth.users.raw_app_meta_data.role` claim; refuses to demote the last admin |
+| `revuzz_admin_reset_password(p jsonb)` | admin only | issues a temporary password for one student (bcrypt-hashed in `auth.users`, returned once to the caller) |
 | `revuzz_ai_reserve(calls, questions)` | signed-in | atomically reserves today's AI quota; caps (30 calls / 300 questions) are constants, `calls` is clamped to 1–30 |
 | `revuzz_ai_quota()` | signed-in | the caller's used calls/questions today (used by the Edge Function for “N of 30 left”) |
 | `revuzz_ai_class_used()` | signed-in | total calls today, for the class-wide cap |

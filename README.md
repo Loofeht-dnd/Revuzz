@@ -33,14 +33,15 @@ revuzz-online/
     06_rooms_chat.sql     rooms.difficulty + in-room chat (room_messages)
     07_admin.sql          claim-aware is_admin(), role changes, content unlock
     08_economy.sql        score recomputed from the answer list; grants
-    ALL.sql               the eight files above, joined (paste once)
+    09_password_reset.sql teacher-issued temporary passwords
+    ALL.sql               the nine files above, joined (paste once)
     verify.sql            read-only health check after setup
     demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
     functions/
       revuzz-ai/index.ts  the AI Edge Function (holds the model key server-side)
   vendor/                 local PDF / DOCX / PPTX readers (no CDN needed)
   tools/
-    live-test.mjs         end-to-end test against the real project (61 checks)
+    live-test.mjs         end-to-end test against the real project (62 checks)
     build-sql.mjs         rebuilds ALL.sql from the numbered files
     seed-demo.mjs         creates a populated demo class for the defense
   README.md               this file
@@ -58,7 +59,7 @@ revuzz-online/
 
 ### 2. Run the SQL
 
-**Shortcut:** paste `supabase/ALL.sql` (the eight files joined in order) into the
+**Shortcut:** paste `supabase/ALL.sql` (the nine files joined in order) into the
 SQL Editor and press Run once. Then skip to step 3.
 
 Or run them one at a time:
@@ -73,6 +74,7 @@ Or run them one at a time:
 | 6 | `supabase/06_rooms_chat.sql` | `rooms.difficulty` plus `room_messages` (in-room chat) with its RLS, spam guard and room purge |
 | 7 | `supabase/07_admin.sql` | claim-aware `is_admin()`, `revuzz_admin_set_role`, `revuzz_admin_unlock`, and the existing-admin claim migration |
 | 8 | `supabase/08_economy.sql` | `revuzz_record_game` rebuilt from the submitted answers; client-supplied score/correct ignored |
+| 9 | `supabase/09_password_reset.sql` | `revuzz_admin_reset_password`: an administrator issues a temporary password for one student |
 
 Each file is safe to run again. `05` is the first security pass: it re-creates
 `revuzz_save_account` and clamps the old result payload, adds the row caps and
@@ -80,9 +82,10 @@ room guards. `06` adds the host's difficulty to the room row and the chat table.
 `07` makes the administrator role an Auth claim and removes the old profile-only
 assumption. `08` replaces `revuzz_record_game` with the answer-recomputing
 version — **run it before serving the new client bundle**, because the new client
-no longer sends `score`/`correct`.
+no longer sends `score`/`correct`. `09` adds the password reset and needs the
+`pgcrypto` extension, which Supabase installs in the `extensions` schema.
 
-Passing all eight to Supabase in one go is easiest: run `supabase/ALL.sql`.
+Passing all nine to Supabase in one go is easiest: run `supabase/ALL.sql`.
 
 ### 2b. Check it worked
 
@@ -193,19 +196,26 @@ reachable by a signed-in account whose Auth `app_metadata.role` is `admin` (or,
 during the rollout, `profiles.role = 'admin'`). It lists every student from the
 server and writes coin/XP corrections through `revuzz_admin_grant`, unlock
 through `revuzz_admin_unlock`, role changes through `revuzz_admin_set_role`, and
-password resets through the `revuzz-ai` Edge Function's `admin_reset_password`
-action. The local-preview branch is gone. Nobody can promote themselves from the
-browser; run `supabase/07_admin.sql` to install the claim-aware `is_admin()` and
-promote existing administrator rows onto the Auth claim.
+password resets through `revuzz_admin_reset_password`. The local-preview branch
+is gone. Nobody can promote themselves from the browser; run
+`supabase/07_admin.sql` to install the claim-aware `is_admin()` and promote
+existing administrator rows onto the Auth claim.
+
+A demotion is written immediately, but the account keeps the old claim until its
+token refreshes (about an hour) or the person logs out. `revuzz_admin_set_role`
+refuses to demote the last remaining administrator, so the school cannot lock
+itself out of the panel.
 
 Password reset is a real action now: select a student in Master Control →
-**Account tools → 🔑 Reset password**. The server generates a temporary password
-and the teacher hands it to the student, who can change it in **Options →
-Change my password**. The SQL fallback still exists for the owner account:
+**Account tools → 🔑 Reset password**. `revuzz_admin_reset_password` generates a
+temporary password, stores only its bcrypt hash, and returns it once to the
+teacher to hand over; the student can then change it in **Options → Change my
+password**. Only an administrator can call it, and a student called directly gets
+`not_admin`. The SQL fallback still exists for the owner account:
 
 ```sql
 update auth.users
-   set encrypted_password = crypt('<new password>', gen_salt('bf')),
+   set encrypted_password = extensions.crypt('<new password>', extensions.gen_salt('bf')),
        email_confirmed_at = coalesce(email_confirmed_at, now())
  where email = '<student-number>@students.revuzz.app';
 ```
