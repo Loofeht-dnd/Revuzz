@@ -626,6 +626,16 @@ body.cb-open #dock{z-index:58}
 body.cb-open #cq{padding-bottom:calc(var(--dkh,112px) + 16px)}
 body.cb-open #cq .box{max-width:min(400px,100%)}
 
+/* the clue card shrinks to a compact card while a dock panel is open, so both fit */
+body.cb-open.dk-open #cq{padding-bottom:calc(var(--dkh,112px) + 12px)}
+body.cb-open.dk-open #cq .box{padding:12px 13px;max-width:min(520px,100%)}
+body.cb-open.dk-open #cqs{font-size:10px}
+body.cb-open.dk-open #cqt{font-size:clamp(15px,4.4vw,19px);line-height:1.2;margin:4px 0 10px!important}
+body.cb-open.dk-open #cqa #answers{gap:8px}
+body.cb-open.dk-open #cqa .ans{min-height:0;padding:8px 9px;gap:5px;border-radius:14px;border-width:3px;font:900 clamp(12px,3.4vw,15px)/1.15 var(--body);box-shadow:0 4px 0 #0d0b30}
+body.cb-open.dk-open #cqa .ans .l{width:24px;height:24px;border-radius:8px;font-size:14px}
+body.cb-open.dk-open #cqb{margin-top:6px;font-size:12px}
+
 /* Codebreaker: clues first, the race board tucked underneath */
 #cbw{display:flex;flex-direction:column}
 .cb-race{order:9;margin:14px 0 0;padding:10px 12px;border-width:2px;border-radius:14px}
