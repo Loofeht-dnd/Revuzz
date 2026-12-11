@@ -2410,16 +2410,19 @@ function llAnswerNow(){
   }
   if(G.done||!G.qs||!G.qs.length)return false;
   const q=G.qs[G.i];
+  /* Territory and Boss Battle swap the question card out for their own board
+     the moment the answer lands, so the reveal goes to the toast there. */
+  const say=()=>{if(S.mode==='Territory Conquest'||S.mode==='Boss Battle')toast('🔑 '+ans(q))};
   if(q.t==='id'||q.t==='en'){
     const inp=$('#ans');
     if(!inp)return false;
     inp.value=q.t==='en'?q.c.join(', '):q.c[0];
-    chk();
+    chk();say();
     return true;
   }
   const idx=(G.o||[]).findIndex(o=>o.ok);
   if(idx<0)return false;
-  end(true,idx,$('#box .ans')[idx]||null);
+  end(true,idx,$$('#box .ans')[idx]||null);say();
   return true;
 }
 function useLL(k){
