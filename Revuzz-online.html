@@ -617,7 +617,10 @@ html body.ing[data-m="Territory Conquest"] #arena>#mv{padding:0;overflow:hidden}
 #hexGame .hex-actions .btn.green{background:#1f9d63;border-color:#37d99a}
 #hexGame .hex-actions .btn:not(.green){background:#14123fe0;border-color:#3c3488;color:#ded9ff}
 #hexGame .hex-hud{top:8px}
-#hexGame .hex-zoom{display:block;position:relative}
+#hexGame .hex-wrap{overflow:hidden!important;touch-action:none}
+#hexGame .hex-zoom{position:absolute;inset:0;overflow:hidden}
+#hexGame .hex-map{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;touch-action:none}
+#hexGame .hex-zl{display:block;text-align:center;font:900 10px var(--body);color:#cbc5f5}
 #hexGame .hex-zoomctl{position:absolute;right:8px;top:8px;z-index:6;display:flex;flex-direction:column;gap:6px}body:not(.terr) #hexGame .hex-zoomctl{display:none}
 #hexGame .hex-zoomctl button{width:40px;height:40px;padding:0;border:2px solid #3c3488;border-radius:12px;background:#14123fe0;color:#ded9ff;font:900 20px/1 var(--display);box-shadow:0 4px 0 #0006}
 #hexGame .hex-zoomctl button:active{transform:translateY(3px);box-shadow:none}
@@ -660,14 +663,14 @@ body.ing #emo,body.ing #mute{display:none!important}
 #qpop .qcard h2{margin:0}
 
 /* Outside Territory Conquest the question sits inline above the board instead of popping up */
-body:not(.terr) #arena{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+body:not(.terr) #arena{flex-direction:column;overflow-y:auto;overflow-x:hidden;padding-bottom:10px}
 body.q-open:not(.terr) #qpop{position:static;inset:auto;display:block;flex:0 0 auto;order:-1;width:100%;overflow:visible;background:none;padding:10px 10px 0}
 body.q-open:not(.terr) #qpop .qp{width:100%;max-width:none;margin:0}
 body.q-open:not(.terr) #qpop .qcard{margin:0 0 8px;padding:12px 14px;border-width:3px;border-radius:18px}
 body.q-open:not(.terr) #qpop #answers{gap:8px}
 body.q-open:not(.terr) #qpop .ans{min-height:64px;padding:9px 11px;font-size:clamp(13px,2.1vw,17px);border-radius:16px;border-width:3px}
 body.q-open:not(.terr) #qpop .ans .l{width:30px;height:30px;font-size:17px;border-radius:10px}
-body:not(.terr) #arena>#mv{flex:1 0 auto;min-height:220px}
+body:not(.terr) #arena>#mv{flex:1 0 auto;min-height:min(50dvh,300px);overflow:visible;overscroll-behavior:auto}
 body:not(.terr) #dock .dk[data-dk=q]{display:none}
 
 @media(max-width:760px){
@@ -700,7 +703,9 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 <style>.chip{min-height:44px}#emo button,#mute{width:44px;height:44px}#nav button{min-height:52px;font-size:13px}.back{min-width:48px;min-height:48px}</style>
 <style>
 /* Create hub: compact cards, play options appear once there is a deck */
-#create.screen{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* The hub fills exactly the space above the bottom bar, so the page ends at the
+   last card instead of trailing empty space. */
+#create.screen{min-height:0;height:calc(100vh - var(--navh,84px));height:calc(100dvh - var(--navh,84px));padding:18px 18px 10px;overflow-y:auto;overscroll-behavior:contain}
 #soloHome .solo-grid{grid-auto-rows:minmax(64px,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #soloHome .solo-card{min-height:0;padding:12px 14px;border-radius:18px;box-shadow:0 5px 0 #0003;display:flex;flex-direction:row;align-items:center;gap:10px;justify-content:flex-start}
 #soloHome .solo-card .si{font-size:24px;line-height:1}
@@ -1062,7 +1067,7 @@ function masterLaunch(mode){S.mode=mode;S.solo=true;if(!S.x.seen.includes(mode))
 let lt=[];
 const MC={Codebreaker:'#ffc83d','Territory Conquest':'#31e08a','Boss Battle':'#7b5cff','Tower Defense':'#22d3ee','Sky Climb':'#ff4f8b','Quiz Royale':'#ff8a3d'};
 function go(n){if(n==='master'&&!S.isMaster){toast('Master Control is only available to a signed-in teacher account.');return}const w=$('#wipe');w.style.setProperty('--wc',n==='game'?(MC[S.mode]||'#7b5cff'):'#7b5cff');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');setTimeout(()=>goNow(n),290)}
-function goNow(n){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');document.body.classList.remove('alarm');$$('.screen').forEach(s=>s.classList.toggle('on',s.id===n));scrollTo(0,0);applyTheme();const nv=['menu','pick','profile','create','shop','master'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
+function goNow(n){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>s.classList.toggle('on',s.id===n));scrollTo(0,0);applyTheme();const nv=['menu','pick','profile','create','shop','master'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
 const DB={get:()=>{try{return JSON.parse(localStorage.getItem('rv_users')||'{}')}catch(e){return{}}},set:o=>{try{localStorage.setItem('rv_users',JSON.stringify(o))}catch(e){}}};
 function save(){if(S.sn==='demo')return;
   /* Online, the cloud is the only account store. Writing names and progress to
@@ -2570,69 +2575,64 @@ function hAct(st,p,id){const t=hLegal(st,p,id);if(!t)return null;const own=[...s
 function hIncome(st,p){return HMAP.hexes.reduce((n,h)=>n+(st.own[h.id]===p?hBonus(h):0),0)}
 function hScore(st,p){return HMAP.hexes.reduce((n,h)=>n+(st.own[h.id]===p?10+(h.kind==='capital'?30:h.kind==='town'?15:0):0),0)}
 function hBotTurn(p){let ap=G.hBank[p],log=[];for(let guard=0;guard<8&&ap>0;guard++){let best=null,bs=-1;HMAP.hexes.forEach(h=>{const t=hLegal(G.hState,p,h.id);if(!t||t.cost>ap)return;let v=Math.random();if(t.type==='claim')v+=2+hBonus(h)*3+HMAP.nb[h.id].filter(n=>n>=0&&G.hState.own[n]===-1).length*.2;else if(t.type==='attack')v+=2.5+hBonus(h)*2.5-t.cost*.4;else v+=HMAP.nb[h.id].some(n=>n>=0&&G.hState.own[n]>=0&&G.hState.own[n]!==p)?1.2:-1;if(v>bs){bs=v;best={id:h.id,t}}});if(!best||bs<1)break;const res=hAct(G.hState,p,best.id);G.hState=res.S;const tile=HMAP.hexes[best.id];if(res.t.type!=='fortify'){if(tile.kind==='boost')ap=Math.min(10,ap+2);if(tile.kind==='expand'){let n=0;for(const x of HMAP.nb[best.id])if(x>=0&&G.hState.own[x]===-1&&n<2){G.hState.own[x]=p;n++}G.hState=hSupply(G.hState)}if(tile.kind==='chest')ap=Math.min(10,ap+2);if(tile.kind==='shrine')ap=Math.min(10,ap+1);if(tile.kind==='shield')G.hState.def[best.id]=2;}ap-=best.t.cost;log.push((res.t.type==='claim'?'🚩':res.t.type==='attack'?'⚔️':'🛡️')+' '+G.P[p].n+' '+(res.t.type==='claim'?'claimed land':res.t.type==='attack'?'captured a hex':'fortified a hex'))}G.hBank[p]=ap;return log}
-function hexInit(){G.hState=hNew();G.hBank=Array(hexPlayers()).fill(0);G.hBuff=0;G.hRound=0;G.hLog=[];G.hPhase='question';G.hAP=0;G.hView=0;G.hZoom=1;G.hMoved=0}
-function hexRender(){const root=$('#hexGame');if(!root)return;const pv=$('#hexPan'),sl0=Number.isFinite(G.hSX)?G.hSX:(pv?pv.scrollLeft:0),stp0=Number.isFinite(G.hSY)?G.hSY:(pv?pv.scrollTop:0);const st=G.hState||hNew(),points=h=>[0,1,2,3,4,5].map(i=>{const a=(60*i-30)*Math.PI/180;return (h.x+(HX-1.5)*Math.cos(a)).toFixed(1)+','+(h.y+(HX-1.5)*Math.sin(a)).toFixed(1)}).join(' ');const targets=new Map();if(G.hPhase==='action')HMAP.hexes.forEach(h=>{const t=hLegal(st,0,h.id);if(t&&G.hBank[0]>=t.cost)targets.set(h.id,t.type)});const counts=G.P.map((_,p)=>st.own.filter(o=>o===p).length),icons={base:'🏠',capital:'🏛️',town:'🏘️',chest:'🎁',boost:'⚡',expand:'➕',shield:'🛡️',forge:'⚒️',shrine:'✨'};const W=HX*Math.sqrt(3)*(HMAP.radius*2+2),H=HX*1.5*(HMAP.radius*2+2);const hz=Math.max(.28,Math.min(3,G.hZoom||1)),hbw=W+70,hbh=H+70,hw=hbw*hz,hh=hbh*hz,hvw=pv?pv.clientWidth:0,hvh=pv?pv.clientHeight:0,hW=Math.max(hw,hvw),hH=Math.max(hh,hvh),hmy=hH>hh?(hH-hh)/2:0;root.innerHTML=`<div class="hex-zoomctl"><button onclick="hexZoomStep(1)" aria-label="Zoom in">＋</button><button onclick="hexZoomStep(-1)" aria-label="Zoom out">−</button><button onclick="hexFit()" aria-label="Fit the whole map">⤢</button></div><div class="hex-hud"><b>🌍 Grand Conquest · ${HMAP.hexes.length} tiles</b><b>⚡ ${G.hBank[0]||0} AP</b><span>Round ${G.hRound||1}/${G.qs.length}</span></div><div class="hex-legend">${G.P.map((p,k)=>`<div class="hex-player ${k===0?'me':''}"><b style="color:${HEX_COLORS[k]}">${counts[k]}</b>${p.n}</div>`).join('')}</div><div class="hex-world"><div class="hex-world-tip">☝ Drag to explore · Pinch/scroll to zoom · Tap a tile to conquer</div><div class="hex-wrap" id="hexPan"><div class="hex-zoom" id="hexZoomBox" style="width:${hW}px;height:${hH}px"><svg class="hex-map" width="${W+70}" height="${H+70}" style="display:block;width:${hw}px;height:${hh}px;margin:${hmy}px auto 0" viewBox="${-W/2-35} ${-H/2-35} ${W+70} ${H+70}" role="img" aria-label="Large draggable territory conquest world map">${HMAP.hexes.map(h=>{const o=st.own[h.id],fill=o<0?'#1b1850':HEX_COLORS[o];return `<polygon points="${points(h)}" fill="${fill}" fill-opacity="${o<0?1:.84}" stroke="${o<0?'#51498e':HEX_COLORS[o]}" stroke-width="2"/>`}).join('')}${HMAP.hexes.map(h=>{const parent=st.parent[h.id];if(parent===undefined||parent<0||parent===h.id)return'';const z=HMAP.hexes[parent];return `<line x1="${h.x}" y1="${h.y}" x2="${z.x}" y2="${z.y}" stroke="#fff" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="4 3"/>`}).join('')}${HMAP.hexes.map(h=>{const mark=icons[h.kind]||'';return `<g pointer-events="none">${mark?`<text x="${h.x}" y="${h.y+5}" text-anchor="middle" font-size="${h.kind==='base'?24:22}">${h.kind==='base'?G.P[h.home].n.slice(0,1):mark}</text>`:''}${Array.from({length:st.def[h.id]},(_,i)=>`<circle cx="${h.x-6+i*6}" cy="${h.y+21}" r="2.6" fill="#fff"/>`).join('')}</g>`}).join('')}${[...targets].map(([id,type])=>{const h=HMAP.hexes[id];return `<polygon points="${points(h)}" fill="none" stroke="${type==='attack'?'#ff4f6b':type==='fortify'?'#ffc83d':'#fff'}" stroke-width="3.5" stroke-dasharray="5 3"/>`}).join('')}${HMAP.hexes.map(h=>`<polygon points="${points(h)}" fill="transparent" stroke="transparent" onclick="hexTap(${h.id})" style="cursor:pointer"/>`).join('')}</svg></div></div></div><div class="hex-note">🎁 Chest = hard-question reward · ⚡ Boost = +2 AP · ➕ Expansion = claim up to 2 extra tiles · 🛡️ Shield = fortify · ⚒️ Forge = attack power · ✨ Shrine = bonus AP income. Towns and the capital generate AP each round.</div><div class="hex-actions">${G.hPhase==='action'?'<button class="btn green" onclick="hexEndTurn()">End turn</button>':''}<button class="btn" onclick="hexCenter()">◎ Center map</button></div><div class="hex-log">${(G.hLog||[]).slice(-5).map(x=>`<div>${x}</div>`).join('')||'Answer questions correctly to earn AP and expand your empire.'}</div>`;hexEnablePan();const np=$('#hexPan');if(np){if(G.hZoom)hexZoomTo(G.hZoom);if(G.hView){const rx=sl0,ry=stp0,rs=()=>{const p=$('#hexPan');if(p&&G.hView&&!G.hMoved){p.scrollLeft=rx;p.scrollTop=ry}};rs();setTimeout(rs,0);setTimeout(rs,140)}else if(np.clientWidth>0){G.hView=1;hexFit(true)}else{setTimeout(()=>{const p=$('#hexPan');if(p&&!G.hView&&p.clientWidth>0){G.hView=1;hexFit(true)}},90)}}}
+function hexInit(){G.hState=hNew();G.hBank=Array(hexPlayers()).fill(0);G.hBuff=0;G.hRound=0;G.hLog=[];G.hPhase='question';G.hAP=0;G.hView=0;G.hZoom=1;G.hCX=0;G.hCY=0;G.hMoved=0}
+function hexRender(){const root=$('#hexGame');if(!root)return;const pv=$('#hexPan');const st=G.hState||hNew(),points=h=>[0,1,2,3,4,5].map(i=>{const a=(60*i-30)*Math.PI/180;return (h.x+(HX-1.5)*Math.cos(a)).toFixed(1)+','+(h.y+(HX-1.5)*Math.sin(a)).toFixed(1)}).join(' ');const targets=new Map();if(G.hPhase==='action')HMAP.hexes.forEach(h=>{const t=hLegal(st,0,h.id);if(t&&G.hBank[0]>=t.cost)targets.set(h.id,t.type)});const counts=G.P.map((_,p)=>st.own.filter(o=>o===p).length),icons={base:'🏠',capital:'🏛️',town:'🏘️',chest:'🎁',boost:'⚡',expand:'➕',shield:'🛡️',forge:'⚒️',shrine:'✨'};const W=HX*Math.sqrt(3)*(HMAP.radius*2+2),H=HX*1.5*(HMAP.radius*2+2);root.innerHTML=`<div class="hex-zoomctl"><button onclick="hexZoomStep(1)" aria-label="Zoom in">＋</button><button onclick="hexZoomStep(-1)" aria-label="Zoom out">−</button><button onclick="hexFit()" aria-label="Show the whole map">⤢</button><span class="hex-zl" id="hexZoomLbl"></span></div><div class="hex-hud"><b>🌍 Grand Conquest · ${HMAP.hexes.length} tiles</b><b>⚡ ${G.hBank[0]||0} AP</b><span>Round ${G.hRound||1}/${G.qs.length}</span></div><div class="hex-legend">${G.P.map((p,k)=>`<div class="hex-player ${k===0?'me':''}"><b style="color:${HEX_COLORS[k]}">${counts[k]}</b>${p.n}</div>`).join('')}</div><div class="hex-world"><div class="hex-world-tip">☝ Drag to explore · Pinch/scroll to zoom · Tap a tile to conquer</div><div class="hex-wrap" id="hexPan"><div class="hex-zoom" id="hexZoomBox"><svg class="hex-map" width="${W+70}" height="${H+70}" viewBox="${-W/2-35} ${-H/2-35} ${W+70} ${H+70}" role="img" aria-label="Large draggable territory conquest world map">${HMAP.hexes.map(h=>{const o=st.own[h.id],fill=o<0?'#1b1850':HEX_COLORS[o];return `<polygon points="${points(h)}" fill="${fill}" fill-opacity="${o<0?1:.84}" stroke="${o<0?'#51498e':HEX_COLORS[o]}" stroke-width="2"/>`}).join('')}${HMAP.hexes.map(h=>{const parent=st.parent[h.id];if(parent===undefined||parent<0||parent===h.id)return'';const z=HMAP.hexes[parent];return `<line x1="${h.x}" y1="${h.y}" x2="${z.x}" y2="${z.y}" stroke="#fff" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="4 3"/>`}).join('')}${HMAP.hexes.map(h=>{const mark=icons[h.kind]||'';return `<g pointer-events="none">${mark?`<text x="${h.x}" y="${h.y+5}" text-anchor="middle" font-size="${h.kind==='base'?24:22}">${h.kind==='base'?G.P[h.home].n.slice(0,1):mark}</text>`:''}${Array.from({length:st.def[h.id]},(_,i)=>`<circle cx="${h.x-6+i*6}" cy="${h.y+21}" r="2.6" fill="#fff"/>`).join('')}</g>`}).join('')}${[...targets].map(([id,type])=>{const h=HMAP.hexes[id];return `<polygon points="${points(h)}" fill="none" stroke="${type==='attack'?'#ff4f6b':type==='fortify'?'#ffc83d':'#fff'}" stroke-width="3.5" stroke-dasharray="5 3"/>`}).join('')}${HMAP.hexes.map(h=>`<polygon points="${points(h)}" fill="transparent" stroke="transparent" onclick="hexTap(${h.id})" style="cursor:pointer"/>`).join('')}</svg></div></div></div><div class="hex-note">🎁 Chest = hard-question reward · ⚡ Boost = +2 AP · ➕ Expansion = claim up to 2 extra tiles · 🛡️ Shield = fortify · ⚒️ Forge = attack power · ✨ Shrine = bonus AP income. Towns and the capital generate AP each round.</div><div class="hex-actions">${G.hPhase==='action'?'<button class="btn green" onclick="hexEndTurn()">End turn</button>':''}<button class="btn" onclick="hexCenter()">◎ Center map</button></div><div class="hex-log">${(G.hLog||[]).slice(-5).map(x=>`<div>${x}</div>`).join('')||'Answer questions correctly to earn AP and expand your empire.'}</div>`;hexEnablePan();const np=$('#hexPan');if(np&&np.clientWidth>0){if(!G.hView){G.hView=1;hexStart()}else hexView()}else setTimeout(()=>{const p=$('#hexPan');if(p&&!G.hView&&p.clientWidth>0){G.hView=1;hexStart()}},90)}
+function hexGeo(el,svg){
+  const bw=parseFloat(svg.getAttribute('width'))||1,bh=parseFloat(svg.getAttribute('height'))||1;
+  const vw=el.clientWidth||1,vh=el.clientHeight||1;
+  const z=Math.max(.4,Math.min(3,G.hZoom||1));
+  return {bw,bh,vw,vh,z,u:(bw/vw)/z};
+}
+function hexView(){
+  const el=$('#hexPan');if(!el||!el.clientWidth||!el.clientHeight)return;
+  const svg=el.querySelector('svg');if(!svg)return;
+  const g=hexGeo(el,svg);
+  G.hZoom=g.z;G.hU=g.u;
+  const w=g.vw*g.u,h=g.vh*g.u;
+  const mx=Math.max(0,(g.bw-w)/2),my=Math.max(0,(g.bh-h)/2);
+  G.hCX=Math.max(-mx,Math.min(mx,Number.isFinite(G.hCX)?G.hCX:0));
+  G.hCY=Math.max(-my,Math.min(my,Number.isFinite(G.hCY)?G.hCY:0));
+  svg.setAttribute('viewBox',(G.hCX-w/2).toFixed(1)+' '+(G.hCY-h/2).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1));
+  const lbl=$('#hexZoomLbl');if(lbl)lbl.textContent=Math.round(g.z*100)+'%';
+}
 function hexZoomTo(z,ax,ay){
   const el=$('#hexPan');if(!el)return;
   const svg=el.querySelector('svg');if(!svg)return;
-  const bw=parseFloat(svg.getAttribute('width'))||1,bh=parseFloat(svg.getAttribute('height'))||1;
-  z=Math.max(.28,Math.min(3,Number(z)||1));
-  const vw=el.clientWidth||1,vh=el.clientHeight||1;
-  const fx=ax==null?vw/2:ax,fy=ay==null?vh/2:ay;
-  const prevZ=G.hZoom||z;
-  const oldW=Math.max(bw*prevZ,vw),oldH=Math.max(bh*prevZ,vh);
-  const cx=((Number.isFinite(G.hSX)?G.hSX:el.scrollLeft)+fx)/oldW;
-  const cy=((Number.isFinite(G.hSY)?G.hSY:el.scrollTop)+fy)/oldH;
-  const w=bw*z,h=bh*z,W=Math.max(w,vw),H=Math.max(h,vh);
-  G.hZoom=z;
-  svg.style.width=w+'px';svg.style.height=h+'px';
-  svg.style.display='block';
-  svg.style.marginTop=(H>h?(H-h)/2:0)+'px';
-  svg.style.marginLeft='auto';svg.style.marginRight='auto';
-  const box=document.getElementById('hexZoomBox');
-  if(box){box.style.width=W+'px';box.style.height=H+'px'}
-  G.hSX=Math.max(0,Math.min(W-vw,cx*W-fx));
-  G.hSY=Math.max(0,Math.min(H-vh,cy*H-fy));
-  el.scrollLeft=G.hSX;el.scrollTop=G.hSY;
+  const g=hexGeo(el,svg);
+  const fx=ax==null?g.vw/2:ax,fy=ay==null?g.vh/2:ay;
+  const px=(Number.isFinite(G.hCX)?G.hCX:0)+(fx-g.vw/2)*g.u;
+  const py=(Number.isFinite(G.hCY)?G.hCY:0)+(fy-g.vh/2)*g.u;
+  const nz=Math.max(.4,Math.min(3,Number(z)||1));
+  const nu=(g.bw/g.vw)/nz;
+  G.hZoom=nz;
+  G.hCX=px-(fx-g.vw/2)*nu;
+  G.hCY=py-(fy-g.vh/2)*nu;
+  hexView();
 }
-function hexZoomStep(d){hexZoomTo((G.hZoom||1)*(d>0?1.25:.8))}
-function hexFit(soft){
+function hexZoomStep(d){hexZoomTo((G.hZoom||1)*(d>0?1.2:1/1.2))}
+function hexFit(){
   const el=$('#hexPan');if(!el)return;
   const svg=el.querySelector('svg');if(!svg)return;
-  const bw=parseFloat(svg.getAttribute('width'))||1,bh=parseFloat(svg.getAttribute('height'))||1;
-  const vw=el.clientWidth,vh=el.clientHeight;
-  if(!vw||!vh)return;
-  const fit=Math.min(vw/bw,vh/bh)*.96;
-  const z=soft?Math.max(.5,Math.min(1,fit)):Math.max(.28,Math.min(1,fit));
-  hexZoomTo(z);hexCenter();
-  if(soft){
-    G.hMoved=0;
-    /* Redraw once at the fitted zoom so the first visible frame is already
-       the right size instead of flashing the full-size board. */
-    setTimeout(()=>{if(!G.hMoved&&!G.hFitDrawn){G.hFitDrawn=1;hexRender();setTimeout(()=>{G.hFitDrawn=0},200)}},60);
-    [160,400,900].forEach(ms=>setTimeout(()=>{if(!G.hMoved)hexCenter()},ms));
-  }
+  const g=hexGeo(el,svg);
+  G.hZoom=Math.max(.4,Math.min(1,(g.bw*g.vh)/(g.bh*g.vw)*.98));
+  G.hCX=0;G.hCY=0;hexView();
 }
+function hexStart(){
+  G.hZoom=1;G.hCX=0;G.hCY=0;hexView();
+  [60,220,600,1200].forEach(ms=>setTimeout(()=>{if(!G.hMoved)hexView()},ms));
+}
+function hexCenter(){G.hCX=0;G.hCY=0;hexView()}
 function hexEnablePan(){
   const el=$('#hexPan');if(!el||el.dataset.pan)return;el.dataset.pan='1';
-  let down=false,x=0,y=0,l=0,t=0,pinch=null;
-  el.addEventListener('pointerdown',e=>{G.hMoved=1;down=true;x=e.clientX;y=e.clientY;l=Number.isFinite(G.hSX)?G.hSX:el.scrollLeft;t=Number.isFinite(G.hSY)?G.hSY:el.scrollTop;el.dataset.moved='0';try{el.setPointerCapture(e.pointerId)}catch(_){}});
-  el.addEventListener('pointermove',e=>{if(!down)return;if(Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>7)el.dataset.moved='1';G.hSX=l-(e.clientX-x);G.hSY=t-(e.clientY-y);el.scrollLeft=G.hSX;el.scrollTop=G.hSY});
+  let down=false,x=0,y=0,cx0=0,cy0=0,u=1,pinch=null;
+  el.addEventListener('pointerdown',e=>{G.hMoved=1;down=true;x=e.clientX;y=e.clientY;cx0=Number.isFinite(G.hCX)?G.hCX:0;cy0=Number.isFinite(G.hCY)?G.hCY:0;u=G.hU||1;el.dataset.moved='0';try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.abs(dx)+Math.abs(dy)>7)el.dataset.moved='1';G.hCX=cx0-dx*u;G.hCY=cy0-dy*u;hexView()});
   el.addEventListener('pointerup',()=>{down=false;if(el.dataset.moved==='1'){el.dataset.dragged='1';setTimeout(()=>el.dataset.dragged='0',80)}});
   el.addEventListener('pointercancel',()=>down=false);
   el.addEventListener('wheel',e=>{G.hMoved=1;e.preventDefault();const r=el.getBoundingClientRect();hexZoomTo((G.hZoom||1)*(e.deltaY<0?1.12:1/1.12),e.clientX-r.left,e.clientY-r.top)},{passive:false});
   el.addEventListener('touchstart',e=>{G.hMoved=1;if(e.touches.length===2){down=false;const r=el.getBoundingClientRect(),a=e.touches[0],b=e.touches[1];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:G.hZoom||1,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top}}},{passive:true});
   el.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();const a=e.touches[0],b=e.touches[1],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);hexZoomTo(pinch.z*(d/Math.max(1,pinch.d)),pinch.cx,pinch.cy)}},{passive:false});
   el.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null},{passive:true});
-}
-function hexCenter(){
-  const el=$('#hexPan');if(!el)return;
-  const svg=el.querySelector('svg');if(!svg)return;
-  const bw=parseFloat(svg.getAttribute('width'))||1,bh=parseFloat(svg.getAttribute('height'))||1,z=G.hZoom||1;
-  const vw=el.clientWidth,vh=el.clientHeight;
-  G.hSX=Math.max(0,(Math.max(bw*z,vw)-vw)/2);
-  G.hSY=Math.max(0,(Math.max(bh*z,vh)-vh)/2);
-  el.scrollLeft=G.hSX;el.scrollTop=G.hSY;
 }
 function hexReward(h,p){if(h.kind==='boost'){G.hBank[p]=Math.min(10,G.hBank[p]+2);G.hLog.push('⚡ '+G.P[p].n+' found a boost tile: +2 AP')}else if(h.kind==='expand'){let got=0;for(let n of HMAP.nb[h.id])if(n>=0&&G.hState.own[n]===-1&&got<2){G.hState.own[n]=p;G.hState.def[n]=0;got++}G.hState=hSupply(G.hState);G.hLog.push('➕ Expansion tile: '+got+' bonus tiles claimed!')}else if(h.kind==='shield'){G.hState.def[h.id]=Math.min(3,(G.hState.def[h.id]||0)+2);G.hLog.push('🛡️ Shield tile fortified this territory')}else if(h.kind==='forge'){G.hBuff=(G.hBuff||0)+1;G.hLog.push('⚒️ Forge found: next attack gets a power bonus')}else if(h.kind==='shrine'){G.hBank[p]=Math.min(10,G.hBank[p]+1);G.hLog.push('✨ Shrine discovered: +1 AP and future income')}else if(h.kind==='chest'&&p===0){hexChestChallenge(h.id)}else if(h.kind==='chest'){const gain=Math.random()<.5?2:3;G.hBank[p]=Math.min(10,G.hBank[p]+gain);G.hLog.push('🎁 '+G.P[p].n+' opened a chest: +'+gain+' AP') }}
 function hexChestChallenge(id){const pool=(G.qs||[]).filter(q=>q.t==='mc'&&q.a?.length>=2);if(!pool.length){G.hLog.push('🎁 Chest opened: +3 AP');G.hBank[0]=Math.min(10,G.hBank[0]+3);return}const q=pool[Math.random()*pool.length|0];G.hChest={id,q};const modal=document.createElement('div');modal.id='hexChestModal';modal.className='hex-chest-modal';modal.innerHTML=`<div class="hex-chest-card"><b>🎁 RARE TREASURE CHEST</b><p>${q.q}</p>${q.a.map((a,k)=>`<button onclick="hexChestAnswer(${k})">${String.fromCharCode(65+k)}. ${a}</button>`).join('')}<small>Hard challenge · Correct answer unlocks a rare reward!</small></div>`;document.body.appendChild(modal);snd('cd')}
