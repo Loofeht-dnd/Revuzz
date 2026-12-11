@@ -2607,7 +2607,10 @@ function hexFit(soft){
   hexZoomTo(z);hexCenter();
   if(soft){
     G.hMoved=0;
-    [90,300,900].forEach(ms=>setTimeout(()=>{if(!G.hMoved)hexCenter()},ms));
+    /* Redraw once at the fitted zoom so the first visible frame is already
+       the right size instead of flashing the full-size board. */
+    setTimeout(()=>{if(!G.hMoved&&!G.hFitDrawn){G.hFitDrawn=1;hexRender();setTimeout(()=>{G.hFitDrawn=0},200)}},60);
+    [160,400,900].forEach(ms=>setTimeout(()=>{if(!G.hMoved)hexCenter()},ms));
   }
 }
 function hexEnablePan(){
