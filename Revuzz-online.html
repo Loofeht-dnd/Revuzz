@@ -2318,8 +2318,12 @@ function qPopToggle(){
   if(!G||!G.qs||!G.qs.length||G.over)return;
   if(document.body.classList.contains('q-open'))qPop(false);
   else qPop(true);
+  hexSoon();
 }
 function dkClose(){document.body.classList.remove('dk-open','dk-ll','dk-hint','dk-skip','dk-pl');syncDock()}
+/* The arena changes height when the dock opens or the question pops up, so the
+   map camera re-fits itself to the new box a moment later. */
+function hexSoon(){if(typeof S==='undefined'||!S||S.mode!=='Territory Conquest')return;clearTimeout(hexSoon.t);hexSoon.t=setTimeout(()=>{try{hexView()}catch(_){}},240)}
 function dkCurrent(){const b=document.body.classList;return ['ll','hint','skip','pl'].find(n=>b.contains('dk-'+n))||''}
 function dkTab(name){
   if(name==='q'){qPopToggle();return}
@@ -2333,6 +2337,7 @@ function dkTab(name){
 function syncDock(){
   const d=$('#dock');if(!d)return;
   document.documentElement.style.setProperty('--dkh',d.offsetHeight+'px');
+  hexSoon();
   const qb=d.querySelector('.dk[data-dk="q"]');
   if(qb)qb.classList.toggle('pend',!!(G&&G.qs&&G.qs.length&&!G.done&&!G.over&&!G.finished)&&!document.body.classList.contains('q-open'));
 }
@@ -2624,6 +2629,8 @@ function hexStart(){
 function hexCenter(){G.hCX=0;G.hCY=0;hexView()}
 function hexEnablePan(){
   const el=$('#hexPan');if(!el||el.dataset.pan)return;el.dataset.pan='1';
+  /* Keep the camera glued to the pane when the dock or question changes its size. */
+  if(window.ResizeObserver){if(window.__hexRO)try{window.__hexRO.disconnect()}catch(_){};window.__hexRO=new ResizeObserver(()=>{if(el.isConnected&&el.clientWidth&&el.clientHeight)hexView()});window.__hexRO.observe(el)}
   let down=false,x=0,y=0,cx0=0,cy0=0,u=1,pinch=null;
   el.addEventListener('pointerdown',e=>{G.hMoved=1;down=true;x=e.clientX;y=e.clientY;cx0=Number.isFinite(G.hCX)?G.hCX:0;cy0=Number.isFinite(G.hCY)?G.hCY:0;u=G.hU||1;el.dataset.moved='0';try{el.setPointerCapture(e.pointerId)}catch(_){}});
   el.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.abs(dx)+Math.abs(dy)>7)el.dataset.moved='1';G.hCX=cx0-dx*u;G.hCY=cy0-dy*u;hexView()});
