@@ -2287,7 +2287,7 @@ $('#olist').innerHTML='<div class="box">'+row('Sound','snd','On','Off',mute?1:0)
 function changePw(){if(window.RVCloud&&RVCloud.changePassword)return RVCloud.changePassword();toast('Password changes need an internet connection and a login')}
 function demo(){if(!window.REVUZZ_DEMO)return toast('Demo mode is disabled in this build');Object.assign(S,{sn:'demo',name:'Demo',full:'Demo, Student',last:'Demo',first:'Student',middle:'',grade:'12',strand:'ICT',yr:'2026–2027',xp:40,lvl:3,coins:500,av:rnd(),x:Object.assign(X0(),{tu:1})});go('menu')}
 if(window.REVUZZ_DEMO){const db=$('#demoBtn');if(db)db.style.display=''}
-const BASE=[40,30,20],df=()=>S.diff??1,LL=[['f','🎯','50/50',30],['t','⏱️','+5 seconds',20],['s','⏭️','Skip',40]];
+const BASE=[40,30,20],df=()=>S.diff??1,LL=[['f','🎯','50/50',30],['t','⏱️','+5 seconds',20],['s','🔑','Get answer',40]];
 function dfUI(){
   const box=$('#lobbyDiff');if(!box)return;
   const names=['Easy','Normal','Hard'],cur=df(),ro=mpLive()&&!RVMP.host;
@@ -2390,7 +2390,7 @@ function llRender(){
   const list=$('#llList');if(!list)return;
   const cb=S.mode==='Codebreaker';
   const q=dkQuestion(),live=!!q&&!G.over&&(cb?!!G.cbq:!G.done);
-  const notes={f:'Removes two wrong answers',t:'Adds five seconds to the clock',s:cb?'Closes this clue card safely':'Skips this question with no penalty'};
+  const notes={f:'Removes two wrong answers',t:'Adds five seconds to the clock',s:cb?'Reveals this clue card and banks its digit':'Reveals the correct answer and locks it in'};
   list.innerHTML=LL.map(r=>{
     const k=r[0],ic=r[1],nm=r[2],have=S.x.inv[k]||0;
     const okF=cb?!!(G.cbo&&G.cbo.length):!!(q&&q.t==='mc');
@@ -2399,13 +2399,36 @@ function llRender(){
   }).join('');
   syncDock();
 }
+/* The "Get answer" lifeline: reveal the right option and bank it for full
+   credit. Typed questions get filled in, so the review still reads naturally. */
+function llAnswerNow(){
+  if(!G)return false;
+  if(S.mode==='Codebreaker'){
+    if(!G.cbq)return false;
+    cbAns(true,ans(G.cbq.n.q));
+    return true;
+  }
+  if(G.done||!G.qs||!G.qs.length)return false;
+  const q=G.qs[G.i];
+  if(q.t==='id'||q.t==='en'){
+    const inp=$('#ans');
+    if(!inp)return false;
+    inp.value=q.t==='en'?q.c.join(', '):q.c[0];
+    chk();
+    return true;
+  }
+  const idx=(G.o||[]).findIndex(o=>o.ok);
+  if(idx<0)return false;
+  end(true,idx,$('#box .ans')[idx]||null);
+  return true;
+}
 function useLL(k){
   if(S.x.inv[k]<1)return;
   if(S.mode==='Codebreaker'){
     if(!G.cbq)return;
     if(k==='f'){const btns=$$('#cqa .ans');const wrong=(G.cbo||[]).map((o,j)=>o.ok?-1:j).filter(j=>j>=0).sort(()=>Math.random()-.5).slice(0,2);wrong.forEach(j=>{if(btns[j]){btns[j].disabled=true;btns[j].style.opacity=.25}})}
     if(k==='t'){G.lim+=5;G.left+=5;clock()}
-    if(k==='s'){cbClose();toast('Clue card left for later')}
+    if(k==='s'){llAnswerNow()}
     S.x.inv[k]--;save();snd('ok');dkClose();llSync();return;
   }
   if(G.done)return;
@@ -2413,7 +2436,7 @@ function useLL(k){
   if(k==='f'){const bad=G.o.map((o,j)=>o.ok?-1:j).filter(j=>j>=0).sort(()=>Math.random()-.5).slice(0,2);$$('.ans').forEach((b,j)=>{if(bad.includes(j)){b.disabled=true;b.style.opacity=.25}})}
   if(k==='t'){G.lim+=5;G.left+=5;clock()}
   S.x.inv[k]--;save();snd('ok');dkClose();
-  if(k==='s')return end(false,-1,null,true);
+  if(k==='s')return llAnswerNow();
   llSync();
   if(dkCurrent())dkRender();
 }
