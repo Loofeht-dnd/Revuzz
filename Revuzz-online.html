@@ -286,6 +286,7 @@ body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:no
 .pw-box .in{width:100%;letter-spacing:2px}
 .pw-box .pw-lab:nth-of-type(2){margin-top:12px}
 .pw-box .lnk{margin-top:10px}
+select.in{text-align:left;text-align-last:left;font:900 16px var(--body);letter-spacing:.4px;padding:0 14px;color:var(--gold);height:56px}
 /* Typed answers: Erase + Submit sit side by side */
 .typed-row{display:flex;gap:10px;align-items:stretch}
 .typed-row .btn{margin:0}
@@ -850,8 +851,8 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
   <h1 class="logo"></h1><p class="tag">Log in with your student number</p>
   <div class="box"><div class="dots"><i class="on"></i><i></i><i></i></div>
   <div class="step on" id="s1"><input class="in" id="sn" inputmode="numeric" maxlength="15" placeholder="STUDENT NUMBER" autocomplete="off"><p class="err" id="e1"></p><div id="verifyBox" style="display:none;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)"></div><button class="btn yellow" style="margin:0" onclick="step1()">Continue</button><p class="hint">First time here? We’ll set up your profile in two quick steps.</p><button class="lnk" id="demoBtn" style="display:none" onclick="demo()">▶ Demo mode (no login)</button></div>
-  <div class="step" id="s2"><small>Student name</small><input class="in nm2" id="ln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="fnm" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="mn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="types" id="cg"></div><small>Strand</small><div class="types" id="cs"></div><small>School year</small><div class="types" id="cy"></div><p class="err" id="e2"></p><button class="btn yellow" style="margin:0" onclick="step2()">Next</button><button class="lnk" onclick="stepTo(1)">‹ Back</button></div>
-  <div class="step" id="s3"><p class="hint" style="margin:0 0 12px;font-size:15px">Last step! Make a username other players will see, then choose a password.</p><input class="in" id="nm" maxlength="16" placeholder="USERNAME" autocomplete="off" style="letter-spacing:2px"><div id="confirmBox"></div><label class="cf-consent"><input type="checkbox" id="confirmChk"><span>I confirm the information above is mine and correct. I agree that Revuzz may store my <b>name, student number, grade, strand and game progress</b> in the school's database so my progress follows me to other devices, and I can ask the administrator to delete my account at any time.</span></label><p class="err" id="e3"></p><button class="btn yellow" style="margin:0" onclick="step3()">Confirm &amp; create account</button><button class="lnk" onclick="stepTo(2)">‹ Back</button></div>
+  <div class="step" id="s2"><small>Student name</small><input class="in nm2" id="ln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="fnm" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="mn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="ro" id="cg">Grade 12</div><small>Strand</small><select class="in" id="cs" onchange="R.strand=this.value;er(2,'')"></select><small>School year</small><div class="ro" id="cy"></div><p class="err" id="e2"></p><button class="btn yellow" style="margin:0" onclick="step2()">Next</button><button class="lnk" onclick="stepTo(1)">‹ Back</button></div>
+  <div class="step" id="s3"><p class="hint" style="margin:0 0 12px;font-size:15px">Last step! Make a username other players will see, then choose a password.</p><input class="in" id="nm" maxlength="16" placeholder="USERNAME" autocomplete="off" style="letter-spacing:2px"><div id="confirmBox"></div><label class="cf-consent"><input type="checkbox" id="confirmChk"><span>I confirm the information above is mine and correct. I agree that Revuzz may store my <b>name, student number, grade, strand and game progress</b> in the Revuzz database so my progress follows me to other devices, and I can ask the administrator to delete my account at any time.</span></label><p class="err" id="e3"></p><button class="btn yellow" style="margin:0" onclick="step3()">Confirm &amp; create account</button><button class="lnk" onclick="stepTo(2)">‹ Back</button></div>
 </div></div></section>
 
 <section id="menu" class="screen"><div class="st">
@@ -922,7 +923,7 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
   <div id="colorModal" class="color-modal" onclick="if(event.target===this)closeColorWheel()"><div class="color-dialog"><button class="color-close" onclick="closeColorWheel()" aria-label="Close">✕</button><h2>Choose avatar color</h2><canvas id="avWheel" width="260" height="260" aria-label="Circular avatar color wheel" role="slider" tabindex="0" onpointerdown="pickWheel(event)" onpointermove="if(event.buttons)pickWheel(event)" style="width:min(260px,70vw);height:min(260px,70vw);touch-action:none;cursor:crosshair;filter:drop-shadow(0 3px 5px #0002)"></canvas><p class="hint">Tap or drag around the wheel to select a color</p><button class="btn yellow" onclick="closeColorWheel()">Done</button></div></div>
   <div id="confirmModal" class="color-modal" onclick="if(event.target===this)closeConfirmProf()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="cfT"><button class="color-close" onclick="closeConfirmProf()" aria-label="Close">✕</button><h2 id="cfT">Save your changes?</h2><p class="hint" id="cfSum" style="margin:6px 0 18px"></p><button class="btn yellow" style="margin-bottom:0" onclick="confirmProf()">✓ Confirm changes</button></div></div>
   <div class="box" id="pvstats" style="margin-top:16px"></div>
-  <div class="box pf"><h2>Edit profile</h2><small>Student number</small><div class="ro" id="pfsn"></div><small>Username</small><input class="in nm2" id="pu" maxlength="16" autocomplete="off"><small>Student name</small><input class="in nm2" id="pln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="pfn" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="pmn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="types" id="pg"></div><small>Strand</small><div class="types" id="ps"></div><small>School year</small><div class="types" id="py"></div><p class="err" id="e4"></p><button class="btn yellow" style="margin:0" onclick="saveProf()">Save changes</button></div>
+  <div class="box pf"><h2>Edit profile</h2><small>Student number</small><div class="ro" id="pfsn"></div><small>Username</small><input class="in nm2" id="pu" maxlength="16" autocomplete="off"><small>Student name</small><input class="in nm2" id="pln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="pfn" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="pmn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="ro" id="pg">Grade 12</div><small>Strand</small><select class="in" id="ps" onchange="E.strand=this.value"></select><small>School year</small><div class="ro" id="py"></div><p class="err" id="e4"></p><button class="btn yellow" style="margin:0" onclick="saveProf()">Save changes</button></div>
   <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="bgs" id="bgs"></div></div>
 </div></section>
 <section id="create" class="screen"><div class="st"><header class="top"><div><h1 id="soloTitle">Create</h1><p id="soloSub">Handouts, questions and your own games</p></div></header><div id="soloHome"></div><div class="types" id="ctabs" style="margin-bottom:16px;display:none"></div><div id="cbody" style="display:none"></div></div></section>
@@ -955,7 +956,7 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
     <div class="master-actions"><button class="chip sel" onclick="masterLevel(1)">Level +1</button><button class="chip sel" onclick="masterLevel(10)">Level +10</button><button class="chip" onclick="masterUnlock()">Unlock all accessories</button><button class="chip" onclick="masterResetSpin()">Reset daily spin</button></div>
     <p class="err" id="masterError"></p>
   </div>
-  <div class="box" style="margin-top:14px"><h2>🧰 Account tools</h2><div class="master-actions"><button class="chip" onclick="masterResetPassword()">🔑 Reset password</button><button class="chip" onclick="masterToggleRole()">🎓 Toggle teacher role</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="masterAllUsers()">Refresh student list</button></div><p class="master-note">Password resets and role changes go through the server and require a signed-in administrator. Students never see this screen.</p></div>
+  <div class="box" style="margin-top:14px"><h2>🧰 Account tools</h2><div class="master-actions"><button class="chip" onclick="masterToggleRole()">🎓 Toggle teacher role</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="masterAllUsers()">Refresh student list</button></div><p class="master-note">Role changes and exports go through the server and require a signed-in administrator. Students never see this screen.</p></div>
 </div></section>
 <section id="victory" class="screen"></section>
 <nav id="nav"><button data-s="menu" onclick="go('menu')"><i>🏠</i>Home</button><button data-s="pick" onclick="S.solo=true;go('pick')"><i>🎮</i>Play</button><button data-s="create" onclick="go('create')"><i>✏️</i>Create</button><button data-s="profile" onclick="PV=null;go('profile')"><i>👤</i>Profile</button><button data-s="shop" onclick="go('shop')"><i>🛍️</i>Shop</button><button data-s="master" style="display:none" onclick="go('master')"><i>👑</i>Master</button></nav>
@@ -1030,7 +1031,7 @@ function hslRgb(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;retur
 function pickWheel(e){const c=$('#avWheel'),rect=c.getBoundingClientRect(),x=(e.clientX-rect.left)*c.width/rect.width-c.width/2,y=(e.clientY-rect.top)*c.height/rect.height-c.height/2,r=Math.min(c.width,c.height)/2-2,d=Math.hypot(x,y);if(d>r)return;const hue=(Math.atan2(y,x)*180/Math.PI+360)%360,sat=Math.min(1,d/r),rgb=hslRgb(hue,sat,.55),hex='#'+rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');S.av.color=hex;save();$('#pvw').innerHTML=svg(S.av);drawColorWheel();boing()}
 function setAv(k,i){const key=k+i,c=PRICE[key];if(c&&!S.x.own.includes(key)){if(S.coins<c)return toast('Need '+(c-S.coins)+' more coins');S.coins-=c;S.x.own.push(key);toast('Unlocked! −'+c+' 🪙');$('#pfsub').textContent='Level '+S.lvl+' · 🪙 '+S.coins}S.av[k]=i;if(k==='c')S.av.color=null;save();snd('ok');vib(20);avUI();boing()}
 function randAv(){S.av=rnd();save();avUI();boing()}
-const chipsE=()=>chips(E,['pg','ps','py'],'E','chipsE()');
+const chipsE=()=>chips(E,'prof');
 function initProf(){if(PV)return viewProf();$('#profile').classList.remove('view');$('#pfh').textContent='Profile';E={grade:S.grade,strand:S.strand,yr:S.yr};$('#pfsn').textContent=S.sn;$('#pu').value=S.name;$('#pln').value=S.last||'';$('#pfn').value=S.first||'';$('#pmn').value=S.middle||'';er(4,'');chipsE();avUI();$('#bgs').innerHTML=BD.map(b=>`<div class="bd${S.x.bd.includes(b[0])?' on':''}"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('');$('#pfsub').textContent='Level '+S.lvl+' · 🪙 '+S.coins}
 let askFn=null;
 function askConfirm(t,m,label,fn){askFn=fn;$('#askT').textContent=t;$('#askM').textContent=m;$('#askYes').textContent=label||'OK';$('#askModal').classList.add('on');$('#askNo').focus()}
@@ -1061,7 +1062,6 @@ function masterLevel(n){const t=masterTarget();if(!t)return;t.a.lvl=Math.max(1,(
 function masterUnlock(){const t=masterTarget();if(!t)return;t.a.x=t.a.x||X0();t.a.x.own=Object.keys(PRICE);masterCommit(t);toast('All accessories unlocked')}
 function masterResetSpin(){const t=masterTarget();if(!t)return;t.a.x=t.a.x||X0();t.a.x.spin='';masterCommit(t);toast('Daily spin reset')}
 function masterAllUsers(){masterUI();toast('Account list refreshed')}
-function masterResetPassword(){toast('Password reset needs the cloud bridge, internet and a teacher account')}
 function masterToggleRole(){toast('Teacher roles need the cloud bridge, internet and a teacher account')}
 function masterLaunch(mode){S.mode=mode;S.solo=true;if(!S.x.seen.includes(mode)){S.x.seen.push(mode);save();how(mode,()=>startGame())}else startGame()}
 let lt=[];
@@ -1076,8 +1076,18 @@ function save(){if(S.sn==='demo')return;
      works with no connection. */
   if(window.RVCloud&&RVCloud.state&&RVCloud.state.online){try{lbSync()}catch(e){};return}
   const d=DB.get();d[S.sn]={user:S.name,email:S.email,full:S.full,last:S.last,first:S.first,middle:S.middle,grade:S.grade,strand:S.strand,yr:S.yr,xp:S.xp,lvl:S.lvl,coins:S.coins,av:S.av,x:S.x};DB.set(d);lbSync()}
-let R={};const OPT={grade:['11','12'],strand:['STEM','ABM','HUMSS','ICT','GAS'],yr:['2025–2026','2026–2027']};
-function chips(o=R,ids=['cg','cs','cy'],nm='R',fn='chips()'){[[ids[0],'grade','Grade '],[ids[1],'strand',''],[ids[2],'yr','']].forEach(([id,k,pre])=>{$('#'+id).innerHTML=OPT[k].map(v=>`<button class="chip${o[k]===v?' sel':''}" onclick="${nm}.${k}='${v}';${fn}">${pre}${v}</button>`).join('')})}
+let R={};
+/* Revuzz only runs in Grade 12 and the school year follows the calendar, so the
+   only thing a student chooses here is their strand. */
+const STRANDS=['STEM','ABM','HUMSS','ICT','GAS'],GRADE='12';
+function schoolYear(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',year:'numeric',month:'numeric'}).formatToParts(new Date()).reduce((a,x)=>(x.type!=='literal'&&(a[x.type]=x.value),a),{});const a=Number(p.month)>=6?Number(p.year):Number(p.year)-1;return a+'–'+(a+1)}
+function chips(o,which){o=o||R;o.grade=GRADE;o.yr=schoolYear();
+  const prof=which==='prof',sel=$(prof?'#ps':'#cs'),gl=$(prof?'#pg':'#cg'),yl=$(prof?'#py':'#cy');
+  if(o.strand&&!STRANDS.includes(o.strand))o.strand='';
+  if(sel)sel.innerHTML='<option value="">Choose your strand</option>'+STRANDS.map(v=>`<option value="${v}"${o.strand===v?' selected':''}>${v}</option>`).join('');
+  if(gl)gl.textContent='Grade '+GRADE;
+  if(yl)yl.textContent=o.yr;
+  return o}
 function stepTo(n){$$('.step').forEach((s,i)=>s.classList.toggle('on',i===n-1));$$('.dots i').forEach((d,i)=>d.classList.toggle('on',i===n-1));['#sn','#ln','#nm'][n-1]&&$(['#sn','#ln','#nm'][n-1]).focus()}
 const er=(n,m)=>$('#e'+n).textContent=m;
 let pendingLogin=null,previewCode=null,newlyRegistered=null;
@@ -1094,7 +1104,7 @@ function step1(){
   }
   R.sn=sn;er(1,'');stepTo(2)
 }
-function step2(){const l=$('#ln').value.trim(),f=$('#fnm').value.trim(),m=$('#mn').value.trim();if(l.length<2||f.length<2)return er(2,'Enter your last name and first name.');if(!R.grade||!R.strand||!R.yr)return er(2,'Pick your grade, strand and school year.');Object.assign(R,{last:l,first:f,middle:m,email:'',full:l+', '+f+(m?' '+m:'')});er(2,'');renderConfirm();stepTo(3)}
+function step2(){const l=$('#ln').value.trim(),f=$('#fnm').value.trim(),m=$('#mn').value.trim();if(l.length<2||f.length<2)return er(2,'Enter your last name and first name.');chips();if(!R.strand)return er(2,'Choose your strand to continue.');Object.assign(R,{last:l,first:f,middle:m,email:'',full:l+', '+f+(m?' '+m:'')});er(2,'');renderConfirm();stepTo(3)}
 function renderConfirm(){
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const row=(k,v)=>`<div class="cf-row"><span>${k}</span><b>${esc(v)}</b></div>`;
@@ -2283,7 +2293,7 @@ function applyO(){const o=S.x.opt;document.body.classList.toggle('rm',!!o.rm);do
 function setO(k,i){if(k==='snd'){if(!!i!==mute)toggleMute()}else S.x.opt[k]=i;applyO();save();optsUI()}
 function optsUI(){const o=S.x.opt,row=(l,k,a,b,cur)=>`<div class="orow"><span>${l}</span><div class="types">${[a,b].map((v,i)=>`<button class="chip${cur===i?' sel':''}" onclick="setO('${k}',${i})">${v}</button>`).join('')}</div></div>`;
 $('#olist').innerHTML='<div class="box">'+row('Sound','snd','On','Off',mute?1:0)+row('Vibration','noVib','On','Off',o.noVib)+row('Text size','ts','Normal','Large',o.ts)+row('Reduce motion','rm','Off','On',o.rm)+row('High contrast','hc','Off','On',o.hc)+'</div>'+
-'<div class="box" style="margin-top:16px"><h2>Account</h2><p class="hint" style="margin:0 0 10px">Forgot your password? A temporary one can be issued from Master Control. Sign in with it, then change it here to something you will remember.</p><button class="btn cyan" style="margin:0" onclick="changePw()">Change my password</button></div>'}
+'<div class="box" style="margin-top:16px"><h2>Account</h2><p class="hint" style="margin:0 0 10px">Forgot your password? On the login screen tap <b>Forgot password?</b> and type your old password as close as you remember, then choose a new one.</p><button class="btn cyan" style="margin:0" onclick="changePw()">Change my password</button></div>'}
 function changePw(){if(window.RVCloud&&RVCloud.changePassword)return RVCloud.changePassword();toast('Password changes need an internet connection and a login')}
 function demo(){if(!window.REVUZZ_DEMO)return toast('Demo mode is disabled in this build');Object.assign(S,{sn:'demo',name:'Demo',full:'Demo, Student',last:'Demo',first:'Student',middle:'',grade:'12',strand:'ICT',yr:'2026–2027',xp:40,lvl:3,coins:500,av:rnd(),x:Object.assign(X0(),{tu:1})});go('menu')}
 if(window.REVUZZ_DEMO){const db=$('#demoBtn');if(db)db.style.display=''}
