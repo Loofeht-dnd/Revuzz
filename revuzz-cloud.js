@@ -577,6 +577,151 @@
     wireReveal('cloudPassSignup', 'cloudPassSignupEye');
   }
 
+  /* ---------------- password recovery ----------------
+     Accounts use synthetic emails (<student_number>@students.revuzz.app), so a
+     reset mail has nowhere to land. Instead we keep a "shape" of the password:
+     SHA-256 of the text with capitals, spacing, symbols and the usual 0/O,
+     1/I, 3/E swaps flattened. "Forgot password?" compares that shape - so a
+     student who half-remembers it still gets in - and one small slip in what
+     they type is forgiven. Only hashes ever leave the browser, and the new
+     password is written by a security-definer RPC. */
+  function normPw(v) {
+    return String(v == null ? '' : v).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/@/g, 'a').replace(/\$/g, 's')
+      .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e')
+      .replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b')
+      .replace(/[^a-z0-9]/g, '');
+  }
+
+  function sha256hex(s) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('no_crypto'));
+    var bytes = new TextEncoder().encode(String(s));
+    return crypto.subtle.digest('SHA-256', bytes).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+    });
+  }
+
+  /* The typed password plus every version of it that is one slip away: a wrong
+     character, a missing character, a doubled one, or two neighbours swapped.
+     Substitutions come first because a mistyped digit is the common case, and
+     the list is capped so a very long password still fits one request. */
+  function resetCandidates(pw) {
+    var base = normPw(pw), set = {}, i, c;
+    var ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    if (!base) return [];
+    set[base] = 1;
+    for (i = 0; i < base.length; i++) {
+      for (c = 0; c < ALPHA.length; c++) {
+        if (ALPHA.charAt(c) === base.charAt(i)) continue;
+        set[base.slice(0, i) + ALPHA.charAt(c) + base.slice(i + 1)] = 1;
+      }
+    }
+    for (i = 0; i < base.length; i++) {
+      set[base.slice(0, i) + base.slice(i + 1)] = 1;
+      if (i < base.length - 1) {
+        set[base.slice(0, i) + base.charAt(i + 1) + base.charAt(i) + base.slice(i + 2)] = 1;
+      }
+      set[base.slice(0, i) + base.charAt(i) + base.slice(i)] = 1;
+    }
+    return Object.keys(set).filter(Boolean).slice(0, 1200);
+  }
+
+  /* Record the shape of a password we just saw typed. Best effort: a failure
+     here never blocks login. */
+  function saveHint(pw) {
+    if (!state.online || !state.client || !pw) return Promise.resolve();
+    return sha256hex(normPw(pw)).then(function (hint) {
+      return state.client.rpc('revuzz_set_pass_hint', { p_hint: hint });
+    }).catch(function () {});
+  }
+
+  function resetMsg(e) {
+    var m = String((e && e.message) || e || '');
+    if (/no_account/.test(m)) return 'No account uses that student number.';
+    if (/no_hint/.test(m)) return 'This account has no recovery check saved yet. Ask your teacher to reset it once.';
+    if (/no_match/.test(m)) return 'That is not close enough to your old password. Try once more.';
+    if (/too_many_tries/.test(m)) return 'Too many tries. Wait an hour, or ask your teacher.';
+    if (/weak_password/.test(m)) return 'Use at least 8 characters for the new password.';
+    if (/no_crypto/.test(m)) return 'This browser cannot check passwords here. Open the site over https.';
+    if (/Could not find the function|schema cache|does not exist/i.test(m)) return 'Password recovery is not switched on yet — ask your teacher.';
+    return friendly(e);
+  }
+
+  function openAskReset() {
+    var box = $('#verifyBox');
+    if (!box) return;
+    box.style.display = 'block';
+    box.innerHTML =
+      '<b>🔑 Forgot password</b>' +
+      '<p class="hint">Type your old password as close as you remember. Capital letters, spaces and symbols do not matter, and one small slip is forgiven.</p>' +
+      '<input class="in nm2" id="cloudResetOld" type="password" maxlength="72" autocomplete="off" placeholder="OLD PASSWORD">' +
+      '<small class="pw-lab">New password (8+ characters)</small>' +
+      '<input class="in nm2" id="cloudResetNew" type="password" maxlength="72" autocomplete="new-password" placeholder="NEW PASSWORD (8+ CHARACTERS)">' +
+      '<input class="in nm2" id="cloudResetNew2" type="password" maxlength="72" autocomplete="new-password" placeholder="TYPE IT AGAIN">' +
+      '<button class="lnk" id="cloudResetEye" type="button">👁 Show passwords</button>' +
+      '<p class="err" id="verifyError"></p>' +
+      '<button class="btn green" onclick="RVCloud.resetPassword()">Check &amp; change password</button>' +
+      '<button class="lnk" onclick="RVCloud.backToLogin()">‹ Back to log in</button>';
+
+    var eye = $('#cloudResetEye');
+    if (eye) eye.addEventListener('click', function (e) {
+      e.preventDefault();
+      var show = $('#cloudResetOld') && $('#cloudResetOld').type === 'password';
+      ['cloudResetOld', 'cloudResetNew', 'cloudResetNew2'].forEach(function (id) {
+        var el = $('#' + id);
+        if (el) el.type = show ? 'text' : 'password';
+      });
+      eye.textContent = show ? '🙈 Hide passwords' : '👁 Show passwords';
+    });
+    var oldEl = $('#cloudResetOld');
+    if (oldEl) oldEl.focus();
+  }
+
+  function submitReset() {
+    var sn = state.pendingSn || ($('#sn') ? $('#sn').value.trim() : '');
+    var oldP = $('#cloudResetOld') ? $('#cloudResetOld').value : '';
+    var pw = $('#cloudResetNew') ? $('#cloudResetNew').value : '';
+    var pw2 = $('#cloudResetNew2') ? $('#cloudResetNew2').value : '';
+    if (!/^\d{6,15}$/.test(sn)) return setError('verifyError', 'Enter your student number first.');
+    if (!oldP) return setError('verifyError', 'Type your old password as close as you remember.');
+    if (pw.length < 8) return setError('verifyError', 'Your new password needs at least 8 characters.');
+    if (pw !== pw2) return setError('verifyError', 'The two new passwords do not match.');
+
+    setError('verifyError', '');
+    var btn = $('#verifyBox .btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+
+    Promise.all([sha256hex(normPw(pw)), Promise.all(resetCandidates(oldP).map(sha256hex))])
+      .then(function (r) {
+        return state.client.rpc('revuzz_self_reset', {
+          p: { student_number: sn, candidates: r[1], password: pw, hint: r[0] }
+        });
+      })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        showLoginBox();
+        var box = $('#verifyBox');
+        if (box) {
+          box.insertAdjacentHTML('afterbegin',
+            '<p class="hint" style="color:#2fe08a;font-weight:900">✅ Password changed. Log in with your new one.</p>');
+        }
+        try { toast('Password changed — log in with the new one'); } catch (e) {}
+        try { snd('ok'); } catch (e) {}
+      })
+      .catch(function (e) {
+        setError('verifyError', resetMsg(e));
+      })
+      .then(function () {
+        if (btn && btn.isConnected) {
+          btn.disabled = false;
+          btn.textContent = 'Check & change password';
+        }
+      });
+  }
+
   function loginPassword() {
     var sn = state.pendingSn || ($('#sn') ? $('#sn').value.trim() : '');
     var pass = $('#cloudPassLogin');
@@ -590,7 +735,7 @@
       password: pw
     }).then(function (res) {
       if (res.error) throw res.error;
-      return afterLogin(false);
+      return afterLogin(false).then(function () { return saveHint(pw); });
     }).catch(function (e) {
       setError('verifyError', friendly(e));
     }).then(function () {
@@ -622,6 +767,7 @@
     }).then(function (res) {
       if (res.error) throw res.error;
       toast('Password changed ✓');
+      saveHint(next);
     }).catch(function (e) {
       toast('Could not change the password: ' + friendly(e));
     });
@@ -683,7 +829,9 @@
          go back to the login screen and sign in properly, so the first thing
          they practise is the normal flow - and a mistyped password is caught
          here instead of after a match. */
-      return state.client.auth.signOut({ scope: 'local' }).then(function () {
+      return saveHint(password).then(function () {
+        return state.client.auth.signOut({ scope: 'local' });
+      }).then(function () {
         finishSignup(sn);
       });
     });
@@ -883,14 +1031,13 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-08a',
+      build: '2026-12-11a',
       loginPassword: loginPassword,
-      /* Sign-in uses synthetic student-number emails, so a Supabase reset email
-         has nowhere to land. A temporary password is issued from Master
-         Control instead, and the student changes it after signing in. */
-      forgot: function () {
-        toast('A temporary password can be issued from Master Control. Sign in with it, then change it to something you will remember.');
-      },
+      /* No reset mail can reach a synthetic address, so the student proves the
+         old password (roughly) and sets a new one. */
+      forgot: openAskReset,
+      resetPassword: submitReset,
+      backToLogin: showLoginBox,
       changePassword: changePassword,
       refresh: function () { return pullSelf().then(hydrate); },
       admin: {
@@ -899,7 +1046,6 @@
         resetDay: adminResetDay,
         unlock: adminUnlock,
         setRole: adminSetRole,
-        resetPassword: adminResetPassword,
         csv: adminCsv,
         isAdmin: isServerAdmin
       },
@@ -1999,29 +2145,6 @@
       });
   }
 
-  function adminResetPassword(sn) {
-    return state.client
-      .rpc('revuzz_admin_reset_password', { p: { student_number: String(sn) } })
-      .then(function (res) {
-        if (res.error) throw res.error;
-        var d = res.data || {};
-        try {
-          window.prompt(
-            'Temporary password for ' + sn + '. Give it to the student, then ask them to change it in Options.',
-            d.password
-          );
-        } catch (e) {}
-        return d;
-      });
-  }
-
-  function selectedStudent() {
-    var sel = document.getElementById('masterUser');
-    var sn = sel ? sel.value : '';
-    if (!sn) { toast('Select a student account first'); return ''; }
-    return sn;
-  }
-
   function wrapMasterControl() {
     function refresh() {
       return adminStudents().then(function (rows) {
@@ -2107,20 +2230,6 @@
         toast('Daily spin and quest reset for ' + sn + ' (' + (r && r.rows_cleared) + ' row)');
         return refresh();
       }).catch(rvcAdminError);
-    };
-
-    window.masterResetPassword = function () {
-      if (!requireServerAdmin()) return;
-      var sn = selectedStudent();
-      if (!sn) return;
-      if (!window.confirm('Reset the password for ' + sn + '? The student will need the temporary password.')) return;
-      adminResetPassword(sn).then(function () {
-        toast('Temporary password ready for ' + sn);
-      }).catch(function (e) {
-        var m = String((e && e.message) || e || '');
-        if (/not_admin/.test(m)) toast('Only a teacher account can reset a password');
-        else toast('Password reset failed: ' + m.slice(0, 70));
-      });
     };
 
     window.masterToggleRole = function () {
