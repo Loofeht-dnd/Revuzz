@@ -1477,7 +1477,7 @@
       var l = res.data;
       AI.lesson = {
         id: l.id, title: l.title, kind: l.source_kind, chars: l.chars,
-        summary: '', owner: savedUid, savedAt: l.created_at
+        summary: '', owner: savedUid, savedAt: l.created_at, questions: []
       };
       AI.body = body;
       writeLessonMeta(AI.lesson);
@@ -1488,7 +1488,7 @@
   AI.listLessons = function () {
     if (!state.online) return Promise.resolve([]);
     return state.client.from('lessons')
-      .select('id,title,source_kind,chars,created_at')
+      .select('id,title,source_kind,chars,created_at,questions')
       .order('created_at', { ascending: false })
       .limit(20)
       .then(function (res) {
@@ -1500,11 +1500,42 @@
   AI.useLesson = function (row) {
     AI.lesson = {
       id: row.id, title: row.title, kind: row.source_kind, chars: row.chars,
-      summary: row.summary || '', owner: state.user && state.user.id, savedAt: row.created_at
+      summary: row.summary || '', owner: state.user && state.user.id, savedAt: row.created_at,
+      questions: Array.isArray(row.questions) ? row.questions : []
     };
     AI.body = '';
     writeLessonMeta(AI.lesson);
     return AI.lesson;
+  };
+
+  /* The questions written from one handout live on that handout row. They are
+     not part of the 40-question My quiz deck, so Flashcards keep working even
+     when the deck is full, and on another phone. */
+  AI.lessonQuestions = function (id) {
+    if (!state.online || !id) return Promise.resolve([]);
+    return state.client.from('lessons')
+      .select('questions')
+      .eq('id', id)
+      .maybeSingle()
+      .then(function (res) {
+        if (res.error) throw aiError('load_failed', res.error.message);
+        var qs = res.data && res.data.questions;
+        return Array.isArray(qs) ? qs : [];
+      });
+  };
+
+  AI.saveLessonQuestions = function (id, rows) {
+    if (!state.online || !id) return Promise.resolve(0);
+    var clean = (rows || []).filter(function (q) {
+      return q && typeof q.q === 'string' && q.q.trim() && /^(mc|tf|id|en)$/.test(String(q.t));
+    }).slice(0, 60);
+    return state.client.from('lessons')
+      .update({ questions: clean })
+      .eq('id', id)
+      .then(function (res) {
+        if (res.error) throw aiError('save_failed', res.error.message);
+        return clean.length;
+      });
   };
 
   AI.forgetLesson = function () {

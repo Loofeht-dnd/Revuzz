@@ -861,6 +861,71 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
  .play-choice .solo-go{min-height:68px}
 }
 </style>
+<style>
+/* ---------- Create: compact, phone-first ----------
+   One back chip, one row of tabs, tighter cards, full-width question types. */
+#create.screen{padding:14px 14px 10px}
+#create .top h1{font-size:30px;line-height:1.05;margin:0}
+#create .top p{font-size:13px;margin:2px 0 0;line-height:1.3}
+#create .st{padding-bottom:8px}
+.cback{margin:0 0 10px}
+.cback .chip{min-height:36px;padding:6px 12px;font-size:13px;border-width:2px;border-radius:12px}
+.ctabs{display:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 12px}
+.ctabs .chip{display:block;width:100%;min-height:42px;padding:8px 4px;border-width:2px;border-radius:12px;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.ctabs .chip.sel{transform:none}
+#cbody .box{padding:13px;border-width:3px;border-radius:18px}
+#cbody .box>h2{font-size:18px;margin:0 0 6px;line-height:1.2}
+#cbody .hint{font-size:12.5px;line-height:1.4}
+#cbody .btn{height:46px;font-size:18px;border-radius:14px;margin:10px 0 0}
+#cbody .btn.ghost{height:42px;font-size:15px}
+#cbody .in{height:46px;font-size:16px;letter-spacing:.5px;border-width:2px;border-radius:12px;text-align:left;padding:0 12px}
+#cbody select.in{letter-spacing:0;font:800 15px var(--body);color:#fff}
+#cbody label.hint{display:block;margin:10px 0 5px}
+#cbody input[type=number].in{text-align:center;letter-spacing:2px}
+#cbody .ask-in{letter-spacing:0;text-align:left;font:700 15px var(--body)}
+#soloHome .solo-grid{gap:8px}
+#soloHome .solo-card{padding:10px 12px;border-radius:14px;gap:8px}
+#soloHome .solo-card .si{font-size:20px}
+#soloHome .solo-card b{font-size:15px}
+#soloHome .solo-count{font-size:13px;padding:1px 7px}
+#soloHome .play-ready{padding:12px;border-width:2px;border-radius:16px}
+/* question types: full-width rows so nothing is squeezed */
+.qg-types{display:grid;grid-template-columns:1fr;gap:8px;margin:4px 0 6px}
+.qg-type{min-height:0;padding:9px 10px;border-width:2px;border-radius:12px;gap:9px;font-size:13px;align-items:center}
+.qg-tick{width:20px;height:20px;font-size:11px}
+.qg-type small{font-size:11px;margin-top:1px}
+@media(min-width:560px){.qg-types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* My quiz */
+#cbody .qz-pick{gap:6px;margin:2px 0 10px}
+#cbody .qz-sel{height:46px;border-width:2px;border-radius:12px;font-size:13px;padding:0 10px}
+#cbody .qz-edit,#cbody .qz-del{width:46px;min-height:46px;border-width:2px;border-radius:12px}
+#cbody .qz-prev{padding:10px 12px;border-width:2px;border-radius:12px}
+#cbody .qz-q{font-size:17px;margin:4px 0 6px}
+#cbody .qz-nav{margin-top:8px;font-size:12px}
+#cbody .qz-nav .chip{min-height:36px;padding:5px 12px;font-size:13px}
+#cbody .qz-editor{margin-top:10px}
+#cbody .qed textarea,#cbody .qed input{font-size:16px}
+/* quiz taking */
+#cbody .qz-ans{display:flex;align-items:center;width:100%;min-height:48px;margin:0 0 8px;padding:10px 14px;text-align:left;color:#fff;font:800 15px/1.25 var(--body);background:#14123fee;border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 0 #0d0b30}
+#cbody .qz-ans:active{transform:translateY(2px);box-shadow:none}
+#cbody .qz-ans.ok{border-color:var(--green);background:#0d3b2c}
+#cbody .qz-ans.no{border-color:var(--red);background:#3b0d1a}
+#cbody h2{overflow-wrap:anywhere}
+/* Flashcards */
+#cbody .fc{height:180px;margin:12px 0}
+#cbody .ff,#cbody .fb{padding:12px;font-size:17px;border-width:3px;border-radius:18px}
+.fs-opt{margin:0 0 8px;padding:11px 12px;border-width:2px;border-radius:12px;font-size:14px;line-height:1.25}
+.fs-feed{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;background:#14123fdd;border:2px solid var(--line)}
+.fs-feed.ok{border-color:#2fe08a;background:#0e2b21;color:#bdf7d9}
+.fs-feed.no{border-color:#ff5d7d;background:#2a0f18;color:#ffc3cf}
+.fs-feed .chip{margin-left:auto;min-height:34px;padding:5px 12px;font-size:13px}
+@media (min-width:700px){
+  #create.screen{padding:20px}
+  #cbody .box{padding:16px;border-radius:22px}
+  #cbody .btn{height:52px;font-size:20px}
+  #cbody .fc{height:220px}
+}
+</style>
 </head>
 <body>
 <div id="bg"></div><div id="fx"></div><div id="toast"></div>
@@ -944,7 +1009,15 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
   <div class="box pf"><h2>Edit profile</h2><small>Student number</small><div class="ro" id="pfsn"></div><small>Username</small><input class="in nm2" id="pu" maxlength="16" autocomplete="off"><small>Student name</small><input class="in nm2" id="pln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="pfn" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="pmn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="ro" id="pg">Grade 12</div><small>Strand</small><select class="in" id="ps" onchange="E.strand=this.value"></select><small>School year</small><div class="ro" id="py"></div><p class="err" id="e4"></p><button class="btn yellow" style="margin:0" onclick="saveProf()">Save changes</button></div>
   <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="bgs" id="bgs"></div></div>
 </div></section>
-<section id="create" class="screen"><div class="st"><header class="top"><div><h1 id="soloTitle">Create</h1><p id="soloSub">Handouts, questions and your own games</p></div></header><div id="soloHome"></div><div class="cback" id="cback"><button class="chip" onclick="soloHome()">‹ Back to Create</button></div><div class="types" id="ctabs" style="margin-bottom:16px;display:none"></div><div id="cbody" style="display:none"></div></div></section>
+<section id="create" class="screen">
+  <div class="st">
+    <header class="top"><div><h1 id="soloTitle">Create</h1><p id="soloSub">Handouts, questions and your own games</p></div></header>
+    <div id="soloHome"></div>
+    <div class="cback" id="cback"><button class="chip" onclick="cbackGo()">‹ Back</button></div>
+    <div class="ctabs" id="ctabs" style="display:none"></div>
+    <div id="cbody" style="display:none"></div>
+  </div>
+</section>
 <section id="lead" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Leaderboard</h1><p id="leadSub">Players on this device — offline ranking</p></div></header><div class="types" id="ltabs" style="margin-bottom:16px"></div><div id="llist"></div></div></section>
 <section id="opts" class="screen"><div class="st"><header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>Options</h1><p>Sound, comfort, and account</p></div></header><div id="olist"></div><button class="btn cyan" style="margin-top:8px" onclick="go('menu');setTimeout(gdStart,900)">🧭 Replay guided tour</button><button class="btn pink" style="margin-top:8px" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button></div></section>
 <section id="shop" class="screen"><div class="st">
@@ -1549,7 +1622,7 @@ function lobbyLesUI(){
   }
   if(hoCarI>=rows.length)hoCarI=rows.length-1;
   const cards=rows.map(r=>{
-    const on=ids.includes(String(r.id)),n=deckForLes(r.id).length;
+    const on=ids.includes(String(r.id)),n=lesQs(r.id).length;
     return `<div class="ho-slide"><button class="ho-card${on?' sel':''}" onclick="toggleGameLes('${r.id}')" aria-pressed="${on}">`+
       `<span class="ho-state"><i>${on?'✓':''}</i>${on?'In this match':'Tap to use'}</span>`+
       `<span><b>${soloEsc(r.title)}</b><small>${n?n+' question'+(n>1?'s':''):'No questions yet'} · ${Number(r.chars||0).toLocaleString()} chars</small></span>`+
@@ -1581,7 +1654,7 @@ function hoAllPaint(){
   const rows=soloLessons||[],sel=gameLesIds();
   if(!rows.length){box.innerHTML='<p class="hint">No handouts yet. Upload notes in ✏️ Create and they will appear here.</p>';return}
   box.innerHTML=rows.map(r=>{
-    const on=sel.includes(String(r.id)),n=deckForLes(r.id).length;
+    const on=sel.includes(String(r.id)),n=lesQs(r.id).length;
     return `<div class="ho-row${on?' sel':''}">`+
       `<button class="ho-pick" onclick="toggleGameLes('${r.id}')" aria-pressed="${on}" aria-label="Use this handout"><span class="ho-tick">${on?'✓':''}</span></button>`+
       `<div class="ho-main"><b>${soloEsc(r.title)}</b><small>${soloEsc(String(r.source_kind||'txt').toUpperCase())} · ${Number(r.chars||0).toLocaleString()} chars · ${n?n+' question'+(n>1?'s':''):'no questions yet'}</small></div>`+
@@ -1599,14 +1672,29 @@ function hoRefresh(){
   if($('#hoAll').classList.contains('on'))hoAllPaint();
   if(soloView==='handouts')paintHandouts();
 }
-let cT='quiz',qt='mc',tfv=true,LT='all',qGenTypes=['mc','tf','id','en'],qGenCount=12,qzTab='gen',qzEditI=-1;
+let cT='quiz',qt='mc',tfv=true,LT='all',qGenTypes=['mc','tf','id','en'],qGenCount=12,qzTab='gen',qzEditI=-1,cbackBack=null;
+/* One back control for every create tool. A tool can point it somewhere other
+   than the hub (Handouts -> questions -> one handout), never add a second one. */
+function cbackGo(){const f=cbackBack;cbackBack=null;(f||soloHome)()}
 function qGenToggle(t){if(qGenTypes.includes(t)){if(qGenTypes.length===1)return toast('Choose at least one question type');qGenTypes=qGenTypes.filter(x=>x!==t)}else qGenTypes.push(t);cUI()}
 let soloQuizQs=[],soloQuizAt=0,soloQuizScore=0,soloQuizLocked=false;
 function startBankQuiz(){const count=Math.max(1,Math.min(25,Number($('#qGenCount')?.value)||12));const types=qGenTypes.slice();if(!types.length)return toast('Select at least one type');const bank={mc:[{q:'What is the main source of energy for photosynthesis?',a:['Sunlight','Soil minerals','Oxygen','Wind']},{q:'Which pigment captures light energy?',a:['Chlorophyll','Glucose','Carbon dioxide','Water']},{q:'Where does photosynthesis mainly occur?',a:['Leaves','Roots','Flowers','Seeds']}],tf:[{q:'Photosynthesis uses carbon dioxide and water to produce glucose and oxygen.',c:true},{q:'Chlorophyll is found mainly in the mitochondria.',c:false},{q:'Sunlight provides energy for photosynthesis.',c:true}],id:[{q:'What is the green pigment that absorbs light energy?',c:['chlorophyll']},{q:'What sugar is produced during photosynthesis?',c:['glucose']},{q:'What organelle contains chlorophyll and is the site of photosynthesis?',c:['chloroplast','chloroplasts']}],en:[{q:'Name the two raw materials used in photosynthesis.',c:['water','carbon dioxide']},{q:'Name the two products of photosynthesis.',c:['glucose','oxygen']},{q:'Name the two main stages of photosynthesis.',c:['light-dependent reactions','calvin cycle']} ]};soloQuizQs=[];for(let i=0;i<count;i++){let t=types[i%types.length],pool=bank[t],item=pool[Math.floor(Math.random()*pool.length)];soloQuizQs.push(t==='mc'?{t,q:item.q,a:item.a.slice()}:t==='tf'?{t,q:item.q,c:item.c}:{t,q:item.q,c:item.c.slice()})}soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;renderSoloQuestion();}
-function renderSoloQuestion(){const q=soloQuizQs[soloQuizAt];$('#ctabs').style.display='none';$('#cbody').innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><span class="chip sel">${LB[q.t]}</span><span class="hint">Question ${soloQuizAt+1} / ${soloQuizQs.length}</span></div><div class="hpb" style="margin:12px 0"><i style="width:${soloQuizAt/soloQuizQs.length*100}%"></i></div><h2 style="margin:16px 0">${q.q}</h2><div id="soloQuizAnswer">${q.t==='mc'?sh(q.a.map((v,k)=>({v,ok:k===0}))).map(o=>`<button class="ans" onclick="soloQuizSubmit('${encodeURIComponent(o.v)}')">${o.v}</button>`).join(''):q.t==='tf'?`<div class="types"><button class="chip" onclick="soloQuizSubmit('true')">True</button><button class="chip" onclick="soloQuizSubmit('false')">False</button></div>`:`<input class="in nm2" id="soloQuizInput" placeholder="${q.t==='en'?'Answers separated by commas':'Type your answer'}"><button class="btn yellow" onclick="soloQuizSubmit(document.getElementById('soloQuizInput').value)">Submit answer</button>`}</div><div id="soloQuizFeedback"></div><button class="btn" style="margin-top:14px" onclick="soloQuizExit()">Exit quiz</button></div>`}
+function renderSoloQuestion(){
+  const q=soloQuizQs[soloQuizAt];
+  $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
+  $('#cback').style.display='none';
+  $('#ctabs').style.display='none';
+  $('#cbody').style.display='block';
+  $('#cbody').innerHTML='<div class="box"><div class="row" style="justify-content:space-between"><span class="chip sel">'+(LB[q.t]||'')+'</span><span class="hint">Question '+(soloQuizAt+1)+' / '+soloQuizQs.length+'</span></div>'+
+    '<div class="hpb" style="margin:10px 0"><i style="width:'+(soloQuizAt/soloQuizQs.length*100)+'%"></i></div>'+
+    '<h2 style="margin:10px 0 12px">'+q.q+'</h2>'+
+    '<div id="soloQuizAnswer">'+(q.t==='mc'?sh(q.a.map((v,k)=>({v,ok:k===0}))).map(o=>'<button class="qz-ans" onclick="soloQuizSubmit(\''+encodeURIComponent(o.v)+'\')">'+o.v+'</button>').join(''):q.t==='tf'?'<div class="types"><button class="chip" onclick="soloQuizSubmit(\'true\')">True</button><button class="chip" onclick="soloQuizSubmit(\'false\')">False</button></div>':'<input class="in" id="soloQuizInput" placeholder="'+(q.t==='en'?'Answers separated by commas':'Type your answer')+'"><button class="btn yellow" onclick="soloQuizSubmit(document.getElementById(\'soloQuizInput\').value)">Submit answer</button>')+'</div>'+
+    '<div id="soloQuizFeedback"></div>'+
+    '<button class="btn ghost" onclick="soloQuizExit()">Exit quiz</button></div>';
+}
 function soloQuizSubmit(value){if(soloQuizLocked)return;const q=soloQuizQs[soloQuizAt],v=decodeURIComponent(value).trim().toLowerCase();if(!v)return;let ok=q.t==='mc'?v===q.a[0].toLowerCase():q.t==='tf'?v===(q.c?'true':'false'):q.t==='en'?q.c.every(a=>v.split(',').map(x=>x.trim()).includes(a.toLowerCase()))&&new Set(v.split(',').map(x=>x.trim())).size===v.split(',').length:q.c.some(a=>a.toLowerCase()===v);soloQuizLocked=true;if(ok)soloQuizScore++;$('#soloQuizAnswer').innerHTML='';$('#soloQuizFeedback').innerHTML=`<div class="solo-demo"><b>${ok?'✅ Correct!':'❌ Not quite.'}</b><p>Answer: ${q.t==='mc'?q.a[0]:q.t==='tf'?(q.c?'True':'False'):q.c.join(', ')}</p></div><button class="btn yellow" onclick="soloQuizNext()">${soloQuizAt===soloQuizQs.length-1?'See results':'Next question'}</button>`}
 function soloQuizNext(){soloQuizAt++;soloQuizLocked=false;if(soloQuizAt>=soloQuizQs.length){$('#cbody').innerHTML=`<div class="box" style="text-align:center"><h1>Quiz complete!</h1><h2>${soloQuizScore} / ${soloQuizQs.length}</h2><p>${Math.round(soloQuizScore/soloQuizQs.length*100)}% score</p><button class="btn yellow" onclick="soloQuizExit()">Back to quiz settings</button><button class="btn cyan" onclick="generateQuiz()">Try again</button></div>`;return}renderSoloQuestion()}
-function soloQuizExit(){soloQuizQs=[];$('#ctabs').style.display='block';cUI()}
+function soloQuizExit(){soloQuizQs=[];$('#cbody').style.display='block';cUI()}
 
 const ans=q=>q.t==='mc'?q.a[0]:q.t==='tf'?(q.c?'True':'False'):q.t==='en'?q.c.join(', '):q.c[0],tx=a=>50*a.lvl*(a.lvl-1)+a.xp;
 let soloView='home';
@@ -1689,28 +1777,28 @@ function playChoicesHTML(label){
   '</div></div>';
 }
 function soloHome(){
-  soloView='home';
+  soloView='home';cbackBack=null;
   $('#soloTitle').textContent='Create';
   $('#soloSub').textContent='Your handouts, questions and games';
   $('#soloHome').style.display='block';
-  $('#ctabs').style.display='none';
-  $('#cbody').style.display='none';
+  $('#ctabs').style.display='none';$('#ctabs').innerHTML='';
+  $('#cbody').style.display='none';$('#cbody').innerHTML='';
   $('#cback').style.display='none';
   if(S.x&&!Array.isArray(S.x.lesL))setGameLesList(S.x.les?[S.x.les]:rvLesListRead());
   const picked=gameHandouts(),deckN=(S.x&&S.x.quiz)?S.x.quiz.length:0;
-  const sum=picked.length===1?'Games use “'+picked[0].title+'”':picked.length>1?'Games mix questions from '+picked.length+' handouts':'No handout chosen yet — games use My quiz or the built-in questions';
-  const starter=!picked.length&&!deckN?'<div class="play-ready start"><small>Start here</small><p class="hint" style="margin:0;text-align:left">Upload a handout or write a few questions, then open <b>Play</b> at the bottom to pick a game. The <b>Solo against bots</b> and <b>With friends</b> buttons also appear here right after an upload.</p></div>':'';
+  const sum=picked.length===1?'Games use “'+picked[0].title+'”':picked.length>1?'Games mix questions from '+picked.length+' handouts':'No handout chosen yet — games use My quiz';
+  const starter=!picked.length&&!deckN?'<div class="play-ready start"><small>Start here</small><p class="hint" style="margin:0;text-align:left">Upload a handout or write a few questions, then open <b>Play</b> at the bottom to pick a game.</p></div>':'';
   $('#soloHome').innerHTML=
     starter+
     '<div class="solo-grid">'+
-      '<button class="solo-card upload" onclick="soloUpload()"><span class="si">📤</span><b>Upload</b><small>PDF, DOCX, PPTX, TXT or MD</small></button>'+
-      '<button class="solo-card handouts" onclick="soloHandouts()"><span class="si">📚</span><b>Handouts</b><span class="solo-count">'+(lessonsLoaded?(soloLessons||[]).length:'…')+'</span><small>Choose, rename or remove</small></button>'+
-      '<button class="solo-card summary" onclick="soloSummary()"><span class="si">📄</span><b>Summary</b><small>Short version and key terms</small></button>'+
-      '<button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Questions</b><span class="solo-count">'+deckN+'</span><small>Make or generate</small></button>'+
-      '<button class="solo-card flash" onclick="soloFlash()"><span class="si">🃏</span><b>Flashcards</b><small>Flip and review</small></button>'+
-      '<button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI review</b><small>'+(aiDemoMode()?'⚠ Demo AI — rules, not a model':'Ask about your notes')+'</small></button>'+
+      '<button class="solo-card upload" onclick="soloUpload()"><span class="si">📤</span><b>Upload</b></button>'+
+      '<button class="solo-card handouts" onclick="soloHandouts()"><span class="si">📚</span><b>Handouts</b><span class="solo-count">'+(lessonsLoaded?(soloLessons||[]).length:'…')+'</span></button>'+
+      '<button class="solo-card summary" onclick="soloSummary()"><span class="si">📄</span><b>Summary</b></button>'+
+      '<button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Questions</b><span class="solo-count">'+deckN+'</span></button>'+
+      '<button class="solo-card flash" onclick="soloFlash()"><span class="si">🃏</span><b>Flashcards</b></button>'+
+      '<button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI review</b></button>'+
     '</div>'+
-    '<p class="hint" style="margin-top:14px;text-align:center">'+soloEsc(sum)+'</p>';
+    '<p class="hint" style="margin:12px 0 0;text-align:center">'+soloEsc(sum)+'</p>';
   if(!lessonsLoaded&&!lessonsBusy)soloLoadLessons();
 }
 
@@ -1749,7 +1837,7 @@ function paintHandouts(){
   if(!window.RVAI||!RVAI.canUse()){box.innerHTML='<p class="hint">Log in to see the handouts saved to your account.</p>';return}
   const rows=soloLessons||[],sel=gameLesIds();
   const body=rows.length?rows.map(r=>{
-    const on=sel.includes(String(r.id)),n=deckForLes(r.id).length;
+    const on=sel.includes(String(r.id)),n=lesQs(r.id).length;
     return '<div class="ho-row'+(on?' sel':'')+'">'+
       '<button class="ho-pick" onclick="toggleGameLes(\''+r.id+'\')" aria-pressed="'+(on?'true':'false')+'" aria-label="Use this handout in games"><span class="ho-tick">'+(on?'✓':'')+'</span></button>'+
       '<div class="ho-main"><b>'+soloEsc(r.title)+'</b><small>'+soloEsc(String(r.source_kind||'txt').toUpperCase())+' · '+Number(r.chars||0).toLocaleString()+' chars · '+(n?n+' question'+(n>1?'s':''):'no questions yet')+'</small></div>'+
@@ -1801,8 +1889,8 @@ function soloAutoQuestions(l){
   }).then(r=>{
     const qs=r.rows||[];
     if(!qs.length)throw new Error('The AI returned no usable questions. Try a longer handout.');
+    if(l&&l.id){stashLessonQuestions(l.id,qs);lesIndexAdd(l.id,qs);setGameLesList([...gameLesIds(),String(l.id)])}
     const added=RVAI.addToDeck(qs);
-    if(l&&l.id){lesIndexAdd(l.id,qs);setGameLesList([...gameLesIds(),String(l.id)])}
     S.src='mine';syncTypesToDeck();rvSrcWrite('mine');save();
     soloGenDone(l,qs,added,'');
   }).catch(e=>soloGenDone(l,[],0,RVAI.friendly(e)));
@@ -1817,7 +1905,7 @@ function soloGenDone(l,qs,added,note){
   }
   const list=qs.slice(0,5).map(q=>`<li>${soloEsc(q.q)}</li>`).join('');
   const more=qs.length>5?`<li>…and ${qs.length-5} more</li>`:'';
-  const full=added<qs.length?`<p class="hint">My quiz holds 40 questions, so ${qs.length-added} did not fit. Delete a few in Quiz creation to make room.</p>`:'';
+  const full=added<qs.length?`<p class="hint">My quiz is full (40 for games), so ${qs.length-added} of them are not in the game deck. They are still saved on the handout and every one shows in Flashcards.</p>`:'';
   soloPanel('Questions ready','They are in My quiz',`<div class="box"><h2>✓ ${added} questions from your notes</h2><p class="hint">Saved from “${title}”. They are in <b>My quiz</b> (${deckN} total) and this handout is now used by games.</p>${full}<ul class="hint" style="margin:10px 0 0 18px">${list}${more}</ul>${playChoicesHTML('Your questions are ready')}${l&&l.id?`<button class="btn cyan" onclick="soloEditList('${l.id}')">📝 Check questions</button>`:''}<button class="btn" onclick="soloHome()">✏️ Back to Create</button></div>`);
 }
 
@@ -1828,7 +1916,7 @@ function soloUseLesson(id){
   setGameLes(r.id);
   if(S.x.quiz&&S.x.quiz.length){S.src='mine';rvSrcWrite('mine');syncTypesToDeck()}
   save();
-  const n=deckForLes(r.id).length;
+  const n=lesQs(r.id).length;
   toast(n?'Using “'+r.title+'” · '+n+' questions':'Using “'+r.title+'” — tap ✨ Questions to write some');
   if(soloView==='home')soloHome();else paintHandouts();
 }
@@ -1872,7 +1960,7 @@ function soloGenFor(id){
 
 function soloDropLesson(id){
   const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
-  if(!confirm('Delete “'+((r&&r.title)||'this handout')+'”? The questions made from it stay in My quiz.'))return;
+  if(!confirm('Delete “'+((r&&r.title)||'this handout')+'”? Its cards go with it.'))return;
   RVAI.deleteLesson(id).then(()=>{
     lesIndexDrop(id);
     setGameLesList(gameLesIds().filter(x=>x!==String(id)));
@@ -1911,7 +1999,7 @@ function soloAI(){
   soloPanel('AI review','Pick a handout, then ask about it',
     '<div class="box">'+warn+'<h2>✨ Ask about your notes</h2>'+
     '<p class="hint" id="soloAiHead">'+soloEsc(soloAiLabel())+'</p>'+pick+
-    '<input class="in nm2" id="soloAsk" maxlength="300" placeholder="Ask a question about this handout..." style="margin-top:12px">'+
+    '<input class="in ask-in" id="soloAsk" maxlength="300" placeholder="Ask a question about this handout..." style="margin-top:12px">'+
     '<button class="btn purple" style="margin-top:10px" onclick="soloAnswer()">Ask</button>'+
     '<div id="soloAnswerBox" style="margin-top:12px"></div></div>');
   if(!lessonsLoaded)soloLoadLessons();
@@ -1961,18 +2049,32 @@ function generateQuiz(){
     toast('AI is not set up — using built-in practice questions');
     return startBankQuiz(count,types);
   }
-  $('#cbody').innerHTML=`<div class="box"><h2>✨ Writing your questions…</h2><p class="hint">Reading “${soloEsc(RVAI.lesson.title)}”. This takes a few seconds.</p></div>`;
+  soloQuizQs=[];
+  $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
+  $('#cback').style.display='none';$('#ctabs').style.display='none';
+  $('#cbody').style.display='block';
+  $('#cbody').innerHTML='<div class="box"><h2>✨ Writing your questions…</h2><p class="hint">Reading “'+soloEsc(RVAI.lesson.title)+'”. This takes a few seconds.</p></div>';
   RVAI.questions({count,types}).then(r=>{
     const qs=(r.rows||[]).slice(0,count);
     if(!qs.length)throw new Error('The AI returned no usable questions. Try a longer handout.');
+    if(RVAI.lesson&&RVAI.lesson.id){stashLessonQuestions(RVAI.lesson.id,qs);lesIndexAdd(RVAI.lesson.id,qs)}
     RVAI.addToDeck(qs);
-    if(RVAI.lesson&&RVAI.lesson.id)lesIndexAdd(RVAI.lesson.id,qs);
     soloQuizQs=qs;soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;
     renderSoloQuestion();
     toast(r.mode==='demo'?'Demo AI: sample questions':'✨ '+qs.length+' questions ready');
   }).catch(e=>{toast(RVAI.friendly(e));startBankQuiz(count,types)});
 }
-function soloPanel(title,sub,html){soloView='sub';$('#soloTitle').textContent=title;$('#soloSub').textContent=sub;$('#soloHome').style.display='block';$('#cback').style.display='none';$('#ctabs').style.display='none';$('#cbody').style.display='block';$('#soloHome').innerHTML=`<button class="chip solo-back" onclick="soloHome()">‹ Back to Create</button><div class="solo-content">${html}</div>`}
+/* Every create tool paints into #cbody with one back chip above it. Reusing the
+   single #cback is what removed the duplicate "Back to Create" buttons and the
+   panel that used to stay on screen above the next view. */
+function soloPanel(title,sub,html){
+  soloView='sub';cbackBack=null;
+  $('#soloTitle').textContent=title;$('#soloSub').textContent=sub;
+  $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
+  $('#cback').style.display='block';
+  $('#ctabs').style.display='none';$('#ctabs').innerHTML='';
+  $('#cbody').style.display='block';$('#cbody').innerHTML=html;
+}
 function soloQuiz(tab){
   soloView='quiz';cT='quiz';
   if(tab)qzTab=tab;
@@ -1980,29 +2082,35 @@ function soloQuiz(tab){
   $('#soloSub').textContent='Generate new ones, or check My quiz';
   $('#soloHome').style.display='none';
   $('#cback').style.display='block';
-  $('#ctabs').style.display='block';
+  $('#ctabs').style.display='grid';
   $('#cbody').style.display='block';
   cUI();
   /* The handout picker needs the handout list; the load repaints this view. */
   if(!lessonsLoaded&&!lessonsBusy&&window.RVAI&&RVAI.canUse())soloLoadLessons();
 }
 function soloFlash(mode){
-  soloView='flash';cT='flash';
-  if(mode)fsMode=mode;
+  soloView='flash';cT='flash';cbackBack=null;
+  fsMode=mode||'review';
   $('#soloTitle').textContent='Flashcards';
   $('#soloSub').textContent='Only the handout you pick';
-  $('#soloHome').style.display='none';
+  $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
   $('#cback').style.display='block';
-  $('#ctabs').style.display='block';
+  $('#ctabs').style.display='grid';
   $('#cbody').style.display='block';
-  fsI=0;fsPicked='';fsChoices=[];
+  fsI=0;fsPicked='';fsChoices=[];fsBusy=false;
   cUI();
   if(!lessonsLoaded)soloLoadLessons();
 }
 /* Both create tools are tabbed, so nothing is crammed into one long column:
    Questions has "AI generator" and "My quiz", Flashcards has Review, Type
    answer and Study. */
-function cUI(){if(cT==='flash')return fsUI();return quizUI()}
+function cUI(){
+  if(soloView!=='quiz'&&soloView!=='flash')return;
+  $('#soloHome').style.display='none';
+  $('#cback').style.display='block';
+  $('#ctabs').style.display='grid';
+  return cT==='flash'?fsUI():quizUI();
+}
 const QG_TYPES=[
   ['mc','Multiple choice','Four options, one right'],
   ['tf','True or false','One statement'],
@@ -2011,8 +2119,6 @@ const QG_TYPES=[
 ];
 function quizUI(){
   const n=(S.x.quiz||[]).length;
-  $('#cback').style.display='block';
-  $('#ctabs').style.display='block';
   $('#ctabs').innerHTML=[['gen','✨ AI generator'],['mine','📝 My quiz ('+n+'/40)']]
     .map(p=>'<button class="chip'+(qzTab===p[0]?' sel':'')+'" onclick="qzTab=\''+p[0]+'\';qzEditI=-1;cUI()">'+p[1]+'</button>').join('');
   $('#cbody').innerHTML=qzTab==='gen'?generatorHTML():myQuizList();
@@ -2021,7 +2127,7 @@ function generatorHTML(){
   const rows=soloLessons||[];
   const cur=(window.RVAI&&RVAI.lesson&&RVAI.lesson.id)||'';
   const pick=rows.length
-    ?'<label class="hint" for="qGenLes" style="display:block;margin:0 0 6px">Make them from</label>'+
+    ?'<label class="hint" for="qGenLes">Make them from</label>'+
      '<select class="in" id="qGenLes">'+rows.map(r=>'<option value="'+r.id+'"'+(String(r.id)===String(cur)?' selected':'')+'>'+soloEsc(r.title)+'</option>').join('')+'</select>'
     :'<p class="hint">No handouts yet. <button class="lnk" onclick="soloUpload()">Upload notes</button> and the generator can read them.</p>';
   const types=QG_TYPES.map(function(p){
@@ -2033,12 +2139,12 @@ function generatorHTML(){
     '<h2>✨ AI quiz generator</h2>'+
     '<p class="hint">'+soloEsc(soloAiLabel())+'</p>'+
     pick+
-    '<label class="hint" style="display:block;margin:16px 0 6px">Question types</label>'+
+    '<label class="hint">Question types</label>'+
     '<div class="qg-types">'+types+'</div>'+
-    '<label class="hint" for="qGenCount" style="display:block;margin:0 0 6px">How many questions</label>'+
-    '<input class="in nm2" id="qGenCount" type="number" min="1" max="25" value="'+qGenCount+'" onchange="qGenCount=Math.max(1,Math.min(25,+this.value||12))">'+
-    '<button class="btn yellow" style="margin-top:12px" onclick="generateQuiz()">Generate &amp; take the quiz</button>'+
-    '<p class="hint" style="margin-top:10px">New questions are saved in My quiz too, so every game mode can draw from them.</p>'+
+    '<label class="hint" for="qGenCount">How many questions</label>'+
+    '<input class="in" id="qGenCount" type="number" min="1" max="25" value="'+qGenCount+'" onchange="qGenCount=Math.max(1,Math.min(25,+this.value||12))">'+
+    '<button class="btn yellow" onclick="generateQuiz()">Generate &amp; take the quiz</button>'+
+    '<p class="hint" style="margin-top:8px">They are saved on the handout for Flashcards, and in My quiz for games.</p>'+
     '</div>';
 }
 function addQ(){const v=id=>($('#'+id)?$('#'+id).value.trim():''),q=v('qq');let o;
@@ -2079,9 +2185,12 @@ function qzStep(n){const N=(S.x.quiz||[]).length;if(!N)return;qzI=(qzI+n+N)%N;qz
 let eqI=-1,eqFrom='quiz',eqTF=false,editLesId='';
 function soloPanelAt(title,sub,html,backLabel,backFn){
   soloView='sub';
+  cbackBack=function(){try{(new Function(backFn||'soloHome()'))()}catch(e){soloHome()}};
   $('#soloTitle').textContent=title;$('#soloSub').textContent=sub;
-  $('#soloHome').style.display='block';$('#cback').style.display='none';$('#ctabs').style.display='none';$('#cbody').style.display='block';
-  $('#soloHome').innerHTML=`<button class="chip solo-back" onclick="${backFn}">‹ ${backLabel}</button><div class="solo-content">${html}</div>`;
+  $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
+  $('#cback').style.display='block';
+  $('#ctabs').style.display='none';$('#ctabs').innerHTML='';
+  $('#cbody').style.display='block';$('#cbody').innerHTML=html;
 }
 function qEditorHTML(q,i){
   const ty=QZ_TY[q.t]||'Question';
@@ -2208,7 +2317,6 @@ function myQuizList(){
   if(qzEditI>=qs.length)qzEditI=-1;
   const open=qzEditI>=0&&qs[qzEditI];
   return '<div class="box"><h2>📝 My quiz ('+qs.length+'/40)</h2>'+
-    '<p class="hint">Every game mode can draw from these. Pick one to read it, tap ✏️ to fix it right here, or 🗑 to make room for the next handout.</p>'+
     '<div class="qz-pick"><select class="qz-sel" id="qzSel" aria-label="Choose a question from My quiz" onchange="qzPick(this.value)">'+
       qs.map((q,i)=>'<option value="'+i+'"'+(i===qzI?' selected':'')+'>'+soloEsc(qzLabel(q,i))+'</option>').join('')+
     '</select><button class="chip qz-edit" onclick="qzEditAt(qzI)" aria-label="Edit this question" title="Edit this question">✏️</button>'+
@@ -2237,26 +2345,26 @@ function qzScrollBack(){
 }
 
 /* ---------- Flashcards ----------
-   Only the questions written from the handout the student picks - never a
-   built-in deck and never "all questions". Review flips the card, Type answer
-   checks what they write, Study asks them to pick from four choices. */
-let fsMode='review',fsLes='',fsI=0,fsPicked='',fsChoices=[];
-function fsDeck(){return fsLes?deckForLes(fsLes):[]}
-function fsNorm(t){return String(t==null?'':t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
-function fsCheck(input,q){
-  const t=fsNorm(input);if(!t)return false;
-  if(q.t==='mc')return t===fsNorm(q.a[0]);
-  if(q.t==='tf'){
-    const yes=/^(t|true|yes|1)$/.test(t),no=/^(f|false|no|0)$/.test(t);
-    return q.c?yes:no;
-  }
-  const list=(q.c||[]).map(fsNorm);
-  if(q.t==='en'){
-    const parts=String(input).split(',').map(fsNorm).filter(Boolean);
-    return parts.length>=list.length&&list.every(a=>parts.indexOf(a)>=0);
-  }
-  return list.indexOf(t)>=0;
+   Only the handout the student picks, and only that handout's own cards. The
+   questions live on the handout row, so a full My quiz cannot empty them.
+   Review flips the card by hand; Study asks for one of four answers. */
+let fsMode='review',fsLes='',fsI=0,fsPicked='',fsChoices=[],fsBusy=false;
+function lesQs(id){
+  const r=(soloLessons||[]).find(function(x){return String(x.id)===String(id)});
+  if(r&&Array.isArray(r.questions)&&r.questions.length)return r.questions;
+  return deckForLes(id);
 }
+/* Store a handout's cards on the handout itself, so Flashcards never depend on
+   the 40-question game deck or on this device's index. */
+function stashLessonQuestions(id,qs){
+  if(!id)return;
+  const clean=(qs||[]).slice(0,60);
+  const r=(soloLessons||[]).find(function(x){return String(x.id)===String(id)});
+  if(r)r.questions=clean;
+  if(window.RVAI&&RVAI.saveLessonQuestions)RVAI.saveLessonQuestions(id,clean).catch(function(){});
+}
+function fsDeck(){return fsLes?lesQs(fsLes):[]}
+function fsNorm(t){return String(t==null?'':t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function fsStep(n){const N=fsDeck().length;if(!N)return;fsI=(fsI+n+N)%N;fsPicked='';fsChoices=[];cUI()}
 function fsNext(){fsStep(1)}
 function fsSetLes(id){fsLes=String(id);fsI=0;fsPicked='';fsChoices=[];cUI()}
@@ -2268,9 +2376,6 @@ function fsNav(N){
 function fsChoicesFor(q){
   const right=ans(q);
   if(q.t==='tf')return [{v:'True',ok:q.c===true},{v:'False',ok:q.c===false}];
-  /* Distractors come from the same handout's other cards, but a True/False
-     answer never becomes a choice on a multiple-choice card, and a full
-     enumeration only fills in when there is nothing shorter to borrow. */
   const deck=fsDeck();
   function poolFor(short){
     const out=[];
@@ -2290,27 +2395,53 @@ function fsChoicesFor(q){
   for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=all[i];all[i]=all[j];all[j]=tmp}
   return all;
 }
+/* The empty-handout escape hatch: write cards from it, then stay in Flashcards. */
+function fsGenerate(){
+  const r=(soloLessons||[]).find(function(x){return String(x.id)===String(fsLes)});
+  if(!r)return toast('Pick a handout first');
+  if(!soloHasAI())return toast('AI needs a login and internet.');
+  if(fsBusy)return;
+  fsBusy=true;cUI();
+  if(window.RVAI&&RVAI.useLesson)RVAI.useLesson(r);
+  RVAI.questions({count:12,types:['mc','tf','id','en']}).then(function(res){
+    const qs=(res.rows||[]).slice(0,60);
+    if(!qs.length)throw new Error('The AI returned no usable questions. Try a longer handout.');
+    stashLessonQuestions(r.id,qs);
+    lesIndexAdd(r.id,qs);
+    try{RVAI.addToDeck(qs)}catch(e){}
+    fsBusy=false;fsI=0;fsPicked='';fsChoices=[];cUI();
+    try{toast(qs.length+' cards ready');snd('ok')}catch(e){}
+  }).catch(function(e){
+    fsBusy=false;cUI();
+    toast(window.RVAI&&RVAI.friendly?RVAI.friendly(e):String((e&&e.message)||e));
+  });
+}
 function fsUI(){
-  $('#cback').style.display='block';
-  $('#ctabs').style.display='block';
-  $('#ctabs').innerHTML=[['review','🃏 Review'],['type','⌨️ Type answer'],['study','🎯 Study']]
+  $('#ctabs').innerHTML=[['review','🃏 Review'],['study','🎯 Study']]
     .map(function(p){return '<button class="chip'+(fsMode===p[0]?' sel':'')+'" onclick="fsMode=\''+p[0]+'\';fsI=0;fsPicked=\'\';fsChoices=[];cUI()">'+p[1]+'</button>'}).join('');
   const rows=soloLessons||[];
   if(!rows.length){
     $('#cbody').innerHTML='<div class="box"><h2>🃏 Flashcards</h2><p class="hint">'+
       (lessonsLoaded?'No handouts yet. Upload notes and their questions become your flashcards.':'Loading your handouts…')+
-      '</p><button class="btn yellow" style="margin-top:10px" onclick="soloUpload()">📤 Upload notes</button></div>';
+      '</p><button class="btn yellow" onclick="soloUpload()">📤 Upload notes</button></div>';
     return;
   }
   if(!fsLes||!rows.some(function(r){return String(r.id)===String(fsLes)}))fsLes=String(rows[0].id);
-  const pick='<div class="fs-pick"><label class="hint" for="fsLesSel" style="display:block;margin:0 0 6px">Handout</label>'+
+  const pick='<label class="hint" for="fsLesSel">Handout</label>'+
     '<select class="in" id="fsLesSel" onchange="fsSetLes(this.value)">'+
-    rows.map(function(r){return '<option value="'+r.id+'"'+(String(r.id)===String(fsLes)?' selected':'')+'>'+soloEsc(r.title)+' ('+deckForLes(r.id).length+')</option>'}).join('')+
-    '</select></div>';
+    rows.map(function(r){return '<option value="'+r.id+'"'+(String(r.id)===String(fsLes)?' selected':'')+'>'+soloEsc(r.title)+' ('+lesQs(r.id).length+')</option>'}).join('')+
+    '</select>';
+  if(fsBusy){
+    $('#cbody').innerHTML='<div class="box">'+pick+
+      '<h2 style="margin-top:12px">✨ Writing cards…</h2><p class="hint">Reading this handout and writing its cards. A few seconds.</p></div>';
+    return;
+  }
   const d=fsDeck(),N=d.length;
   if(!N){
-    $('#cbody').innerHTML='<div class="box">'+pick+'<p class="hint">This handout has no questions yet. Open 📚 Handouts, tap ✨ on it and the AI writes them.</p>'+
-      '<button class="btn cyan" onclick="soloHandouts()">📚 Handouts</button></div>';
+    $('#cbody').innerHTML='<div class="box">'+pick+
+      '<p class="hint" style="margin-top:10px">This handout has no cards yet.</p>'+
+      '<button class="btn yellow" onclick="fsGenerate()">✨ Write cards from it</button>'+
+      '<button class="btn ghost" onclick="soloHandouts()">📚 Handouts</button></div>';
     return;
   }
   if(fsI>=N)fsI=0;
@@ -2318,27 +2449,23 @@ function fsUI(){
   if(fsMode==='review'){
     $('#cbody').innerHTML='<div class="box">'+pick+
       '<div class="fc" onclick="this.classList.toggle(\'flip\')"><div class="fi"><div class="ff">'+soloEsc(q.q)+'</div><div class="fb">'+soloEsc(ans(q))+'</div></div></div>'+
-      '<p class="hint" style="text-align:center">Tap the card to flip it</p>'+
+      '<p class="hint" style="text-align:center;margin:0">Tap the card to flip it</p>'+
       fsNav(N)+'</div>';
-    return;
-  }
-  if(fsMode==='type'){
-    $('#cbody').innerHTML='<div class="box">'+pick+
-      '<div class="qz-prev"><small class="qz-ty">Card '+(fsI+1)+' of '+N+' · '+(QZ_TY[q.t]||'')+'</small><p class="qz-q">'+soloEsc(q.q)+'</p></div>'+
-      '<input class="in nm2" id="fsInput" style="margin-top:12px" autocomplete="off" placeholder="'+(q.t==='en'?'Answers separated by commas':'Type your answer')+'" onkeydown="if(event.key===\'Enter\')fsCheckAnswer()">'+
-      '<button class="btn yellow" style="margin-top:10px" onclick="fsCheckAnswer()">Check answer</button>'+
-      '<div id="fsFeed" style="margin-top:12px"></div>'+
-      fsNav(N)+'</div>';
-    if(fsPicked)fsPaintFeedback(q);
     return;
   }
   if(!fsChoices.length)fsChoices=fsChoicesFor(q);
+  if(fsChoices.length<2){
+    $('#cbody').innerHTML='<div class="box">'+pick+
+      '<p class="hint" style="margin-top:10px">Study needs at least two cards in this handout. Use Review for now.</p>'+
+      '<button class="btn cyan" onclick="fsMode=\'review\';cUI()">🃏 Review instead</button></div>';
+    return;
+  }
   $('#cbody').innerHTML='<div class="box">'+pick+
-    '<div class="qz-prev" style="margin-bottom:12px"><small class="qz-ty">Card '+(fsI+1)+' of '+N+'</small><p class="qz-q">'+soloEsc(q.q)+'</p></div>'+
+    '<div class="qz-prev" id="fsPrev"><small class="qz-ty">Card '+(fsI+1)+' of '+N+'</small><p class="qz-q">'+soloEsc(q.q)+'</p></div>'+
     '<div id="fsOpts">'+fsChoices.map(function(c){
       return '<button class="fs-opt" data-ok="'+(c.ok?'1':'0')+'" onclick="fsStudyPick(this,'+(c.ok?'true':'false')+')">'+soloEsc(c.v)+'</button>';
     }).join('')+'</div>'+
-    '<div id="fsFeed" style="margin-top:12px"></div>'+
+    '<div id="fsFeed"></div>'+
     fsNav(N)+'</div>';
   if(fsPicked){
     $$('#fsOpts .fs-opt').forEach(function(b){b.disabled=true;if(b.dataset.ok==='1')b.classList.add('ok')});
@@ -2348,17 +2475,9 @@ function fsUI(){
 function fsPaintFeedback(q){
   const box=$('#fsFeed');if(!box)return;
   const ok=fsPicked==='ok';
-  box.innerHTML='<div class="solo-demo"><b>'+(ok?'✅ Correct!':'❌ Not quite.')+'</b><p>Answer: <b>'+soloEsc(ans(q))+'</b></p></div>'+
-    '<button class="btn cyan" style="margin-top:10px" onclick="fsNext()">Next card ›</button>';
-}
-function fsCheckAnswer(){
-  const q=fsDeck()[fsI];if(!q)return;
-  const input=$('#fsInput');
-  const v=input?input.value:'';
-  if(!String(v).trim())return toast('Type your answer first');
-  fsPicked=fsCheck(v,q)?'ok':'no';
-  fsPaintFeedback(q);
-  if(fsPicked==='ok'){try{snd('ok')}catch(e){}}
+  box.className='fs-feed '+(ok?'ok':'no');
+  box.innerHTML='<b>'+(ok?'✅ Correct!':'❌ Not quite.')+'</b> <span>Answer: <b>'+soloEsc(ans(q))+'</b></span>'+
+    '<button class="chip" onclick="fsNext()">Next card ›</button>';
 }
 function fsStudyPick(btn,ok){
   if(fsPicked)return;
