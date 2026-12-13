@@ -864,7 +864,7 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 <style>
 /* ---------- Create: compact, phone-first ----------
    One back chip, one row of tabs, tighter cards, full-width question types. */
-#create.screen{padding:14px 14px 10px}
+#create.screen{padding:14px 14px 116px}
 #create .top h1{font-size:30px;line-height:1.05;margin:0}
 #create .top p{font-size:13px;margin:2px 0 0;line-height:1.3}
 #create .st{padding-bottom:8px}
@@ -919,8 +919,43 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 .fs-feed.ok{border-color:#2fe08a;background:#0e2b21;color:#bdf7d9}
 .fs-feed.no{border-color:#ff5d7d;background:#2a0f18;color:#ffc3cf}
 .fs-feed .chip{margin-left:auto;min-height:34px;padding:5px 12px;font-size:13px}
+/* AI answers: one full reading card, never a small scrolled box */
+#cbody .ai-answer{margin-top:12px;padding:14px;border:2px solid var(--line);border-radius:16px;background:#14123fdd;text-align:left}
+#cbody .ai-answer p{margin:0 0 10px;font:600 15.5px/1.62 var(--body);color:#efeaff;white-space:pre-wrap;overflow-wrap:anywhere}
+#cbody .ai-answer p:last-child{margin-bottom:0}
+#cbody .ai-answer .ai-q{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid #ffffff1f;font:800 13.5px/1.5 var(--body);color:var(--gold);white-space:normal}
+#cbody .ai-answer h3{margin:14px 0 6px;font:900 12px var(--body);letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+#cbody .ai-answer ul{margin:0;padding-left:18px}
+#cbody .ai-answer li{margin:0 0 8px;font:700 13.5px/1.55 var(--body);color:var(--muted)}
+#cbody .ai-meta{display:block;margin-top:12px;font:700 11.5px/1.45 var(--body);color:var(--muted)}
+/* Handout reader */
+#cbody .ho-read{margin:0;padding:14px;white-space:pre-wrap;font:600 14.5px/1.68 var(--body);color:#ded9ff;border:2px solid var(--line);border-radius:14px;background:#0b0a24;overflow-wrap:anywhere}
+#cbody .ho-read-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#cbody .ho-chip{padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:#14123f;font:800 11px var(--body);color:var(--muted)}
+#cbody .ho-main.ho-open{padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer}
+#cbody .ho-main.ho-open small{color:#b9b2e8}
+/* Auto summary outline */
+#cbody .sm-sec{margin:0 0 8px;padding:11px 12px;border:2px solid var(--line);border-radius:14px;background:#14123faa}
+#cbody .sm-sec h4{margin:0 0 6px;font:900 14px var(--body);color:var(--gold);letter-spacing:.2px}
+#cbody .sm-sec ul{margin:0;padding-left:16px}
+#cbody .sm-sec li{margin:0 0 6px;font:700 13px/1.52 var(--body);color:#d8d2ff}
+#cbody .sm-h{margin:18px 0 4px;font:900 16px var(--body);color:#fff}
+/* Password recovery: labelled fields, room to breathe */
+#verifyBox .reset-panel{text-align:left}
+#verifyBox .reset-title{display:block;margin:0 0 8px;font:900 21px var(--display);letter-spacing:.4px}
+#verifyBox .reset-note{margin:0 0 6px;font:700 13.5px/1.55 var(--body);color:var(--muted)}
+#verifyBox .reset-sec{margin:18px 0 2px;font:900 11.5px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+#verifyBox .reset-lab{display:block;margin:13px 0 6px;font:800 12.5px var(--body);color:#cfc8ff}
+#verifyBox .reset-in{height:52px;padding:0 14px;font:700 16px var(--body);letter-spacing:.4px;text-align:left;border-width:2px;border-radius:14px}
+#verifyBox .reset-eye{display:inline-block;margin:12px 0 0;font-size:14px}
+#verifyBox .reset-panel .btn{height:auto;min-height:54px;margin:16px 0 0;padding:12px 16px;font-size:19px;line-height:1.2;border-radius:16px;white-space:normal}
+#verifyBox .reset-panel .lnk{display:block;margin:14px 0 0;font-size:14px;text-align:center}
+#verifyBox .reset-mask{margin:2px 0 4px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#0b0a24;font:900 18px var(--body);letter-spacing:4px;color:var(--gold);text-align:center}
+#verifyBox .reset-ok{margin:0 0 12px;padding:12px 14px;border:2px solid #2fe08a;border-radius:14px;background:#0e2b21;color:#bdf7d9;font:800 13.5px/1.5 var(--body)}
+#verifyBox .reset-ok b{color:#fff}
+#verifyBox .pw-lab{color:#cfc8ff}
 @media (min-width:700px){
-  #create.screen{padding:20px}
+  #create.screen{padding:20px 20px 120px}
   #cbody .box{padding:16px;border-radius:22px}
   #cbody .btn{height:52px;font-size:20px}
   #cbody .fc{height:220px}
@@ -1840,7 +1875,7 @@ function paintHandouts(){
     const on=sel.includes(String(r.id)),n=lesQs(r.id).length;
     return '<div class="ho-row'+(on?' sel':'')+'">'+
       '<button class="ho-pick" onclick="toggleGameLes(\''+r.id+'\')" aria-pressed="'+(on?'true':'false')+'" aria-label="Use this handout in games"><span class="ho-tick">'+(on?'✓':'')+'</span></button>'+
-      '<div class="ho-main"><b>'+soloEsc(r.title)+'</b><small>'+soloEsc(String(r.source_kind||'txt').toUpperCase())+' · '+Number(r.chars||0).toLocaleString()+' chars · '+(n?n+' question'+(n>1?'s':''):'no questions yet')+'</small></div>'+
+      '<button class="ho-main ho-open" onclick="soloShowLesson(\''+r.id+'\')" aria-label="Read this handout"><b>'+soloEsc(r.title)+'</b><small>'+soloEsc(String(r.source_kind||'txt').toUpperCase())+' · '+Number(r.chars||0).toLocaleString()+' chars · '+(n?n+' question'+(n>1?'s':''):'no questions yet')+' · tap to read</small></button>'+
       '<div class="ho-actions">'+
         '<button class="chip" onclick="soloEditList(\''+r.id+'\')" aria-label="Check or edit this handout\'s questions">📝</button>'+
         '<button class="chip" onclick="soloRename(\''+r.id+'\')" aria-label="Rename handout">✏️</button>'+
@@ -1974,15 +2009,129 @@ function soloDropLesson(id){
   }).catch(e=>toast(RVAI.friendly(e)));
 }
 
-function soloSummary(){
-  soloPanel('Auto summary','Quick summary and key terms',`<div class="box"><h2>📄 Auto summary</h2><div class="hint" id="soloSumHead">Reading your notes…</div><div id="soloSumOut"></div><button class="btn cyan" style="margin-top:14px" onclick="soloQuiz()">Create a quiz from this lesson</button></div>`);
-  if(!window.RVAI){$('#soloSumHead').textContent='AI is not available in this build.';return}
-  RVAI.summary().then(r=>{
-    const head=$('#soloSumHead'),out=$('#soloSumOut');if(!head||!out)return;
-    head.textContent=r.mode==='live'?'✨ AI summary':(r.mode==='demo'?'Demo AI — not a live model':'No AI key — summary built from your notes');
-    const terms=(r.key_terms||[]).map(t=>`<li><b>${soloEsc(t.term)}:</b> ${soloEsc(t.definition)}</li>`).join('');
-    out.innerHTML=`<div class="solo-demo" style="margin-top:12px"><p>${soloEsc(r.summary)}</p>${terms?'<h3>Key terms</h3><ul>'+terms+'</ul>':''}</div>`+(r.note?`<p class="hint">${soloEsc(r.note)}</p>`:'');
-  }).catch(e=>{const head=$('#soloSumHead');if(head)head.textContent=RVAI.friendly(e)});
+/* ---------- Auto summary ----------
+   The AI overview is deliberately short, and the function only reads the first
+   part of a very long handout. Under it this page lists every part of the
+   saved text, built on the device from the handout itself, so a 30-page PDF is
+   covered from the first section to the last. */
+let sumLes='';
+const SM_STOP=('about above after again against along also although always among another answer around because been before being below between both cannot could does doing down during each either every first from further have having here into itself just last many might more most much must never only other ought over same should since some such than that their them then there these they this those through under until very were what when where which while will with would your yours example following however important includes including information mainly people please process really school should simple simply something sometimes student students teacher their things usually various within without').split(' ');
+function smNorm(t){return String(t==null?'':t).replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ')}
+function smSentences(t){
+  return (String(t||'').replace(/\n+/g,' ').match(/[^.!?]+[.!?]+|\S[^.!?]*$/g)||[])
+    .map(function(s){return s.trim()}).filter(function(s){return s.length>24});
+}
+function smHead(line){
+  const s=String(line||'').trim();
+  if(!s||s.length>64)return false;
+  if(s.split(/\s+/).length>9)return false;
+  if(/[.!?]$/.test(s))return false;
+  return /:$/.test(s)||/^[A-Z0-9(]/.test(s);
+}
+function smChunks(text){
+  const paras=smNorm(text).split(/\n{2,}/).map(function(p){return p.replace(/\n/g,' ').trim()}).filter(Boolean);
+  let list=paras;
+  if(list.length<3)list=(String(text||'').match(/[^.!?]+[.!?]+/g)||[]).map(function(s){return s.trim()}).filter(Boolean);
+  if(!list.length)list=[smNorm(text).trim()];
+  const parts=[],n=Math.min(6,Math.max(2,Math.ceil(list.length/3))),size=Math.ceil(list.length/n);
+  for(let i=0;i<list.length;i+=size)parts.push({h:'',lines:[list.slice(i,i+size).join(' ')]});
+  return parts;
+}
+function smOutline(text){
+  const lines=smNorm(text).split('\n');
+  const secs=[];let cur=null;
+  lines.forEach(function(raw){
+    const ln=raw.trim();
+    if(!ln)return;
+    if(smHead(ln)){cur={h:ln.replace(/:$/,''),lines:[]};secs.push(cur);return}
+    if(!cur){cur={h:'',lines:[]};secs.push(cur)}
+    cur.lines.push(ln);
+  });
+  let use=secs.filter(function(s){return s.lines.length});
+  if(use.length<2||!use.some(function(s){return s.h}))use=smChunks(text);
+  const freq={};
+  (String(text||'').toLowerCase().match(/[a-z][a-z-]{3,}/g)||[]).forEach(function(w){
+    if(SM_STOP.indexOf(w)<0)freq[w]=(freq[w]||0)+1;
+  });
+  /* A very long handout has many sections, and dropping the tail would put us
+     back where we started. Keep every section; the more there are, the fewer
+     lines each one gets, so the whole file is always represented. */
+  const cap=use.length<=8?3:(use.length<=16?2:1);
+  return use.map(function(s,i){
+    const sents=smSentences(s.lines.join(' '));
+    const scored=sents.map(function(sen,j){
+      const ws=(sen.toLowerCase().match(/[a-z][a-z-]{3,}/g)||[]).filter(function(w){return SM_STOP.indexOf(w)<0});
+      let sc=0;ws.forEach(function(w){sc+=freq[w]<=2?3:1});
+      return {sen:sen,sc:sc,j:j};
+    });
+    scored.sort(function(a,b){return b.sc-a.sc});
+    const keep=scored.slice(0,Math.min(cap,sents.length)).sort(function(a,b){return a.j-b.j});
+    return {h:s.h||('Part '+(i+1)),pts:keep.map(function(k){
+      return k.sen.length>240?k.sen.slice(0,237)+'…':k.sen;
+    })};
+  }).filter(function(s){return s.pts.length});
+}
+function soloSummary(id){
+  if(id!=null)sumLes=String(id);
+  const rows=soloLessons||[];
+  if(rows.length&&(!sumLes||!rows.some(function(r){return String(r.id)===sumLes})))sumLes=String(rows[0].id);
+  if(!rows.length&&!lessonsLoaded&&window.RVAI&&RVAI.canUse()){
+    soloPanel('Auto summary','Reading your handouts…','<div class="box"><h2>📄 Auto summary</h2><div class="hint" id="soloSumHead">Loading your handouts…</div></div>');
+    soloView='summary';
+    soloLoadLessons(true).then(function(){if(soloView==='summary')soloSummary(sumLes)});
+    return;
+  }
+  if(!rows.length){
+    soloPanel('Auto summary','Upload a handout first','<div class="box"><h2>📄 Auto summary</h2><p class="hint">Upload a PDF, DOCX, PPTX or text file and this page summarises it, section by section. Nothing is left out because the file is long.</p><button class="btn yellow" onclick="soloUpload()">📤 Upload notes</button></div>');
+    soloView='summary';
+    return;
+  }
+  const pick='<label class="hint" for="sumLesSel" style="display:block;margin:0 0 6px">Which handout should this summary cover?</label>'+
+    '<select class="in" id="sumLesSel" onchange="soloSummary(this.value)">'+
+    rows.map(function(r){return '<option value="'+r.id+'"'+(String(r.id)===String(sumLes)?' selected':'')+'>'+soloEsc(r.title)+'</option>'}).join('')+
+    '</select>';
+  soloPanel('Auto summary','The whole handout, section by section',
+    '<div class="box"><h2>📄 Auto summary</h2>'+pick+
+    '<div class="hint" id="soloSumHead" style="margin:12px 0 0">Reading your notes…</div>'+
+    '<div id="soloSumOut"></div>'+
+    '<button class="btn cyan" style="margin-top:14px" onclick="soloQuiz(\'gen\')">✍️ Make a quiz from it</button></div>');
+  soloView='summary';
+  runSummary();
+}
+function runSummary(){
+  const r=(soloLessons||[]).find(function(x){return String(x.id)===String(sumLes)});
+  if(!window.RVAI){const h=$('#soloSumHead');if(h)h.textContent='AI is not available in this build.';return}
+  if(r&&RVAI.useLesson)RVAI.useLesson(r);
+  const bodyP=(r&&RVAI.lessonBody)
+    ?RVAI.lessonBody(r.id).catch(function(){return ''})
+    :(RVAI.loadBody?RVAI.loadBody().catch(function(){return ''}):Promise.resolve(''));
+  Promise.all([RVAI.summary().catch(function(e){return {error:e}}),bodyP]).then(function(res){
+    if(soloView!=='summary')return;
+    const s=res[0]||{},body=String(res[1]||'');
+    const head=$('#soloSumHead'),out=$('#soloSumOut');
+    if(!out)return;
+    if(head)head.textContent=s.error?RVAI.friendly(s.error)
+      :(s.mode==='live'?'✨ AI overview':(s.mode==='demo'?'Demo AI — not a live model':'No AI key — this overview is built from your notes'));
+    const terms=(s.key_terms||[]).map(function(t){return '<li><b>'+soloEsc(t.term)+':</b> '+soloEsc(t.definition)+'</li>'}).join('');
+    const secs=smOutline(body);
+    const outline=secs.length
+      ? '<h3 class="sm-h">Everything in this handout</h3>'+
+        '<p class="hint" style="margin:0 0 8px">'+secs.length+' part'+(secs.length===1?'':'s')+' · built from all '+Number(body.length).toLocaleString()+' characters of the saved text</p>'+
+        secs.map(function(x){
+          return '<div class="sm-sec"><h4>'+soloEsc(x.h)+'</h4><ul>'+
+            x.pts.map(function(p){return '<li>'+soloEsc(p)+'</li>'}).join('')+'</ul></div>';
+        }).join('')
+      : '';
+    out.innerHTML=(s.summary?'<div class="ai-answer" style="margin-top:12px">'+
+        aiParas(s.summary).map(function(p){return '<p>'+soloEsc(p)+'</p>'}).join('')+
+        (terms?'<h3>Key terms</h3><ul>'+terms+'</ul>':'')+'</div>':'')+
+      (s.truncated?'<p class="hint" style="margin:10px 0 0">This handout is long, so the AI read only the first part of it. The list below covers all of it.</p>':'')+
+      (s.note?'<p class="hint" style="margin:8px 0 0">'+soloEsc(s.note)+'</p>':'')+
+      outline;
+    if(!s.summary&&!secs.length&&head)head.textContent='This handout has no readable text to summarise.';
+  }).catch(function(e){
+    const h=$('#soloSumHead');if(h)h.textContent=RVAI.friendly(e);
+  });
 }
 
 function soloAI(){
@@ -1999,9 +2148,11 @@ function soloAI(){
   soloPanel('AI review','Pick a handout, then ask about it',
     '<div class="box">'+warn+'<h2>✨ Ask about your notes</h2>'+
     '<p class="hint" id="soloAiHead">'+soloEsc(soloAiLabel())+'</p>'+pick+
-    '<input class="in ask-in" id="soloAsk" maxlength="300" placeholder="Ask a question about this handout..." style="margin-top:12px">'+
+    '<label class="hint" for="soloAsk" style="display:block;margin:12px 0 6px">Your question</label>'+
+    '<input class="in ask-in" id="soloAsk" maxlength="300" placeholder="Ask a question about this handout...">'+
     '<button class="btn purple" style="margin-top:10px" onclick="soloAnswer()">Ask</button>'+
-    '<div id="soloAnswerBox" style="margin-top:12px"></div></div>');
+    '<p class="hint" style="margin:8px 0 0">The whole answer appears below, with the lines from your notes it used.</p>'+
+    '<div id="soloAnswerBox"></div></div>');
   if(!lessonsLoaded)soloLoadLessons();
 }
 /* Switching the picker makes that handout the one the questions are about, so
@@ -2014,8 +2165,27 @@ function soloAiPick(id){
   if(head)head.textContent='“'+r.title+'” · '+Number(r.chars||0).toLocaleString()+' characters';
   const box=$('#soloAnswerBox');if(box)box.innerHTML='';
 }
+/* Answers arrive as one long string. Break them into readable paragraphs
+   (the bridge already collapsed line breaks), then hand the whole thing to a
+   scroll-free card, because a clipped answer is no answer. */
+function aiParas(text){
+  const t=String(text==null?'':text).replace(/\r\n?/g,'\n').trim();
+  if(!t)return [''];
+  const blocks=t.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);
+  if(blocks.length>1)return blocks;
+  const sents=t.replace(/\n/g,' ').match(/[^.!?]+[.!?]+|\S[^.!?]*$/g)||[t];
+  const out=[];let buf=[];
+  sents.forEach(function(s){
+    const v=s.trim();if(!v)return;
+    buf.push(v);
+    if(buf.length===3){out.push(buf.join(' '));buf=[]}
+  });
+  if(buf.length)out.push(buf.join(' '));
+  return out.length?out:[t];
+}
 function soloAnswer(){
-  const q=$('#soloAsk')?.value.trim();
+  const qEl=$('#soloAsk');
+  const q=qEl?String(qEl.value||'').trim():'';
   if(!q)return toast('Type a question first');
   if(!window.RVAI)return;
   const pick=$('#soloAiLes');
@@ -2026,11 +2196,19 @@ function soloAnswer(){
   if(!RVAI.lesson)return toast('Pick a handout first');
   const box=$('#soloAnswerBox');
   box.innerHTML='<div class="hint">Thinking…</div>';
-  RVAI.ask(q).then(r=>{
-    const src=(r.sources&&r.sources.length)?'<h3>From your notes</h3><ul>'+r.sources.map(s=>`<li><i>“${soloEsc(s)}”</i></li>`).join('')+'</ul>':'';
-    const note=r.mode==='live'?'AI answer from your handout':(r.mode==='demo'?'⚠ Demo AI — keyword result, not a live model':'⚠ No AI key — keyword search in your notes, not a model answer');
-    box.innerHTML=`<div class="solo-demo"><p>${soloEsc(r.answer)}</p>${src}<small${r.mode==='live'?'':' class="ai-warn"'}>${note}</small></div>`;
-  }).catch(e=>{box.innerHTML='<div class="hint">'+soloEsc(RVAI.friendly(e))+'</div>'});
+  RVAI.ask(q).then(function(r){
+    const paras=aiParas(r.answer).map(function(p){return '<p>'+soloEsc(p)+'</p>'}).join('');
+    const src=(r.sources&&r.sources.length)?'<h3>From your notes</h3><ul>'+r.sources.map(function(s){return '<li>“'+soloEsc(s)+'”</li>'}).join('')+'</ul>':'';
+    const note=r.mode==='live'
+      ? '✨ AI answer from “'+soloEsc(RVAI.lesson.title||'your handout')+'”'
+      : (r.mode==='demo'?'⚠ Demo AI — keyword result, not a live model':'⚠ No AI key — keyword search in your notes, not a model answer');
+    box.innerHTML='<div class="ai-answer">'+
+      '<p class="ai-q">Your question: '+soloEsc(q)+'</p>'+paras+src+
+      '<small class="ai-meta">'+note+'</small></div>';
+    try{box.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}
+  }).catch(function(e){
+    box.innerHTML='<div class="hint">'+soloEsc(RVAI.friendly(e))+'</div>';
+  });
 }
 
 /* Generate questions from the current lesson when AI is ready; the built-in
@@ -2301,11 +2479,27 @@ function soloEditList(id){
 function soloShowLesson(id){
   const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
   if(!r)return;
-  soloPanelAt('“'+r.title+'”','Read the handout while you check its questions',
-    '<div class="box"><div id="hoBody" class="ho-body">Loading the saved text…</div><button class="btn" style="margin-top:14px" onclick="soloEditList(\''+r.id+'\')">‹ Back to questions</button></div>','Questions','soloEditList(\''+r.id+'\')');
+  const kind=String(r.source_kind||'txt').toUpperCase();
+  soloPanelAt('“'+r.title+'”',kind+' · '+Number(r.chars||0).toLocaleString()+' characters',
+    '<div class="box"><div class="ho-read-meta">'+
+      '<span class="ho-chip">'+soloEsc(kind)+'</span>'+
+      (r.source_name?'<span class="ho-chip">📄 '+soloEsc(r.source_name)+'</span>':'')+
+      '<span class="ho-chip">'+Number(r.chars||0).toLocaleString()+' characters</span>'+
+    '</div>'+
+    '<div id="hoBody" class="ho-read">Reading the saved text…</div>'+
+    '<p class="hint" style="margin:10px 0 0">This is the text we read from your file when you uploaded it. Pictures and handwriting inside a scanned PDF are not in it.</p>'+
+    '<button class="btn cyan" style="margin-top:12px" onclick="soloEditList(\''+r.id+'\')">📝 Questions from it</button>'+
+    '<button class="btn ghost" onclick="soloGenFor(\''+r.id+'\')">✨ Write more questions</button>'+
+    '</div>','Handouts','soloHandouts()');
   if(!window.RVAI||!RVAI.lessonBody){const b=$('#hoBody');if(b)b.textContent='The cloud bridge needs a reload to read handouts.';return}
-  RVAI.lessonBody(r.id).then(t=>{const b=$('#hoBody');if(b)b.textContent=t||'This handout has no saved text.'})
-    .catch(e=>{const b=$('#hoBody');if(b)b.textContent=RVAI.friendly(e)});
+  RVAI.lessonBody(r.id).then(function(txt){
+    const b=$('#hoBody');
+    if(!b)return;
+    b.textContent=txt||'This handout has no saved text. Upload it again, or paste the text instead.';
+  }).catch(function(e){
+    const b=$('#hoBody');
+    if(b)b.textContent=RVAI.friendly(e);
+  });
 }
 function myQuizList(){
   const qs=S.x.quiz||[];
