@@ -657,32 +657,23 @@
      before fingerprints existed is not stuck either: it confirms the student's
      own name and username once, and the reset quietly saves a fingerprint so
      every later attempt uses the forgiving path. */
-  function paintReset() {
-    var box = $('#verifyBox');
-    if (!box) return;
-    var ident = resetMode === 'identity';
-    box.style.display = 'block';
-    box.innerHTML =
-      '<b>🔑 Forgot password</b>' +
-      '<p class="hint">' + (ident
-        ? 'This account has no recovery check saved yet, so confirm your own details once. After this reset, "close enough" works every time.'
-        : 'Type your old password as close as you remember. Capital letters, spaces and symbols do not matter, and one small slip is forgiven.') + '</p>' +
-      (ident
-        ? '<input class="in nm2" id="cloudResetLast" maxlength="30" autocomplete="off" placeholder="LAST NAME">' +
-          '<input class="in nm2" id="cloudResetFirst" maxlength="30" autocomplete="off" placeholder="FIRST NAME">' +
-          '<input class="in nm2" id="cloudResetUser" maxlength="16" autocomplete="off" placeholder="USERNAME">'
-        : '<input class="in nm2" id="cloudResetOld" type="password" maxlength="72" autocomplete="off" placeholder="OLD PASSWORD">') +
-      '<small class="pw-lab">New password (8+ characters)</small>' +
-      '<input class="in nm2" id="cloudResetNew" type="password" maxlength="72" autocomplete="new-password" placeholder="NEW PASSWORD (8+ CHARACTERS)">' +
-      '<input class="in nm2" id="cloudResetNew2" type="password" maxlength="72" autocomplete="new-password" placeholder="TYPE IT AGAIN">' +
-      '<button class="lnk" id="cloudResetEye" type="button">👁 Show passwords</button>' +
-      '<p class="err" id="verifyError"></p>' +
-      '<button class="btn green" onclick="RVCloud.resetPassword()">' +
-        (ident ? 'Confirm &amp; change password' : 'Check &amp; change password') + '</button>' +
-      '<button class="lnk" onclick="RVCloud.backToLogin()">‹ Back to log in</button>';
+  /* Every field is labelled and spaced, and the password is not written until
+     the student confirms on a second screen. */
+  var resetPending = null;
 
+  function resetField(id, label, type, placeholder) {
+    var pw = type === 'password';
+    return '<label class="reset-lab" for="' + id + '">' + label + '</label>' +
+      '<input class="in nm2 reset-in" id="' + id + '" type="' + type + '" ' +
+      'maxlength="' + (pw ? 72 : 30) + '" autocomplete="' +
+      (pw && id.indexOf('New') >= 0 ? 'new-password' : 'off') + '" ' +
+      'placeholder="' + placeholder + '">';
+  }
+
+  function wireResetEye() {
     var eye = $('#cloudResetEye');
-    if (eye) eye.addEventListener('click', function (e) {
+    if (!eye) return;
+    eye.addEventListener('click', function (e) {
       e.preventDefault();
       var show = $('#cloudResetNew') && $('#cloudResetNew').type === 'password';
       ['cloudResetOld', 'cloudResetNew', 'cloudResetNew2'].forEach(function (id) {
@@ -691,8 +682,83 @@
       });
       eye.textContent = show ? '🙈 Hide passwords' : '👁 Show passwords';
     });
+  }
+
+  function paintReset() {
+    var box = $('#verifyBox');
+    if (!box) return;
+    var ident = resetMode === 'identity';
+    resetPending = null;
+    box.style.display = 'block';
+    box.innerHTML =
+      '<div class="reset-panel">' +
+        '<b class="reset-title">🔑 Forgot password</b>' +
+        '<p class="reset-note">' + (ident
+          ? 'This account has no recovery check saved yet. Confirm your own details once — after this reset, "close enough" works every time.'
+          : 'Type your old password as close as you can remember. Capitals, spaces and symbols are ignored, and one wrong letter is forgiven.') + '</p>' +
+        (ident
+          ? resetField('cloudResetLast', 'Last name', 'text', 'LAST NAME') +
+            resetField('cloudResetFirst', 'First name', 'text', 'FIRST NAME') +
+            resetField('cloudResetUser', 'Username', 'text', 'USERNAME')
+          : resetField('cloudResetOld', 'Old password', 'password', 'OLD PASSWORD')) +
+        '<p class="reset-sec">Choose a new password</p>' +
+        resetField('cloudResetNew', 'New password', 'password', 'NEW PASSWORD') +
+        '<p class="hint" style="margin:6px 0 0">At least 8 characters.</p>' +
+        resetField('cloudResetNew2', 'Type the new password again', 'password', 'TYPE IT AGAIN') +
+        '<button class="lnk reset-eye" id="cloudResetEye" type="button">👁 Show passwords</button>' +
+        '<p class="err" id="verifyError"></p>' +
+        '<button class="btn green" onclick="RVCloud.resetPassword()">Continue</button>' +
+        '<button class="lnk" onclick="RVCloud.backToLogin()">‹ Back to log in</button>' +
+      '</div>';
+    wireResetEye();
     var first = $('#cloudResetOld') || $('#cloudResetLast');
-    if (first) first.focus();
+    if (first) { try { first.focus(); } catch (e) {} }
+  }
+
+  /* Nothing is written yet: this screen states exactly which account changes
+     and what the new password looks like, then asks to confirm. */
+  function paintResetConfirm() {
+    var box = $('#verifyBox');
+    if (!box || !resetPending) return paintReset();
+    var p = resetPending, mask = '';
+    for (var i = 0; i < p.pw.length; i++) mask += '•';
+    box.style.display = 'block';
+    box.innerHTML =
+      '<div class="reset-panel">' +
+        '<b class="reset-title">✅ Confirm the change</b>' +
+        '<p class="reset-note">You are about to set a new password for student number <b>' + p.sn + '</b>. Your old password stops working right away.</p>' +
+        '<p class="reset-lab">New password</p>' +
+        '<div class="reset-mask">' + mask + '</div>' +
+        '<p class="hint" style="margin:8px 0 0">' + p.pw.length + ' characters. Use it the next time you log in.</p>' +
+        '<p class="err" id="verifyError"></p>' +
+        '<button class="btn green" onclick="RVCloud.confirmReset()">Yes, change my password</button>' +
+        '<button class="lnk" onclick="RVCloud.backToResetForm()">‹ Go back and edit</button>' +
+      '</div>';
+  }
+
+  function paintResetDone(sn) {
+    var box = $('#verifyBox');
+    if (!box) return;
+    box.style.display = 'block';
+    box.innerHTML =
+      '<div class="reset-panel">' +
+        '<b class="reset-title">✅ Password changed</b>' +
+        '<div class="reset-ok">Student number <b>' + sn + '</b> now uses the password you just set. Log in with it.</div>' +
+        '<button class="btn green" onclick="RVCloud.backToLogin()">Log in</button>' +
+      '</div>';
+  }
+
+  function backToResetForm() {
+    var p = resetPending;
+    resetMode = p && p.ident ? 'identity' : 'close';
+    paintReset();
+    if (!p) return;
+    if ($('#cloudResetLast')) $('#cloudResetLast').value = p.last;
+    if ($('#cloudResetFirst')) $('#cloudResetFirst').value = p.first;
+    if ($('#cloudResetUser')) $('#cloudResetUser').value = p.user;
+    if ($('#cloudResetOld')) $('#cloudResetOld').value = p.oldP;
+    if ($('#cloudResetNew')) $('#cloudResetNew').value = p.pw;
+    if ($('#cloudResetNew2')) $('#cloudResetNew2').value = p.pw2;
   }
 
   function openAskReset() {
@@ -728,44 +794,47 @@
     if (pw !== pw2) return setError('verifyError', 'The two new passwords do not match.');
 
     setError('verifyError', '');
-    var btn = $('#verifyBox .btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+    resetPending = { sn: sn, ident: ident, oldP: oldP, pw: pw, pw2: pw2, last: last, first: first, user: user };
+    paintResetConfirm();
+  }
 
-    Promise.all([sha256hex(normPw(pw)), ident ? Promise.resolve([]) : Promise.all(resetCandidates(oldP).map(sha256hex))])
+  function confirmReset() {
+    if (!state.online || !state.client || !resetPending) return paintReset();
+    var p0 = resetPending;
+    var btn = $('#verifyBox .btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Changing...'; }
+
+    Promise.all([sha256hex(normPw(p0.pw)), p0.ident ? Promise.resolve([]) : Promise.all(resetCandidates(p0.oldP).map(sha256hex))])
       .then(function (r) {
-        var p = { student_number: sn, password: pw, hint: r[0] };
-        if (ident) { p.last_name = last; p.first_name = first; p.username = user; }
+        var p = { student_number: p0.sn, password: p0.pw, hint: r[0] };
+        if (p0.ident) { p.last_name = p0.last; p.first_name = p0.first; p.username = p0.user; }
         else p.candidates = r[1];
         return state.client.rpc('revuzz_self_reset', { p: p });
       })
       .then(function (res) {
         if (res.error) throw res.error;
+        resetPending = null;
         resetMode = 'close';
-        showLoginBox();
-        var box = $('#verifyBox');
-        if (box) {
-          box.insertAdjacentHTML('afterbegin',
-            '<p class="hint" style="color:#2fe08a;font-weight:900">✅ Password changed. Log in with your new one.</p>');
-        }
+        paintResetDone(p0.sn);
         try { toast('Password changed — log in with the new one'); } catch (e) {}
         try { snd('ok'); } catch (e) {}
       })
       .catch(function (e) {
         var m = String((e && e.message) || e || '');
-        if (/confirm_identity/.test(m) && !ident) {
+        if (/confirm_identity/.test(m) && !p0.ident) {
           resetMode = 'identity';
+          resetPending = null;
           paintReset();
-          if ($('#cloudResetNew')) $('#cloudResetNew').value = pw;
-          if ($('#cloudResetNew2')) $('#cloudResetNew2').value = pw2;
-          if ($('#cloudResetLast')) $('#cloudResetLast').focus();
+          if ($('#cloudResetNew')) $('#cloudResetNew').value = p0.pw;
+          if ($('#cloudResetNew2')) $('#cloudResetNew2').value = p0.pw2;
+          if ($('#cloudResetLast')) { try { $('#cloudResetLast').focus(); } catch (e2) {} }
+          return setError('verifyError', resetMsg(e));
         }
-        setError('verifyError', resetMsg(e));
-      })
-      .then(function () {
         if (btn && btn.isConnected) {
           btn.disabled = false;
-          btn.textContent = resetMode === 'identity' ? 'Confirm & change password' : 'Check & change password';
+          btn.textContent = 'Yes, change my password';
         }
+        setError('verifyError', resetMsg(e));
       });
   }
 
@@ -1084,6 +1153,8 @@
          old password (roughly) and sets a new one. */
       forgot: openAskReset,
       resetPassword: submitReset,
+      confirmReset: confirmReset,
+      backToResetForm: backToResetForm,
       backToLogin: showLoginBox,
       changePassword: changePassword,
       refresh: function () { return pullSelf().then(hydrate); },
@@ -1459,12 +1530,13 @@
     if (body.length > AI_MAX_TEXT) body = body.slice(0, AI_MAX_TEXT);
 
     var savedUid = '';
+    var savedName = String((doc && doc.sourceName) || '').slice(0, 160);
     return aiUserId().then(function (uid) {
       savedUid = uid;
       var row = {
         user_id: uid,
         title: String((doc && doc.title) || 'My notes').slice(0, 120),
-        source_name: String((doc && doc.sourceName) || '').slice(0, 160),
+        source_name: savedName,
         source_kind: (doc && doc.kind) || 'txt',
         body: body,
         chars: body.length
@@ -1477,7 +1549,8 @@
       var l = res.data;
       AI.lesson = {
         id: l.id, title: l.title, kind: l.source_kind, chars: l.chars,
-        summary: '', owner: savedUid, savedAt: l.created_at, questions: []
+        summary: '', owner: savedUid, savedAt: l.created_at, questions: [],
+        sourceName: savedName
       };
       AI.body = body;
       writeLessonMeta(AI.lesson);
@@ -1488,7 +1561,7 @@
   AI.listLessons = function () {
     if (!state.online) return Promise.resolve([]);
     return state.client.from('lessons')
-      .select('id,title,source_kind,chars,created_at,questions')
+      .select('id,title,source_kind,chars,created_at,questions,source_name')
       .order('created_at', { ascending: false })
       .limit(20)
       .then(function (res) {
@@ -1501,7 +1574,8 @@
     AI.lesson = {
       id: row.id, title: row.title, kind: row.source_kind, chars: row.chars,
       summary: row.summary || '', owner: state.user && state.user.id, savedAt: row.created_at,
-      questions: Array.isArray(row.questions) ? row.questions : []
+      questions: Array.isArray(row.questions) ? row.questions : [],
+      sourceName: row.source_name || ''
     };
     AI.body = '';
     writeLessonMeta(AI.lesson);
@@ -1640,13 +1714,22 @@
     });
   }
 
+  /* Offline overview: take sentences from the start, middle and end of the
+     file instead of only its opening lines, so a long handout is still
+     represented as a whole. */
   AI.localSummary = function (text) {
-    var sents = splitSentences(text);
+    var sents = splitSentences(text), picked = [];
+    if (sents.length <= 7) picked = sents;
+    else {
+      var step = (sents.length - 1) / 6;
+      for (var i = 0; i < 7; i++) picked.push(sents[Math.round(i * step)]);
+    }
+    picked = picked.filter(function (s, i) { return picked.indexOf(s) === i; });
     return {
       mode: 'local',
-      summary: sents.slice(0, 3).join(' ') || tidy(text).slice(0, 600),
-      key_terms: keyTerms(text, 6),
-      note: 'No AI key: this summary is the opening sentences of your notes.'
+      summary: picked.join(' ') || tidy(text).slice(0, 600),
+      key_terms: keyTerms(text, 8),
+      note: 'No AI key: this overview is sentences taken from across your whole handout.'
     };
   };
 
