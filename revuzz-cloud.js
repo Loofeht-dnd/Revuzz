@@ -2294,7 +2294,7 @@
     MP.timer = setInterval(function () {
       MP.refresh();
       mpBeat();
-    }, 2000);
+    }, MP.pollMs || 2000);
     MP.refresh();
     mpBeat();
   };
@@ -2302,6 +2302,29 @@
   MP.stop = function () {
     if (MP.timer) clearInterval(MP.timer);
     MP.timer = null;
+  };
+
+  /* Faster polling while a match is on, so everyone moves to the next question
+     within about a second of each other. Back to 2s when the room is left. */
+  MP.pollMs = 2000;
+  MP.setPoll = function (ms) {
+    MP.pollMs = Math.max(700, Math.min(5000, Number(ms) || 2000));
+    if (MP.timer) { clearInterval(MP.timer); MP.timer = null; MP.watch(); }
+  };
+
+  /* Lockstep: publish this player's progress. `log` holds one entry per round
+     finished so far; `qn` is how many. Other devices read it on their poll. */
+  MP.postRound = function (key, qn, log) {
+    if (!mpReady() || !MP.room) return Promise.resolve(null);
+    return state.client.from('room_players').update({
+      qk: String(key || '').slice(0, 64),
+      qn: Math.max(0, Math.min(99, Math.round(Number(qn) || 0))),
+      qlog: (Array.isArray(log) ? log : []).slice(0, 60),
+      seen_at: new Date().toISOString()
+    }).eq('room_code', MP.room.code).eq('user_id', MP.me()).then(function (res) {
+      if (res.error) throw res.error;
+      return true;
+    });
   };
 
   /* The host freezes the question set into the room, so every device plays the
@@ -2375,6 +2398,7 @@
   MP.leave = function () {
     var room = MP.room;
     MP.stop();
+    MP.pollMs = 2000;
     MP.room = null;
     MP.players = [];
     MP.host = false;
@@ -2394,6 +2418,7 @@
      the final score. */
   MP.detach = function () {
     MP.stop();
+    MP.pollMs = 2000;
     MP.room = null;
     MP.players = [];
     MP.host = false;
