@@ -3391,14 +3391,16 @@ begin
   update public.room_players set seen_at = now()
    where room_code = v_code and user_id = v_me;
 
-  -- Only players actually here count; a closed tab must not block the start.
+  -- The host's Start is the host's consent. Every guest who is actually here
+  -- must be ready; a closed tab does not block.
   select count(*) filter (where ready), count(*)
     into v_ready, v_fresh
     from public.room_players
-   where room_code = v_code and public._mp_fresh(seen_at);
+   where room_code = v_code
+     and public._mp_fresh(seen_at)
+     and user_id <> r.host_id;
 
-  if v_fresh < 1 then raise exception 'no_players'; end if;
-  if v_ready < v_fresh then
+  if v_fresh > 0 and v_ready < v_fresh then
     raise exception 'not_ready' using errcode = 'P0009';
   end if;
 
@@ -4425,13 +4427,17 @@ begin
     'mode', r.mode,
     'difficulty', r.difficulty,
     'all_ready', coalesce((select bool_and(ready) from public.room_players
-                            where room_code = v_code and public._mp_fresh(seen_at)), false),
+                            where room_code = v_code
+                              and public._mp_fresh(seen_at)
+                              and user_id <> r.host_id), true),
     'ready_count', (select count(*) from public.room_players
-                     where room_code = v_code and public._mp_fresh(seen_at) and ready),
+                     where room_code = v_code and public._mp_fresh(seen_at)
+                       and (user_id = r.host_id or ready)),
     'seated_count', (select count(*) from public.room_players
                       where room_code = v_code and public._mp_fresh(seen_at)),
-    'you_ready', coalesce((select ready from public.room_players
-                            where room_code = v_code and user_id = v_me), false),
+    'you_ready', case when v_me = r.host_id then true
+                      else coalesce((select ready from public.room_players
+                                      where room_code = v_code and user_id = v_me), false) end,
     'state', case when r.state ? 'terr'
                   then jsonb_set(r.state, '{terr}', (r.state->'terr') - 'topo')
                   else r.state end,
