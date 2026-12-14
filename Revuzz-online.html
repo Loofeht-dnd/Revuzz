@@ -1951,16 +1951,19 @@ function lobbyWaitHandouts(){
   });
 }
 function lobbyStart(ready){
+  prepHide();
   const guest=mpLive()&&!RVMP.host;
+  if(!guest)prepShow('Generating questions…','Preparing your match. This can take a moment.');
   if(ready!==true&&!guest){
     const b=$('#lobbyStartBtn'),busy=txt=>{if(b){b.disabled=!!txt;b.textContent=txt||'▶ Start game'}};
     /* Handouts exist but none is ticked: say so instead of quietly playing the
        sample questions. */
     if(!gameLesIds().length&&lessonsLoaded&&(soloLessons||[]).length&&!((S.x&&S.x.quiz)||[]).length){
-      toast('Pick a handout first — tap its card in the lobby');return;
+      prepHide();toast('Pick a handout first — tap its card in the lobby');return;
     }
     if(gameLesIds().length&&window.RVAI&&RVAI.canUse()){
       busy('Loading handouts…');
+      prepShow('Generating questions…','Loading your handouts and writing questions. This can take a moment.');
       return lobbyWaitHandouts().then(()=>{
         /* forget picks whose handout no longer exists (deleted on another device) */
         if(lessonsLoaded&&window.RVAI&&RVAI.canUse()){
@@ -1968,27 +1971,31 @@ function lobbyStart(ready){
           const keep=gameLesIds().filter(id=>have.has(id));
           if(keep.length!==gameLesIds().length)setGameLesList(keep);
         }
-        if(!gameLesIds().length){busy('');toast('That handout is gone — pick another one');hoRefresh();return}
+        if(!gameLesIds().length){prepHide();busy('');toast('That handout is gone — pick another one');hoRefresh();return}
         if(gameLesIds().some(id=>!lesQs(id).length))busy('Writing questions from your handout…');
+        prepShow('Generating questions…','Writing questions from your handout. This can take a moment.');
         return ensureHandoutQuestions().then(r=>{
-          busy('');hoRefresh();
-          if(!gameLesIds().some(id=>lesQs(id).length)){toast('Could not write questions from this handout. Check it has readable text.');return}
+          prepHide();busy('');hoRefresh();
+          if(!gameLesIds().some(id=>lesQs(id).length)){prepHide();toast('Could not write questions from this handout. Check it has readable text.');return}
           if(r.failed.length)toast('One handout had no readable text, so it was skipped');
-          lobbyStart(true);
+          prepHide();lobbyStart(true);
         });
-      });
+      }).catch(e=>{prepHide();busy('');toast('Could not prepare the questions — try again')});
     }
   }
-  if(!mpLive())return startGame(mkQs(lobbyCfg()),lobbyCfg().diff);
-  if(!RVMP.host)return toast('Waiting for the host to start…');
+  if(!mpLive()){prepHide();return startGame(mkQs(lobbyCfg()),lobbyCfg().diff)}
+  if(!RVMP.host){prepHide();return toast('Waiting for the host to start…')}
   syncRoomMeta();
   if(S.mode==='Territory Conquest')hexSetSeats((RVMP.players||[]).length);
   const qs=mkQs(lobbyCfg()),btn=$('#lobbyStartBtn');
   if(btn){btn.disabled=true;btn.textContent='Starting…'}
+  prepShow('Starting match…','Saving the questions and syncing every player.');
   RVMP.start(qs,mpTopo()).then(room=>{
+    prepHide();
     mpRunKey=room.code+':'+(room.started_at||'');
     startGame(qs);
   }).catch(e=>{
+    prepHide();
     toast(RVMP.friendly(e));
     if(btn){btn.disabled=false;btn.textContent='▶ Start game'}
   });
@@ -2200,7 +2207,18 @@ function applyTheme(){
   thxTimer=setTimeout(()=>{b.dataset.t=t;thxBuild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('thx-swap')))},280);
 }
 function setTh(id){const t=TH.find(a=>a[0]===id);if(!S.x.th.includes(id)){if(S.coins<t[2])return toast('Need '+(t[2]-S.coins)+' more coins');S.coins-=t[2];S.x.th.push(id);toast('Unlocked '+t[1]+' theme!')}S.x.t=id;applyTheme();save();snd('ok');thUI();shopHead()}
-function loader(cb){$('#tip').textContent='💡 '+TIPS[Math.random()*TIPS.length|0];$('#ld').classList.add('on');setTimeout(()=>{$('#ld').classList.remove('on');cb()},1600)}
+let prepTimer=null;
+function prepShow(title,sub){
+  clearTimeout(prepTimer);
+  prepTimer=setTimeout(()=>{
+    const l=$('#ld');if(!l)return;
+    const h=l.querySelector('h2');if(h)h.textContent=title||'Generating questions…';
+    const t=$('#tip');if(t)t.textContent=sub||'This can take a moment.';
+    l.classList.add('on');
+  },200);
+}
+function prepHide(){clearTimeout(prepTimer);const l=$('#ld');if(l)l.classList.remove('on')}
+function loader(cb){const h=$('#ld h2');if(h)h.textContent='Preparing your game…';$('#tip').textContent='💡 '+TIPS[Math.random()*TIPS.length|0];$('#ld').classList.add('on');setTimeout(()=>{$('#ld').classList.remove('on');cb()},1600)}
 function shake(){const g=$('#game');g.classList.remove('shk');void g.offsetWidth;g.classList.add('shk')}
 /* keep=true is used by Skip: the question changes but the clock keeps running,
    so the running interval is left alone instead of being restarted. */
@@ -3878,6 +3896,7 @@ function roomRoster(){
   return list;
 }
 function startGame(shared,matchDiff){
+  prepHide();
   lt.forEach(clearTimeout);
   const inRoom=!!(S.mp&&window.RVMP&&RVMP.room);
   const soloPace=S.mode==='Codebreaker'||S.mode==='Tower Defense';
