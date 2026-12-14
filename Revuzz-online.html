@@ -1511,8 +1511,17 @@ function selectAllTypes(){
 function lobbyCountUI(){
   const box=$('#lobbyCount');if(!box)return;
   const c=lobbyCfg(),cur=c.count||lobbyDefaultCount(),ro=mpLive()&&!RVMP.host;
-  if(ro){box.innerHTML='<div style="padding:6px 0;color:#b9b2dd;font-weight:700">The host chooses how many questions (1–50).</div>';return}
-  box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:4px 0"><input id="lobbyCountInput" type="number" min="1" max="50" step="1" value="${cur}" onchange="setLobbyCount(this.value)" aria-label="Number of questions" style="width:96px;height:46px;border-radius:12px;border:1px solid #514879;background:#15113b;color:#fff;text-align:center;font:800 20px var(--display)"><span style="color:#b9b2dd;font-weight:700">questions</span><small style="color:#8f88b8">max 50</small></div>`;
+  if(ro){
+    if(!box.querySelector('.lobby-count-guest'))box.innerHTML='<div class="lobby-count-guest" style="padding:6px 0;color:#b9b2dd;font-weight:700">The host chooses how many questions (1–50).</div>';
+    return;
+  }
+  let inp=box.querySelector('#lobbyCountInput');
+  if(!inp){
+    box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:4px 0"><input id="lobbyCountInput" type="number" min="1" max="50" step="1" value="${cur}" onchange="setLobbyCount(this.value)" aria-label="Number of questions" style="width:96px;height:46px;border-radius:12px;border:1px solid #514879;background:#15113b;color:#fff;text-align:center;font:800 20px var(--display)"><span style="color:#b9b2dd;font-weight:700">questions</span><small style="color:#8f88b8">max 50</small></div>`;
+    inp=box.querySelector('#lobbyCountInput');
+  } else if(document.activeElement!==inp){
+    inp.value=cur;
+  }
 }
 function setLobbyCount(n){
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the question count');
@@ -1919,26 +1928,34 @@ function copyCode(){
    the upload happened offline) gets them written now: the AI first, then the
    offline writer. Either way the match is built from the handout's own text,
    and the result is saved on the handout so it only happens once. */
-function makeQuestionsFor(id){
+function makeQuestionsFor(id,want,existing){
   const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
   if(!r||!window.RVAI)return Promise.resolve(0);
+  const need=Math.max(1,Math.min(50,Number(want)||15));
+  const have=Array.isArray(existing)?existing:lesQs(id);
+  if(have.length>=need)return Promise.resolve(have.length);
   const keep=qs=>{
-    if(!qs||!qs.length)return 0;
-    stashLessonQuestions(id,qs);lesIndexAdd(id,qs);return qs.length;
+    const all=[...(have||[]),...(qs||[])],seen=new Set(),out=[];
+    all.forEach(q=>{const k=String((q&&q.q)||'').trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);out.push(q)}});
+    if(!out.length)return 0;
+    stashLessonQuestions(id,out);lesIndexAdd(id,out);return out.length;
   };
-  const offline=()=>RVAI.lessonBody(id).then(body=>keep(RVAI.localQuestions(body,{count:15,types:['mc','tf','id']}).rows));
+  const offline=()=>RVAI.lessonBody(id).then(body=>keep(RVAI.localQuestions(body,{count:need,types:['mc','tf','id','en']}).rows));
   if(!soloHasAI())return offline().catch(()=>0);
   RVAI.useLesson(r);
   return RVAI.checkStatus(true).then(s=>{
     if(!s.configured)throw new Error('ai_not_configured');
-    return RVAI.questions({count:15,types:['mc','tf','id','en']});
+    return RVAI.questions({count:need,types:['mc','tf','id','en']});
   }).then(res=>keep(res.rows||[])).then(n=>n||offline(),()=>offline()).catch(()=>0);
 }
-function ensureHandoutQuestions(){
+function ensureHandoutQuestions(want){
   const out={made:0,failed:[]};
-  return gameLesIds().filter(id=>!lesQs(id).length).reduce((p,id)=>p.then(()=>
-    makeQuestionsFor(id).then(n=>{if(n)out.made+=n;else out.failed.push(id)})
-  ),Promise.resolve()).then(()=>out);
+  const need=Math.max(1,Math.min(50,Number(want)||15));
+  return gameLesIds().reduce((p,id)=>{
+    const have=lesQs(id);
+    if(have.length>=need)return p;
+    return p.then(()=>makeQuestionsFor(id,need,have).then(n=>{if(n)out.made+=n;else out.failed.push(id)}));
+  },Promise.resolve()).then(()=>out);
 }
 /* The picked handouts supply the match's questions, so Start waits (at most
    about 8 seconds) for the handout list to finish loading instead of starting
@@ -1974,7 +1991,7 @@ function lobbyStart(ready){
         if(!gameLesIds().length){prepHide();busy('');toast('That handout is gone — pick another one');hoRefresh();return}
         if(gameLesIds().some(id=>!lesQs(id).length))busy('Writing questions from your handout…');
         prepShow('Generating questions…','Writing questions from your handout. This can take a moment.');
-        return ensureHandoutQuestions().then(r=>{
+        return ensureHandoutQuestions(lobbyCfg().count).then(r=>{
           prepHide();busy('');hoRefresh();
           if(!gameLesIds().some(id=>lesQs(id).length)){prepHide();toast('Could not write questions from this handout. Check it has readable text.');return}
           if(r.failed.length)toast('One handout had no readable text, so it was skipped');
@@ -2255,6 +2272,7 @@ function mkQs(cfg){
   const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8);
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
   const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;if(!p.length)p=Q;
+  if(p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(p,n-p.length,codes);if(more.length)p=p.concat(more)}
   const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)
 }
 /* Handouts replace the old "built-in / my quiz" source switch. Ticking one or
