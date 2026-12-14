@@ -43,7 +43,7 @@ const AI_KEY = (Deno.env.get('AI_API_KEY') ?? '').trim()
 const TIMEOUT_MS = intEnv('AI_TIMEOUT_MS', 60000, 5000, 120000)
 const MAX_CHARS = intEnv('AI_MAX_CHARS', 14000, 2000, 40000)
 const GLOBAL_DAILY = intEnv('AI_GLOBAL_DAILY', 400, 0, 100000)
-const MAX_QUESTIONS = intEnv('AI_MAX_QUESTIONS', 20, 1, 40)
+const MAX_QUESTIONS = intEnv('AI_MAX_QUESTIONS', 50, 1, 50)
 const ALLOWED_ORIGIN = (Deno.env.get('AI_ALLOWED_ORIGIN') ?? '*').trim()
 
 /* Mirrors the constants in revuzz_ai_reserve() so "x of 30 left" is
@@ -450,6 +450,7 @@ async function doQuestions(lesson: Lesson, count: number, types: QType[]): Promi
         `- Keep prompts short and precise: 40-90 characters, never more than 120. Ask one fact per question, in the wording of the lesson.\n` +
         `- mc: exactly 4 choices, only one correct, "answer" must be one of the choices. Each choice is 1-3 words (24 characters at most) and the choices must be about the same length. The correct choice must never be the longest one. Wrong choices must be plausible but clearly wrong.\n` +
         `- tf: a single short statement, answer true or false. No compound sentences.\n` +
+        `- tf balance: about half of the tf statements must be false. A false statement changes exactly one fact (swap two terms, a number, or a place) so it looks right at a glance. Never send a set of tf questions where almost every answer is true.\n` +
         `- id: one short answer (1-4 words), up to 3 accepted spellings in "answer".\n` +
         `- en: the question must ask for 2-4 specific items; "answer" lists exactly those items, 1-3 words each.\n` +
         `- Spread the questions across the whole lesson, not just the first paragraph.\n` +
@@ -475,14 +476,15 @@ async function doAsk(lesson: Lesson, question: string): Promise<Record<string, u
     {
       role: 'user',
       content: `Answer the student's question using only this lesson.\n\n` +
-        `Return JSON: {"answer":"2-4 sentences","sources":["short quote from the lesson"]}\n` +
+        `Return JSON: {"answer":"the full explanation, 3-7 paragraphs separated by \\n\\n","sources":["short quote from the lesson"]}\n` +
+        `Explain it properly: define the key terms in the lesson, walk through the reasoning or the steps in order, say why the wrong idea is wrong, and finish with one short example or memory hook. Plain words a Grade 12 student reads once and understands. Do not summarise to two sentences and do not stop mid-sentence.\n` +
         `If the lesson does not cover it, answer exactly: "That is not in your notes for this lesson." and leave sources empty.\n\n` +
         `QUESTION: ${qText}\n\nLESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`,
     },
-  ], 700)
+  ], 2000)
 
   const data = parseJsonLoose(raw)
-  const answer = clean(String(data?.answer ?? ''), 1200)
+  const answer = cleanProse(String(data?.answer ?? ''), 6000)
   if (!answer) throw new Error('model returned no answer')
   const sources = Array.isArray(data?.sources)
     ? (data!.sources as unknown[]).map((s) => clean(String(s), 260)).filter(Boolean).slice(0, 3)
@@ -491,6 +493,18 @@ async function doAsk(lesson: Lesson, question: string): Promise<Record<string, u
 }
 
 /* ---------------- validation ---------------- */
+
+/* Prose keeps its paragraph breaks (the reader splits on blank lines), while
+   the terse single-line fields still go through clean(). */
+function cleanProse(s: string, max: number): string {
+  return String(s ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .split('\n').map((l) => l.trim()).join('\n')
+    .trim()
+    .slice(0, max)
+}
 
 function clean(s: string, max: number): string {
   return String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max)

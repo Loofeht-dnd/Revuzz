@@ -72,6 +72,11 @@ h2{margin:0 0 12px;font:400 24px var(--display)}
 #pick .game .gt{display:block;min-width:0}
 #pick .game .gt b{display:block;font:400 19px/1.1 var(--display)}
 #pick .game .gt small{display:block;margin-top:5px;font:800 11.5px/1.35 var(--body);letter-spacing:0;text-transform:none;color:inherit;opacity:.72;overflow-wrap:anywhere}
+/* The mode scene fills the gap between the emoji and the title. */
+#pick .game .pv{position:absolute;inset:0;z-index:0;pointer-events:none;color:#1a1340}
+#pick .game .pv svg{display:block;width:100%;height:100%}
+#pick .game .ico{position:relative;z-index:2}
+#pick .game .gt{position:relative;z-index:2}
 #pick .hq{top:10px;right:10px;bottom:auto}
 .picker{padding:16px;background:#14123fdd;border:3px solid var(--line);border-radius:24px}
 .types{display:flex;flex-wrap:wrap;gap:10px}
@@ -117,7 +122,7 @@ small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:upperc
 .plus{position:absolute;right:16px;top:8px;font:400 30px var(--display);color:var(--green);text-shadow:0 2px 0 #0d3b2c;animation:up 1.2s forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-50px) scale(1.3);opacity:0}}
 #answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ans{min-height:118px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:14px;color:#fff;font:900 20px/1.2 var(--body);background:#14123fee;border:4px solid var(--line);border-radius:26px;box-shadow:0 6px 0 #0d0b30;animation:pop .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--k)*80ms);transition:transform .1s}
+.ans{min-height:118px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px;color:#fff;font:900 20px/1.2 var(--body);background:#14123fee;border:4px solid var(--line);border-radius:26px;box-shadow:0 6px 0 #0d0b30;animation:pop .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--k)*80ms);transition:transform .1s}
 .ans .l{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font:400 26px var(--display);color:#1a1340}
 .ans:not(:disabled):hover{border-color:var(--soft);transform:translateY(-3px)}.ans:not(:disabled):active{transform:translateY(3px);box-shadow:none}
 .ans.ok{border-color:var(--green);background:#0d3b2c;animation:ok .6s}.ans.no{border-color:var(--red);background:#3b0d1a;animation:shake .5s}
@@ -702,7 +707,7 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
   #arena>#mv{padding:8px}
   #qpop{padding:10px 8px 16px}
   #qpop .qcard{padding:12px 14px;border-radius:18px;margin-bottom:10px}
-  #qpop .ans{min-height:58px;font-size:14px;border-radius:16px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:8px 10px;line-height:1.15}
+  #qpop .ans{min-height:58px;font-size:14px;border-radius:16px;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:8px 10px;line-height:1.15}
   #qpop .ans .l{flex:none;width:30px;height:30px;border-radius:9px;font-size:18px}
   #qpop .chip{font-size:10px;padding:3px 8px}
   .dk{font-size:8.5px;padding:6px 1px 5px;border-radius:11px}
@@ -726,10 +731,10 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
    last card instead of trailing empty space. */
 #create.screen{min-height:0;height:calc(100vh - var(--navh,84px));height:calc(100dvh - var(--navh,84px));padding:18px 18px 10px;overflow-y:auto;overscroll-behavior:contain}
 #soloHome .solo-grid{grid-auto-rows:minmax(64px,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#soloHome .solo-card{min-height:0;padding:12px 14px;border-radius:18px;box-shadow:0 5px 0 #0003;display:flex;flex-direction:row;align-items:center;gap:10px;justify-content:flex-start}
-#soloHome .solo-card .si{font-size:24px;line-height:1}
+#soloHome .solo-card{position:relative;min-height:0;padding:14px 12px;border-radius:18px;box-shadow:0 5px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+#soloHome .solo-card .si{font-size:28px;line-height:1}
 #soloHome .solo-card b{font-size:16px;line-height:1.15}
-#soloHome .solo-card small{display:none}
+#soloHome .solo-card small{display:block;font:700 11.5px/1.3 var(--body);color:#17103bb3;letter-spacing:.1px}
 #soloHome .solo-card.upload{grid-column:auto;min-height:0}
 .solo-card.handouts{background:#9b7cff}
 .solo-count{margin-left:auto;font:400 15px var(--display);background:#0000002e;padding:2px 8px;border-radius:99px}
@@ -864,7 +869,11 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 <style>
 /* ---------- Create: compact, phone-first ----------
    One back chip, one row of tabs, tighter cards, full-width question types. */
-#create.screen{padding:14px 14px 116px}
+#create.screen{padding:14px 14px 14px;display:flex;flex-direction:column}
+#create>.st{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#soloHome{flex:1 1 auto;flex-direction:column;min-height:0}
+#soloHome .solo-grid{flex:1 1 auto;grid-auto-rows:minmax(64px,1fr)}
+#soloHome>p.hint{margin-top:auto}
 #create .top h1{font-size:30px;line-height:1.05;margin:0}
 #create .top p{font-size:13px;margin:2px 0 0;line-height:1.3}
 #create .st{padding-bottom:8px}
@@ -884,10 +893,11 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 #cbody input[type=number].in{text-align:center;letter-spacing:2px}
 #cbody .ask-in{letter-spacing:0;text-align:left;font:700 15px var(--body)}
 #soloHome .solo-grid{gap:8px}
-#soloHome .solo-card{padding:10px 12px;border-radius:14px;gap:8px}
-#soloHome .solo-card .si{font-size:20px}
+#soloHome .solo-card{padding:10px 10px;border-radius:14px;gap:4px}
+#soloHome .solo-card .si{font-size:24px}
 #soloHome .solo-card b{font-size:15px}
-#soloHome .solo-count{font-size:13px;padding:1px 7px}
+#soloHome .solo-card small{font-size:11px}
+#soloHome .solo-count{position:absolute;top:7px;right:7px;margin:0;font-size:12px;padding:1px 6px}
 #soloHome .play-ready{padding:12px;border-width:2px;border-radius:16px}
 /* question types: full-width rows so nothing is squeezed */
 .qg-types{display:grid;grid-template-columns:1fr;gap:8px;margin:4px 0 6px}
@@ -955,7 +965,7 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 #verifyBox .reset-ok b{color:#fff}
 #verifyBox .pw-lab{color:#cfc8ff}
 @media (min-width:700px){
-  #create.screen{padding:20px 20px 120px}
+  #create.screen{padding:20px 20px 20px}
   #cbody .box{padding:16px;border-radius:22px}
   #cbody .btn{height:52px;font-size:20px}
   #cbody .fc{height:220px}
@@ -1177,7 +1187,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function burst(x,y,n=24){for(let k=0;k<n;k++){const e=document.createElement('i'),a=Math.random()*6.28,d=60+Math.random()*130;e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;--r:${Math.random()*720-360}deg;background:${CF[k%6]}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 function flash(c){const f=$('#flash');f.style.setProperty('--fc',c);f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 function count(el,to){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
-const INIT={login:()=>{S.isMaster=false;R={};pendingLogin=null;$('#verifyBox').style.display='none';$('#verifyBox').innerHTML='';['#sn','#ln','#fnm','#mn','#nm'].forEach(s=>$(s).value='');[1,2,3].forEach(n=>er(n,''));chips();stepTo(1)},menu:()=>{$('#pnm').textContent=S.name;$('#psub').textContent='Grade '+S.grade+' · '+S.strand;$('#pin').innerHTML=svg(S.av);$('#plv').textContent='Lv '+S.lvl;applyTheme();applyO();const x=S.x,qn=x.q.d===td()?x.q.n:0;$('#dq').textContent=qn+'/10 correct today · +50 🪙';$('#dqb').style.width=Math.min(100,qn*10)+'%';$('#ds').textContent=((x.last===td()||x.last===td(1))?x.streak:0)+' days';$('#dl').textContent=x.rec?['🥇','🥈','🥉','4th'][x.rec.pos-1]+' '+x.rec.mode:'None yet';$('#pco').textContent='🪙 '+S.coins;$('#pxp').style.width='0';setTimeout(()=>$('#pxp').style.width=S.xp/(S.lvl*100)*100+'%',300)},pick:()=>{initPick()},lobby:initLobby,profile:initProf,create:soloHome,lead:leadUI,opts:optsUI,shop:shopUI,master:masterUI};
+const INIT={login:()=>{S.isMaster=false;R={};pendingLogin=null;$('#verifyBox').style.display='none';$('#verifyBox').innerHTML='';['#sn','#ln','#fnm','#mn','#nm'].forEach(s=>$(s).value='');[1,2,3].forEach(n=>er(n,''));chips();stepTo(1)},menu:()=>{streakMerge();$('#pnm').textContent=S.name;$('#psub').textContent='Grade '+S.grade+' · '+S.strand;$('#pin').innerHTML=svg(S.av);$('#plv').textContent='Lv '+S.lvl;applyTheme();applyO();const x=S.x,qn=x.q.d===td()?x.q.n:0;$('#dq').textContent=qn+'/10 correct today · +50 🪙';$('#dqb').style.width=Math.min(100,qn*10)+'%';$('#ds').textContent=((x.last===td()||x.last===td(1))?x.streak:0)+' days';$('#dl').textContent=x.rec?['🥇','🥈','🥉','4th'][x.rec.pos-1]+' '+x.rec.mode:'None yet';$('#pco').textContent='🪙 '+S.coins;$('#pxp').style.width='0';setTimeout(()=>$('#pxp').style.width=S.xp/(S.lvl*100)*100+'%',300)},pick:()=>{initPick()},lobby:initLobby,profile:initProf,create:soloHome,lead:leadUI,opts:optsUI,shop:shopUI,master:masterUI};
 function masterUI(){const d=DB.get(),sel=$('#masterUser');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Select student account</option>'+Object.entries(d).map(([sn,a])=>`<option value="${sn}">${a.user||'Student'} · ${sn}</option>`).join('');if(d[old])sel.value=old;else if(S.sn&&d[S.sn])sel.value=S.sn;masterSelect()}
 function masterSelect(){const sn=$('#masterUser').value,d=DB.get(),a=d[sn],el=$('#masterStats');if(!a){el.innerHTML='<div><small>Coins</small><b>—</b></div><div><small>Level</small><b>—</b></div><div><small>XP</small><b>—</b></div>';return}el.innerHTML=`<div><small>Coins</small><b>🪙 ${a.coins||0}</b></div><div><small>Level</small><b>Lv ${a.lvl||1}</b></div><div><small>XP</small><b>${a.xp||0}</b></div>`;$('#masterError').textContent=''}
 function masterTarget(){const sn=$('#masterUser').value,d=DB.get();if(!sn||!d[sn]){toast('Select a student account first');return null}return {sn,d,a:d[sn]}}
@@ -1202,6 +1212,19 @@ function save(){if(S.sn==='demo')return;
      works with no connection. */
   if(window.RVCloud&&RVCloud.state&&RVCloud.state.online){try{lbSync()}catch(e){};return}
   const d=DB.get();d[S.sn]={user:S.name,email:S.email,full:S.full,last:S.last,first:S.first,middle:S.middle,grade:S.grade,strand:S.strand,yr:S.yr,xp:S.xp,lvl:S.lvl,coins:S.coins,av:S.av,x:S.x};DB.set(d);lbSync()}
+/* The streak lives in the cloud, but a stale tab or a push that never landed
+   can hand back an older day and reset the count to 1. Keep the furthest day
+   this device has seen, per student, in localStorage - offline safe, and it
+   only ever moves the streak forward. */
+function streakKey(){return 'rv_streak_'+(S&&S.sn?S.sn:'guest')}
+function streakRead(){try{const o=JSON.parse(localStorage.getItem(streakKey())||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function streakWrite(){try{if(S&&S.x)localStorage.setItem(streakKey(),JSON.stringify({s:S.x.streak|0,l:S.x.last||''}))}catch(e){}}
+function streakMerge(){
+  if(!S||!S.x)return;const m=streakRead();if(!m)return;
+  const mine=String(S.x.last||''),theirs=String(m.l||'');
+  if(theirs>mine&&(m.s|0)>=(S.x.streak|0)){S.x.streak=m.s|0;S.x.last=theirs}
+  else if(mine>=theirs)streakWrite();
+}
 let R={};
 /* Revuzz only runs in Grade 12 and the school year follows the calendar, so the
    only thing a student chooses here is their strand. */
@@ -1257,12 +1280,22 @@ function joinRoom(){
     go('lobby');
   }).catch(e=>toast(RVMP.friendly(e)));
 }
+/* Play-card scenes: a tiny drawing of each mode so the card shows what the
+   game looks like before you tap it. Colour comes from the card text. */
+const GART={
+'Sky Climb':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".22"><rect x="10" y="118" width="52" height="10" rx="5"/><rect x="44" y="98" width="44" height="10" rx="5"/><rect x="80" y="78" width="46" height="10" rx="5"/><rect x="52" y="58" width="40" height="10" rx="5"/></g><g fill="currentColor" opacity=".4"><circle cx="118" cy="108" r="11"/><circle cx="34" cy="62" r="7"/></g><g fill="currentColor" opacity=".2"><circle cx="118" cy="34" r="10"/><circle cx="134" cy="32" r="13"/><circle cx="102" cy="35" r="8"/></g></svg>',
+'Codebreaker':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" opacity=".22"><circle cx="80" cy="86" r="30"/><path d="M80 56V44M80 116v12M50 86H38M110 86h12"/></g><g fill="currentColor" opacity=".32"><circle cx="80" cy="86" r="9"/><circle cx="80" cy="60" r="4"/></g><g fill="currentColor" opacity=".16"><rect x="6" y="40" width="26" height="6" rx="3"/><rect x="6" y="52" width="16" height="6" rx="3"/><rect x="128" y="40" width="26" height="6" rx="3"/><rect x="138" y="52" width="16" height="6" rx="3"/></g></svg>',
+'Territory Conquest':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".14"><path d="M46 48l18 10v20l-18 10-18-10V58z"/><path d="M114 48l18 10v20l-18 10-18-10V58z"/><path d="M80 84l18 10v20l-18 10-18-10V94z"/></g><g fill="currentColor" opacity=".34"><path d="M80 48l18 10v20l-18 10-18-10V58z"/></g></svg>',
+'Quiz Royale':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".26"><path d="M56 62l6-16 18 12 18-12 6 16z"/><rect x="56" y="64" width="48" height="10" rx="5"/></g><g fill="currentColor" opacity=".16"><rect x="14" y="96" width="20" height="44" rx="5"/><rect x="42" y="84" width="20" height="56" rx="5"/><rect x="70" y="104" width="20" height="36" rx="5"/><rect x="98" y="76" width="20" height="64" rx="5"/><rect x="126" y="92" width="20" height="48" rx="5"/></g></svg>',
+'Boss Battle':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".24"><path d="M48 78c0-16 14-26 32-26s32 10 32 26v10c0 12-14 20-32 20s-32-8-32-20z"/></g><g fill="currentColor" opacity=".6"><circle cx="66" cy="74" r="5"/><circle cx="94" cy="74" r="5"/></g><g fill="currentColor" opacity=".2"><rect x="34" y="124" width="92" height="9" rx="4.5"/></g><g fill="currentColor" opacity=".4"><rect x="34" y="124" width="56" height="9" rx="4.5"/></g></svg>',
+'Tower Defense':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" opacity=".16"><path d="M8 44h30c12 0 12 26 0 26H30c-12 0-12 26 0 26h44c12 0 12 26 0 26h34"/></g><g fill="currentColor" opacity=".34"><rect x="48" y="30" width="16" height="16" rx="4"/><rect x="86" y="66" width="16" height="16" rx="4"/><rect x="116" y="40" width="16" height="16" rx="4"/></g></svg>'
+};
 function initPick(){
   syncTypesToDeck();
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
   const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'Three stages, one final boss','Tower Defense':'Build towers, hold the road, survive the waves'};
-  $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
+  $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
 }
 
@@ -1713,7 +1746,7 @@ let cT='quiz',qt='mc',tfv=true,LT='all',qGenTypes=['mc','tf','id','en'],qGenCoun
 function cbackGo(){const f=cbackBack;cbackBack=null;(f||soloHome)()}
 function qGenToggle(t){if(qGenTypes.includes(t)){if(qGenTypes.length===1)return toast('Choose at least one question type');qGenTypes=qGenTypes.filter(x=>x!==t)}else qGenTypes.push(t);cUI()}
 let soloQuizQs=[],soloQuizAt=0,soloQuizScore=0,soloQuizLocked=false;
-function startBankQuiz(){const count=Math.max(1,Math.min(25,Number($('#qGenCount')?.value)||12));const types=qGenTypes.slice();if(!types.length)return toast('Select at least one type');const bank={mc:[{q:'What is the main source of energy for photosynthesis?',a:['Sunlight','Soil minerals','Oxygen','Wind']},{q:'Which pigment captures light energy?',a:['Chlorophyll','Glucose','Carbon dioxide','Water']},{q:'Where does photosynthesis mainly occur?',a:['Leaves','Roots','Flowers','Seeds']}],tf:[{q:'Photosynthesis uses carbon dioxide and water to produce glucose and oxygen.',c:true},{q:'Chlorophyll is found mainly in the mitochondria.',c:false},{q:'Sunlight provides energy for photosynthesis.',c:true}],id:[{q:'What is the green pigment that absorbs light energy?',c:['chlorophyll']},{q:'What sugar is produced during photosynthesis?',c:['glucose']},{q:'What organelle contains chlorophyll and is the site of photosynthesis?',c:['chloroplast','chloroplasts']}],en:[{q:'Name the two raw materials used in photosynthesis.',c:['water','carbon dioxide']},{q:'Name the two products of photosynthesis.',c:['glucose','oxygen']},{q:'Name the two main stages of photosynthesis.',c:['light-dependent reactions','calvin cycle']} ]};soloQuizQs=[];for(let i=0;i<count;i++){let t=types[i%types.length],pool=bank[t],item=pool[Math.floor(Math.random()*pool.length)];soloQuizQs.push(t==='mc'?{t,q:item.q,a:item.a.slice()}:t==='tf'?{t,q:item.q,c:item.c}:{t,q:item.q,c:item.c.slice()})}soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;renderSoloQuestion();}
+function startBankQuiz(){const count=Math.max(1,Math.min(50,Number($('#qGenCount')?.value)||12));const types=qGenTypes.slice();if(!types.length)return toast('Select at least one type');const bank={mc:[{q:'What is the main source of energy for photosynthesis?',a:['Sunlight','Soil minerals','Oxygen','Wind']},{q:'Which pigment captures light energy?',a:['Chlorophyll','Glucose','Carbon dioxide','Water']},{q:'Where does photosynthesis mainly occur?',a:['Leaves','Roots','Flowers','Seeds']}],tf:[{q:'Photosynthesis uses carbon dioxide and water to produce glucose and oxygen.',c:true},{q:'Chlorophyll is found mainly in the mitochondria.',c:false},{q:'Sunlight provides energy for photosynthesis.',c:true}],id:[{q:'What is the green pigment that absorbs light energy?',c:['chlorophyll']},{q:'What sugar is produced during photosynthesis?',c:['glucose']},{q:'What organelle contains chlorophyll and is the site of photosynthesis?',c:['chloroplast','chloroplasts']}],en:[{q:'Name the two raw materials used in photosynthesis.',c:['water','carbon dioxide']},{q:'Name the two products of photosynthesis.',c:['glucose','oxygen']},{q:'Name the two main stages of photosynthesis.',c:['light-dependent reactions','calvin cycle']} ]};soloQuizQs=[];/* True/False stays balanced: once one side is ahead the next statement is taken from the other side, so a quiz never turns into a row of easy true answers. */const tfSeen=[0,0];for(let i=0;i<count;i++){let t=types[i%types.length],pool=bank[t],item;if(t==='tf'){const want=tfSeen[1]<tfSeen[0]?false:tfSeen[0]<tfSeen[1]?true:null;const pick=want===null?pool:pool.filter(z=>z.c===want);const src=pick.length?pick:pool;item=src[Math.floor(Math.random()*src.length)];tfSeen[item.c?0:1]++}else item=pool[Math.floor(Math.random()*pool.length)];soloQuizQs.push(t==='mc'?{t,q:item.q,a:item.a.slice()}:t==='tf'?{t,q:item.q,c:item.c}:{t,q:item.q,c:item.c.slice()})}soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;renderSoloQuestion();}
 function renderSoloQuestion(){
   const q=soloQuizQs[soloQuizAt];
   $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
@@ -1815,7 +1848,7 @@ function soloHome(){
   soloView='home';cbackBack=null;
   $('#soloTitle').textContent='Create';
   $('#soloSub').textContent='Your handouts, questions and games';
-  $('#soloHome').style.display='block';
+  $('#soloHome').style.display='flex';
   $('#ctabs').style.display='none';$('#ctabs').innerHTML='';
   $('#cbody').style.display='none';$('#cbody').innerHTML='';
   $('#cback').style.display='none';
@@ -1826,12 +1859,12 @@ function soloHome(){
   $('#soloHome').innerHTML=
     starter+
     '<div class="solo-grid">'+
-      '<button class="solo-card upload" onclick="soloUpload()"><span class="si">📤</span><b>Upload</b></button>'+
-      '<button class="solo-card handouts" onclick="soloHandouts()"><span class="si">📚</span><b>Handouts</b><span class="solo-count">'+(lessonsLoaded?(soloLessons||[]).length:'…')+'</span></button>'+
-      '<button class="solo-card summary" onclick="soloSummary()"><span class="si">📄</span><b>Summary</b></button>'+
-      '<button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Questions</b><span class="solo-count">'+deckN+'</span></button>'+
-      '<button class="solo-card flash" onclick="soloFlash()"><span class="si">🃏</span><b>Flashcards</b></button>'+
-      '<button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI review</b></button>'+
+      '<button class="solo-card upload" onclick="soloUpload()"><span class="si">📤</span><b>Upload</b><small>A file or pasted notes</small></button>'+
+      '<button class="solo-card handouts" onclick="soloHandouts()"><span class="si">📚</span><b>Handouts</b><span class="solo-count">'+(lessonsLoaded?(soloLessons||[]).length:'…')+'</span><small>Your saved lessons</small></button>'+
+      '<button class="solo-card summary" onclick="soloSummary()"><span class="si">📄</span><b>Summary</b><small>The main ideas</small></button>'+
+      '<button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Questions</b><span class="solo-count">'+deckN+'</span><small>Write or generate</small></button>'+
+      '<button class="solo-card flash" onclick="soloFlash()"><span class="si">🃏</span><b>Flashcards</b><small>Review + study</small></button>'+
+      '<button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI review</b><small>Ask about a handout</small></button>'+
     '</div>'+
     '<p class="hint" style="margin:12px 0 0;text-align:center">'+soloEsc(sum)+'</p>';
   if(!lessonsLoaded&&!lessonsBusy)soloLoadLessons();
@@ -2214,7 +2247,7 @@ function soloAnswer(){
 /* Generate questions from the current lesson when AI is ready; the built-in
    practice bank is the fallback so the button always does something. */
 function generateQuiz(){
-  const count=Math.max(1,Math.min(25,Number($('#qGenCount')?.value)||12));
+  const count=Math.max(1,Math.min(50,Number($('#qGenCount')?.value)||12));
   const types=qGenTypes.slice();
   if(!types.length)return toast('Select at least one type');
   const src=$('#qGenLes');
@@ -2320,7 +2353,7 @@ function generatorHTML(){
     '<label class="hint">Question types</label>'+
     '<div class="qg-types">'+types+'</div>'+
     '<label class="hint" for="qGenCount">How many questions</label>'+
-    '<input class="in" id="qGenCount" type="number" min="1" max="25" value="'+qGenCount+'" onchange="qGenCount=Math.max(1,Math.min(25,+this.value||12))">'+
+    '<input class="in" id="qGenCount" type="number" min="1" max="50" value="'+qGenCount+'" onchange="qGenCount=Math.max(1,Math.min(50,+this.value||12))">'+
     '<button class="btn yellow" onclick="generateQuiz()">Generate &amp; take the quiz</button>'+
     '<p class="hint" style="margin-top:8px">They are saved on the handout for Flashcards, and in My quiz for games.</p>'+
     '</div>';
@@ -3145,7 +3178,7 @@ function cbClose(){G.cbq=null;cqSet(false)}
 function cbNote(vi,k){const v=G.cb.vs[vi],n=v.notes[k];if(n.got||v.open||G.over)return;G.cbq={v,n};const q=n.q;
 G.cbo=q.t==='mc'?sh(q.a.map((t,j)=>({t,ok:!j}))):q.t==='tf'?[{t:'True',ok:q.c},{t:'False',ok:!q.c}]:null;
 $('#cqs').textContent=v.name+(n.risky?' · ⚠️ RISKY: a wrong answer costs 30s':'');$('#cqt').textContent=q.q;$('#cqb').style.display='';
-$('#cqa').innerHTML=G.cbo?'<div id="answers">'+G.cbo.map((x,j)=>`<button class="ans" style="--k:${j}" onclick="cbAns(G.cbo[${j}].ok,G.cbo[${j}].t)"><span class="l" style="background:${LC[j]}">${'▲◆●■'[j]}</span>${x.t}</button>`).join('')+'</div>':'<input class="in" id="cbi" autocomplete="off" placeholder="Type your answer"><button class="btn yellow" style="margin:12px 0 0" onclick="cbId()">Submit</button>';
+$('#cqa').innerHTML=G.cbo?'<div id="answers">'+G.cbo.map((x,j)=>`<button class="ans" style="--k:${j}" onclick="cbAns(G.cbo[${j}].ok,G.cbo[${j}].t)">${soloEsc(x.t)}</button>`).join('')+'</div>':'<input class="in" id="cbi" autocomplete="off" placeholder="Type your answer"><button class="btn yellow" style="margin:12px 0 0" onclick="cbId()">Submit</button>';
 cqSet(true)}
 function cbId(){const v=$('#cbi').value.trim().toLowerCase();v&&cbAns(G.cbq.n.q.c.includes(v),v)}
 function cbAns(ok,my){if(!G.cbq||G.over)return;const{v,n}=G.cbq,q=n.q;G.cbq=null;cqSet(false);
@@ -3368,8 +3401,8 @@ mv()}
 function clock(){G.left<=5&&G.left>0&&snd('tick');const tm=$('#timer');tm.style.setProperty('--p',G.left/(G.lim||15)*100);tm.style.setProperty('--rc',G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)');$('#timer').textContent=Math.floor(G.left/60)+':'+String(G.left%60).padStart(2,'0');$('#timer').classList.toggle('low',G.left<=5);const t=$('#tbar');t.style.width=G.left/(G.lim||15)*100+'%';t.style.background=G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)'}
 function showQ(keep){if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
 $('#qt').textContent=LB[q.t];$('#qtext').textContent=q.q;const c=$('#qcard');c.classList.remove('slide','out');void c.offsetWidth;c.classList.add('slide');
-if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn ghost" onclick="clearTyped()">⌫ Erase</button><button class="btn yellow" onclick="chk()">Submit</button></div>';$('#ans').onkeydown=e=>e.key==='Enter'&&chk()}
-else{G.o=q.t==='mc'?sh(q.a.map((t,k)=>({t,ok:!k}))):[{t:'True',ok:q.c},{t:'False',ok:!q.c}];$('#box').innerHTML='<div id="answers">'+G.o.map((o,k)=>`<button class="ans" style="--k:${k}" onclick="end(G.o[${k}].ok,${k},this)"><span class="l" style="background:${LC[k]}">${'▲◆●■'[k]}</span>${o.t}</button>`).join('')+'</div>'}
+if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="chk()">Submit</button></div>';$('#ans').onkeydown=e=>{if(e.key==='Enter')chk()}}
+else{G.o=q.t==='mc'?sh(q.a.map((t,k)=>({t,ok:!k}))):[{t:'True',ok:q.c},{t:'False',ok:!q.c}];$('#box').innerHTML='<div id="answers">'+G.o.map((o,k)=>`<button class="ans" style="--k:${k}" onclick="end(G.o[${k}].ok,${k},this)">${soloEsc(o.t)}</button>`).join('')+'</div>'}
 
 if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick(keep);G.hintFor=null;llSync();qPop(true);if(dkCurrent())dkRender()}
 
@@ -3435,10 +3468,10 @@ function undoTyped(){
   clearInterval(G.tick);
   $('#combo').hidden=G.combo<2;
   const q=G.qs[G.i];G.left=G.lim=BASE[df()];
-  $('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn ghost" onclick="clearTyped()">⌫ Erase</button><button class="btn yellow" onclick="chk()">Submit</button></div>';
+  $('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="chk()">Submit</button></div>';
   const inp=$('#ans');
   inp.value=G.typed||'';
-  inp.onkeydown=e=>e.key==='Enter'&&chk();
+  inp.onkeydown=e=>{if(e.key==='Enter')chk()};
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
@@ -3475,7 +3508,7 @@ function logoutApp(){
   }else done();
 }
 function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q)})})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
-if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}x.tot+=G.right;x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);x.rec={mode:S.mode,pos,pts:m.s};
+streakMerge();if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}streakWrite();x.tot+=G.right;x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);x.rec={mode:S.mode,pos,pts:m.s};
 const cd={win:pos===1,fire:(G.maxc||0)>=5,perf:G.right===G.qs.length,sch:x.tot>=50,quest:!!x.q.done,boss:S.mode==='Boss Battle'&&!!G.win,tower:S.mode==='Tower Defense'&&!!G.win,summit:S.mode==='Sky Climb'&&pos===1,royale:S.mode==='Quiz Royale'&&pos===1};BD.filter(b=>cd[b[0]]&&!x.bd.includes(b[0])).forEach((b,k)=>{x.bd.push(b[0]);setTimeout(()=>{toast('🏅 Badge: '+b[1]+' '+b[2]);snd('win')},3600+k*2700)});save()}
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${p.n} · ${p.s}</div><div class="block">${c[1]}</div></div>`;
 const right=G.right,tot=G.qs.length;G.res={pos,pts:m.s};

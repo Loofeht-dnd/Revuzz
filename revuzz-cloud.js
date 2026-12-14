@@ -1827,7 +1827,7 @@
       return aiPost({
         action: 'questions',
         lesson_id: AI.lesson.id,
-        count: Math.min(Math.max(Number(opts.count) || 8, 1), 25),
+        count: Math.min(Math.max(Number(opts.count) || 8, 1), 50),
         types: opts.types && opts.types.length ? opts.types : ['mc', 'tf']
       });
     }).then(function (d) {
