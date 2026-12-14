@@ -1889,6 +1889,52 @@
     });
   };
 
+  /* Same question, different wording, SAME answer. Used to reach the number of
+     questions asked for when a short handout cannot support that many distinct
+     ones. Works on any question (AI or offline). Multiple choice keeps its
+     correct option and only reorders the wrong ones; the game shuffles them. */
+  var REPHRASE = {
+    cloze: ['Complete the sentence: {q}', 'Which word is missing? {q}', 'Supply the missing word: {q}',
+            'Fill in the missing term: {q}', 'What belongs in the blank? {q}',
+            'Finish this statement: {q}', 'Which term completes this? {q}', 'Find the missing word: {q}'],
+    mc: ['Choose the best answer: {q}', 'Which option is correct? {q}', 'Pick the right answer: {q}',
+         'Select the correct choice: {q}', 'Answer this: {q}',
+         'Which of these fits? {q}', 'Pick one: {q}', 'What is the correct answer? {q}'],
+    id: ['Identify: {q}', 'Give the answer: {q}', 'What is being described? {q}',
+         'Type the answer: {q}', 'Name it: {q}',
+         'What is the answer? {q}', 'Recall it: {q}', 'Write the answer: {q}'],
+    tf: ['True or false: {q}', 'Is this statement true or false? {q}', 'Decide if this is correct: {q}',
+         'Right or wrong? {q}', 'Judge this statement: {q}',
+         'Is this correct? {q}', 'Check this statement: {q}', 'True or false, study it: {q}'],
+    en: ['List them: {q}', 'Enumerate: {q}', 'Name them all: {q}', 'Give every answer: {q}', 'Write all of these: {q}',
+         'Recall all: {q}', 'Name each one: {q}', 'Provide the full list: {q}']
+  };
+  AI.rephrase = function (rows, need) {
+    var out = [], seen = {};
+    (rows || []).forEach(function (q) { seen[String(q.q).toLowerCase()] = 1; });
+    var base = (rows || []).filter(function (q) { return q && q.q; });
+    for (var r = 0; r < 8 && out.length < need && base.length; r++) {
+      base.forEach(function (q) {
+        if (out.length >= need) return;
+        var text = String(q.q), cloze = /^(Fill in the blank|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
+        var isCloze = cloze.test(text) && /_____/.test(text);
+        text = text.replace(cloze, '')
+          .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these):?\s*/i, '');
+        var set = isCloze ? REPHRASE.cloze : (REPHRASE[q.t] || REPHRASE.id);
+        var v = { t: q.t, q: set[r % set.length].replace('{q}', text) };
+        if (q.topic) v.topic = q.topic;
+        if (q.t === 'mc') v.a = [q.a[0]].concat(q.a.slice(1).reverse());
+        else if (q.t === 'tf') v.c = q.c;
+        else v.c = (q.c || []).slice();
+        var key = v.q.toLowerCase();
+        if (seen[key]) return;
+        seen[key] = 1;
+        out.push(v);
+      });
+    }
+    return out;
+  };
+
   /* Offline question writer. When the AI is not set up, out of quota, or the
      network drops, a handout must still turn into a playable match built from
      ITS OWN text - never the sample questions. It is rule-based, so the
@@ -1899,7 +1945,7 @@
      Sentences are taken evenly from the whole file, not just the opening. */
   AI.localQuestions = function (text, opts) {
     opts = opts || {};
-    var want = Math.min(Math.max(Number(opts.count) || 12, 1), 40);
+    var want = Math.min(Math.max(Number(opts.count) || 12, 1), 50);
     var kinds = (opts.types || ['mc', 'tf', 'id']).filter(function (t) { return /^(mc|tf|id)$/.test(t); });
     if (!kinds.length) kinds = ['mc', 'tf', 'id'];
 
@@ -1922,14 +1968,15 @@
        and not the sentence's first word (which is only capitalised). */
     var items = [];
     sents.forEach(function (s) {
-      var words = s.match(/[A-Za-z][A-Za-z'-]{4,}/g) || [], best = null, bestScore = 0;
+      var words = s.match(/[A-Za-z][A-Za-z'-]{4,}/g) || [], cand = [], got = {};
       words.forEach(function (w, i) {
         var lw = w.toLowerCase();
-        if (AI_STOP.indexOf(lw) >= 0 || !freq[lw] || (i === 0 && s.indexOf(w) === 0)) return;
-        var score = freq[lw] * 3 + Math.min(w.length, 12) + (/^[A-Z]/.test(w) && s.indexOf(w) > 0 ? 3 : 0);
-        if (score > bestScore) { bestScore = score; best = w; }
+        if (AI_STOP.indexOf(lw) >= 0 || !freq[lw] || got[lw] || (i === 0 && s.indexOf(w) === 0)) return;
+        got[lw] = 1;
+        cand.push({ w: w, score: freq[lw] * 3 + Math.min(w.length, 12) + (/^[A-Z]/.test(w) && s.indexOf(w) > 0 ? 3 : 0) });
       });
-      if (best) items.push({ s: s, term: best });
+      cand.sort(function (a, b) { return b.score - a.score; });
+      if (cand.length) items.push({ s: s, term: cand[0].w, alts: cand.slice(1, 3).map(function (c) { return c.w; }) });
     });
     if (!items.length) return { mode: 'local', rows: [], note: 'Not enough readable text to write questions.' };
 
@@ -1950,15 +1997,27 @@
       return out;
     }
 
-    /* spread the picks across the whole handout */
-    var order = [], step = items.length / Math.min(items.length, want * 2);
-    for (var k = 0; k < items.length && order.length < want * 2; k += step) order.push(items[Math.floor(k)]);
-
-    var rows = [], seen = {}, tfTrue = 0, tfFalse = 0, n = 0;
+    /* Go through the handout evenly from start to end. If it has fewer
+       sentences than the number asked for, go round again blanking the next
+       key term of each sentence, so a request for 50 really gives 50 whenever
+       the notes are long enough to support them. */
+    var order = [], rows = [], seen = {}, tfTrue = 0, tfFalse = 0, n = 0;
+    for (var pass = 0; pass < 3 && rows.length < want; pass++) {
+      order = [];
+      items.forEach(function (it) {
+        var t = pass === 0 ? it.term : it.alts[pass - 1];
+        if (t) order.push({ s: it.s, term: t });
+      });
+      addPass(order);
+    }
+    function addPass(order) {
     order.forEach(function (it) {
       if (rows.length >= want) return;
-      var type = kinds[n % kinds.length], q = null;
-      var cap = it.term;
+      var q = null, cap = it.term;
+      /* if the preferred type cannot be built for this sentence (a tiny handout has
+         too few terms for multiple-choice options) fall through to the next type */
+      for (var tk = 0; tk < kinds.length && !q; tk++) {
+      var type = kinds[(n + tk) % kinds.length];
       if (type === 'id') {
         q = { t: 'id', q: 'Fill in the blank: ' + blank(it) + '.', c: [cap] };
       } else if (type === 'mc') {
@@ -1980,6 +2039,7 @@
           q = { t: 'tf', q: it.s, c: true };
         }
       }
+      }
       if (!q) return;
       var key = q.q.toLowerCase();
       if (seen[key]) return;
@@ -1988,9 +2048,17 @@
       rows.push(q);
       n++;
     });
+    }
+    var reworded = 0;
+    if (rows.length && rows.length < want) {
+      var more = AI.rephrase(rows, want - rows.length);
+      reworded = more.length;
+      rows = rows.concat(more);
+    }
     return {
       mode: 'local',
       rows: rows,
+      reworded: reworded,
       note: 'Written by simple rules from your notes (no AI key), so they are plainer than AI questions.'
     };
   };

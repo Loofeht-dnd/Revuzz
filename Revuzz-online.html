@@ -1482,7 +1482,70 @@ function copyCode(){
   toast('Room code copied: '+S.code);
 }
 
-function lobbyStart(){
+/* A picked handout with no saved questions (the AI was off, out of quota, or
+   the upload happened offline) gets them written now: the AI first, then the
+   offline writer. Either way the match is built from the handout's own text,
+   and the result is saved on the handout so it only happens once. */
+function makeQuestionsFor(id){
+  const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
+  if(!r||!window.RVAI)return Promise.resolve(0);
+  const keep=qs=>{
+    if(!qs||!qs.length)return 0;
+    stashLessonQuestions(id,qs);lesIndexAdd(id,qs);return qs.length;
+  };
+  const offline=()=>RVAI.lessonBody(id).then(body=>keep(RVAI.localQuestions(body,{count:15,types:['mc','tf','id']}).rows));
+  if(!soloHasAI())return offline().catch(()=>0);
+  RVAI.useLesson(r);
+  return RVAI.checkStatus(true).then(s=>{
+    if(!s.configured)throw new Error('ai_not_configured');
+    return RVAI.questions({count:15,types:['mc','tf','id','en']});
+  }).then(res=>keep(res.rows||[])).then(n=>n||offline(),()=>offline()).catch(()=>0);
+}
+function ensureHandoutQuestions(){
+  const out={made:0,failed:[]};
+  return gameLesIds().filter(id=>!lesQs(id).length).reduce((p,id)=>p.then(()=>
+    makeQuestionsFor(id).then(n=>{if(n)out.made+=n;else out.failed.push(id)})
+  ),Promise.resolve()).then(()=>out);
+}
+/* The picked handouts supply the match's questions, so Start waits (at most
+   about 8 seconds) for the handout list to finish loading instead of starting
+   with the wrong pool. */
+function lobbyWaitHandouts(){
+  return new Promise(res=>{
+    if(!gameLesIds().length||lessonsLoaded||!window.RVAI||!RVAI.canUse())return res();
+    if(!lessonsBusy)soloLoadLessons();
+    let n=0;(function t(){if(lessonsLoaded||n++>50)return res();setTimeout(t,160)})();
+  });
+}
+function lobbyStart(ready){
+  const guest=mpLive()&&!RVMP.host;
+  if(ready!==true&&!guest){
+    const b=$('#lobbyStartBtn'),busy=txt=>{if(b){b.disabled=!!txt;b.textContent=txt||'▶ Start game'}};
+    /* Handouts exist but none is ticked: say so instead of quietly playing the
+       sample questions. */
+    if(!gameLesIds().length&&lessonsLoaded&&(soloLessons||[]).length&&!((S.x&&S.x.quiz)||[]).length){
+      toast('Pick a handout first — tap its card in the lobby');return;
+    }
+    if(gameLesIds().length&&window.RVAI&&RVAI.canUse()){
+      busy('Loading handouts…');
+      return lobbyWaitHandouts().then(()=>{
+        /* forget picks whose handout no longer exists (deleted on another device) */
+        if(lessonsLoaded&&window.RVAI&&RVAI.canUse()){
+          const have=new Set((soloLessons||[]).map(r=>String(r.id)));
+          const keep=gameLesIds().filter(id=>have.has(id));
+          if(keep.length!==gameLesIds().length)setGameLesList(keep);
+        }
+        if(!gameLesIds().length){busy('');toast('That handout is gone — pick another one');hoRefresh();return}
+        if(gameLesIds().some(id=>!lesQs(id).length))busy('Writing questions from your handout…');
+        return ensureHandoutQuestions().then(r=>{
+          busy('');hoRefresh();
+          if(!gameLesIds().some(id=>lesQs(id).length)){toast('Could not write questions from this handout. Check it has readable text.');return}
+          if(r.failed.length)toast('One handout had no readable text, so it was skipped');
+          lobbyStart(true);
+        });
+      });
+    }
+  }
   if(!mpLive())return startGame();
   if(!RVMP.host)return toast('Waiting for the host to start…');
   syncRoomMeta();
@@ -1675,7 +1738,7 @@ function music(){mus=mus?0:1;try{localStorage.setItem('rv_music',mus?'on':'off')
 {const b=document.getElementById('mbtn');b&&(b.textContent='🎵 Music: '+(mus?'on':'off'))}
 document.addEventListener('visibilitychange',()=>{if(!AC||!AMB.m)return;document.hidden?AC.suspend():(AC.resume())});
 function pulse(s,c){const e=$(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
-function mkQs(){const n={'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10}[S.mode]||8;const b=deckPool(),codes=selectedCodes(),p=b.filter(q=>codes.includes(q.t));if(!p.length)p=deckPool();const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)}
+function mkQs(){const n={'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10}[S.mode]||8;const b=deckPool(),codes=selectedCodes();let p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;if(!p.length)p=Q;const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)}
 /* Handouts replace the old "built-in / my quiz" source switch. Ticking one or
    more narrows the match to the questions written from those notes.
    The lobby shows a one-card carousel (arrows, dots, swipe) so the setup box
@@ -1707,7 +1770,7 @@ function lobbyLesUI(){
     const on=ids.includes(String(r.id)),n=lesQs(r.id).length;
     return `<div class="ho-slide"><button class="ho-card${on?' sel':''}" onclick="toggleGameLes('${r.id}')" aria-pressed="${on}">`+
       `<span class="ho-state"><i>${on?'✓':''}</i>${on?'In this match':'Tap to use'}</span>`+
-      `<span><b>${soloEsc(r.title)}</b><small>${n?n+' question'+(n>1?'s':''):'No questions yet'} · ${Number(r.chars||0).toLocaleString()} chars</small></span>`+
+      `<span><b>${soloEsc(r.title)}</b><small>${n?n+' question'+(n>1?'s':''):'Questions written on Start'} · ${Number(r.chars||0).toLocaleString()} chars</small></span>`+
     `</button></div>`;
   }).join('');
   paint(`<div class="ho-car">`+
@@ -1818,6 +1881,8 @@ function rvLesListRead(){
 function rvLesListWrite(list){try{localStorage.setItem(rvLesListKey(),JSON.stringify(list))}catch(e){}}
 function gameLesIds(){
   if(S.x&&Array.isArray(S.x.lesL))return S.x.lesL.map(String).filter(Boolean);
+  const list=rvLesListRead();
+  if(list.length)return list;
   const one=(S.x&&S.x.les)||rvLesRead();
   return one?[String(one)]:[];
 }
@@ -1845,9 +1910,21 @@ function deckForLessons(ids){
    so a brand-new player can still start a match. */
 function deckPool(){
   const quiz=(S.x&&S.x.quiz)||[];
-  if(!quiz.length)return Q;
   const ids=gameLesIds();
-  if(ids.length){const sub=deckForLessons(ids);if(sub.length)return sub}
+  if(ids.length){
+    /* Use the questions saved on each picked handout. The old version filtered
+       My quiz through a per-device index and, when that came up empty, quietly
+       used every question in My quiz - which is the jumbled mix. */
+    const seen=new Set(),sub=[];
+    ids.forEach(id=>lesQs(id).forEach(q=>{
+      const k=String((q&&q.q)||'').trim().toLowerCase();
+      if(k&&!seen.has(k)){seen.add(k);sub.push(q)}
+    }));
+    if(sub.length)return sub;
+    /* Only reachable when a picked handout has no text to write questions
+       from: lobbyStart already tried the AI and then the offline writer. */
+  }
+  if(!quiz.length)return Q;
   return quiz;
 }
 
@@ -1888,11 +1965,12 @@ function soloHome(){
    repainted from the same list so the counts never disagree. */
 function soloLoadLessons(force){
   if(lessonsBusy)return Promise.resolve(soloLessons);
-  if(!window.RVAI||!RVAI.canUse()){lessonsLoaded=true;return Promise.resolve([])}
+  if(!window.RVAI||!RVAI.canUse())return Promise.resolve([]);
   if(lessonsLoaded&&!force)return Promise.resolve(soloLessons);
   lessonsBusy=true;
   return RVAI.listLessons().then(rows=>{
     soloLessons=rows;lessonsLoaded=true;lessonsBusy=false;
+    rows.forEach(r=>{if(Array.isArray(r.questions)&&r.questions.length)lesQCachePut(r.id,r.questions)});
     if(soloView==='home')soloHome();
     else if(soloView==='handouts')paintHandouts();
     else if(soloView==='flash')cUI();
@@ -1975,14 +2053,28 @@ function soloAutoQuestions(l){
     const added=RVAI.addToDeck(qs);
     S.src='mine';syncTypesToDeck();rvSrcWrite('mine');save();
     soloGenDone(l,qs,added,'');
-  }).catch(e=>soloGenDone(l,[],0,RVAI.friendly(e)));
+  }).catch(e=>{
+    /* No AI (or it failed): write simple questions from the notes themselves so
+       the handout is still playable, instead of falling back to the samples. */
+    const why=RVAI.friendly(e);
+    const body=(RVAI.lesson&&RVAI.lesson.id)?RVAI.loadBody():Promise.resolve('');
+    body.then(t=>{
+      const qs=(RVAI.localQuestions(t,{count:15,types:['mc','tf','id']}).rows)||[];
+      if(!qs.length||!l||!l.id)return soloGenDone(l,[],0,why);
+      stashLessonQuestions(l.id,qs);lesIndexAdd(l.id,qs);setGameLesList([...new Set([...gameLesIds(),String(l.id)])]);
+      const added=RVAI.addToDeck(qs);
+      S.src='mine';syncTypesToDeck();rvSrcWrite('mine');save();
+      soloGenDone(l,qs,added,'');
+      toast('AI was unavailable — questions were written from your notes');
+    }).catch(()=>soloGenDone(l,[],0,why));
+  });
 }
 
 function soloGenDone(l,qs,added,note){
   const title=soloEsc((l&&l.title)||'your notes');
   const deckN=(S.x&&S.x.quiz?S.x.quiz.length:0);
   if(!qs.length){
-    soloPanel('Notes saved','AI did not write questions',`<div class="box"><h2>📘 “${title}” is saved</h2><p class="hint">${soloEsc(note||'The AI could not write questions right now.')}</p><p class="hint">You can still play now; games use the built-in questions until this handout has its own.</p>${playChoicesHTML('Play with the built-in questions')}<button class="btn cyan" onclick="soloHome()">✏️ Back to Create</button></div>`);
+    soloPanel('Notes saved','AI did not write questions',`<div class="box"><h2>📘 “${title}” is saved</h2><p class="hint">${soloEsc(note||'The AI could not write questions right now.')}</p><p class="hint">This handout has no readable text yet, so it has no questions. Try uploading it again, or paste the text instead.</p>${playChoicesHTML('Notes saved')}<button class="btn cyan" onclick="soloHome()">✏️ Back to Create</button></div>`);
     return;
   }
   const list=qs.slice(0,5).map(q=>`<li>${soloEsc(q.q)}</li>`).join('');
@@ -2012,7 +2104,7 @@ function toggleGameLes(id){
   save();
   hoRefresh();
   const r=(soloLessons||[]).find(x=>String(x.id)===k);
-  if(r)toast(next.includes(k)?'Games will use “'+r.title+'”':'“'+r.title+'” removed from games');
+  if(r)toast(next.includes(k)?(lesQs(k).length?'Games will use “'+r.title+'”':'“'+r.title+'” — its questions are written when you start'):'“'+r.title+'” removed from games');
 }
 
 /* Renaming only changes the label; the saved text and its questions stay. */
@@ -2044,7 +2136,7 @@ function soloDropLesson(id){
   const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
   if(!confirm('Delete “'+((r&&r.title)||'this handout')+'”? Its cards go with it.'))return;
   RVAI.deleteLesson(id).then(()=>{
-    lesIndexDrop(id);
+    lesIndexDrop(id);lesQCacheDrop(id);
     setGameLesList(gameLesIds().filter(x=>x!==String(id)));
     /* drop it from the list in memory too, or the row stays on screen until
        the next visit reloads the list from the server */
@@ -2258,36 +2350,64 @@ function soloAnswer(){
   });
 }
 
-/* Generate questions from the current lesson when AI is ready; the built-in
-   practice bank is the fallback so the button always does something. */
+/* Generate exactly the number of questions asked for (up to 50) from the picked
+   handout. The AI writes first; if it returns fewer (it drops malformed or
+   duplicate ones) the offline writer fills the gap from the same notes; and if
+   the handout is too short for that many distinct questions, the remainder are
+   the same questions reworded with the same answers. With no AI at all it is
+   the offline writer from the start. The photosynthesis sample bank is only used
+   when there is no handout to read (not logged in). */
 function generateQuiz(){
   const count=Math.max(1,Math.min(50,Number($('#qGenCount')?.value)||12));
   const types=qGenTypes.slice();
   if(!types.length)return toast('Select at least one type');
   const src=$('#qGenLes');
-  if(src&&window.RVAI){
-    const row=(soloLessons||[]).find(function(r){return String(r.id)===String(src.value)});
+  let row=null;
+  if(window.RVAI){
+    const id=src?src.value:(RVAI.lesson&&RVAI.lesson.id);
+    row=(soloLessons||[]).find(function(r){return String(r.id)===String(id)})||null;
     if(row&&(!RVAI.lesson||String(RVAI.lesson.id)!==String(row.id)))RVAI.useLesson(row);
   }
-  if(!soloHasAI()||!window.RVAI.lesson)return startBankQuiz(count,types);
-  if(RVAI.statusInfo.checked&&!RVAI.statusInfo.configured){
-    toast('AI is not set up — using built-in practice questions');
-    return startBankQuiz(count,types);
-  }
+  if(!row||!soloHasAI())return startBankQuiz(count,types);
+  const key=q=>String(q.q||'').trim().toLowerCase();
+  const localTypes=types.filter(t=>t!=='en').length?types.filter(t=>t!=='en'):['mc','tf','id'];
+  /* AI rows -> offline top-up -> reworded copies, until there are `count` */
+  const fill=function(have){
+    have=have.slice(0,count);
+    if(have.length>=count)return Promise.resolve({qs:have,topped:0,reworded:0});
+    return RVAI.lessonBody(row.id).catch(function(){return ''}).then(function(body){
+      const seen=new Set(have.map(key));
+      const local=RVAI.localQuestions(body,{count:count,types:localTypes}).rows.filter(q=>!seen.has(key(q)));
+      let all=have.concat(local.slice(0,count-have.length));
+      const topped=all.length-have.length;
+      let reworded=0;
+      if(all.length&&all.length<count){const more=RVAI.rephrase(all,count-all.length);reworded=more.length;all=all.concat(more)}
+      return {qs:all.slice(0,count),topped,reworded};
+    });
+  };
   soloQuizQs=[];
   $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
   $('#cback').style.display='none';$('#ctabs').style.display='none';
   $('#cbody').style.display='block';
-  $('#cbody').innerHTML='<div class="box"><h2>✨ Writing your questions…</h2><p class="hint">Reading “'+soloEsc(RVAI.lesson.title)+'”. This takes a few seconds.</p></div>';
-  RVAI.questions({count,types}).then(r=>{
-    const qs=(r.rows||[]).slice(0,count);
-    if(!qs.length)throw new Error('The AI returned no usable questions. Try a longer handout.');
-    if(RVAI.lesson&&RVAI.lesson.id){stashLessonQuestions(RVAI.lesson.id,qs);lesIndexAdd(RVAI.lesson.id,qs)}
-    RVAI.addToDeck(qs);
-    soloQuizQs=qs;soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;
+  $('#cbody').innerHTML='<div class="box"><h2>✨ Writing your questions…</h2><p class="hint">Reading “'+soloEsc(row.title)+'”. This takes a few seconds.</p></div>';
+  const aiReady=RVAI.checkStatus(true).then(function(s){
+    if(!s.configured)throw new Error('ai_not_configured');
+    return RVAI.questions({count,types});
+  }).then(function(r){return {rows:r.rows||[],mode:r.mode}}).catch(function(e){return {rows:[],mode:'local',err:e}});
+  aiReady.then(function(r){return fill(r.rows).then(function(f){return Object.assign({},f,{mode:r.mode,err:r.err,ai:r.rows.length})})}).then(function(f){
+    if(!f.qs.length){
+      toast('This handout has no readable text to write questions from');return soloQuiz();
+    }
+    stashLessonQuestions(row.id,f.qs);lesIndexAdd(row.id,f.qs);
+    const added=RVAI.addToDeck(f.qs);
+    soloQuizQs=f.qs;soloQuizAt=0;soloQuizScore=0;soloQuizLocked=false;
     renderSoloQuestion();
-    toast(r.mode==='demo'?'Demo AI: sample questions':'✨ '+qs.length+' questions ready');
-  }).catch(e=>{toast(RVAI.friendly(e));startBankQuiz(count,types)});
+    const bits=[];
+    if(f.err&&!f.ai)bits.push('AI unavailable, written from your notes');
+    if(f.reworded)bits.push(f.reworded+' reworded because the handout is short');
+    if(added<f.qs.length)bits.push('My quiz holds 40; all '+f.qs.length+' are saved on the handout');
+    toast(f.qs.length+' questions ready'+(bits.length?' · '+bits.join(' · '):''));
+  }).catch(function(e){toast(RVAI.friendly(e));startBankQuiz(count,types)});
 }
 /* Every create tool paints into #cbody with one back chip above it. Reusing the
    single #cback is what removed the duplicate "Back to Create" buttons and the
@@ -2361,12 +2481,12 @@ function generatorHTML(){
       '<span class="qg-tick">'+(on?'✓':'')+'</span><span><b>'+p[1]+'</b><small>'+p[2]+'</small></span></button>';
   }).join('');
   return '<div class="box">'+
-    '<h2>✨ AI quiz generator</h2>'+
+    '<h2>✨ Quiz generator</h2>'+
     '<p class="hint">'+soloEsc(soloAiLabel())+'</p>'+
     pick+
     '<label class="hint">Question types</label>'+
     '<div class="qg-types">'+types+'</div>'+
-    '<label class="hint" for="qGenCount">How many questions</label>'+
+    '<label class="hint" for="qGenCount">How many questions (1–50)</label>'+
     '<input class="in" id="qGenCount" type="number" min="1" max="50" value="'+qGenCount+'" onchange="qGenCount=Math.max(1,Math.min(50,+this.value||12))">'+
     '<button class="btn yellow" onclick="generateQuiz()">Generate &amp; take the quiz</button>'+
     '<p class="hint" style="margin-top:8px">They are saved on the handout for Flashcards, and in My quiz for games.</p>'+
@@ -2590,9 +2710,22 @@ function qzScrollBack(){
    questions live on the handout row, so a full My quiz cannot empty them.
    Review flips the card by hand; Study asks for one of four answers. */
 let fsMode='review',fsLes='',fsI=0,fsPicked='',fsChoices=[],fsBusy=false;
+/* A device-side copy of every handout's questions. The list from the server
+   can arrive after a match is built (or not at all offline), and without the
+   questions the game used to fall back to the sample deck. */
+function lesQCacheKey(){return 'rv_lesq_'+(S.sn||'guest')}
+function lesQCacheAll(){try{return JSON.parse(localStorage.getItem(lesQCacheKey())||'{}')||{}}catch(e){return{}}}
+function lesQCachePut(id,qs){
+  if(!id||!Array.isArray(qs)||!qs.length)return;
+  const m=lesQCacheAll();m[String(id)]=qs.slice(0,60);
+  try{localStorage.setItem(lesQCacheKey(),JSON.stringify(m))}catch(e){}
+}
+function lesQCacheDrop(id){const m=lesQCacheAll();delete m[String(id)];try{localStorage.setItem(lesQCacheKey(),JSON.stringify(m))}catch(e){}}
 function lesQs(id){
   const r=(soloLessons||[]).find(function(x){return String(x.id)===String(id)});
   if(r&&Array.isArray(r.questions)&&r.questions.length)return r.questions;
+  const c=lesQCacheAll()[String(id)];
+  if(Array.isArray(c)&&c.length)return c;
   return deckForLes(id);
 }
 /* Store a handout's cards on the handout itself, so Flashcards never depend on
@@ -2602,6 +2735,7 @@ function stashLessonQuestions(id,qs){
   const clean=(qs||[]).slice(0,60);
   const r=(soloLessons||[]).find(function(x){return String(x.id)===String(id)});
   if(r)r.questions=clean;
+  lesQCachePut(id,clean);
   if(window.RVAI&&RVAI.saveLessonQuestions)RVAI.saveLessonQuestions(id,clean).catch(function(){});
 }
 function fsDeck(){return fsLes?lesQs(fsLes):[]}
