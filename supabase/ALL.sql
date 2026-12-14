@@ -1985,7 +1985,7 @@ create trigger lessons_cap
   before insert on public.lessons
   for each row execute function public.revuzz_cap_handouts();
 
--- ---------- 5. Rooms: tidy up, cap the sprawl, trust the profile ----------
+-- ---------- 5. Rooms: tidy up old rows, trust the profile ----------
 -- Every signed-in player can read every room row (that is how joining by code
 -- works), so the table should not accumulate finished rooms forever.
 create or replace function public.revuzz_rooms_guard()
@@ -2003,10 +2003,6 @@ begin
    where (r.status = 'ended' and r.updated_at < now() - interval '2 days')
       or (r.status = 'lobby' and r.updated_at < now() - interval '24 hours');
 
-  if (select count(*) from public.rooms
-       where host_id = new.host_id and status <> 'ended') >= 3 then
-    raise exception 'too_many_rooms' using hint = 'Finish an open room first.';
-  end if;
   return new;
 end;
 $$;

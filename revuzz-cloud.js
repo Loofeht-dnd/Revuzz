@@ -78,7 +78,6 @@
        generic "too many" rule, which would otherwise swallow them. */
     if (/daily_game_cap/.test(m)) return 'That is 80 matches today - scores stop saving until midnight. You can still play.';
     if (/too_many_handouts/.test(m)) return 'You have 50 handouts saved. Remove an old one first.';
-    if (/too_many_rooms/.test(m)) return 'You already have 3 open rooms. Finish one before hosting another.';
     if (/deck_full/.test(m)) return 'My quiz is full (40 questions). Delete one first.';
     if (/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
     if (/profile_missing/.test(m)) return 'Your account profile is missing. Ask the admin to check the database.';
