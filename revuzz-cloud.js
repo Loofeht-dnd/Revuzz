@@ -1788,6 +1788,9 @@
     var type = String((r && r.type) || '').toLowerCase();
     var prompt = shortText(r && r.prompt, 120);
     if (prompt.length < 8) return null;
+    if ((type === 'mc' || type === 'id' || type === 'en') && /^Fill in the blank:/i.test(prompt)) {
+      prompt = prompt.replace(/^Fill in the blank:\s*/i, 'Which term completes this sentence? ');
+    }
     var q = { t: type, q: prompt };
     if (r && (r.source || r.quote || r.fact || r.evidence)) q.src = shortText(r.source || r.quote || r.fact || r.evidence, 400);
     if (type === 'mc') {
@@ -1921,17 +1924,17 @@
     cloze: ['Complete the sentence: {q}', 'Which word is missing? {q}', 'Supply the missing word: {q}',
             'Fill in the missing term: {q}', 'What belongs in the blank? {q}',
             'Finish this statement: {q}', 'Which term completes this? {q}', 'Find the missing word: {q}'],
-    mc: ['Choose the best answer: {q}', 'Which option is correct? {q}', 'Pick the right answer: {q}',
-         'Select the correct choice: {q}', 'Answer this: {q}',
-         'Which of these fits? {q}', 'Pick one: {q}', 'What is the correct answer? {q}'],
-    id: ['Identify: {q}', 'Give the answer: {q}', 'What is being described? {q}',
-         'Type the answer: {q}', 'Name it: {q}',
-         'What is the answer? {q}', 'Recall it: {q}', 'Write the answer: {q}'],
-    tf: ['True or false: {q}', 'Is this statement true or false? {q}', 'Decide if this is correct: {q}',
-         'Right or wrong? {q}', 'Judge this statement: {q}',
-         'Is this correct? {q}', 'Check this statement: {q}', 'True or false, study it: {q}'],
-    en: ['List them: {q}', 'Enumerate: {q}', 'Name them all: {q}', 'Give every answer: {q}', 'Write all of these: {q}',
-         'Recall all: {q}', 'Name each one: {q}', 'Provide the full list: {q}']
+    mc: ['Which option correctly completes this? {q}', 'Select the best answer: {q}', 'Which choice is correct? {q}',
+         'Choose the correct option: {q}', 'Which answer fits? {q}',
+         'What is the correct answer? {q}', 'Pick the best option: {q}', 'Which of these is correct? {q}'],
+    id: ['Identify the term: {q}', 'What term is being described? {q}', 'Which term is described? {q}',
+         'State the term: {q}', 'Name the term: {q}',
+         'What is the term? {q}', 'Which term completes this? {q}', 'Give the term: {q}'],
+    tf: ['Determine whether this is true or false: {q}', 'State whether this is true or false: {q}', 'Is this statement true or false? {q}',
+         'Decide if this statement is true: {q}', 'Mark this statement true or false: {q}',
+         'Is this correct? {q}', 'Judge this statement: {q}', 'Check whether this is true: {q}'],
+    en: ['List the missing terms: {q}', 'Name the missing terms: {q}', 'State all missing terms: {q}', 'Provide the missing terms: {q}', 'Which terms are missing? {q}',
+         'Give all missing terms: {q}', 'Write the missing terms: {q}', 'Identify all missing terms: {q}']
   };
   AI.rephrase = function (rows, need, types) {
     var out = [], seen = {};
@@ -1952,9 +1955,9 @@
       return list.filter(function (x) { return x != null && String(x).trim(); }).map(String);
     }
     function clean(text) {
-      var cloze = /^(Fill in the blank|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
+      var cloze = /^(Fill in the blank|Which term completes this sentence\?|Identify the missing term|Name the missing term|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
       return String(text).replace(cloze, '')
-        .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these):?\s*/i, '');
+        .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these|Which option correctly completes this\?|Select the best answer|Which choice is correct\?|Choose the correct option|Which answer fits\?|Pick the best option|Which of these is correct\?|Identify the term|What term is being described\?|Which term is described\?|State the term|Name the term|Give the term|List the missing terms|Name the missing terms|State all missing terms|Provide the missing terms|Which terms are missing\?|Give all missing terms|Write the missing terms|Identify all missing terms|Determine whether this is true or false|State whether this is true or false|Decide if this statement is true|Mark this statement true or false|Check whether this is true):?\s*/i, '');
     }
     function distractors(q, n) {
       var correct = answerOf(q).toLowerCase(), out = [];
@@ -2130,13 +2133,13 @@
       for (var tk = 0; tk < kinds.length && !q; tk++) {
       var type = kinds[(n + tk) % kinds.length];
       if (type === 'id') {
-        q = { t: 'id', q: 'Fill in the blank: ' + blank(it) + '.', c: [cap], src: it.s };
+        q = { t: 'id', q: 'Identify the missing term: ' + blank(it) + '.', c: [cap], src: it.s };
       } else if (type === 'mc') {
         var d = others(it, 3);
         if (d.length === 3) {
           var longest = Math.max.apply(null, d.map(function (x) { return x.length; }));
           if (it.term.length <= longest + 6) {
-            q = { t: 'mc', q: 'Fill in the blank: ' + blank(it) + '.', a: [cap].concat(d.map(function (x) {
+            q = { t: 'mc', q: 'Which term completes this sentence? ' + blank(it) + '.', a: [cap].concat(d.map(function (x) {
               return /^[A-Z]/.test(it.term) ? x.charAt(0).toUpperCase() + x.slice(1) : x;
             })), src: it.s };
           }
