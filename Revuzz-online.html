@@ -363,6 +363,10 @@ select.in{text-align:left;text-align-last:left;font:900 16px var(--body);letter-
 @keyframes mpdot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 .mp-state{font:900 11px var(--body)!important;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .mp-state.ok{color:var(--green)}
+#mpBoard .row4{animation:none}
+#mpBoard.mp-fresh{animation:mpfade .35s ease-out}
+@keyframes mpfade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#mpBoard.mp-fresh{animation:none}}
 .mp-who{opacity:.92}
 /* Panels and dialogs: scroll instead of clipping on short screens */
 .color-modal{overflow-y:auto}
@@ -1669,6 +1673,8 @@ function mpVictory(){
   if(!(window.RVMP&&RVMP.room))return;
   const pts=(G&&G.res&&G.res.pts)||0;
   mpWaitFrom=Date.now();
+  delete box.dataset.h;delete box.dataset.ph;
+  try{RVMP.setPoll(2000)}catch(e){}
   box.innerHTML=`<h2>Room ${RVMP.room.code}</h2><p class="hint">Posting your score…</p>`;
   RVMP.postScore(pts).then(()=>RVMP.refresh()).then(mpBoardRender).catch(()=>{box.innerHTML=''});
 }
@@ -1687,18 +1693,31 @@ function mpBoardRender(){
     '<span class="av" style="--c:'+PC[(rows.indexOf(p))%4]+'">'+svg(p.avatar||S.av)+'</span>'+
     '<span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+'</span>'+
     '<b class="mp-state'+(p.finished?' ok':'')+'">'+(p.finished?'finished':'still playing')+'</b></div>';
+  /* Build the markup first, and touch the page only if it differs from what is
+     already there. The room poll runs every second or so; re-writing identical
+     markup restarted the row animations and made the board blink or vanish. */
+  const phase=(waiting&&!timeout)?'wait':'final';
+  const paint=html=>{
+    if(out.dataset.h===html)return;
+    out.dataset.h=html;
+    out.innerHTML=html;
+    if(out.dataset.ph!==phase){
+      out.dataset.ph=phase;
+      out.classList.remove('mp-fresh');void out.offsetWidth;out.classList.add('mp-fresh');
+    }
+  };
   if(waiting&&!timeout){
-    out.innerHTML=head+
+    paint(head+
       '<div class="mp-wait"><span class="mp-dots"><i></i><i></i><i></i></span>'+
       '<b>'+done+' of '+total+' players finished</b>'+
       '<p class="hint">Everyone plays the same '+n+' questions at their own pace. The leaderboard unlocks when the last player finishes — you can spectate here meanwhile.</p></div>'+
-      rows.map(who).join('');
+      rows.map(who).join(''));
     return;
   }
-  out.innerHTML=head+'<p class="hint">'+(timeout&&waiting
+  paint(head+'<p class="hint">'+(timeout&&waiting
       ?'Some players did not finish. Showing the scores reported so far.'
       :'All players finished — final room standings.')+' '+n+' questions, the same for everyone. Each device reports its own score.</p>'+
-    rows.map((p,k)=>'<div class="row4"><span class="rk">'+(k+1)+'</span><span class="av" style="--c:'+PC[k%4]+'">'+svg(p.avatar||S.av)+'</span><span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+'</span><b>'+(p.finished?p.score:'—')+'</b></div>').join('');
+    rows.map((p,k)=>'<div class="row4"><span class="rk">'+(k+1)+'</span><span class="av" style="--c:'+PC[k%4]+'">'+svg(p.avatar||S.av)+'</span><span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+'</span><b>'+(p.finished?p.score:'—')+'</b></div>').join(''));
 }
 
 function leaveVictory(){
