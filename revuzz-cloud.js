@@ -1920,8 +1920,7 @@
     var out = [], seen = {};
     var base = (rows || []).filter(function (q) { return q && q.q; });
     base.forEach(function (q) { seen[String(q.q).toLowerCase()] = 1; });
-    var chosen = (types || []).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
-    if (!chosen.length) chosen = ['mc', 'tf', 'id', 'en'];
+    var allowed = (types || []).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
     function answerOf(q) {
       if (!q) return '';
       if (q.t === 'mc') return String((q.a && q.a[0]) || '');
@@ -2013,10 +2012,9 @@
     for (var r = 0; r < 24 && out.length < need && base.length; r++) {
       for (var bi = 0; bi < base.length && out.length < need; bi++) {
         var q = base[bi];
-        var candidates = chosen.filter(function (t) { return t !== q.t; });
-        if (!candidates.length) candidates = [q.t];
-        var target = candidates[(r + bi) % candidates.length];
-        var mk = String(q.q) + '|' + target;
+        if (allowed.length && allowed.indexOf(q.t) < 0) continue;
+        var target = q.t;
+        var mk = String(q.q);
         var v = build(q, target, made[mk] || 0);
         made[mk] = (made[mk] || 0) + 1;
         if (!v) continue;
