@@ -12,9 +12,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dir = join(here, '..', 'supabase');
-const FILES = ['01_schema.sql', '02_functions.sql', '03_policies.sql', '04_seed.sql', '05_hardening.sql', '06_rooms_chat.sql', '07_admin.sql', '08_economy.sql', '09_password_reset.sql', '10_self_reset.sql', '11_lesson_questions.sql', '12_room_sync.sql'];
-const OUT = join(dir, 'ALL.sql');
+const dir = join(here, 'supabase');
+const FILES = ['01_schema.sql', '02_functions.sql', '03_policies.sql', '04_seed.sql', '05_hardening.sql', '06_rooms_chat.sql', '07_admin.sql', '08_economy.sql', '09_password_reset.sql', '10_self_reset.sql', '11_lesson_questions.sql', '12_room_sync.sql', '12_rooms_sync.sql'];
+const OUT = join(here, 'ALL.sql');
 
 const parts = FILES.map((name) => {
   const body = readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n').replace(/\s+$/, '');
