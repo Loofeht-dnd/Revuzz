@@ -267,7 +267,7 @@ create table if not exists public.rooms (
   constraint rooms_mode_check check (length(mode) between 1 and 40),
   constraint rooms_types_check check (jsonb_typeof(types) = 'array'),
   constraint rooms_questions_check check (jsonb_typeof(questions) = 'array'),
-  constraint rooms_questions_size_check check (jsonb_array_length(questions) <= 40)
+  constraint rooms_questions_size_check check (jsonb_array_length(questions) <= 50)
 );
 
 create table if not exists public.room_players (

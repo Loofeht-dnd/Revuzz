@@ -268,7 +268,7 @@ create table if not exists public.rooms (
   constraint rooms_mode_check check (length(mode) between 1 and 40),
   constraint rooms_types_check check (jsonb_typeof(types) = 'array'),
   constraint rooms_questions_check check (jsonb_typeof(questions) = 'array'),
-  constraint rooms_questions_size_check check (jsonb_array_length(questions) <= 40)
+  constraint rooms_questions_size_check check (jsonb_array_length(questions) <= 50)
 );
 
 create table if not exists public.room_players (
@@ -3042,13 +3042,17 @@ begin
     alter table public.rooms add constraint rooms_phase_check
       check (phase in ('lobby', 'play', 'reveal', 'action', 'done'));
   end if;
-  if not exists (
+  if exists (
     select 1 from pg_constraint
     where conrelid = 'public.rooms'::regclass and conname = 'rooms_q_index_check'
   ) then
-    alter table public.rooms add constraint rooms_q_index_check
-      check (q_index between 0 and 40);
+    alter table public.rooms drop constraint rooms_q_index_check;
   end if;
+  alter table public.rooms add constraint rooms_q_index_check
+    check (q_index between 0 and 60);
+  alter table public.rooms drop constraint if exists rooms_questions_size_check;
+  alter table public.rooms add constraint rooms_questions_size_check
+    check (jsonb_array_length(questions) <= 50);
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'public.rooms'::regclass and conname = 'rooms_q_limit_check'
@@ -3220,7 +3224,7 @@ declare
 begin
   if jsonb_typeof(p) <> 'array' then return out_arr; end if;
   for q in select value from jsonb_array_elements(p) with ordinality as x(value, i)
-           where i <= 40
+           where i <= 50
   loop
     if jsonb_typeof(q) <> 'object' then continue; end if;
     t := q->>'t';

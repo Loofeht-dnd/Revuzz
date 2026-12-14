@@ -1132,6 +1132,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
 
 <section id="pick" class="screen">
   <header class="top"><button class="back" onclick="go('create')" aria-label="Back">‹</button><div><h1>Pick your game</h1><p>Game modes</p></div></header>
+  <div class="st" style="padding:0 0 10px;text-align:center"><button class="btn cyan" id="pickFriendsBtn" onclick="pickFriends()" style="width:auto;height:44px;padding:0 22px;font-size:17px">🌐 Play with friends</button></div>
   <div class="games st" id="games"></div>
 </section>
 
@@ -1139,6 +1140,8 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
   <header class="top"><button class="back" onclick="leaveLobby()" aria-label="Back">‹</button><div><h1 id="lobbyTitle">Game lobby</h1><p id="lobbySub">Set up the match</p></div></header>
   <div class="box lobby-code" style="text-align:center"><small>Room code</small><div id="code"></div><button class="btn cyan" style="width:auto;height:46px;margin:0 auto;padding:0 28px;font-size:20px" onclick="copyCode()">Copy</button><p class="hint" id="lobbyShare" style="margin:10px 0 0"></p></div>
   <div class="box" id="lobbySetup">
+    <h3>Game mode</h3>
+    <div class="pick" id="lobbyMode"></div>
     <h3>Handouts</h3>
     <div id="lobbyLes" class="lobby-ho"></div>
     <h3>Difficulty</h3>
@@ -1150,6 +1153,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
   </div>
   <div class="sh" style="margin-top:18px"><h2 style="margin:0">Players</h2><span id="cnt"></span></div><div id="plist"></div>
   <div class="foot">
+    <button class="btn cyan" id="lobbyOnlineBtn" onclick="lobbyGoOnline()" style="width:100%;margin-bottom:10px">🌐 Generate multiplayer code</button>
     <div id="lobbyReadyWrap" style="display:none;margin-bottom:10px">
       <button class="btn cyan" id="lobbyReadyBtn" onclick="lobbyReady()" style="width:100%">I'm ready</button>
       <p class="hint" id="lobbyReadyHint" style="margin:8px 0 0;text-align:center"></p>
@@ -1438,6 +1442,7 @@ function initPick(){
   syncTypesToDeck();
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
+  const pb=$('#pickFriendsBtn');if(pb)pb.textContent=S.solo?'🌐 Play with friends':'✓ Friends mode — pick a game';
   const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'Three stages, one final boss','Tower Defense':'Build towers, hold the road, survive the waves'};
   $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
@@ -1456,7 +1461,7 @@ function hostFriends(){choosePlay('friends')}
 let pickOpen='';
 function togglePick(id){
   pickOpen=pickOpen===id?'':id;
-  ['lobbyDiff','lobbyTypes','lobbyCount'].forEach(k=>{
+  ['lobbyDiff','lobbyTypes','lobbyMode'].forEach(k=>{
     const w=document.getElementById(k);if(!w)return;
     const on=pickOpen===k;
     w.classList.toggle('open',on);
@@ -1506,19 +1511,21 @@ function selectAllTypes(){
 function lobbyCountUI(){
   const box=$('#lobbyCount');if(!box)return;
   const c=lobbyCfg(),cur=c.count||lobbyDefaultCount(),ro=mpLive()&&!RVMP.host;
-  const opts=[5,10,12,15,20,25,30];if(!opts.includes(cur))opts.push(cur);opts.sort((a,b)=>a-b);
-  box.innerHTML=
-    `<button class="pick-btn" ${ro?'disabled':''} onclick="togglePick('lobbyCount')" aria-haspopup="true" aria-expanded="${box.classList.contains('open')}"><span class="pick-val">${cur} questions</span><span class="pick-caret">▾</span></button>`+
-    `<div class="pick-menu" role="group" aria-label="Question count">`+
-      opts.map(n=>`<button class="pick-opt${cur===n?' sel':''}" onclick="setLobbyCount(${n})" aria-pressed="${cur===n}">${n} questions</button>`).join('')+
-    `</div>`;
+  if(ro){box.innerHTML='<div style="padding:6px 0;color:#b9b2dd;font-weight:700">The host chooses how many questions (1–50).</div>';return}
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:4px 0"><input id="lobbyCountInput" type="number" min="1" max="50" step="1" value="${cur}" onchange="setLobbyCount(this.value)" aria-label="Number of questions" style="width:96px;height:46px;border-radius:12px;border:1px solid #514879;background:#15113b;color:#fff;text-align:center;font:800 20px var(--display)"><span style="color:#b9b2dd;font-weight:700">questions</span><small style="color:#8f88b8">max 50</small></div>`;
 }
 function setLobbyCount(n){
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the question count');
-  lobbyCfg().count=Math.max(1,Math.min(50,+n||lobbyDefaultCount()));
-  lobbyCountUI();closePicks();
+  const v=Math.round(Number(n));
+  lobbyCfg().count=Math.max(1,Math.min(50,Number.isFinite(v)&&v>0?v:1));
+  lobbyCountUI();
 }
 function selectedCodes(types){return ((types&&types.length)?types:(S.types&&S.types.length?S.types:[S.type])).flatMap(t=>TY[t]||[])}
+function pickFriends(){
+  if(!(window.RVMP&&RVMP.canUse()))return toast('Multiplayer needs internet and a login');
+  S.solo=false;S.mp='';S.code=rc();initPick();
+  toast('Friends mode — pick a game to generate the room code');
+}
 function pickGame(m,ok){
   if(!ok)return toast(m+' is coming soon');
   S.mode=m;
@@ -1563,7 +1570,7 @@ function initLobby(){
   const room=RVMP.room;
   if(room&&room.code===S.code&&room.mode===S.mode){RVMP.watch(onRoomUpdate);paintLobby();return}
   if(room)RVMP.leave();
-  RVMP.create(S.code,S.mode,S.types||[S.type],df()).then(()=>{
+  RVMP.create(S.code,S.mode,lobbyCfg().types||[S.type],lobbyCfg().diff??df()).then(()=>{
     S.mp='host';RVMP.watch(onRoomUpdate);paintLobby();try{chatSync()}catch(e){}
   }).catch(e=>{
     if(e&&e.code==='code_taken'&&lobbyTries++<4){S.code=rc();return initLobby()}
@@ -1573,6 +1580,28 @@ function initLobby(){
 
 /* Lobby-only names. The pick screen keeps the original mode names. */
 const MODE_TITLES={'Sky Climb':'Sky Climber'};
+const LOBBY_MODES=['Boss Battle','Territory Conquest','Sky Climb','Quiz Royale','Codebreaker','Tower Defense'];
+function lobbyModeUI(){
+  const box=$('#lobbyMode');if(!box)return;
+  const ro=mpLive()&&!RVMP.host,cur=S.mode;
+  box.innerHTML=`<button class="pick-btn" ${ro?'disabled':''} onclick="togglePick('lobbyMode')" aria-haspopup="true" aria-expanded="${box.classList.contains('open')}"><span class="pick-val">${soloEsc(cur)}</span><span class="pick-caret">▾</span></button>`+
+    `<div class="pick-menu" role="group" aria-label="Game mode">`+
+      LOBBY_MODES.map(m=>`<button class="pick-opt${m===cur?' sel':''}" onclick="setLobbyMode('${m}')" aria-pressed="${m===cur}">${m}</button>`).join('')+
+    `</div>`;
+}
+function setLobbyMode(m){
+  if(!LOBBY_MODES.includes(m))return;
+  if(mpLive()&&!RVMP.host)return toast('Only the host can change the game mode');
+  const c=lobbyCfg();
+  S.mode=m;
+  S.lobby={mode:m,types:[...c.types],diff:c.diff,count:c.count,les:[...c.les]};
+  closePicks();paintLobby();syncRoomMeta();
+}
+function lobbyGoOnline(){
+  if(mpLive())return;
+  if(!(window.RVMP&&RVMP.canUse()))return toast('Multiplayer needs internet and a login');
+  S.solo=false;S.mp='';S.code=rc();initLobby();
+}
 
 function paintLobby(){
   const live=mpLive(),room=live?RVMP.room:null,players=live?RVMP.players:[];
@@ -1586,13 +1615,14 @@ function paintLobby(){
   const missing=players.filter(p=>p.active!==false&&!p.ready&&p.user_id!==room.host_id).map(p=>p.name);
   $('#lobby').classList.toggle('live',live);
   if($('#code').dataset.code!==S.code){$('#code').dataset.code=S.code;$('#code').innerHTML=[...S.code].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}
-  const mode=(room&&room.mode)||S.mode||'';
+  const mode=S.mode||(room&&room.mode)||'';
   $('#lobbyTitle').textContent=MODE_TITLES[mode]||mode||'Game lobby';
   $('#lobbySub').textContent=live
     ?(RVMP.host?'You are the host · '+readyN+'/'+seated+' ready':'Room '+room.code+' · '+readyN+'/'+seated+' ready')
     :'Solo match · bots join when you start';
   $('#lobbyShare').textContent=live&&RVMP.host?'Share this code — classmates type it under 🔑 Join a room on their own device.':'';
   const guest=live&&!RVMP.host,btn=$('#lobbyStartBtn');
+  const ob=$('#lobbyOnlineBtn');if(ob)ob.style.display=live?'none':'block';
   const rw=$('#lobbyReadyWrap'),rb=$('#lobbyReadyBtn'),rh=$('#lobbyReadyHint');
   if(rw)rw.style.display=(live&&snap&&hasReady&&!RVMP.host)?'block':'none';
   if(rb){rb.textContent=youReady?'✓ Ready — tap to cancel':"I'm ready";rb.classList.toggle('cyan',!youReady);rb.classList.toggle('yellow',youReady)}
@@ -1605,7 +1635,7 @@ function paintLobby(){
   else if(!live||!hasReady){btn.textContent='▶ Start game';btn.disabled=false}
   else if(allReady){btn.textContent='▶ Start match';btn.disabled=false}
   else{btn.textContent='Waiting for players — '+readyN+'/'+seated+' ready';btn.disabled=true}
-  if(!pickOpen){dfUI();initTypes();lobbyCountUI()}
+  if(!pickOpen){dfUI();initTypes();lobbyModeUI();lobbyCountUI()}
   lobbyLesUI();
   const rows=[];
   if(live){
@@ -4312,10 +4342,15 @@ function quitGame(){
   
   clearInterval(G.tick);
   $('#pz').classList.remove('on');
-  /* Leaving mid-match must also leave the room: a host ends it so the guests
-     are told, a guest drops their seat, and the poll stops. */
+  /* A live match keeps going when its host leaves: mark this seat as quit and
+     keep its score. Only close a lobby/result room. */
   if(window.RVMP&&RVMP.room){
-    try{if(RVMP.host)RVMP.end();else RVMP.leave()}catch(e){}
+    const playing=!!(RVMP.snap&&RVMP.snap.status==='playing');
+    try{
+      if(playing)RVMP.leave();
+      else if(RVMP.host)RVMP.end();
+      else RVMP.leave();
+    }catch(e){}
     try{RVMP.detach()}catch(e){}
   }
   mpRunKey='';
@@ -4327,7 +4362,10 @@ function quitGame(){
 function logoutApp(){
   const done=()=>{mpRunKey='';if(window.RVMP)try{RVMP.detach()}catch(e){}go('login')};
   if(window.RVMP&&RVMP.room){
-    Promise.resolve().then(()=>RVMP.host?RVMP.end():RVMP.leave()).catch(()=>{}).then(done).catch(done);
+    Promise.resolve().then(()=>{
+      const playing=!!(RVMP.snap&&RVMP.snap.status==='playing');
+      return (playing||!RVMP.host)?RVMP.leave():RVMP.end();
+    }).catch(()=>{}).then(done).catch(done);
   }else done();
 }
 function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q)})})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
