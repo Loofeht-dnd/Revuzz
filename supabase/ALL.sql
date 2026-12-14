@@ -3700,7 +3700,6 @@ begin
   select * into r from public.rooms where code = p_code;
   if not found then return false; end if;
   if r.status <> 'playing' or r.phase <> 'play' then return false; end if;
-  if r.deadline is not null and now() > r.deadline then return true; end if;
 
   select count(*) into v_missing
     from public.room_players p
@@ -3712,7 +3711,12 @@ begin
        select 1 from public.room_answers a
         where a.room_code = p_code and a.q_index = r.q_index and a.user_id = p.user_id);
 
-  if v_missing > 0 then return false; end if;
+  if v_missing > 0 then
+    -- The question timer only closes a round while answers are still missing.
+    -- Once everyone has answered, Boss actions are untimed.
+    if r.deadline is not null and now() > r.deadline then return true; end if;
+    return false;
+  end if;
 
   -- Boss Battle: a correct answer still owes a team action before the round
   -- can resolve. Wrong answers do not owe one.
@@ -4096,8 +4100,9 @@ begin
     st := jsonb_set(st, '{terr,phase}', to_jsonb('action'::text));
     st := jsonb_set(st, '{terr,order}', v_order);
     st := jsonb_set(st, '{terr,turn}', '0'::jsonb);
-    st := jsonb_set(st, '{terr,turn_at}', to_jsonb(now() + interval '25 seconds'));
-    st := jsonb_set(st, '{terr,end_at}', to_jsonb(now() + make_interval(secs => least(120, 30 * jsonb_array_length(v_seats)))));
+    st := jsonb_set(st, '{terr,done}', '{}'::jsonb);
+    st := jsonb_set(st, '{terr,turn_at}', 'null'::jsonb);
+    st := jsonb_set(st, '{terr,end_at}', 'null'::jsonb);
     st := jsonb_set(st, '{terr,log}', public._mp_push_log(st->'terr'->'log',
       '🎯 Round ' || (v_idx + 1) || ' — spend your Action Points.'));
 
@@ -4184,21 +4189,17 @@ language plpgsql security definer set search_path = public, pg_temp
 as $$
 declare
   r public.rooms;
-  v_turn int;
-  v_n int;
-  v_at timestamptz;
 begin
   select * into r from public.rooms where code = p_code;
   if not found or r.phase <> 'action' then return 'run'; end if;
-  v_n := jsonb_array_length(coalesce(r.state->'terr'->'order', '[]'::jsonb));
-  if v_n = 0 then return 'end'; end if;
-  v_turn := coalesce((r.state->'terr'->>'turn')::int, 0);
-  if v_turn >= v_n then return 'end'; end if;
-  v_at := (r.state->'terr'->>'end_at')::timestamptz;
-  if v_at is not null and now() > v_at then return 'end'; end if;
-  v_at := (r.state->'terr'->>'turn_at')::timestamptz;
-  if v_at is not null and now() > v_at then return 'next'; end if;
-  return 'run';
+  if exists (
+    select 1 from public.room_players p
+     where p.room_code = p_code
+       and public._mp_fresh(p.seen_at)
+       and coalesce((r.state->'terr'->'bank'->>(p.user_id::text))::int, 0) > 0
+       and not coalesce((r.state->'terr'->'done'->>(p.user_id::text))::boolean, false)
+  ) then return 'run'; end if;
+  return 'end';
 end $$;
 
 create or replace function public._mp_terr_next_turn(p_code text)
@@ -4207,27 +4208,12 @@ language plpgsql security definer set search_path = public, pg_temp
 as $$
 declare
   r public.rooms;
-  st jsonb;
-  v_turn int;
-  v_n int;
-  v_uid uuid;
 begin
   select * into r from public.rooms where code = p_code for update;
   if not found or r.phase <> 'action' then return; end if;
-  st := r.state;
-  v_n := jsonb_array_length(coalesce(st->'terr'->'order', '[]'::jsonb));
-  v_turn := coalesce((st->'terr'->>'turn')::int, 0) + 1;
-  if v_turn >= v_n then
+  if public._mp_action_state(p_code) = 'end' then
     perform public._mp_terr_end_round(p_code);
-    return;
   end if;
-  v_uid := (st->'seats'->>((st->'terr'->'order'->>v_turn)::int))::uuid;
-  st := jsonb_set(st, '{terr,turn}', to_jsonb(v_turn));
-  st := jsonb_set(st, '{terr,turn_at}', to_jsonb(now() + interval '25 seconds'));
-  st := jsonb_set(st, '{terr,log}', public._mp_push_log(st->'terr'->'log',
-    '👉 ' || (select name from public.room_players where room_code = p_code and user_id = v_uid) || '''s turn'));
-  update public.rooms set state = st, revision = revision + 1, updated_at = now()
-   where code = p_code;
 end $$;
 
 create or replace function public._mp_terr_end_round(p_code text)
@@ -4317,6 +4303,9 @@ begin
   for v_k in 1..10 loop
     select * into r from public.rooms where code = v_code;
     exit when r.status <> 'playing';
+    -- Codebreaker and Tower Defense are races: each player advances locally,
+    -- and the room is only the shared scoreboard.
+    exit when r.mode in ('Codebreaker', 'Tower Defense');
 
     if r.phase = 'play' then
       exit when not public._mp_all_done(v_code);
@@ -4612,17 +4601,16 @@ begin
   end if;
 
   st := r.state;
-  v_order := coalesce(st->'terr'->'order', '[]'::jsonb);
-  v_n := jsonb_array_length(v_order);
-  v_turn := coalesce((st->'terr'->>'turn')::int, 0);
   v_seat := public._mp_terr_seat(st, v_me);
   if v_seat < 0 then raise exception 'not_seated' using errcode = 'P0003'; end if;
-  if v_n = 0 or v_turn >= v_n then raise exception 'round_over'; end if;
-  if (v_order->>v_turn)::int <> v_seat then
-    raise exception 'not_your_turn' using errcode = 'P0008';
+  if coalesce((st->'terr'->'done'->>(v_me::text))::boolean, false) then
+    return jsonb_build_object('ok', true, 'ended', true, 'already', true);
   end if;
 
   if coalesce((p_action->>'end')::boolean, false) then
+    st := jsonb_set(st, array['terr','done',v_me::text], 'true'::jsonb);
+    update public.rooms set state = st, revision = revision + 1, updated_at = now()
+     where code = v_code;
     perform public._mp_terr_next_turn(v_code);
     return jsonb_build_object('ok', true, 'ended', true);
   end if;
@@ -4694,13 +4682,16 @@ begin
     v_msg || ' · ' || v_bank || ' AP left · '
     || (select name from public.room_players where room_code = v_code and user_id = v_me)));
 
+  if v_bank <= 0 then
+    st := jsonb_set(st, array['terr','done',v_me::text], 'true'::jsonb);
+  end if;
+
   update public.rooms set state = st, revision = revision + 1, updated_at = now()
    where code = v_code;
   perform public._mp_terr_scores(v_code);
+  perform public._mp_terr_next_turn(v_code);
 
-  if v_bank <= 0 then perform public._mp_terr_next_turn(v_code); end if;
-
-  return jsonb_build_object('ok', true, 'bank', v_bank);
+  return jsonb_build_object('ok', true, 'bank', v_bank, 'done', v_bank <= 0);
 end $$;
 
 revoke all on function public.mp_ready(text, boolean) from public;
