@@ -90,9 +90,9 @@ small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:upperc
 .info2 li{flex:1;padding:12px 14px;background:#14123fdd;border:3px solid var(--line);border-radius:18px}.info2 b{display:block;margin-top:4px;font-size:17px}
 .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.sh span{color:var(--muted)}
 #plist{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;text-align:center;margin-bottom:22px}
-#plist .av{width:100%;max-width:72px;height:auto;aspect-ratio:1;margin:0 auto 6px;font-size:32px;animation:pop .6s cubic-bezier(.2,1.6,.4,1) backwards}
+#plist .av{width:100%;max-width:72px;height:auto;aspect-ratio:1;margin:0 auto 6px;font-size:32px}
 #plist .av.open{border:3px dashed var(--muted);color:var(--muted);background:none;animation:none}
-#plist .host::before{content:"👑";position:absolute;top:-20px;font-size:22px;animation:bob 2s infinite}
+#plist .host::before{content:"👑";position:absolute;top:-20px;font-size:22px}
 .badge{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:10px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;background:#1f9d68}
 .badge.h{background:var(--gold);color:#3a2a00}
 .lessons{display:flex;justify-content:space-between;padding:14px;background:#14123fdd;border:3px solid var(--line);border-radius:18px}.lessons span+span{color:var(--green)}
@@ -1553,7 +1553,7 @@ function paintLobby(){
   const allReady=hasReady&&!!snap.all_ready,youReady=hasReady&&!!snap.you_ready;
   const seated=snap?(snap.seated_count|0):players.length;
   const readyN=snap?(snap.ready_count|0):0;
-  const missing=players.filter(p=>p.active!==false&&!p.ready).map(p=>p.name);
+  const missing=players.filter(p=>p.active!==false&&!p.ready&&p.user_id!==room.host_id).map(p=>p.name);
   $('#lobby').classList.toggle('live',live);
   if($('#code').dataset.code!==S.code){$('#code').dataset.code=S.code;$('#code').innerHTML=[...S.code].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}
   const mode=(room&&room.mode)||S.mode||'';
@@ -1564,9 +1564,13 @@ function paintLobby(){
   $('#lobbyShare').textContent=live&&RVMP.host?'Share this code — classmates type it under 🔑 Join a room on their own device.':'';
   const guest=live&&!RVMP.host,btn=$('#lobbyStartBtn');
   const rw=$('#lobbyReadyWrap'),rb=$('#lobbyReadyBtn'),rh=$('#lobbyReadyHint');
-  if(rw)rw.style.display=(live&&snap&&hasReady)?'block':'none';
+  if(rw)rw.style.display=(live&&snap&&hasReady&&!RVMP.host)?'block':'none';
   if(rb){rb.textContent=youReady?'✓ Ready — tap to cancel':"I'm ready";rb.classList.toggle('cyan',!youReady);rb.classList.toggle('yellow',youReady)}
-  if(rh)rh.textContent=(live&&snap&&hasReady)?(allReady?'Everyone is ready — starting together…':(youReady?'Waiting for '+(missing.join(', ')||'the others'):'Tap Ready when your setup is final. The match starts for everyone at once.')):'';
+  if(rh)rh.textContent=(live&&snap&&hasReady)?(
+    RVMP.host
+      ?(allReady?'Everyone is ready — press Start':'Waiting for '+(missing.join(', ')||'the others'))
+      :(allReady?'Everyone is ready — waiting for the host':(youReady?'Waiting for the host':'Tap Ready when you are set. The match starts together.'))
+  ):'';
   if(guest){btn.textContent='Waiting for the host…';btn.disabled=true}
   else if(!live||!hasReady){btn.textContent='▶ Start game';btn.disabled=false}
   else if(allReady){btn.textContent='▶ Start match';btn.disabled=false}
@@ -1581,7 +1585,6 @@ function paintLobby(){
       const style=host?'':off?'opacity:.45':p.ready?'background:#12924b;color:#fff':'opacity:.6';
       rows.push(`<div><div class="av ${host?'host':''}" style="--c:${PC[k%4]}">${svg(p.avatar||S.av)}</div><div>${soloEsc(p.name)}${me?' (you)':''}</div><span class="badge ${host?'h':''}" style="${style}">${label}</span></div>`);
     });
-    for(let k=players.length;k<8;k++)rows.push(`<div><div class="av" style="--c:${PC[k%4]}">?</div><div>Waiting…</div><span class="badge">Open</span></div>`);
   }else{
     rows.push(`<div><div class="av host" style="--c:${PC[0]}">${svg(S.av)}</div><div>${soloEsc(S.name)} (you)</div><span class="badge h">You</span></div>`);
   }
@@ -1593,26 +1596,10 @@ function lobbyReady(){
   if(!mpLive()||!window.RVMP||!RVMP.ready)return;
   if(!RVMP.snap||typeof RVMP.snap.you_ready!=='boolean')return;
   const on=!RVMP.snap.you_ready;
-  RVMP.ready(on).then(()=>{paintLobby();mpTryAutoStart()}).catch(e=>toast(RVMP.friendly(e)));
+  RVMP.ready(on).then(()=>paintLobby()).catch(e=>toast(RVMP.friendly(e)));
 }
 
-/* The host starts the moment the last seat is ready, so no client can slip in
-   after the match has already begun on someone else's screen. */
-let mpAutoTimer=null,mpAutoNext=0;
-function mpTryAutoStart(){
-  if(!mpLive()||!RVMP.host||!$('#lobby').classList.contains('on'))return;
-  const s=RVMP.snap;
-  if(!s||typeof s.you_ready!=='boolean'||s.status!=='lobby'||!s.all_ready){if(mpAutoTimer){clearTimeout(mpAutoTimer);mpAutoTimer=null}return}
-  if(mpAutoTimer||Date.now()<mpAutoNext)return;
-  const b=$('#lobbyStartBtn');if(b&&b.disabled)return;
-  mpAutoTimer=setTimeout(()=>{
-    mpAutoTimer=null;
-    const t=RVMP.snap,b2=$('#lobbyStartBtn');
-    if(!t||t.status!=='lobby'||!t.all_ready||!$('#lobby').classList.contains('on')||(b2&&b2.disabled))return;
-    mpAutoNext=Date.now()+3000;
-    lobbyStart();
-  },1000);
-}
+
 
 /* Polled every two seconds by RVMP. */
 let mpRunKey='',mpEndedNote='';
@@ -1627,7 +1614,7 @@ function onRoomUpdate(room,players){
     if(Array.isArray(room.types)&&room.types.length)S.types=room.types;
     if(typeof room.difficulty==='number')S.diff=room.difficulty;
   }
-  if($('#lobby').classList.contains('on')){paintLobby();mpTryAutoStart()}
+  if($('#lobby').classList.contains('on'))paintLobby();
   if($('#victory').classList.contains('on'))mpBoardRender();
   try{chatSync()}catch(e){}
   try{rmCheck()}catch(e){}
@@ -1919,14 +1906,13 @@ function lobbyStart(ready){
     mpRunKey=room.code+':'+(room.started_at||'');
     startGame(qs);
   }).catch(e=>{
-    toast(RVMP.friendly(e));mpAutoNext=Date.now()+3000;
+    toast(RVMP.friendly(e));
     if(btn){btn.disabled=false;btn.textContent='▶ Start game'}
   });
 }
 
 function leaveLobby(){
   closePicks();
-  if(mpAutoTimer){clearTimeout(mpAutoTimer);mpAutoTimer=null}mpAutoNext=0;
   if(window.RVMP&&RVMP.room)RVMP.leave();
   S.mp='';mpRunKey='';chatStop();go('create');
 }
