@@ -157,6 +157,35 @@ begin
   end if;
 end $$;
 
+-- The question as a player may see it: options present, correctness gone.
+-- mc options are ordered by md5 so every device gets the same order but the
+-- payload never says which one is right.
+create or replace function public._mp_q_public(q jsonb)
+returns jsonb
+language sql immutable
+as $$
+  select case
+    when q is null then null
+    when q->>'t' = 'mc' then jsonb_build_object(
+      't', 'mc', 'q', q->>'q',
+      'a', (select coalesce(jsonb_agg(v order by md5(v)), '[]'::jsonb)
+              from jsonb_array_elements_text(q->'a') v))
+    else jsonb_build_object('t', q->>'t', 'q', q->>'q')
+  end
+$$;
+
+-- The correct answer, only sent once the question is closed.
+create or replace function public._mp_q_key(q jsonb)
+returns text
+language sql immutable
+as $$
+  select case q->>'t'
+    when 'mc' then q->'a'->>0
+    when 'tf' then case when lower(coalesce(q->>'c', 'false')) = 'true' then 'True' else 'False' end
+    else (select v from jsonb_array_elements_text(q->'c') v limit 1)
+  end
+$$;
+
 -- Keep a mode log short and in order.
 create or replace function public._mp_push_log(p_log jsonb, p_msg text)
 returns jsonb
@@ -1284,7 +1313,9 @@ begin
     'phase', r.phase,
     'idx', r.q_index,
     'total', jsonb_array_length(r.questions),
-    'q', r.questions -> r.q_index,
+    'q', public._mp_q_public(r.questions -> r.q_index),
+    'key', case when r.phase = 'play' then null
+                else public._mp_q_key(r.questions -> r.q_index) end,
     'q_limit', r.q_limit,
     'deadline', r.deadline,
     'reveal_at', r.reveal_at,
@@ -1298,7 +1329,9 @@ begin
     'answers', v_answers,
     'mine', v_mine,
     'waiting', v_waiting,
-    'questions', case when p_full then r.questions else null end
+    'questions', case when p_full then (
+       select coalesce(jsonb_agg(public._mp_q_public(x) order by i), '[]'::jsonb)
+       from jsonb_array_elements(r.questions) with ordinality t(x, i)) else null end
   );
 end $$;
 
