@@ -1884,6 +1884,13 @@
     }).then(function (list) {
       var r = questionsResult(list);
       r.rows = r.rows.slice(0, want);
+      if (r.rows.length < want) {
+        var more = AI.rephrase(r.rows, want - r.rows.length, types);
+        if (more.length) {
+          r.rows = r.rows.concat(more);
+          r.reworded = (r.reworded || 0) + more.length;
+        }
+      }
       return r;
     });
   };
@@ -1908,32 +1915,81 @@
     en: ['List them: {q}', 'Enumerate: {q}', 'Name them all: {q}', 'Give every answer: {q}', 'Write all of these: {q}',
          'Recall all: {q}', 'Name each one: {q}', 'Provide the full list: {q}']
   };
-  AI.rephrase = function (rows, need) {
+  AI.rephrase = function (rows, need, types) {
     var out = [], seen = {};
-    (rows || []).forEach(function (q) { seen[String(q.q).toLowerCase()] = 1; });
     var base = (rows || []).filter(function (q) { return q && q.q; });
-    for (var r = 0; r < 8 && out.length < need && base.length; r++) {
-      base.forEach(function (q) {
-        if (out.length >= need) return;
-        var text = String(q.q), cloze = /^(Fill in the blank|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
-        var isCloze = cloze.test(text) && /_____/.test(text);
-        text = text.replace(cloze, '')
-          .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these):?\s*/i, '');
-        var set = isCloze ? REPHRASE.cloze : (REPHRASE[q.t] || REPHRASE.id);
-        var v = { t: q.t, q: set[r % set.length].replace('{q}', text) };
+    base.forEach(function (q) { seen[String(q.q).toLowerCase()] = 1; });
+    var chosen = (types || []).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
+    if (!chosen.length) chosen = ['mc', 'tf', 'id', 'en'];
+    function answerOf(q) {
+      if (!q) return '';
+      if (q.t === 'mc') return String((q.a && q.a[0]) || '');
+      if (q.t === 'tf') return q.c ? 'True' : 'False';
+      if (q.t === 'en') return (q.c || []).join(', ');
+      return String((q.c && q.c[0]) || q.c || '');
+    }
+    function answerList(q) {
+      if (!q) return [];
+      if (q.t === 'mc' || q.t === 'tf') return [answerOf(q)].filter(Boolean);
+      var list = Array.isArray(q.c) ? q.c : [q.c];
+      return list.filter(function (x) { return x != null && String(x).trim(); }).map(String);
+    }
+    function clean(text) {
+      var cloze = /^(Fill in the blank|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
+      return String(text).replace(cloze, '')
+        .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these):?\s*/i, '');
+    }
+    function distractors(q, n) {
+      var correct = answerOf(q).toLowerCase(), out = [];
+      function add(a) {
+        a = String(a == null ? '' : a).trim();
+        if (a && a.toLowerCase() !== correct && !out.some(function (x) { return x.toLowerCase() === a.toLowerCase(); })) out.push(a);
+      }
+      if (q.t === 'mc') (q.a || []).slice(1).forEach(add);
+      base.forEach(function (x) { if (x !== q) add(answerOf(x)); });
+      ['None of these', 'All of these', 'Not enough information', 'Both'].forEach(add);
+      var i = 2;
+      while (out.length < n) { add('Option ' + i); i++; if (i > 20) break; }
+      return out.slice(0, n);
+    }
+    function build(q, target, r) {
+      var text = clean(q.q), answer = answerOf(q);
+      if (target === 'mc') {
+        var opts;
+        if (q.t === 'mc' && q.a && q.a.length >= 2) opts = [q.a[0]].concat(q.a.slice(1).reverse());
+        else opts = [answer].concat(distractors(q, 3));
+        if (!answer || opts.length < 2) return null;
+        return { t: 'mc', q: (REPHRASE.mc[r % REPHRASE.mc.length]).replace('{q}', text), a: opts };
+      }
+      if (target === 'tf') {
+        if (q.t === 'tf') return { t: 'tf', q: (REPHRASE.tf[r % REPHRASE.tf.length]).replace('{q}', text), c: !!q.c };
+        if (!answer) return null;
+        var statement = text + ' — the correct answer is ' + answer + '.';
+        return { t: 'tf', q: (REPHRASE.tf[r % REPHRASE.tf.length]).replace('{q}', statement), c: true };
+      }
+      var list = answerList(q);
+      if (!list.length) return null;
+      var set = target === 'en' ? REPHRASE.en : REPHRASE.id;
+      return { t: target, q: (set[r % set.length]).replace('{q}', text), c: list };
+    }
+    var made = { mc: 0, tf: 0, id: 0, en: 0 };
+    for (var r = 0; r < 24 && out.length < need && base.length; r++) {
+      for (var bi = 0; bi < base.length && out.length < need; bi++) {
+        var q = base[bi];
+        var candidates = chosen.filter(function (t) { return t !== q.t; });
+        if (!candidates.length) candidates = [q.t];
+        var target = candidates[(r + bi) % candidates.length];
+        var v = build(q, target, made[target]++);
+        if (!v) continue;
         if (q.topic) v.topic = q.topic;
-        if (q.t === 'mc') v.a = [q.a[0]].concat(q.a.slice(1).reverse());
-        else if (q.t === 'tf') v.c = q.c;
-        else v.c = (q.c || []).slice();
-        var key = v.q.toLowerCase();
-        if (seen[key]) return;
+        var key = String(v.q).toLowerCase();
+        if (seen[key]) continue;
         seen[key] = 1;
         out.push(v);
-      });
+      }
     }
     return out;
   };
-
   /* Offline question writer. When the AI is not set up, out of quota, or the
      network drops, a handout must still turn into a playable match built from
      ITS OWN text - never the sample questions. It is rule-based, so the
@@ -2050,7 +2106,7 @@
     }
     var reworded = 0;
     if (rows.length && rows.length < want) {
-      var more = AI.rephrase(rows, want - rows.length);
+      var more = AI.rephrase(rows, want - rows.length, kinds);
       reworded = more.length;
       rows = rows.concat(more);
     }
