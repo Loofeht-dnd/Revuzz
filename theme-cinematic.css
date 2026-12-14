@@ -153,6 +153,43 @@ body[data-t] #soloHome .solo-card:nth-child(3n){animation-delay:-3.1s}
 body[data-t] .lrow.me{box-shadow:0 0 24px -4px var(--a2)}
 body[data-t] .btn{transition:transform .12s,filter .3s}
 
+/* ======================= smoother: GPU layers + adaptive tiers ============ */
+#thx>div{backface-visibility:hidden}
+#thx>div.lx,#thx .wv,#thx .fish,#thx .p i{will-change:transform}
+#thxw.go{will-change:transform}
+body[data-t] .box::after{transform:translateZ(0)}
+/* tier 1 (auto, only if the phone drops below ~48fps): stop the border light and parallax */
+html.thx-eco body[data-t] .box::after{animation:none}
+html.thx-eco #thx>div.lx{translate:none;will-change:auto}
+html.thx-eco #thx .h{display:none}
+html.thx-eco body[data-t] #soloHome .solo-card:not(:hover):not(:active){animation:none}
+
+/* ======================= buy flow: live preview + confirm ================= */
+#thbuy{position:fixed;inset:0;z-index:59;pointer-events:none}
+#thbuy .thb-catch{position:absolute;inset:0;pointer-events:auto}
+#thbuy .thb-card{position:absolute;left:50%;bottom:0;width:100%;max-width:480px;padding:30px 20px calc(18px + env(safe-area-inset-bottom));
+ transform:translate3d(-50%,105%,0);background:var(--card);border:4px solid var(--cline);border-bottom:0;border-radius:28px 28px 0 0;
+ box-shadow:0 -12px 44px var(--glow),0 -2px 0 var(--a2);pointer-events:auto;transition:transform .55s cubic-bezier(.2,.9,.2,1),background-color .7s,border-color .7s,box-shadow .7s}
+#thbuy.on .thb-card{transform:translate3d(-50%,0,0)}
+#thbuy.on.peek .thb-card{transform:translate3d(-50%,calc(100% - 70px),0)}
+#thbuy .thb-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:28px 28px 0 0;background:linear-gradient(90deg,transparent,var(--a1),var(--a2),var(--a1),transparent);background-size:200% 100%;animation:thbSheen 3.2s linear infinite}
+@keyframes thbSheen{to{background-position:-200% 0}}
+#thbuy .thb-grab{position:absolute;left:0;right:0;top:0;height:30px;padding:0;border:0;background:none}
+#thbuy .thb-grab i{display:block;width:46px;height:5px;margin:11px auto 0;border-radius:9px;background:var(--soft);opacity:.7}
+#thbuy .thb-tag{font:900 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+#thbuy.peek .thb-tag::after{content:" \00b7  tap the bar to return";letter-spacing:.02em;text-transform:none;opacity:.8}
+#thbuy h3{margin:2px 0 4px;font:400 28px var(--display);color:#fff}
+#thbuy .thb-desc{margin:0 0 12px;color:var(--muted);line-height:1.4;font-size:15px}
+#thbuy .thb-bal{display:flex;gap:8px;margin-bottom:14px}
+#thbuy .thb-bal span{flex:1;padding:8px 6px;text-align:center;font:800 11px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:#0000002e;border:2px solid var(--line);border-radius:14px}
+#thbuy .thb-bal b{display:block;margin-top:2px;font:400 18px var(--display);letter-spacing:0;text-transform:none;color:var(--gold)}
+#thbuy .thb-bal b.thb-need{color:var(--red);font-size:15px;margin-top:4px}
+#thbuy .thb-buy{margin-bottom:6px}
+#thbuy .thb-buy:disabled{opacity:.55;filter:grayscale(.5);box-shadow:none;cursor:not-allowed}
+#thbuy .thb-cancel{display:block;width:100%;padding:12px;border:0;background:none;color:var(--muted);font:900 16px var(--body)}
+#thbuy.peek .thb-peek{display:none}
+#thbuy .thb-peek{position:absolute;right:16px;top:20px;padding:6px 12px;border-radius:99px;border:2px solid var(--line);background:#0000002e;color:var(--soft);font:900 12px var(--body)}
+
 /* ---- respect people who ask for less motion ---- */
 @media (prefers-reduced-motion:reduce){
   #thx.enter{animation:none}
@@ -160,5 +197,6 @@ body[data-t] .btn{transition:transform .12s,filter .3s}
   body[data-t] .box::after{animation:none}
   body[data-t] #soloHome .solo-card{animation:none!important}
   #thxw{display:none!important}
+  #thbuy .thb-card,#thbuy .thb-card::before{transition:none;animation:none}
 }
 html.thx-lite body[data-t] .box::after{animation:none}
