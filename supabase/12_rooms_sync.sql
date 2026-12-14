@@ -591,6 +591,8 @@ begin
     from public.room_players p
    where p.room_code = p_code
      and public._mp_fresh(p.seen_at)
+     and (r.mode <> 'Quiz Royale'
+          or coalesce((r.state->'royale'->'players'->(p.user_id::text)->>'out')::int, 0) = 0)
      and not exists (
        select 1 from public.room_answers a
         where a.room_code = p_code and a.q_index = r.q_index and a.user_id = p.user_id);
@@ -696,12 +698,19 @@ begin
 
   -- Points for the modes where the score adds up. Sky Climb scores height
   -- and Territory scores land, so both overwrite the column below.
-  if v_mode in ('Boss Battle', 'Quiz Royale') then
+  if v_mode = 'Boss Battle' then
     update public.room_players p
        set score = p.score + a.points
       from public.room_answers a
      where a.room_code = p_code and a.q_index = v_idx
        and a.user_id = p.user_id and a.correct;
+  elsif v_mode = 'Quiz Royale' then
+    update public.room_players p
+       set score = p.score + a.points
+      from public.room_answers a
+     where a.room_code = p_code and a.q_index = v_idx
+       and a.user_id = p.user_id and a.correct
+       and coalesce((st->'royale'->'players'->(p.user_id::text)->>'out')::int, 0) = 0;
   end if;
 
   if v_mode = 'Boss Battle' then
@@ -739,14 +748,14 @@ begin
 
     v_incoming := case v_stage when 1 then 20 when 2 then 30 else 38 end;
     if v_idx % 3 = 1 then
-      if v_stage = 1 then v_incoming := 12; v_warn := 'The Warden spits a slowing glob!';
-      elsif v_stage = 2 then v_incoming := 40; v_warn := '⚠️ UNSTABLE FLOOR — brace for the shockwave!';
-      else v_incoming := 48; v_warn := '🔥 ANCIENT INFERNO — the strongest attack is coming!';
+      if v_stage = 1 then v_incoming := 12; v_warn := coalesce(v_warn, 'The Warden spits a slowing glob!');
+      elsif v_stage = 2 then v_incoming := 40; v_warn := coalesce(v_warn, '⚠️ UNSTABLE FLOOR — brace for the shockwave!');
+      else v_incoming := 48; v_warn := coalesce(v_warn, '🔥 ANCIENT INFERNO — the strongest attack is coming!');
       end if;
     else
-      v_warn := case v_stage when 1 then 'The Warden leaps up for a ground slam!'
+      v_warn := coalesce(v_warn, case v_stage when 1 then 'The Warden leaps up for a ground slam!'
                               when 2 then 'The Colossus raises both fists for a crushing impact!'
-                              else 'The Dragon inhales — incoming fire breath!' end;
+                              else 'The Dragon inhales — incoming fire breath!' end);
     end if;
 
     if v_defend = v_n and v_n > 0 then
@@ -945,7 +954,7 @@ begin
       return;
     end if;
 
-    st := jsonb_set(st, '{royale,msg}', to_jsonb('Survive the next round!'));
+    st := jsonb_set(st, '{royale,msg}', to_jsonb('Survive the next round!'::text));
 
   elsif v_mode = 'Territory Conquest' then
     -- award AP, then hand the turn order to the players
@@ -1249,6 +1258,7 @@ begin
     into v_mine
     from public.room_answers a
    where a.room_code = v_code and a.q_index = r.q_index and a.user_id = v_me;
+  v_mine := coalesce(v_mine, jsonb_build_object('submitted', false));
 
   select coalesce(jsonb_agg(p.name order by p.joined_at), '[]'::jsonb)
     into v_waiting
@@ -1317,28 +1327,41 @@ begin
 
   select * into r from public.rooms where code = v_code for update;
   if not found then raise exception 'no_room' using errcode = 'P0002'; end if;
-  if r.status <> 'playing' or r.phase <> 'play' then
+  if r.status <> 'playing' then
     raise exception 'not_playing' using errcode = 'P0004';
-  end if;
-  if p_index is null or p_index <> r.q_index then
-    raise exception 'stale_question' using errcode = 'P0005';
   end if;
   if not exists (
     select 1 from public.room_players where room_code = v_code and user_id = v_me
   ) then
     raise exception 'not_seated' using errcode = 'P0003';
   end if;
-  -- one second of slack so a phone on a slow link is not punished for the
-  -- round trip; after that the question is closed by the next poll.
-  if r.deadline is not null and now() > r.deadline + interval '1 second' then
-    raise exception 'late' using errcode = 'P0006';
-  end if;
 
+  -- Retries are idempotent: a lost response must not become a second row or a
+  -- hard error after the question has already closed.
   if exists (
     select 1 from public.room_answers
      where room_code = v_code and user_id = v_me and q_index = p_index
   ) then
     return jsonb_build_object('ok', true, 'duplicate', true, 'idx', p_index);
+  end if;
+
+  if r.phase <> 'play' then
+    raise exception 'not_playing' using errcode = 'P0004';
+  end if;
+  if p_index is null or p_index <> r.q_index then
+    raise exception 'stale_question' using errcode = 'P0005';
+  end if;
+
+  -- A knocked-out Royale player is no longer required to answer.
+  if r.mode = 'Quiz Royale'
+     and coalesce((r.state->'royale'->'players'->(v_me::text)->>'out')::int, 0) > 0 then
+    return jsonb_build_object('ok', true, 'out', true, 'idx', p_index);
+  end if;
+
+  -- one second of slack so a phone on a slow link is not punished for the
+  -- round trip; after that the question is closed by the next poll.
+  if r.deadline is not null and now() > r.deadline + interval '1 second' then
+    raise exception 'late' using errcode = 'P0006';
   end if;
 
   q := r.questions -> p_index;
@@ -1460,7 +1483,7 @@ begin
   if v_leg is null then raise exception 'illegal_tile'; end if;
   v_type := v_leg->>'type';
   v_cost := (v_leg->>'cost')::int;
-  v_bank := coalesce((st->'terr'->'bank'->>(v_seat::text))::int, 0);
+  v_bank := coalesce((st->'terr'->'bank'->>(v_me::text))::int, 0);
   if v_bank < v_cost then raise exception 'no_ap'; end if;
 
   v_own := st->'terr'->'own';
@@ -1517,7 +1540,7 @@ begin
     end if;
   end if;
 
-  st := jsonb_set(st, array['terr', 'bank', v_seat::text], to_jsonb(v_bank));
+  st := jsonb_set(st, array['terr', 'bank', v_me::text], to_jsonb(v_bank));
   st := jsonb_set(st, '{terr,log}', public._mp_push_log(st->'terr'->'log',
     v_msg || ' · ' || v_bank || ' AP left · '
     || (select name from public.room_players where room_code = v_code and user_id = v_me)));
