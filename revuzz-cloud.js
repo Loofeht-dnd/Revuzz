@@ -2229,6 +2229,15 @@
       .then(function (d) { return MP.sync().then(function () { return d; }); });
   };
 
+  /* The private chest question: only the player who landed on the tile has
+     this pending, and only their answer is accepted. */
+  MP.chestAnswer = function (tile, answer) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    return mpRpc('mp_chest_answer', {
+      p_code: MP.room.code, p_tile: tile, p_answer: String(answer || '')
+    }).then(function (d) { return MP.sync(true).then(function () { return d; }); });
+  };
+
   /* Lobby ready flag. Only the caller's own seat can be changed. */
   MP.ready = function (on) {
     if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
@@ -2511,7 +2520,14 @@
     if (!mpReady() || !room) return Promise.resolve(false);
     /* Leaving a running match keeps the seat: the server still owns the match,
        the others keep their scores, and this player can rejoin later. */
-    if (status === 'playing') return Promise.resolve(true);
+    if (status === 'playing') {
+      /* Keep the row and the score. Mark the seat as quit and stop the
+         heartbeat so the round can move on; the result board still ranks it. */
+      return state.client.from('room_players')
+        .update({ quit: true, seen_at: new Date(Date.now() - 3600000).toISOString() })
+        .eq('room_code', room.code).eq('user_id', MP.me())
+        .then(function () { return true; }, function () { return true; });
+    }
     return state.client.from('room_players')
       .delete().eq('room_code', room.code).eq('user_id', MP.me())
       .then(function () {
