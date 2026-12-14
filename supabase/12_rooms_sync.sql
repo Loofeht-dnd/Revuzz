@@ -30,6 +30,11 @@ alter table public.rooms
   add column if not exists state jsonb not null default '{}'::jsonb,
   add column if not exists revision bigint not null default 0;
 
+-- Lobby readiness: a seat only counts once the player taps Ready, so every
+-- client starts on the same server timestamp instead of whenever it loaded.
+alter table public.room_players
+  add column if not exists ready boolean not null default false;
+
 do $$
 begin
   if not exists (
@@ -282,6 +287,66 @@ begin
 end $$;
 
 -- ---------- the match starts here ----------
+-- ============================================================
+-- mp_ready: one tap per player, then the host can start everyone together
+-- ============================================================
+create or replace function public.mp_ready(p_code text, p_ready boolean default true)
+returns jsonb
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_code text := public._mp_room_code(p_code);
+  v_me uuid := auth.uid();
+  r public.rooms;
+  v_ready int;
+  v_n int;
+  v_new_host uuid;
+begin
+  if v_me is null then raise exception 'not_logged_in' using errcode = '28000'; end if;
+
+  select * into r from public.rooms where code = v_code for update;
+  if not found then raise exception 'no_room' using errcode = 'P0002'; end if;
+  if r.status <> 'lobby' then raise exception 'not_lobby' using errcode = 'P0004'; end if;
+  if not exists (
+    select 1 from public.room_players where room_code = v_code and user_id = v_me
+  ) then
+    raise exception 'not_seated' using errcode = 'P0003';
+  end if;
+
+  update public.room_players
+     set ready = coalesce(p_ready, true), seen_at = now()
+   where room_code = v_code and user_id = v_me;
+
+  -- If the host's tab died, hand the lobby to the earliest player still here.
+  if not public._mp_fresh((select seen_at from public.room_players
+                            where room_code = v_code and user_id = r.host_id)) then
+    select user_id into v_new_host
+      from public.room_players
+     where room_code = v_code and public._mp_fresh(seen_at)
+     order by joined_at, user_id limit 1;
+    if v_new_host is not null and v_new_host <> r.host_id then
+      update public.rooms set host_id = v_new_host where code = v_code;
+    end if;
+  end if;
+
+  update public.rooms
+     set revision = revision + 1, updated_at = now()
+   where code = v_code;
+
+  select count(*) filter (where ready), count(*)
+    into v_ready, v_n
+    from public.room_players
+   where room_code = v_code and public._mp_fresh(seen_at);
+
+  return jsonb_build_object(
+    'ok', true,
+    'ready', coalesce(p_ready, true),
+    'all_ready', v_n > 0 and v_ready = v_n,
+    'ready_count', v_ready,
+    'seated_count', v_n
+  );
+end $$;
+
 create or replace function public.mp_start(p_code text, p_questions jsonb, p_topo jsonb default null)
 returns jsonb
 language plpgsql security definer set search_path = public, pg_temp
@@ -304,12 +369,23 @@ declare
   v_bank jsonb;
   v_limit int;
   v_count int;
+  v_ready int;
+  v_fresh int;
 begin
   if v_me is null then raise exception 'not_logged_in' using errcode = '28000'; end if;
 
   select * into r from public.rooms where code = v_code for update;
   if not found then raise exception 'no_room' using errcode = 'P0002'; end if;
-  if r.host_id <> v_me then raise exception 'not_host' using errcode = '42501'; end if;
+  if r.host_id <> v_me then
+    -- The host may have closed the tab. A player still here may take over so
+    -- the lobby is never permanently stuck.
+    if public._mp_fresh((select seen_at from public.room_players
+                          where room_code = v_code and user_id = r.host_id)) then
+      raise exception 'not_host' using errcode = '42501';
+    end if;
+    update public.rooms set host_id = v_me where code = v_code;
+    r.host_id := v_me;
+  end if;
 
   v_qs := public._mp_clean_questions(p_questions);
   if jsonb_array_length(v_qs) < 1 then raise exception 'no_questions'; end if;
@@ -317,6 +393,20 @@ begin
   select count(*) into v_count from public.room_players where room_code = v_code;
   if v_count < 1 then raise exception 'no_players'; end if;
   if v_count > 8 then raise exception 'room_full'; end if;
+
+  update public.room_players set seen_at = now()
+   where room_code = v_code and user_id = v_me;
+
+  -- Only players actually here count; a closed tab must not block the start.
+  select count(*) filter (where ready), count(*)
+    into v_ready, v_fresh
+    from public.room_players
+   where room_code = v_code and public._mp_fresh(seen_at);
+
+  if v_fresh < 1 then raise exception 'no_players'; end if;
+  if v_ready < v_fresh then
+    raise exception 'not_ready' using errcode = 'P0009';
+  end if;
 
   if p_topo is not null and jsonb_typeof(p_topo) = 'object' then
     if not public._mp_topo_ok(p_topo) then raise exception 'bad_topology'; end if;
@@ -399,7 +489,7 @@ begin
   end if;
 
   update public.room_players
-     set score = 0, finished = false, seen_at = now()
+     set score = 0, finished = false, seen_at = now(), ready = false
    where room_code = v_code;
 
   delete from public.room_answers where room_code = v_code;
@@ -1197,6 +1287,7 @@ declare
   v_mine jsonb;
   v_action text;
   v_seat int;
+  v_new_host uuid;
 begin
   if v_me is null then raise exception 'not_logged_in' using errcode = '28000'; end if;
 
@@ -1210,6 +1301,22 @@ begin
 
   update public.room_players set seen_at = now()
    where room_code = v_code and user_id = v_me;
+
+  -- A closed host tab must not wedge the lobby: the first player still polling
+  -- takes the room over, so the ready gate can still fire.
+  if r.status = 'lobby'
+     and not public._mp_fresh((select seen_at from public.room_players
+                                where room_code = v_code and user_id = r.host_id)) then
+    select user_id into v_new_host
+      from public.room_players
+     where room_code = v_code and public._mp_fresh(seen_at)
+     order by joined_at, user_id limit 1;
+    if v_new_host is not null and v_new_host <> r.host_id then
+      update public.rooms set host_id = v_new_host, revision = revision + 1
+       where code = v_code;
+      r.host_id := v_new_host;
+    end if;
+  end if;
 
   for v_k in 1..10 loop
     select * into r from public.rooms where code = v_code;
@@ -1246,6 +1353,7 @@ begin
       'avatar', p.avatar,
       'score', p.score,
       'finished', p.finished,
+      'ready', coalesce(p.ready, false),
       'active', public._mp_fresh(p.seen_at),
       'answered', exists (
         select 1 from public.room_answers a
@@ -1322,6 +1430,14 @@ begin
     'started_at', r.started_at,
     'mode', r.mode,
     'difficulty', r.difficulty,
+    'all_ready', coalesce((select bool_and(ready) from public.room_players
+                            where room_code = v_code and public._mp_fresh(seen_at)), false),
+    'ready_count', (select count(*) from public.room_players
+                     where room_code = v_code and public._mp_fresh(seen_at) and ready),
+    'seated_count', (select count(*) from public.room_players
+                      where room_code = v_code and public._mp_fresh(seen_at)),
+    'you_ready', coalesce((select ready from public.room_players
+                            where room_code = v_code and user_id = v_me), false),
     'state', case when r.state ? 'terr'
                   then jsonb_set(r.state, '{terr}', (r.state->'terr') - 'topo')
                   else r.state end,
@@ -1587,6 +1703,8 @@ begin
   return jsonb_build_object('ok', true, 'bank', v_bank);
 end $$;
 
+revoke all on function public.mp_ready(text, boolean) from public;
+grant execute on function public.mp_ready(text, boolean) to authenticated;
 grant execute on function public.mp_start(text, jsonb, jsonb) to authenticated;
 grant execute on function public.mp_sync(text, boolean) to authenticated;
 grant execute on function public.mp_answer(text, integer, text, text) to authenticated;
