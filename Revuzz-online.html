@@ -188,7 +188,7 @@ body[data-m=Codebreaker] #bg::after{background:radial-gradient(circle at 50% 25%
 .prog .row{align-items:center}#timer{position:relative;z-index:0;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--rc,var(--green)) calc(var(--p,100)*1%),#07061a 0);font-size:15px}#timer::before{content:"";position:absolute;inset:6px;z-index:-1;border-radius:50%;background:#14123f}
 .qcard.out{animation:qout .35s forwards}@keyframes qout{to{opacity:0;transform:translateX(-60px) rotate(-2deg)}}
 .dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.dash>div{padding:12px;background:#14123fcc;border:3px solid var(--line);border-radius:18px}.dash .q{grid-column:1/-1}.dash b{display:block;margin-top:2px;font:400 19px var(--display)}.dash .xp{margin-top:8px}
-.bgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;text-align:center;max-height:min(52vh,360px);overflow-y:auto;padding:2px;overscroll-behavior:contain}.bd{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;background:#14123f;border:3px solid var(--line);border-radius:16px;filter:grayscale(1) opacity(.45);overflow:hidden}.bd.on{filter:none;border-color:var(--gold);box-shadow:0 0 14px #ffc83d55}.bd span{display:block;font-size:24px;line-height:1.1}.bd small{display:block;margin-top:2px;font-size:9px;line-height:1.15;letter-spacing:0;overflow-wrap:anywhere;color:var(--muted)}.bd.on small{color:#fff}
+.bgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;text-align:center;max-height:min(52vh,360px);overflow-y:auto;padding:2px;overscroll-behavior:contain}.bd{min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;background:#14123f;border:3px solid var(--line);border-radius:16px;filter:grayscale(1) opacity(.45);overflow:hidden}.bd.on{filter:none;border-color:var(--gold);box-shadow:0 0 14px #ffc83d55}.bd span{display:block;font-size:24px;line-height:1.1}.bd small{display:block;margin-top:2px;font-size:9px;line-height:1.15;letter-spacing:0;overflow-wrap:anywhere;color:var(--muted)}.bd.on small{color:#fff}.bd{cursor:pointer}.bd-info{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#14123f;text-align:left}.bd-info .bd-head{display:flex;gap:12px;align-items:center}.bd-info .bd-ico{font-size:34px;line-height:1}.bd-info .bd-tier{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:#2b2455;color:#ffd76a;font-size:10px;text-transform:uppercase;letter-spacing:.6px}.bd-info p{margin:10px 0 4px;line-height:1.45}.bd-info small{color:#b9b2dd;line-height:1.45}.bd-info .un{color:#ffd76a;font-weight:800}
 #ths{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ths .chip{padding:12px 4px;text-align:center;font-size:14px}
 /* Themes: each one repaints the room - backdrop, surfaces, borders and glow. */
 body[data-t]{--surface:#14123f;--navbg:#0b0a24f2;--glow:#7b5cff44}
@@ -1119,7 +1119,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
 </div></div></section>
 
 <section id="menu" class="screen"><div class="st">
-  <div class="prof" onclick="PV=null;go('profile')" style="cursor:pointer"><div class="av"><span id="pin"></span><span class="lv" id="plv"></span></div><div class="info"><b id="pnm"></b><small id="psub" style="display:block;margin-top:2px;letter-spacing:1px"></small><div class="xp"><i id="pxp"></i></div></div><span class="coin" id="pco"></span></div>
+  <div class="prof" onclick="PV=null;go('profile')" style="cursor:pointer"><div class="av"><span id="pin"></span><span class="lv" id="plv"></span></div><div class="info"><b id="pnm"></b><small id="psub" style="display:block;margin-top:2px;letter-spacing:1px"></small><div class="xp"><i id="pxp"></i></div><small id="pxptext" style="display:block;margin-top:4px;color:#b9b2dd;font-weight:700"></small></div><span class="coin" id="pco"></span></div>
   <h1 class="logo"></h1><p class="tag">Battle with your friends</p>
   <div class="dash"><div class="q"><small>🎯 Daily quest</small><b id="dq"></b><div class="xp"><i id="dqb"></i></div></div><div><small>🔥 Streak</small><b id="ds"></b></div><div><small>Last match</small><b id="dl"></b></div></div>
   <div class="box row join"><input class="in" id="jc" maxlength="6" placeholder="ROOM CODE" oninput="this.value=this.value.toUpperCase()"><button class="btn green" onclick="joinRoom()">Join</button></div>
@@ -1199,7 +1199,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
   <div id="confirmModal" class="color-modal" onclick="if(event.target===this)closeConfirmProf()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="cfT"><button class="color-close" onclick="closeConfirmProf()" aria-label="Close">✕</button><h2 id="cfT">Save your changes?</h2><p class="hint" id="cfSum" style="margin:6px 0 18px"></p><button class="btn yellow" style="margin-bottom:0" onclick="confirmProf()">✓ Confirm changes</button></div></div>
   <div class="box" id="pvstats" style="margin-top:16px"></div>
   <div class="box pf"><h2>Edit profile</h2><small>Student number</small><div class="ro" id="pfsn"></div><small>Username</small><input class="in nm2" id="pu" maxlength="16" autocomplete="off"><small>Student name</small><input class="in nm2" id="pln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="pfn" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="pmn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="ro" id="pg">Grade 12</div><small>Strand</small><select class="in" id="ps" onchange="E.strand=this.value"></select><small>School year</small><div class="ro" id="py"></div><p class="err" id="e4"></p><button class="btn yellow" style="margin:0" onclick="saveProf()">Save changes</button></div>
-  <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="bgs" id="bgs"></div></div>
+  <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="bgs" id="bgs"></div><div id="bdInfo" class="bd-info"><p class="hint">Tap a badge to see its description and unlock condition.</p></div></div>
 </div></section>
 <section id="create" class="screen">
   <div class="st">
@@ -1315,7 +1315,23 @@ function pickWheel(e){const c=$('#avWheel'),rect=c.getBoundingClientRect(),x=(e.
 function setAv(k,i){const key=k+i,c=PRICE[key];if(c&&!S.x.own.includes(key)){if(S.coins<c)return toast('Need '+(c-S.coins)+' more coins');S.coins-=c;S.x.own.push(key);toast('Unlocked! −'+c+' 🪙');$('#pfsub').textContent='Level '+S.lvl+' · 🪙 '+S.coins}S.av[k]=i;if(k==='c')S.av.color=null;save();snd('ok');vib(20);avUI();boing()}
 function randAv(){S.av=rnd();save();avUI();boing()}
 const chipsE=()=>chips(E,'prof');
-function initProf(){if(PV)return viewProf();$('#profile').classList.remove('view');$('#pfh').textContent='Profile';E={grade:S.grade,strand:S.strand,yr:S.yr};$('#pfsn').textContent=S.sn;$('#pu').value=S.name;$('#pln').value=S.last||'';$('#pfn').value=S.first||'';$('#pmn').value=S.middle||'';er(4,'');chipsE();avUI();$('#bgs').innerHTML=BD.map(b=>`<div class="bd${S.x.bd.includes(b[0])?' on':''}"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('');$('#pfsub').textContent='Level '+S.lvl+' · 🪙 '+S.coins}
+function initProf(){
+  if(PV)return viewProf();
+  $('#profile').classList.remove('view');
+  $('#pfh').textContent='Profile';
+  E={grade:S.grade,strand:S.strand,yr:S.yr};
+  $('#pfsn').textContent=S.sn;
+  $('#pu').value=S.name;
+  $('#pln').value=S.last||'';
+  $('#pfn').value=S.first||'';
+  $('#pmn').value=S.middle||'';
+  er(4,'');chipsE();avUI();
+  awardBadges();
+  const bd=S.x.bd||[];
+  $('#bgs').innerHTML=BD.map(b=>`<div class="bd${bd.includes(b[0])?' on':''}" title="${b[2]} — ${b[4]}" onclick="bdInfo('${b[0]}')"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('');
+  $('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>';
+  $('#pfsub').textContent='Level '+S.lvl+' · 🪙 '+S.coins+' · 🏅 '+bd.length+'/'+BD.length;
+}
 let askFn=null;
 function askConfirm(t,m,label,fn){askFn=fn;$('#askT').textContent=t;$('#askM').textContent=m;$('#askYes').textContent=label||'OK';$('#askModal').classList.add('on');$('#askNo').focus()}
 function askNo(){askFn=null;$('#askModal').classList.remove('on')}
@@ -1334,7 +1350,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function burst(x,y,n=24){for(let k=0;k<n;k++){const e=document.createElement('i'),a=Math.random()*6.28,d=60+Math.random()*130;e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;--r:${Math.random()*720-360}deg;background:${CF[k%6]}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 function flash(c){const f=$('#flash');f.style.setProperty('--fc',c);f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 function count(el,to){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
-const INIT={login:()=>{S.isMaster=false;R={};pendingLogin=null;$('#verifyBox').style.display='none';$('#verifyBox').innerHTML='';['#sn','#ln','#fnm','#mn','#nm'].forEach(s=>$(s).value='');[1,2,3].forEach(n=>er(n,''));chips();stepTo(1)},menu:()=>{streakMerge();$('#pnm').textContent=S.name;$('#psub').textContent='Grade '+S.grade+' · '+S.strand;$('#pin').innerHTML=svg(S.av);$('#plv').textContent='Lv '+S.lvl;applyTheme();applyO();const x=S.x,qn=x.q.d===td()?x.q.n:0;$('#dq').textContent=qn+'/10 correct today · +50 🪙';$('#dqb').style.width=Math.min(100,qn*10)+'%';$('#ds').textContent=((x.last===td()||x.last===td(1))?x.streak:0)+' days';$('#dl').textContent=x.rec?((['🥇','🥈','🥉','4th'][(x.rec.pos|0)-1]||'🏁')+' '+(x.rec.mode||'Match')):'None yet';$('#pco').textContent='🪙 '+S.coins;$('#pxp').style.width='0';setTimeout(()=>$('#pxp').style.width=S.xp/(S.lvl*100)*100+'%',300)},pick:()=>{initPick()},lobby:initLobby,profile:initProf,create:soloHome,lead:leadUI,opts:optsUI,shop:shopUI,master:masterUI};
+const INIT={login:()=>{S.isMaster=false;R={};pendingLogin=null;$('#verifyBox').style.display='none';$('#verifyBox').innerHTML='';['#sn','#ln','#fnm','#mn','#nm'].forEach(s=>$(s).value='');[1,2,3].forEach(n=>er(n,''));chips();stepTo(1)},menu:()=>{streakMerge();$('#pnm').textContent=S.name;$('#psub').textContent='Grade '+S.grade+' · '+S.strand;$('#pin').innerHTML=svg(S.av);$('#plv').textContent='Lv '+S.lvl;applyTheme();applyO();const x=S.x,q=qToday(),qn=q.n;$('#dq').textContent=q.done?'Completed today — +50 🪙 +25 XP':qn+'/10 correct today · +50 🪙';$('#dqb').style.width=Math.min(100,qn*10)+'%';$('#pxptext')&&($('#pxptext').textContent=S.xp+' / '+(S.lvl*100)+' XP to next level');$('#ds').textContent=((x.last===td()||x.last===td(1))?x.streak:0)+' days';$('#dl').textContent=x.rec?((['🥇','🥈','🥉','4th'][(x.rec.pos|0)-1]||'🏁')+' '+(x.rec.mode||'Match')):'None yet';$('#pco').textContent='🪙 '+S.coins;$('#pxp').style.width='0';setTimeout(()=>$('#pxp').style.width=S.xp/(S.lvl*100)*100+'%',300)},pick:()=>{initPick()},lobby:initLobby,profile:initProf,create:soloHome,lead:leadUI,opts:optsUI,shop:shopUI,master:masterUI};
 function masterUI(){const d=DB.get(),sel=$('#masterUser');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Select student account</option>'+Object.entries(d).map(([sn,a])=>`<option value="${sn}">${a.user||'Student'} · ${sn}</option>`).join('');if(d[old])sel.value=old;else if(S.sn&&d[S.sn])sel.value=S.sn;masterSelect()}
 function masterSelect(){const sn=$('#masterUser').value,d=DB.get(),a=d[sn],el=$('#masterStats');if(!a){el.innerHTML='<div><small>Coins</small><b>—</b></div><div><small>Level</small><b>—</b></div><div><small>XP</small><b>—</b></div>';return}el.innerHTML=`<div><small>Coins</small><b>🪙 ${a.coins||0}</b></div><div><small>Level</small><b>Lv ${a.lvl||1}</b></div><div><small>XP</small><b>${a.xp||0}</b></div>`;$('#masterError').textContent=''}
 function masterTarget(){const sn=$('#masterUser').value,d=DB.get();if(!sn||!d[sn]){toast('Select a student account first');return null}return {sn,d,a:d[sn]}}
@@ -1820,7 +1836,7 @@ function mpReveal(){
   if(G.mpRevealed){mpApplyPlayers(s.players);return}
   G.mpRevealed=true;clearInterval(G.tick);mpBarOff();
   mpApplyPlayers(s.players);
-  const q=G.qs[G.i]||{},mine=s.mine||{},key=s.key;
+  const q=G.qs[G.i]||{},mine=s.mine||{},key=s.key;if(q.q)(G.rv=G.rv||[]).push({q:q.q,ok:!!mine.correct,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!mine.submitted,my:String(mine.answer||mine.text||'—'),c:ans(q),qt:q.t});
   const correctText=key==null?null:String(key);
   if(correctText!=null){
     $$('.ans').forEach(b=>{b.disabled=true;b.classList.remove('picked');if((b.textContent||'').trim()===correctText)b.classList.add('ok')});
@@ -2181,9 +2197,87 @@ function leaveVictory(){
   go('menu');
 }
 
-const X0=()=>({q:{d:'',n:0,done:0},streak:0,last:'',rec:null,bd:[],tot:0,th:['cosmic'],t:'cosmic',tu:0,quiz:[],mq:[],own:[],seen:[],spin:'',inv:{f:0,t:0,s:0},opt:{noVib:0,ts:0,rm:0,hc:0}}),td=(o=0)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()-o*864e5)).reduce((a,x)=>(x.type!=='literal'&&(a[x.type]=x.value),a),{});return p.year+'-'+p.month+'-'+p.day};
-const BD=[['win','🏆','First Win'],['fire','🔥','5 Streak'],['perf','💯','Perfect'],['sch','🎓','Scholar'],['quest','🎯','Quest'],['boss','⚔️','Boss Slayer'],['tower','🏰','Defender'],['summit','🏔️','Summit'],['royale','👑','Last Standing']],TH=[['cosmic','Cosmic',0],['ocean','Ocean',50],['sunset','Sunset',100],['forest','Forest',150],['neon','Neon',200],['candy','Candy',250]];
+const X0=()=>({q:{d:'',n:0,done:0},streak:0,last:'',rec:null,bd:[],st:{},tot:0,th:['cosmic'],t:'cosmic',tu:0,quiz:[],mq:[],own:[],seen:[],spin:'',inv:{f:0,t:0,s:0},opt:{noVib:0,ts:0,rm:0,hc:0}}),td=(o=0)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()-o*864e5)).reduce((a,x)=>(x.type!=='literal'&&(a[x.type]=x.value),a),{});return p.year+'-'+p.month+'-'+p.day};
+const bdN=(x,k)=>((x&&x.st&&x.st[k])|0),bdMode=(x,m)=>!!(x&&x.st&&x.st.modeWins&&x.st.modeWins[m]),bdModes=x=>Object.keys((x&&x.st&&x.st.modes)||{}).length,bdAcc=x=>{const c=bdN(x,'correct'),w=bdN(x,'wrong');return c+w?c/(c+w):0};
+const BD=[
+ ['first','🎮','First Steps','Play your first match.','Finish any match.','Easy',(x,c)=>bdN(x,'games')>=1],
+ ['win','🏆','First Win','Win a match.','Place 1st in any mode.','Easy',(x,c)=>bdN(x,'wins')>=1],
+ ['correct10','✅','Ten Right','Answer 10 questions correctly.','Get 10 correct answers across matches.','Easy',(x,c)=>bdN(x,'correct')>=10],
+ ['games10','🕹️','Regular','Play 10 matches.','Finish 10 matches.','Easy',(x,c)=>bdN(x,'games')>=10],
+ ['fire','🔥','On Fire','Get a 5-answer streak.','Answer 5 in a row correctly in one match.','Easy',(x,c)=>bdN(x,'bestStreak')>=5],
+ ['perf','💯','Perfect','Finish with every answer correct.','Get every question right in one match.','Easy',(x,c)=>bdN(x,'perfect')>=1],
+ ['quest','🎯','Daily Goal','Complete a daily quest.','Answer 10 questions correctly today.','Easy',(x,c)=>bdN(x,'quests')>=1],
+ ['spin','🎡','Lucky Spin','Claim a daily spin.','Use the daily wheel once.','Easy',(x,c)=>bdN(x,'spins')>=1],
+ ['level5','⭐','Rising Star','Reach level 5.','Earn enough XP to reach level 5.','Easy',(x,c)=>S.lvl>=5],
+ ['streak3','📅','Three Days','Play 3 days in a row.','Play on three consecutive days.','Easy',(x,c)=>(x.streak|0)>=3],
+ ['tf10','⚖️','True or False','Get 10 True/False answers right.','Answer 10 True/False questions correctly.','Easy',(x,c)=>bdN(x,'tf')>=10],
+ ['mc10','🔤','Multiple Choice','Get 10 multiple-choice answers right.','Answer 10 multiple-choice questions correctly.','Easy',(x,c)=>bdN(x,'mc')>=10],
+ ['id10','🧠','Identification','Get 10 identification answers right.','Answer 10 identification questions correctly.','Easy',(x,c)=>bdN(x,'id')>=10],
+ ['typed10','⌨️','Typed Ace','Get 10 typed answers right.','Answer 10 identification or enumeration questions correctly.','Easy',(x,c)=>bdN(x,'typed')>=10],
+ ['fast5','⚡','Quick Thinker','Answer 5 questions with 20+ seconds left.','Be fast: 5 correct answers with at least 20 seconds left.','Easy',(x,c)=>bdN(x,'fast')>=5],
+ ['sch','🎓','Scholar','Get 50 answers right.','Reach 50 correct answers.','Medium',(x,c)=>bdN(x,'correct')>=50],
+ ['modes6','🎲','All-Rounder','Play all six game modes.','Finish at least one match in every mode.','Medium',(x,c)=>bdModes(x)>=6],
+ ['boss','⚔️','Boss Slayer','Win Boss Battle.','Place 1st in Boss Battle.','Medium',(x,c)=>bdMode(x,'Boss Battle')],
+ ['tower','🏰','Defender','Win Tower Defense.','Place 1st in Tower Defense.','Medium',(x,c)=>bdMode(x,'Tower Defense')],
+ ['summit','🏔️','Summit','Win Sky Climb.','Place 1st in Sky Climb.','Medium',(x,c)=>bdMode(x,'Sky Climb')],
+ ['royale','👑','Last Standing','Win Quiz Royale.','Be the last player standing in Quiz Royale.','Medium',(x,c)=>bdMode(x,'Quiz Royale')],
+ ['code','🔐','Codebreaker','Win Codebreaker.','Open the vaults and win Codebreaker.','Medium',(x,c)=>bdMode(x,'Codebreaker')],
+ ['terr','🗺️','Conqueror','Win Territory Conquest.','Have the most territory when the match ends.','Medium',(x,c)=>bdMode(x,'Territory Conquest')],
+ ['wins10','🥇','Winners Circle','Win 10 matches.','Place 1st in 10 matches.','Medium',(x,c)=>bdN(x,'wins')>=10],
+ ['games25','🎯','Dedicated','Play 25 matches.','Finish 25 matches.','Medium',(x,c)=>bdN(x,'games')>=25],
+ ['correct100','💡','Century','Answer 100 questions correctly.','Reach 100 correct answers.','Medium',(x,c)=>bdN(x,'correct')>=100],
+ ['perfect3','✨','Flawless Three','Finish 3 perfect matches.','Get every answer right in 3 matches.','Medium',(x,c)=>bdN(x,'perfect')>=3],
+ ['fire10','🔥🔥','Unstoppable','Get a 10-answer streak.','Answer 10 in a row correctly in one match.','Medium',(x,c)=>bdN(x,'bestStreak')>=10],
+ ['level10','🌟','Double Digits','Reach level 10.','Earn enough XP to reach level 10.','Medium',(x,c)=>S.lvl>=10],
+ ['streak7','📆','Week Warrior','Play 7 days in a row.','Play on seven consecutive days.','Medium',(x,c)=>(x.streak|0)>=7],
+ ['mp','🤝','Team Up','Play a multiplayer match.','Finish one online room match.','Medium',(x,c)=>bdN(x,'mpGames')>=1],
+ ['mpwin','🏅','Room Champion','Win a multiplayer match.','Place 1st in an online room.','Medium',(x,c)=>bdN(x,'mpWins')>=1],
+ ['host','🎙️','Host','Host a multiplayer match.','Create and start an online room.','Medium',(x,c)=>bdN(x,'host')>=1],
+ ['party4','👥','Full House','Play a 4-player room.','Finish a match with at least 4 players.','Medium',(x,c)=>bdN(x,'players')>=4],
+ ['en10','📋','Enumeration','Get 10 enumeration answers right.','Answer 10 enumeration questions correctly.','Medium',(x,c)=>bdN(x,'en')>=10],
+ ['social5','👀','People Watcher','Visit 5 player profiles.','Open 5 different profiles from the leaderboard.','Medium',(x,c)=>bdN(x,'views')>=5],
+ ['chat10','💬','Chatterbox','Send 10 room messages.','Send 10 messages in multiplayer rooms.','Medium',(x,c)=>bdN(x,'chats')>=10],
+ ['shop5','🛍️','Collector','Own 5 accessories.','Buy 5 avatar accessories.','Medium',(x,c)=>(x.own||[]).length>=5],
+ ['coins1k','💰','Thousand Club','Hold 1,000 coins.','Save up 1,000 coins.','Medium',(x,c)=>S.coins>=1000],
+ ['night','🌙','Night Owl','Play between midnight and 4 AM.','Finish a match between 12:00 AM and 3:59 AM.','Medium',(x,c)=>bdN(x,'night')>=1],
+ ['early','🌅','Early Bird','Play between 5 AM and 8 AM.','Finish a match between 5:00 AM and 7:59 AM.','Medium',(x,c)=>bdN(x,'early')>=1],
+ ['badge10','🏅','Badge Hunter','Unlock 10 badges.','Collect 10 badges.','Medium',(x,c)=>(x.bd||[]).length>=10],
+ ['daily7','🎯','Weekly Quest','Complete 7 daily quests.','Complete the daily quest on 7 different days.','Hard',(x,c)=>bdN(x,'quests')>=7],
+ ['wins50','👑','Champion','Win 50 matches.','Place 1st in 50 matches.','Hard',(x,c)=>bdN(x,'wins')>=50],
+ ['games100','🎮','Centurion','Play 100 matches.','Finish 100 matches.','Hard',(x,c)=>bdN(x,'games')>=100],
+ ['correct500','🧠','Brainiac','Answer 500 questions correctly.','Reach 500 correct answers.','Hard',(x,c)=>bdN(x,'correct')>=500],
+ ['level20','🚀','Ascended','Reach level 20.','Earn enough XP to reach level 20.','Hard',(x,c)=>S.lvl>=20],
+ ['perfect10','💎','Diamond','Finish 10 perfect matches.','Get every answer right in 10 matches.','Hard',(x,c)=>bdN(x,'perfect')>=10],
+ ['streak30','🔥🔥🔥','Monthly Flame','Play 30 days in a row.','Play on thirty consecutive days.','Hard',(x,c)=>(x.streak|0)>=30],
+ ['mp10','🎪','Room Regular','Play 10 multiplayer matches.','Finish 10 online room matches.','Hard',(x,c)=>bdN(x,'mpGames')>=10],
+ ['mpwin5','🏆','Room Veteran','Win 5 multiplayer matches.','Place 1st in 5 online rooms.','Hard',(x,c)=>bdN(x,'mpWins')>=5],
+ ['host5','🎤','Host x5','Host 5 multiplayer matches.','Create and start 5 online rooms.','Hard',(x,c)=>bdN(x,'host')>=5],
+ ['allmodes','🌈','Grand Slam','Win in all six modes.','Place 1st in every game mode.','Hard',(x,c)=>Object.keys((x.st&&x.st.modeWins)||{}).length>=6],
+ ['accuracy90','🎯','Sharpshooter','Reach 90% accuracy over 20+ matches.','Keep at least 90% of all answers correct after 20 matches.','Hard',(x,c)=>bdN(x,'games')>=20&&bdAcc(x)>=0.9],
+ ['badge25','🎖️','Badge Master','Unlock 25 badges.','Collect 25 badges.','Hard',(x,c)=>(x.bd||[]).length>=25],
+ ['spin7','🎰','Lucky Week','Claim 7 daily spins.','Use the daily wheel on 7 different days.','Hard',(x,c)=>bdN(x,'spins')>=7],
+ ['level50','🌌','Legend','Reach level 50.','Earn enough XP to reach level 50.','Legendary',(x,c)=>S.lvl>=50],
+ ['quest30','🗓️','Quest Master','Complete 30 daily quests.','Complete the daily quest on 30 different days.','Legendary',(x,c)=>bdN(x,'quests')>=30],
+ ['badge40','🏆','Completionist','Unlock 40 badges.','Collect 40 badges.','Legendary',(x,c)=>(x.bd||[]).length>=40]
+],TH=[['cosmic','Cosmic',0],['ocean','Ocean',50],['sunset','Sunset',100],['forest','Forest',150],['neon','Neon',200],['candy','Candy',250]];
 const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.'];let ti=0;
+function xst(){const x=S&&S.x;if(!x)return{};x.st=x.st||{};if(x.st.correct==null&&x.tot)x.st.correct=x.tot;if(!x.st.modes&&Array.isArray(x.seen)&&x.seen.length){x.st.modes={};x.seen.forEach(m=>x.st.modes[m]=1)}return x.st}
+function qToday(){const x=S&&S.x;if(!x)return{d:td(),n:0,done:0};if(!x.q||typeof x.q!=='object')x.q={d:'',n:0,done:0};if(x.q.d!==td())x.q={d:td(),n:0,done:0};return x.q}
+function awardBadges(ctx){
+  if(!S||!S.x)return[];
+  const x=S.x;x.st=x.st||{};x.bd=x.bd||[];ctx=ctx||{};
+  const got=[];
+  BD.forEach(b=>{
+    if(!b[6]||x.bd.includes(b[0]))return;
+    let ok=false;try{ok=!!b[6](x,ctx)}catch(e){}
+    if(ok){x.bd.push(b[0]);got.push(b)}
+  });
+  if(got.length){
+    got.forEach((b,i)=>setTimeout(()=>{toast('🏅 Badge: '+b[1]+' '+b[2]);snd('win')},1200+i*2200));
+    try{save()}catch(e){}
+  }
+  return got;
+}
 function tuShow(){gdStart()}
 function tuDraw(){const s=TU[ti];$('#tue').textContent=s[0];$('#tut').textContent=s[1];$('#tup').textContent=s[2];$('#tud').innerHTML=TU.map((_,i)=>`<i class="${i===ti?'on':''}"></i>`).join('');$('#tub').textContent=ti<2?'Next':'Let’s play!'}
 function tuNext(){ti<2?(ti++,tuDraw()):tuEnd()}
@@ -3469,12 +3563,17 @@ const all=lbSync();
 LBR=all.filter(x=>x.name&&!/^master$/i.test(x.name)).sort((a,b)=>(b.score||0)-(a.score||0)||(b.lvl||1)-(a.lvl||1)||(b.xp||0)-(a.xp||0)||(a.joined||0)-(b.joined||0));const medal=['🥇','🥈','🥉'];
 $('#llist').innerHTML=LBR.length?`<div class="box">${LBR.map((p,i)=>`<div class="orow lbrow" role="button" tabindex="0" onclick="lbOpen(${i})" onkeydown="if(event.key==='Enter')lbOpen(${i})"><div class="lbl"><span class="lbrk">${medal[i]||i+1}</span><span class="lbav">${lbAv(p)}</span><div class="lbn"><b>${lbEsc(p.name)}</b><small>${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${S.sn&&p.sn===S.sn?' · You':''}</small></div></div><span class="lbs">${p.score||0} pts<small>${p.games||0} games</small></span></div>`).join('')}</div><p class="hint">Tap a player to view their profile</p>`:'<p class="tag">No players yet. Register an account to join the leaderboard!</p>'}
 var PV=null,PVI=0;
-function lbOpen(i){const p=LBR[i];if(!p)return;PV=null;if(!(S.name&&String(p.name).trim().toLowerCase()===S.name.trim().toLowerCase())){PV=p;PVI=i}go('profile')}
+function bdInfo(id){
+  const b=BD.find(x=>x[0]===id);if(!b)return;
+  const list=(PV&&PV.bd)?PV.bd:(S.x.bd||[]),on=list.includes(id),el=$('#bdInfo');if(!el)return;
+  el.innerHTML=`<div class="bd-head"><span class="bd-ico">${b[1]}</span><div><b>${b[2]}</b><span class="bd-tier">${b[5]}</span><br><small class="${on?'un':''}">${on?'Unlocked':'Locked'}</small></div></div><p>${b[3]}</p><small><b>How to unlock:</b> ${b[4]}</small>`;
+}
+function lbOpen(i){const p=LBR[i];if(!p)return;PV=null;if(!(S.name&&String(p.name).trim().toLowerCase()===S.name.trim().toLowerCase())){PV=p;PVI=i;const st=xst();st.views=(st.views|0)+1;awardBadges();save()}go('profile')}
 function viewProf(){const p=PV,g=p.games||0,w=p.wins||0,st=(k,v)=>`<div class="lbst"><b>${v}</b><small>${k}</small></div>`,bd=p.bd||[];
-$('#profile').classList.add('view');$('#pfh').textContent=p.name;$('#pfsub').textContent='Level '+(p.lvl||1)+' · Rank #'+(PVI+1);$('#pvw').innerHTML=lbAv(p);
+$('#profile').classList.add('view');$('#pfh').textContent=p.name;$('#pfsub').textContent='Level '+(p.lvl||1)+' · Rank #'+(PVI+1)+' · 🏅 '+bd.length+'/'+BD.length;$('#pvw').innerHTML=lbAv(p);
 const lv=p.lvl||1,xpn=lv*100,pct=Math.min(100,Math.round((p.xp||0)/xpn*100)),rk=['🥇','🥈','🥉'][PVI]||'#'+(PVI+1),act=Date.now()-(p.last||p.joined||p.updated||0)<864e5;
 $('#pvstats').innerHTML=`<div class="pvbn">👀 Visiting <b>${lbEsc(p.name)}</b>'s profile</div><div class="pvchips"><span class="pvchip">${rk} Rank ${PVI+1}</span><span class="pvchip${act?' on':''}">${act?'🟢 Active today':'💤 Away'}</span></div><div class="pvxp"><div><span>Lv ${lv}</span><span>${p.xp||0} / ${xpn} XP</span></div><i><b style="width:${pct}%"></b></i></div><h2>Stats</h2>${p.grade?`<p class="hint" style="margin:0 0 10px;text-align:center">Grade ${lbEsc(p.grade)} · ${lbEsc(p.strand||'')}</p>`:''}<div class="lbgrid">${st('Level','Lv '+(p.lvl||1))}${st('XP',p.xp||0)}${st('Total score',p.score||0)}${st('Games played',g)}${st('Wins',w)}${st('Win rate',(g?Math.round(w/g*100):0)+'%')}</div><p class="hint" style="margin-top:12px;text-align:center">${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.mode?' · '+lbEsc(p.mode):''}</p>`;
-$('#bgs').innerHTML=BD.map(b=>`<div class="bd${bd.includes(b[0])?' on':''}"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('')}
+$('#bgs').innerHTML=BD.map(b=>`<div class="bd${bd.includes(b[0])?' on':''}" title="${b[2]} — ${b[4]}" onclick="bdInfo('${b[0]}')"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('');$('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>'}
 const PRICE={h5:80,h6:120,h7:100,g3:60,g4:60,x3:70,x4:90};
 const HE='<path d="M38 68C22 58 24 46 33 46C36 46 38 48 38 51C38 48 40 46 43 46C52 46 54 58 38 68Z" fill="#ff4f8b"/>',ST='<path d="M38 46l3.5 8h8.5l-7 5 2.7 8.5-7.7-5.2-7.7 5.2 2.7-8.5-7-5h8.5z" fill="#ffc83d" stroke="#c9951a" stroke-width="2"/>';
 const HOW={
@@ -3890,10 +3989,10 @@ function shopPreview(key){
 function shopClose(){shopPick='';$('#shopModal').classList.remove('on')}
 function buyShopPick(){if(shopPick)buyAcc(shopPick)}
 function buyLL(k,c){if(S.coins<c)return toast('Need '+(c-S.coins)+' more coins');S.coins-=c;S.x.inv[k]++;save();snd('ok');shopUI()}
-function buyAcc(key){if(S.x.own.includes(key))return toast('Owned. Equip it in Profile');const c=PRICE[key];if(S.coins<c)return toast('Need '+(c-S.coins)+' more coins');S.coins-=c;S.x.own.push(key);save();snd('ok');shopClose();toast('Unlocked! Equip it in Profile');shopUI()}
+function buyAcc(key){if(S.x.own.includes(key))return toast('Owned. Equip it in Profile');const c=PRICE[key];if(S.coins<c)return toast('Need '+(c-S.coins)+' more coins');S.coins-=c;S.x.own.push(key);awardBadges();save();snd('ok');shopClose();toast('Unlocked! Equip it in Profile');shopUI()}
 function spin(){const x=S.x;if(x.spin===td())return;x.spin=td();save();const W=[30,25,20,15,5,5];let r=Math.random()*100,i=0;for(;i<5&&r>=W[i];i++)r-=W[i];
 $('#wh').style.transform=`rotate(${360*4+360-(i*60+30)}deg)`;$('#spinbox button').disabled=true;snd('cd');
-setTimeout(()=>{let msg;if(i<5){const c=[10,20,30,50,100][i];S.coins+=c;msg='🎉 You won '+c+' coins!'}else{S.coins+=60;msg='🎉 You won 60 coins!'}save();toast(msg);snd('win');burst(innerWidth/2,300,40);shopUI()},3300)}
+setTimeout(()=>{let msg;if(i<5){const c=[10,20,30,50,100][i];S.coins+=c;msg='🎉 You won '+c+' coins!'}else{S.coins+=60;msg='🎉 You won 60 coins!'}const st=xst();st.spins=(st.spins|0)+1;awardBadges();save();toast(msg);snd('win');burst(innerWidth/2,300,40);shopUI()},3300)}
 document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
 if(i>=0&&k.length===1){const b=$$('.ans')[i];b&&!b.disabled&&b.click()}else if(k===' '||k==='escape'){e.preventDefault();$('#pz').classList.contains('on')?resume():pauseGame()}});
 const VC=['#ff4f8b','#22d3ee','#ffc83d','#2fe08a'],fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -3934,7 +4033,7 @@ const cbi=$('#cbi');if(cbi){cbi.onkeydown=e=>{if(e.key==='Enter')cbId()};try{cbi
 cqSet(true)}
 function cbId(){const v=$('#cbi').value.trim().toLowerCase();v&&cbAns(G.cbq.n.q.c.includes(v),v)}
 function cbAns(ok,my){if(!G.cbq||G.over)return;const{v,n}=G.cbq,q=n.q;G.cbq=null;cqSet(false);
-(G.rv=G.rv||[]).push({q:q.q,ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:false,my:my||'—',c:ans(q)});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
+(G.rv=G.rv||[]).push({q:q.q,ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:false,my:my||'—',c:ans(q),qt:q.t});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
 if(ok){n.got=1;v.fresh=n.pos;G.right++;G.P[0].s+=50;snd('ok');vib(40);flash('#2fe08a66');burst(innerWidth/2,300,24);
 if(n.risky){const rest=v.notes.filter(x=>!x.got);if(rest.length){rest[Math.random()*rest.length|0].got=1;G.P[0].s+=25;toast('⚠️ Risk paid off: bonus digit!')}}
 if(v.notes.every(x=>x.got))toast('All digits found! Turn the dial 🔓');
@@ -4271,7 +4370,7 @@ function undoTyped(){
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
-function end(ok,k,el,sk){if(G.done)return;if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q)});
+function end(ok,k,el,sk){if(G.done)return;if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
 if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);if(!G.rm){flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p)}
 if(el&&!G.rm){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
 if(G.combo>1&&!G.rm){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
@@ -4455,9 +4554,36 @@ function logoutApp(){
     }).catch(()=>{}).then(done).catch(done);
   }else done();
 }
-function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q)})})}if(!G.mp&&!S.prac&&window.RVMP&&RVMP.reportGame){const rr=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pp=rr.findIndex(p=>p.me)+1,mm=rr[pp-1];RVMP.reportGame({mode:S.mode,score:mm?mm.s:0,correct:G.right,total:G.qs.length,won:pp===1,types:S.types}).catch(()=>{})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
-streakMerge();if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}streakWrite();x.tot+=G.right;x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);x.rec={mode:S.mode,pos,pts:m.s};
-const cd={win:pos===1,fire:(G.maxc||0)>=5,perf:G.right===G.qs.length,sch:x.tot>=50,quest:!!x.q.done,boss:S.mode==='Boss Battle'&&!!G.win,tower:S.mode==='Tower Defense'&&!!G.win,summit:S.mode==='Sky Climb'&&pos===1,royale:S.mode==='Quiz Royale'&&pos===1};BD.filter(b=>cd[b[0]]&&!x.bd.includes(b[0])).forEach((b,k)=>{x.bd.push(b[0]);setTimeout(()=>{toast('🏅 Badge: '+b[1]+' '+b[2]);snd('win')},3600+k*2700)});save()}
+function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q),qt:q.t})})}if(!G.mp&&!S.prac&&window.RVMP&&RVMP.reportGame){const rr=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pp=rr.findIndex(p=>p.me)+1,mm=rr[pp-1];RVMP.reportGame({mode:S.mode,score:mm?mm.s:0,correct:G.right,total:G.qs.length,won:pp===1,types:S.types}).catch(()=>{})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();
+if(!S.prac){
+  const q=qToday(),wasDone=!!q.done;q.n+=G.right;
+  let qxp=0;
+  if(q.n>=10&&!q.done){q.done=1;S.coins+=50;qxp=25;S.xp+=qxp;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}setTimeout(()=>toast('🎯 Daily quest done! +50 🪙 +25 XP'),2800)}
+  const st=xst(),rv=G.rv||[],by=t=>rv.filter(r=>r.ok&&r.qt===t).length;
+  st.games=(st.games|0)+1;
+  st.wins=(st.wins|0)+(pos===1?1:0);
+  st.correct=(st.correct|0)+G.right;
+  st.wrong=(st.wrong|0)+Math.max(0,G.qs.length-G.right);
+  st.perfect=(st.perfect|0)+(G.right===G.qs.length?1:0);
+  st.bestStreak=Math.max(st.bestStreak|0,G.maxc||0);
+  st.typed=(st.typed|0)+rv.filter(r=>r.ok&&(r.qt==='id'||r.qt==='en')).length;
+  st.tf=(st.tf|0)+by('tf');st.mc=(st.mc|0)+by('mc');st.id=(st.id|0)+by('id');st.en=(st.en|0)+by('en');
+  st.fast=(st.fast|0)+rv.filter(r=>r.ok&&Number(r.t)>=20).length;
+  st.modes=st.modes||{};st.modes[S.mode]=1;
+  st.modeWins=st.modeWins||{};if(pos===1)st.modeWins[S.mode]=1;
+  st.mpGames=(st.mpGames|0)+(G.mp?1:0);
+  st.mpWins=(st.mpWins|0)+(G.mp&&pos===1?1:0);
+  st.host=(st.host|0)+(G.mp&&window.RVMP&&RVMP.host?1:0);
+  st.players=Math.max(st.players|0,G.mp?G.P.length:0);
+  const hr=new Date().getHours();if(hr<4)st.night=1;if(hr>=5&&hr<8)st.early=1;
+  if(q.done&&!wasDone)st.quests=(st.quests|0)+1;
+  streakMerge();if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}streakWrite();
+  x.tot+=G.right;
+  x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);
+  x.rec={mode:S.mode,pos,pts:m.s};
+  awardBadges({mode:S.mode,pos,win:pos===1,right:G.right,total:G.qs.length,mp:!!G.mp,players:G.P.length,maxc:G.maxc||0});
+  save()
+}
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${p.n} · ${p.s}</div><div class="block">${c[1]}</div></div>`;
 const right=G.right,tot=G.qs.length;G.res={pos,pts:m.s};
 const inRoom=!!(window.RVMP&&RVMP.room);
