@@ -223,6 +223,7 @@ begin
     last_result    = case when jsonb_typeof(p->'last_result') = 'object' then p->'last_result' else null end,
     inventory      = case when jsonb_typeof(p->'inventory') = 'object' then p->'inventory' else inventory end,
     preferences    = case when jsonb_typeof(p->'preferences') = 'object' then p->'preferences' else preferences end,
+    stats          = case when jsonb_typeof(p->'stats') = 'object' then p->'stats' else stats end,
     tour_done      = coalesce((p->>'tour_done')::boolean, tour_done)
   where id = v_uid;
 
@@ -377,6 +378,8 @@ declare
   v_coins    int;
   v_xp       int;
   v_quest    int := 0;
+  v_quest_xp int := 0;
+  v_answers  jsonb;
   v_today    date := public.revuzz_today();
   v_xp_now   int;
   v_lvl      int;
@@ -394,11 +397,34 @@ begin
   end if;
 
   v_pos      := greatest(1, coalesce((p->>'pos')::int, 1));
-  v_score    := greatest(0, coalesce((p->>'score')::int, 0));
-  v_correct  := greatest(0, coalesce((p->>'correct')::int, 0));
-  v_wrong    := greatest(0, coalesce((p->>'wrong')::int, 0));
-  v_attempts := greatest(0, coalesce((p->>'attempts')::int, 0));
   v_practice := coalesce((p->>'practice')::boolean, false);
+  v_answers  := case
+    when jsonb_typeof(coalesce(p->'answers', 'null'::jsonb)) = 'array' then p->'answers'
+    else '[]'::jsonb
+  end;
+
+  /* The client sends answer results, not a trusted score. Rebuild the score
+     and the correct count from those answers. */
+  if jsonb_array_length(v_answers) > 0 then
+    v_attempts := jsonb_array_length(v_answers);
+    select
+      count(*) filter (where coalesce((e->>'ok')::boolean, false))::int,
+      coalesce(sum(
+        case when coalesce((e->>'ok')::boolean, false)
+          then 100 + greatest(0, least(40, coalesce((e->>'t')::int, 0))) * 3
+          else 0
+        end
+      ), 0)::int
+    into v_correct, v_score
+    from jsonb_array_elements(v_answers) e;
+    v_wrong := greatest(0, v_attempts - v_correct);
+  else
+    /* Legacy payloads that still send score/correct fields. */
+    v_score    := greatest(0, coalesce((p->>'score')::int, 0));
+    v_correct  := greatest(0, coalesce((p->>'correct')::int, 0));
+    v_wrong    := greatest(0, coalesce((p->>'wrong')::int, 0));
+    v_attempts := greatest(0, coalesce((p->>'attempts')::int, 0));
+  end if;
 
   -- Server-side reward table: same numbers the game shows (30/20/10/5/3/2/1/1).
   if v_practice then
@@ -447,6 +473,7 @@ begin
                      where user_id = v_uid and activity_date = v_today), false)
        and coalesce(v_today_n, 0) >= 10 then
       v_quest := 50;
+      v_quest_xp := 25;
       update public.daily_activity set quest_completed = true
       where user_id = v_uid and activity_date = v_today;
     end if;
@@ -454,7 +481,7 @@ begin
     update public.profiles
        set coins         = greatest(0, coins + v_coins + v_quest),
            total_correct = total_correct + v_correct,
-           xp            = xp + v_xp
+           xp            = xp + v_xp + v_quest_xp
      where id = v_uid;
 
     -- Level-ups use the same 100-per-level curve as the game.
@@ -484,13 +511,22 @@ security definer
 set search_path = public
 as $$
   select jsonb_build_object(
-    'coins', coins,
-    'xp', xp,
-    'level', level,
-    'total_correct', total_correct
+    'coins', p.coins,
+    'xp', p.xp,
+    'level', p.level,
+    'total_correct', p.total_correct,
+    'daily_date', public.revuzz_today(),
+    'daily_correct', coalesce((
+      select d.correct_count from public.daily_activity d
+      where d.user_id = p.id and d.activity_date = public.revuzz_today()
+    ), 0),
+    'daily_done', coalesce((
+      select d.quest_completed from public.daily_activity d
+      where d.user_id = p.id and d.activity_date = public.revuzz_today()
+    ), false)
   )
-  from public.profiles
-  where id = auth.uid();
+  from public.profiles p
+  where p.id = auth.uid();
 $$;
 
 -- ---------- Shop purchase ----------
