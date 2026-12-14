@@ -2978,10 +2978,9 @@ function qPopToggle(){
    has laid out (the on-screen keyboard can be open already, so centre it). */
 function typedFocus(){
   const a=$('#ans');if(!a)return;
-  requestAnimationFrame(()=>{
-    try{a.focus({preventScroll:true})}catch(e){try{a.focus()}catch(_){}}
-    try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
-  });
+  /* focus first (works even if animation frames are throttled), then centre it */
+  try{a.focus({preventScroll:true})}catch(e){try{a.focus()}catch(_){}}
+  requestAnimationFrame(()=>{try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}});
 }
 function dkClose(){document.body.classList.remove('dk-open','dk-ll','dk-hint','dk-skip','dk-pl');syncDock()}
 /* The arena changes height when the dock opens or the question pops up, so the
@@ -3206,7 +3205,7 @@ function cbNote(vi,k){const v=G.cb.vs[vi],n=v.notes[k];if(n.got||v.open||G.over)
 G.cbo=q.t==='mc'?sh(q.a.map((t,j)=>({t,ok:!j}))):q.t==='tf'?[{t:'True',ok:q.c},{t:'False',ok:!q.c}]:null;
 $('#cqs').textContent=v.name+(n.risky?' · ⚠️ RISKY: a wrong answer costs 30s':'');$('#cqt').textContent=q.q;$('#cqb').style.display='';
 $('#cqa').innerHTML=G.cbo?'<div id="answers">'+G.cbo.map((x,j)=>`<button class="ans" style="--k:${j}" onclick="cbAns(G.cbo[${j}].ok,G.cbo[${j}].t)">${soloEsc(x.t)}</button>`).join('')+'</div>':'<input class="in" id="cbi" autocomplete="off" enterkeyhint="done" placeholder="Type your answer"><button class="btn yellow" style="margin:12px 0 0" onclick="cbId()">Submit</button>';
-const cbi=$('#cbi');if(cbi){cbi.onkeydown=e=>{if(e.key==='Enter')cbId()};requestAnimationFrame(()=>{try{cbi.focus({preventScroll:true})}catch(e){try{cbi.focus()}catch(_){}}try{cbi.scrollIntoView({block:'center'})}catch(e){}})}
+const cbi=$('#cbi');if(cbi){cbi.onkeydown=e=>{if(e.key==='Enter')cbId()};try{cbi.focus({preventScroll:true})}catch(e){try{cbi.focus()}catch(_){}}requestAnimationFrame(()=>{try{cbi.scrollIntoView({block:'center'})}catch(e){}})}
 cqSet(true)}
 function cbId(){const v=$('#cbi').value.trim().toLowerCase();v&&cbAns(G.cbq.n.q.c.includes(v),v)}
 function cbAns(ok,my){if(!G.cbq||G.over)return;const{v,n}=G.cbq,q=n.q;G.cbq=null;cqSet(false);
