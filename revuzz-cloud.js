@@ -1889,6 +1889,112 @@
     });
   };
 
+  /* Offline question writer. When the AI is not set up, out of quota, or the
+     network drops, a handout must still turn into a playable match built from
+     ITS OWN text - never the sample questions. It is rule-based, so the
+     questions are plainer than the AI's, but every one comes from the notes:
+       id  fill-in-the-blank from a sentence (answer = its key term)
+       mc  the same blank with three other terms from the handout as options
+       tf  a sentence as written (true) or with its key term swapped (false)
+     Sentences are taken evenly from the whole file, not just the opening. */
+  AI.localQuestions = function (text, opts) {
+    opts = opts || {};
+    var want = Math.min(Math.max(Number(opts.count) || 12, 1), 40);
+    var kinds = (opts.types || ['mc', 'tf', 'id']).filter(function (t) { return /^(mc|tf|id)$/.test(t); });
+    if (!kinds.length) kinds = ['mc', 'tf', 'id'];
+
+    var sents = splitSentences(text).filter(function (s) {
+      return s.length <= 150 && !/https?:|www\.|@/.test(s) && (s.match(/\d/g) || []).length < 8;
+    });
+    /* words that make poor blanks: prepositions, adverbs and vague nouns */
+    var WEAK = ('inside outside through before toward towards across without between during under over ' +
+      'while where which whose these those their there other another first second third later earlier ' +
+      'material crowded larger smaller higher lower greater using called known often usually mostly ' +
+      'because since until either neither having being doing making taking getting every').split(' ');
+    var freq = {};
+    sents.forEach(function (s) {
+      (s.toLowerCase().match(/[a-z][a-z'-]{4,}/g) || []).forEach(function (w) {
+        if (AI_STOP.indexOf(w) < 0 && WEAK.indexOf(w) < 0 && !/(ly|ing)$/.test(w)) freq[w] = (freq[w] || 0) + 1;
+      });
+    });
+
+    /* One answer term per sentence: frequent in the handout, not a stop word,
+       and not the sentence's first word (which is only capitalised). */
+    var items = [];
+    sents.forEach(function (s) {
+      var words = s.match(/[A-Za-z][A-Za-z'-]{4,}/g) || [], best = null, bestScore = 0;
+      words.forEach(function (w, i) {
+        var lw = w.toLowerCase();
+        if (AI_STOP.indexOf(lw) >= 0 || !freq[lw] || (i === 0 && s.indexOf(w) === 0)) return;
+        var score = freq[lw] * 3 + Math.min(w.length, 12) + (/^[A-Z]/.test(w) && s.indexOf(w) > 0 ? 3 : 0);
+        if (score > bestScore) { bestScore = score; best = w; }
+      });
+      if (best) items.push({ s: s, term: best });
+    });
+    if (!items.length) return { mode: 'local', rows: [], note: 'Not enough readable text to write questions.' };
+
+    var terms = [];
+    items.forEach(function (it) { if (terms.indexOf(it.term.toLowerCase()) < 0) terms.push(it.term.toLowerCase()); });
+
+    function blank(it) {
+      var re = new RegExp('\\b' + it.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      return it.s.replace(re, '_____').replace(/[.!?]$/, '');
+    }
+    function others(it, n) {
+      var me = it.term.toLowerCase(), pool = terms.filter(function (t) {
+        return t !== me && me.indexOf(t) < 0 && t.indexOf(me) < 0 && it.s.toLowerCase().indexOf(t) < 0;
+      });
+      pool.sort(function (a, b) { return Math.abs(a.length - me.length) - Math.abs(b.length - me.length) || (a < b ? -1 : 1); });
+      var near = pool.slice(0, Math.max(n * 3, n)), out = [];
+      while (out.length < n && near.length) out.push(near.splice(Math.floor(Math.random() * near.length), 1)[0]);
+      return out;
+    }
+
+    /* spread the picks across the whole handout */
+    var order = [], step = items.length / Math.min(items.length, want * 2);
+    for (var k = 0; k < items.length && order.length < want * 2; k += step) order.push(items[Math.floor(k)]);
+
+    var rows = [], seen = {}, tfTrue = 0, tfFalse = 0, n = 0;
+    order.forEach(function (it) {
+      if (rows.length >= want) return;
+      var type = kinds[n % kinds.length], q = null;
+      var cap = it.term;
+      if (type === 'id') {
+        q = { t: 'id', q: 'Fill in the blank: ' + blank(it) + '.', c: [cap] };
+      } else if (type === 'mc') {
+        var d = others(it, 3);
+        if (d.length === 3) {
+          var longest = Math.max.apply(null, d.map(function (x) { return x.length; }));
+          if (it.term.length <= longest + 6) {
+            q = { t: 'mc', q: 'Fill in the blank: ' + blank(it) + '.', a: [cap].concat(d.map(function (x) {
+              return /^[A-Z]/.test(it.term) ? x.charAt(0).toUpperCase() + x.slice(1) : x;
+            })) };
+          }
+        }
+      } else if (type === 'tf') {
+        var wantTrue = tfTrue <= tfFalse, d1 = others(it, 1)[0];
+        if (!wantTrue && d1) {
+          var re = new RegExp('\\b' + it.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+          q = { t: 'tf', q: it.s.replace(re, d1), c: false };
+        } else {
+          q = { t: 'tf', q: it.s, c: true };
+        }
+      }
+      if (!q) return;
+      var key = q.q.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = 1;
+      if (q.t === 'tf') { if (q.c) tfTrue++; else tfFalse++; }
+      rows.push(q);
+      n++;
+    });
+    return {
+      mode: 'local',
+      rows: rows,
+      note: 'Written by simple rules from your notes (no AI key), so they are plainer than AI questions.'
+    };
+  };
+
   AI.ask = function (question) {
     var q = String(question || '').trim();
     if (q.length < 3) return Promise.reject(aiError('empty', 'Type a question first.'));
