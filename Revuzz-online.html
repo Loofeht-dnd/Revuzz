@@ -2276,6 +2276,11 @@ function mkQs(cfg){
   if(p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(p,n-p.length,codes);if(more.length)p=p.concat(more)}
   const r=[],seen=new Set();
   for(const q of sh(p)){const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}
+  const tf=r.filter(q=>q.t==='tf');
+  if(tf.length>1){
+    if(tf.every(q=>q.c))tf.forEach((q,i)=>{if(i%2)tfFalse(q)});
+    else if(tf.every(q=>!q.c))tf.forEach((q,i)=>{if(i%2)tfTrue(q)});
+  }
   return r
 }
 function mkMatchQs(){
@@ -2381,7 +2386,7 @@ function renderSoloQuestion(){
     '<div id="soloQuizFeedback"></div>'+
     '<button class="btn ghost" onclick="soloQuizExit()">Exit quiz</button></div>';
 }
-function soloQuizSubmit(value){if(soloQuizLocked)return;const q=soloQuizQs[soloQuizAt],v=decodeURIComponent(value).trim().toLowerCase();if(!v)return;let ok=q.t==='mc'?v===q.a[0].toLowerCase():q.t==='tf'?v===(q.c?'true':'false'):q.t==='en'?q.c.every(a=>v.split(',').map(x=>x.trim()).includes(a.toLowerCase()))&&new Set(v.split(',').map(x=>x.trim())).size===v.split(',').length:q.c.some(a=>a.toLowerCase()===v);soloQuizLocked=true;if(ok)soloQuizScore++;$('#soloQuizAnswer').innerHTML='';$('#soloQuizFeedback').innerHTML=`<div class="solo-demo"><b>${ok?'✅ Correct!':'❌ Not quite.'}</b><p>Answer: ${q.t==='mc'?q.a[0]:q.t==='tf'?(q.c?'True':'False'):q.c.join(', ')}</p></div><button class="btn yellow" onclick="soloQuizNext()">${soloQuizAt===soloQuizQs.length-1?'See results':'Next question'}</button>`}
+function soloQuizSubmit(value){if(soloQuizLocked)return;const q=soloQuizQs[soloQuizAt],v=decodeURIComponent(value).trim().toLowerCase();if(!v)return;let ok=q.t==='mc'?v===q.a[0].toLowerCase():q.t==='tf'?v===(q.c?'true':'false'):q.t==='en'?enOK(q,v):q.c.some(a=>a.toLowerCase()===v);soloQuizLocked=true;if(ok)soloQuizScore++;$('#soloQuizAnswer').innerHTML='';$('#soloQuizFeedback').innerHTML=`<div class="solo-demo"><b>${ok?'✅ Correct!':'❌ Not quite.'}</b><p>Answer: ${q.t==='mc'?q.a[0]:q.t==='tf'?(q.c?'True':'False'):q.c.join(', ')}</p></div><button class="btn yellow" onclick="soloQuizNext()">${soloQuizAt===soloQuizQs.length-1?'See results':'Next question'}</button>`}
 function soloQuizNext(){soloQuizAt++;soloQuizLocked=false;if(soloQuizAt>=soloQuizQs.length){$('#cbody').innerHTML=`<div class="box" style="text-align:center"><h1>Quiz complete!</h1><h2>${soloQuizScore} / ${soloQuizQs.length}</h2><p>${Math.round(soloQuizScore/soloQuizQs.length*100)}% score</p><button class="btn yellow" onclick="soloQuizExit()">Back to quiz settings</button><button class="btn cyan" onclick="generateQuiz()">Try again</button></div>`;return}renderSoloQuestion()}
 function soloQuizExit(){soloQuizQs=[];$('#cbody').style.display='block';cUI()}
 
@@ -2462,6 +2467,20 @@ function qValid(q){
   if(/\?\s*$/.test(t))return false;
   if(/^(what|which|who|whom|whose|when|where|why|how|is|are|was|were|do|does|did|can|could|should|would|will|has|have|had)\b/i.test(t)&&!/[.!]\s*$/.test(t))return false;
   return true;
+}
+function enNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function enOK(q,raw){const hay=' '+enNorm(raw)+' ';const list=Array.isArray(q&&q.c)?q.c:[];return list.length>0&&list.every(a=>{const n=enNorm(a);return n&&hay.indexOf(' '+n+' ')>-1})}
+function tfFalse(q){
+  if(!q||q.t!=='tf'||!q.c)return q;
+  const t=String(q.q).replace(/^(True or false|Determine whether this is true or false|State whether this is true or false|Is this statement true or false\?|Decide if this statement is true|Mark this statement true or false|Is this correct\?|Judge this statement|Check whether this is true):?\s*/i,'').replace(/[.!?]\s*$/,'');
+  q.q='It is not true that '+t+'.';q.c=false;return q;
+}
+function tfTrue(q){
+  if(!q||q.t!=='tf'||q.c)return q;
+  if(q.src){q.q=q.src;q.c=true;return q}
+  const t=String(q.q);
+  if(/^It is not true that /i.test(t)){q.q=t.replace(/^It is not true that /i,'').replace(/[.!?]\s*$/,'')+'.';q.c=true}
+  return q;
 }
 function deckPool(){
   const quiz=(S.x&&S.x.quiz)||[];
@@ -4212,7 +4231,7 @@ function chk(){
      can put the question back exactly as it was. */
   G.typedUndo={at:G.i,gen:G.gen||0,score:G.P[0].s,right:G.right,combo:G.combo,maxc:G.maxc||0,missed:G.missed.length,mq:(G.mq||[]).length,rv:(G.rv||[]).length};
   let ok;
-  if(q.t==='en'){const entered=raw.split(',').map(x=>x.trim()).filter(Boolean);ok=q.c.every(a=>entered.includes(a))&&new Set(entered).size===entered.length}
+  if(q.t==='en')ok=enOK(q,raw);
   else ok=q.c.some(a=>a.toLowerCase()===raw);
   end(ok,-1,$('#box .btn.yellow'))
 }
