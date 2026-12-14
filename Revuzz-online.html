@@ -2000,11 +2000,11 @@ function lobbyStart(ready){
       }).catch(e=>{prepHide();busy('');toast('Could not prepare the questions — try again')});
     }
   }
-  if(!mpLive()){prepHide();return startGame(mkQs(lobbyCfg()),lobbyCfg().diff)}
+  if(!mpLive()){prepHide();return startGame(mkMatchQs(),lobbyCfg().diff)}
   if(!RVMP.host){prepHide();return toast('Waiting for the host to start…')}
   syncRoomMeta();
   if(S.mode==='Territory Conquest')hexSetSeats((RVMP.players||[]).length);
-  const qs=mkQs(lobbyCfg()),btn=$('#lobbyStartBtn');
+  const qs=mkMatchQs(),btn=$('#lobbyStartBtn');
   if(btn){btn.disabled=true;btn.textContent='Starting…'}
   prepShow('Starting match…','Saving the questions and syncing every player.');
   RVMP.start(qs,mpTopo()).then(room=>{
@@ -2273,7 +2273,14 @@ function mkQs(cfg){
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
   const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;if(!p.length)p=Q;
   if(p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(p,n-p.length,codes);if(more.length)p=p.concat(more)}
-  const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)
+  const r=[],seen=new Set();
+  for(const q of sh(p)){const k=String((q&&q.q)||'').trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}
+  return r
+}
+function mkMatchQs(){
+  const want=lobbyCfg().count,qs=mkQs(lobbyCfg());
+  if(qs.length<want)toast('Only '+qs.length+' unique questions could be made from this handout.');
+  return qs;
 }
 /* Handouts replace the old "built-in / my quiz" source switch. Ticking one or
    more narrows the match to the questions written from those notes.

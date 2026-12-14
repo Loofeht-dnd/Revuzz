@@ -1781,6 +1781,7 @@
     var prompt = shortText(r && r.prompt, 120);
     if (prompt.length < 8) return null;
     var q = { t: type, q: prompt };
+    if (r && (r.source || r.quote || r.fact || r.evidence)) q.src = shortText(r.source || r.quote || r.fact || r.evidence, 400);
     if (type === 'mc') {
       var seen = {};
       var choices = (Array.isArray(r.choices) ? r.choices : [])
@@ -1952,36 +1953,75 @@
       while (out.length < n) { add('Option ' + i); i++; if (i > 20) break; }
       return out.slice(0, n);
     }
+    function escapeRe(x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function sourceOf(q) {
+      if (!q) return '';
+      if (q.t === 'tf') return clean(q.q);
+      var text = String(q.src || q.source || q.fact || q.quote || '');
+      if (text) return text;
+      text = clean(q.q);
+      return /_____/.test(text) ? text.replace(/_____/g, answerOf(q)) : '';
+    }
+    function blankOf(q) {
+      var src = sourceOf(q), ans = answerOf(q);
+      if (src && ans) {
+        var re = new RegExp('\\b' + escapeRe(ans) + '\\b', 'i');
+        if (re.test(src)) return src.replace(re, '_____');
+      }
+      var text = clean(q.q);
+      return /_____/.test(text) ? text : '';
+    }
+    function definitionOf(q) {
+      var src = sourceOf(q), ans = answerOf(q);
+      if (!src || !ans) return '';
+      var m = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+(is|are|was|were)\\s+(.+)$', 'i'));
+      if (m) return 'What ' + m[1].toLowerCase() + ' ' + m[2].replace(/[.!?]+$/, '') + '?';
+      var m2 = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+([a-z]+s)\\s+(.+)$', 'i'));
+      if (m2) return 'What ' + m2[1].toLowerCase() + ' ' + m2[2].replace(/[.!?]+$/, '') + '?';
+      return '';
+    }
     function build(q, target, r) {
-      var text = clean(q.q), answer = answerOf(q);
+      var text = clean(q.q), answer = answerOf(q), src = sourceOf(q), blank = blankOf(q), def = definitionOf(q);
       if (target === 'mc') {
         var opts;
         if (q.t === 'mc' && q.a && q.a.length >= 2) opts = [q.a[0]].concat(q.a.slice(1).reverse());
         else opts = [answer].concat(distractors(q, 3));
         if (!answer || opts.length < 2) return null;
-        return { t: 'mc', q: (REPHRASE.mc[r % REPHRASE.mc.length]).replace('{q}', text), a: opts };
+        var core = def || (blank && /_____/.test(blank) ? 'Which term completes this sentence? ' + blank : text);
+        var stem = r === 0 ? core : (REPHRASE.mc[r % REPHRASE.mc.length]).replace('{q}', core);
+        return { t: 'mc', q: stem, a: opts };
       }
       if (target === 'tf') {
-        if (q.t === 'tf') return { t: 'tf', q: (REPHRASE.tf[r % REPHRASE.tf.length]).replace('{q}', text), c: !!q.c };
-        if (!answer) return null;
-        var statement = text + ' — the correct answer is ' + answer + '.';
-        return { t: 'tf', q: (REPHRASE.tf[r % REPHRASE.tf.length]).replace('{q}', statement), c: true };
+        var tfCore;
+        if (q.t === 'tf') tfCore = text;
+        else if (src && !/\?$/.test(src)) tfCore = src;
+        else if (answer) tfCore = text + ' — the correct answer is ' + answer + '.';
+        else return null;
+        var tfStem = r === 0 ? tfCore : (REPHRASE.tf[r % REPHRASE.tf.length]).replace('{q}', tfCore);
+        return { t: 'tf', q: tfStem, c: q.t === 'tf' ? !!q.c : true };
       }
       var list = answerList(q);
       if (!list.length) return null;
+      var hasBlank = !!(blank && /_____/.test(blank));
+      var base2 = hasBlank ? blank : (def || text);
+      var first2 = hasBlank ? ((target === 'en' ? 'Name the missing term: ' : 'Identify the missing term: ') + blank) : (target === 'en' ? 'List: ' + text : 'Identify: ' + text);
       var set = target === 'en' ? REPHRASE.en : REPHRASE.id;
-      return { t: target, q: (set[r % set.length]).replace('{q}', text), c: list };
+      var stem2 = r === 0 ? first2 : set[r % set.length].replace('{q}', base2);
+      return { t: target, q: stem2, c: list };
     }
-    var made = { mc: 0, tf: 0, id: 0, en: 0 };
+    var made = {};
     for (var r = 0; r < 24 && out.length < need && base.length; r++) {
       for (var bi = 0; bi < base.length && out.length < need; bi++) {
         var q = base[bi];
         var candidates = chosen.filter(function (t) { return t !== q.t; });
         if (!candidates.length) candidates = [q.t];
         var target = candidates[(r + bi) % candidates.length];
-        var v = build(q, target, made[target]++);
+        var mk = String(q.q) + '|' + target;
+        var v = build(q, target, made[mk] || 0);
+        made[mk] = (made[mk] || 0) + 1;
         if (!v) continue;
         if (q.topic) v.topic = q.topic;
+        if (q.src) v.src = q.src; else { var sv = sourceOf(q); if (sv) v.src = sv; }
         var key = String(v.q).toLowerCase();
         if (seen[key]) continue;
         seen[key] = 1;
@@ -2074,7 +2114,7 @@
       for (var tk = 0; tk < kinds.length && !q; tk++) {
       var type = kinds[(n + tk) % kinds.length];
       if (type === 'id') {
-        q = { t: 'id', q: 'Fill in the blank: ' + blank(it) + '.', c: [cap] };
+        q = { t: 'id', q: 'Fill in the blank: ' + blank(it) + '.', c: [cap], src: it.s };
       } else if (type === 'mc') {
         var d = others(it, 3);
         if (d.length === 3) {
@@ -2082,16 +2122,16 @@
           if (it.term.length <= longest + 6) {
             q = { t: 'mc', q: 'Fill in the blank: ' + blank(it) + '.', a: [cap].concat(d.map(function (x) {
               return /^[A-Z]/.test(it.term) ? x.charAt(0).toUpperCase() + x.slice(1) : x;
-            })) };
+            })), src: it.s };
           }
         }
       } else if (type === 'tf') {
         var wantTrue = tfTrue <= tfFalse, d1 = others(it, 1)[0];
         if (!wantTrue && d1) {
           var re = new RegExp('\\b' + it.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-          q = { t: 'tf', q: it.s.replace(re, d1), c: false };
+          q = { t: 'tf', q: it.s.replace(re, d1), c: false, src: it.s };
         } else {
-          q = { t: 'tf', q: it.s, c: true };
+          q = { t: 'tf', q: it.s, c: true, src: it.s };
         }
       }
       }
