@@ -1147,7 +1147,27 @@ create or replace function public._mp_finish(p_code text)
 returns void
 language plpgsql security definer set search_path = public, pg_temp
 as $$
+declare
+  r public.rooms;
+  v_sid uuid;
 begin
+  select * into r from public.rooms where code = p_code for update;
+  if not found or r.status <> 'playing' then return; end if;
+  insert into public.game_sessions(code, mode, question_types, host_id, started_at, ended_at)
+  values (
+    r.code,
+    r.mode,
+    coalesce(array(select jsonb_array_elements_text(r.types)), '{}'::text[]),
+    r.host_id,
+    coalesce(r.started_at, r.created_at),
+    now()
+  ) returning id into v_sid;
+  insert into public.game_players(session_id, user_id, name, avatar, score, rank, won, correct, wrong, attempts, xp_gained, coins_gained, is_bot)
+  select v_sid, rp.user_id, rp.name, rp.avatar, rp.score, rp.rk::int, rp.rk = 1, 0, 0, 0, 0, 0, false
+  from (
+    select rp.*, row_number() over (order by rp.score desc, rp.joined_at asc) as rk
+    from public.room_players rp where rp.room_code = r.code
+  ) rp;
   update public.rooms
      set status = 'ended',
          phase = 'done',
@@ -1158,6 +1178,44 @@ begin
    where code = p_code and status = 'playing';
   update public.room_players set finished = true where room_code = p_code;
 end $$;
+
+create or replace function public.record_game_result(
+  p_mode text,
+  p_score int,
+  p_correct int,
+  p_total int,
+  p_won boolean,
+  p_types text[] default '{}'
+)
+returns void
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_name text;
+  v_avatar jsonb;
+  v_sid uuid;
+begin
+  if v_uid is null then raise exception 'not_authenticated'; end if;
+  select username, avatar into v_name, v_avatar from public.profiles where id = v_uid;
+  if v_name is null then return; end if;
+  insert into public.game_sessions(code, mode, question_types, host_id, started_at, ended_at)
+  values ('', left(coalesce(nullif(p_mode, ''), 'Solo'), 60), coalesce(p_types, '{}'::text[]), v_uid, now(), now())
+  returning id into v_sid;
+  insert into public.game_players(session_id, user_id, name, avatar, score, rank, won, correct, wrong, attempts, xp_gained, coins_gained, is_bot)
+  values (
+    v_sid, v_uid, v_name, v_avatar,
+    greatest(coalesce(p_score, 0), 0),
+    1,
+    coalesce(p_won, false),
+    greatest(coalesce(p_correct, 0), 0),
+    greatest(coalesce(p_total, 0) - coalesce(p_correct, 0), 0),
+    greatest(coalesce(p_total, 0), 0),
+    0, 0, false
+  );
+end $$;
+
+grant execute on function public.record_game_result(text, int, int, int, boolean, text[]) to authenticated;
 
 create or replace function public._mp_next(p_code text)
 returns void
