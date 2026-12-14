@@ -3123,6 +3123,13 @@ $$;
 
 -- Correctness is decided here from the stored question, never from the
 -- device. mc/tf send the option text, id/en send what the player typed.
+create or replace function public._en_norm(t text)
+returns text
+language sql immutable
+as $$
+  select btrim(regexp_replace(lower(coalesce(t, '')), '[^a-z0-9]+', ' ', 'g'));
+$$;
+
 create or replace function public._mp_correct(q jsonb, a text)
 returns boolean
 language plpgsql immutable
@@ -3131,7 +3138,6 @@ declare
   t text := coalesce(q->>'t', 'mc');
   got text := public._mp_norm(a);
   want boolean;
-  arr text[];
 begin
   if got is null or got = '' then return false; end if;
 
@@ -3145,12 +3151,13 @@ begin
     return false;
 
   elsif t = 'en' then
-    arr := coalesce(array(
-      select public._mp_norm(v) from jsonb_array_elements_text(q->'c') v
-    ), '{}'::text[]);
-    if coalesce(array_length(arr, 1), 0) = 0 then return false; end if;
-    return public._mp_split_norm(a) =
-           (select coalesce(array_agg(x order by x), '{}'::text[]) from unnest(arr) x);
+    return coalesce((
+      select bool_and(
+        public._en_norm(v) <> ''
+        and position(' ' || public._en_norm(v) || ' ' in ' ' || public._en_norm(a) || ' ') > 0
+      )
+      from jsonb_array_elements_text(q->'c') v
+    ), false);
 
   else
     return exists (
