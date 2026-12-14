@@ -697,6 +697,18 @@ body.q-open:not(.terr) #qpop .ans .l{width:30px;height:30px;font-size:17px;borde
 body:not(.terr) #arena>#mv{flex:1 0 auto;min-height:min(50dvh,300px);overflow:visible;overscroll-behavior:auto}
 body:not(.terr) #dock .dk[data-dk=q]{display:none}
 
+/* A phone with the keyboard open leaves 350-500 px of height. The question card
+   tightens up so the typed box and Submit stay on screen instead of scrolling
+   away behind the keyboard. */
+@media(max-height:600px){
+  #qpop{padding-top:6px}
+  #qpop .qcard{margin:0 0 6px;padding:9px 12px;border-radius:16px}
+  #qpop #qtext{font-size:15px!important;line-height:1.22}
+  #qpop .chips{display:none}
+  #ans{height:52px;margin-bottom:8px;font-size:20px;letter-spacing:2px}
+  .typed-row .btn{height:48px;font-size:17px}
+}
+
 @media(max-width:760px){
   #game>.top{padding:calc(4px + env(safe-area-inset-top)) 10px 6px;gap:8px}
   #game>.top .back,#game>.top .game-fullscreen{width:38px;height:38px;border-radius:11px;font-size:17px}
@@ -1615,6 +1627,7 @@ function leaveVictory(){
     if(RVMP.host)RVMP.end();
     RVMP.detach();
   }
+  rvClose();$('#sc').classList.remove('on');
   mpRunKey='';
   go('menu');
 }
@@ -2946,6 +2959,11 @@ function llOwned(){return LL.reduce((n,r)=>n+(S.x.inv[r[0]]||0),0)}
 function qPop(on){
   const e=$('#qpop');if(!e)return;
   const terr=S.mode==='Territory Conquest';
+  /* A question is about to show, so nothing from the last match may sit on top of
+     it: the answer review and the share card are full-screen overlays that kept
+     their .on class across games and swallowed taps on the typed answer box. */
+  if(on&&$('#rv').classList.contains('on'))rvClose();
+  if(on&&$('#sc').classList.contains('on'))$('#sc').classList.remove('on');
   if(terr&&on&&document.body.classList.contains('dk-open'))dkClose();
   document.body.classList.toggle('q-open',!!on);
 }
@@ -2955,6 +2973,15 @@ function qPopToggle(){
   if(document.body.classList.contains('q-open'))qPop(false);
   else qPop(true);
   hexSoon();
+}
+/* Typed answers: put the cursor in the box and bring it into view once the card
+   has laid out (the on-screen keyboard can be open already, so centre it). */
+function typedFocus(){
+  const a=$('#ans');if(!a)return;
+  requestAnimationFrame(()=>{
+    try{a.focus({preventScroll:true})}catch(e){try{a.focus()}catch(_){}}
+    try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  });
 }
 function dkClose(){document.body.classList.remove('dk-open','dk-ll','dk-hint','dk-skip','dk-pl');syncDock()}
 /* The arena changes height when the dock opens or the question pops up, so the
@@ -3178,7 +3205,8 @@ function cbClose(){G.cbq=null;cqSet(false)}
 function cbNote(vi,k){const v=G.cb.vs[vi],n=v.notes[k];if(n.got||v.open||G.over)return;G.cbq={v,n};const q=n.q;
 G.cbo=q.t==='mc'?sh(q.a.map((t,j)=>({t,ok:!j}))):q.t==='tf'?[{t:'True',ok:q.c},{t:'False',ok:!q.c}]:null;
 $('#cqs').textContent=v.name+(n.risky?' · ⚠️ RISKY: a wrong answer costs 30s':'');$('#cqt').textContent=q.q;$('#cqb').style.display='';
-$('#cqa').innerHTML=G.cbo?'<div id="answers">'+G.cbo.map((x,j)=>`<button class="ans" style="--k:${j}" onclick="cbAns(G.cbo[${j}].ok,G.cbo[${j}].t)">${soloEsc(x.t)}</button>`).join('')+'</div>':'<input class="in" id="cbi" autocomplete="off" placeholder="Type your answer"><button class="btn yellow" style="margin:12px 0 0" onclick="cbId()">Submit</button>';
+$('#cqa').innerHTML=G.cbo?'<div id="answers">'+G.cbo.map((x,j)=>`<button class="ans" style="--k:${j}" onclick="cbAns(G.cbo[${j}].ok,G.cbo[${j}].t)">${soloEsc(x.t)}</button>`).join('')+'</div>':'<input class="in" id="cbi" autocomplete="off" enterkeyhint="done" placeholder="Type your answer"><button class="btn yellow" style="margin:12px 0 0" onclick="cbId()">Submit</button>';
+const cbi=$('#cbi');if(cbi){cbi.onkeydown=e=>{if(e.key==='Enter')cbId()};requestAnimationFrame(()=>{try{cbi.focus({preventScroll:true})}catch(e){try{cbi.focus()}catch(_){}}try{cbi.scrollIntoView({block:'center'})}catch(e){}})}
 cqSet(true)}
 function cbId(){const v=$('#cbi').value.trim().toLowerCase();v&&cbAns(G.cbq.n.q.c.includes(v),v)}
 function cbAns(ok,my){if(!G.cbq||G.over)return;const{v,n}=G.cbq,q=n.q;G.cbq=null;cqSet(false);
@@ -3217,7 +3245,13 @@ function startGame(shared){
   const seats=inRoom?roomRoster():[{n:S.name,a:S.av,me:true},...BOT.map(([n,a])=>({n,a,me:false}))];
   const qs=(Array.isArray(shared)&&shared.length?shared:mkQs());
   G={qs,i:0,gen:0,combo:0,right:0,missed:[],P:seats.map((p,k)=>({n:p.n,a:p.a,s:0,me:!!p.me,c:S.mode==='Territory Conquest'?HEX_COLORS[k%HEX_COLORS.length]:PC[k%PC.length]}))};
-  go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;document.body.classList.toggle('terr',S.mode==='Territory Conquest');qPop(false);dkClose();document.body.classList.add('dk-open','dk-pl');$('#board').innerHTML='';board();syncDock();loader(()=>countdown(S.mode==='Codebreaker'?cbStart:showQ))}
+  go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;document.body.classList.toggle('terr',S.mode==='Territory Conquest');qPop(false);dkClose();cqSet(false);clearGameOverlays();document.body.classList.add('dk-open','dk-pl');$('#board').innerHTML='';board();syncDock();loader(()=>countdown(S.mode==='Codebreaker'?cbStart:showQ))}
+/* Overlays whose .on class lives outside the screens, so go('game') never touched
+   them. Left open, the fixed ones cover the board and the answer box. */
+function clearGameOverlays(){
+  ['#rv','#sc','#hw','#hoAll','#pz','#tu','#gt','#chatBox','#shopModal','#acModal','#askModal','#confirmModal','#colorModal','#gd'].forEach(s=>{const e=$(s);if(e)e.classList.remove('on')});
+  if(document.body.classList.contains('cb-open'))cqSet(false);
+}
 function bossArenaHTML(){const avatars=G.P.map((p,k)=>`<div class="ba-player ${k===0?'human':''}" id="baP${k}"><span class="ba-avatar">${svg(p.a)}</span><b>${p.n}</b><small id="baAct${k}">READY</small></div>`).join('');return `<section class="boss-arena"><header class="ba-top"><span>⚔️ CLASS RAID</span><b id="baStage">STAGE 1 / 3</b><span id="baTurn">ROUND 1</span></header><div class="ba-boss-zone"><div class="ba-boss-name" id="baName">THE WARDEN</div><div class="ba-boss" id="baBoss"><span class="be">🦠</span><div class="ba-aura"></div></div><div class="ba-boss-hp"><div class="ba-hp-label"><b id="baBossLabel">BOSS HP</b><span class="bn">300 / 300</span></div><div class="hpb"><i class="bi2"></i></div></div><div class="ba-warning" id="baWarning">The boss is watching your team…</div></div><div class="ba-team-grid">${avatars}</div><div class="ba-team-hp"><div><b>❤️ SHARED TEAM HP</b><strong id="baTeamLabel">100 / 100</strong></div><div class="hpb th"><i></i></div></div><div class="boss-stats" id="bossStats"></div><div class="boss-log" id="bossLog">Answer the question to coordinate your team's action.</div></section>`}
 function mvInit(){const m=S.mode,o=$('#mv');G.cells=Array(16).fill(-1);G.rev=0;G.code=Array.from({length:4},()=>Math.random()*10|0);
 o.innerHTML=m==='Territory Conquest'?'<div id="hexGame"></div>':m==='Codebreaker'?'<div id="cbw"></div>':m==='Boss Battle'?bossArenaHTML():m==='Tower Defense'?'<div id="tdGame"></div>':m==='Sky Climb'?'<div id="scGame"></div>':m==='Quiz Royale'?'<div id="qrGame"></div>':'';
@@ -3401,10 +3435,15 @@ mv()}
 function clock(){G.left<=5&&G.left>0&&snd('tick');const tm=$('#timer');tm.style.setProperty('--p',G.left/(G.lim||15)*100);tm.style.setProperty('--rc',G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)');$('#timer').textContent=Math.floor(G.left/60)+':'+String(G.left%60).padStart(2,'0');$('#timer').classList.toggle('low',G.left<=5);const t=$('#tbar');t.style.width=G.left/(G.lim||15)*100+'%';t.style.background=G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)'}
 function showQ(keep){if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
 $('#qt').textContent=LB[q.t];$('#qtext').textContent=q.q;const c=$('#qcard');c.classList.remove('slide','out');void c.offsetWidth;c.classList.add('slide');
-if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="chk()">Submit</button></div>';$('#ans').onkeydown=e=>{if(e.key==='Enter')chk()}}
+if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="chk()">Submit</button></div>';$('#ans').onkeydown=e=>{if(e.key==='Enter')chk()};
+  /* Tapping anywhere on the card puts the cursor in the box (the phone may not
+     let a script open the keyboard, but a tap always will), and the dock folds
+     away so the keyboard has room. */
+  $('#qpop').onclick=e=>{const t=e.target;if(t&&t.closest&&(t.closest('button')||t.closest('input')))return;const a=$('#ans');if(a)a.focus()};
+  if(document.body.classList.contains('dk-open'))dkClose();}
 else{G.o=q.t==='mc'?sh(q.a.map((t,k)=>({t,ok:!k}))):[{t:'True',ok:q.c},{t:'False',ok:!q.c}];$('#box').innerHTML='<div id="answers">'+G.o.map((o,k)=>`<button class="ans" style="--k:${k}" onclick="end(G.o[${k}].ok,${k},this)">${soloEsc(o.t)}</button>`).join('')+'</div>'}
 
-if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick(keep);G.hintFor=null;llSync();qPop(true);if(dkCurrent())dkRender()}
+if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick(keep);G.hintFor=null;llSync();qPop(true);if(q.t==='id'||q.t==='en')typedFocus();if(dkCurrent())dkRender()}
 
 /* Skip is available in every game with a question queue. It swaps the current
    question for the next one in place and pushes the skipped one to the back,
