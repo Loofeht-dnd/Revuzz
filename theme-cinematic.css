@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Revuzz - cinematic themes
+   Loaded AFTER the game's own <style>, so it layers on top of the existing
+   "living scenes" instead of replacing them. Everything here animates only
+   transform / opacity (plus one tiny border-ring angle), so it stays smooth
+   on a phone. Delete this file + theme-cinematic.js to go back to the old look.
+   ========================================================================== */
+
+/* ---- per-theme accent pair, used by card rings and glows ---- */
+body[data-t=cosmic]{--a1:#7b5cff;--a2:#22d3ee}
+body[data-t=ocean] {--a1:#22d3ee;--a2:#b9f3ff}
+body[data-t=sunset]{--a1:#ff8a3d;--a2:#ffd27a}
+body[data-t=forest]{--a1:#31e08a;--a2:#e4ffb8}
+body[data-t=neon]  {--a1:#ff4f8b;--a2:#22d3ee}
+body[data-t=candy] {--a1:#ff8a9b;--a2:#ffe27a}
+body:not([data-t]){--a1:#7b5cff;--a2:#22d3ee}
+
+/* ---- scene base: slow cinematic entrance + parallax ---- */
+#thx.enter{animation:thxEnter 1.8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes thxEnter{from{opacity:0;transform:scale(1.07)}to{opacity:1;transform:scale(1)}}
+#thx>div.lx{translate:calc(var(--px,0)*var(--k,0)*1px) calc(var(--py,0)*var(--k,0)*.45px)}
+
+/* the dark vignette breathes a little, like a lens */
+body[data-t] #bg::after{animation:vig 10s ease-in-out infinite alternate}
+@keyframes vig{from{opacity:.82}to{opacity:1}}
+
+/* pause everything when the tab is hidden (saves battery) */
+html.thx-pause #thx *,html.thx-pause #thx{animation-play-state:paused!important}
+/* low-power phones keep the core scene, drop the heavy extras */
+html.thx-lite #thx .f,html.thx-lite #thx .g,html.thx-lite #thx .h{display:none}
+
+/* ---- shared building blocks ---- */
+#thx .wv{left:0;bottom:0;width:200%;animation:wvX var(--dur,20s) linear infinite var(--dir,normal);will-change:transform}
+#thx .wv svg{display:block;width:100%;height:100%;animation:wvBob var(--bob,7s) ease-in-out var(--bd,0s) infinite alternate}
+@keyframes wvX{to{transform:translate3d(-50%,0,0)}}
+@keyframes wvBob{from{transform:translate3d(0,-7px,0)}to{transform:translate3d(0,9px,0)}}
+#thx .tr{left:0;right:0;bottom:0}
+#thx .tr svg{display:block;width:100%;height:100%}
+#thx .tr g{transform-box:fill-box;transform-origin:50% 100%;animation:sway var(--d,6s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes sway{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+
+/* ======================= OCEAN: swells, caustics, fish ======================= */
+body[data-t=ocean] #thx .h{inset:-10%;background:
+ radial-gradient(28% 18% at 22% 30%,#bff4ff26,transparent 70%),radial-gradient(24% 16% at 70% 20%,#bff4ff20,transparent 70%),
+ radial-gradient(30% 20% at 55% 62%,#bff4ff1a,transparent 70%),radial-gradient(22% 14% at 12% 78%,#bff4ff1c,transparent 70%);
+ mix-blend-mode:screen;animation:caustic 9s ease-in-out infinite alternate}
+@keyframes caustic{from{transform:translate3d(-3%,1%,0) scale(1);opacity:.5}to{transform:translate3d(3%,-2%,0) scale(1.12);opacity:1}}
+body[data-t=ocean] #thx .g{inset:0}
+#thx .fish{position:absolute;left:-90px;animation:swim var(--d) linear var(--dl) infinite}
+#thx .fish svg{display:block;width:var(--s);height:auto;animation:fishBob 3.2s ease-in-out infinite alternate}
+@keyframes swim{to{transform:translate3d(calc(100vw + 200px),0,0)}}
+@keyframes fishBob{from{transform:translate3d(0,-9px,0) rotate(-3deg)}to{transform:translate3d(0,9px,0) rotate(3deg)}}
+#thx .fish.rv{left:auto;right:-90px;animation-name:swimR}
+#thx .fish.rv svg{transform:scaleX(-1)}
+@keyframes swimR{to{transform:translate3d(calc(-100vw - 200px),0,0)}}
+
+/* the game's original ocean waves are only 200% wide and run out of room on a phone: give them slack */
+body[data-t=ocean] #thx .b,body[data-t=ocean] #thx .c{left:0;width:calc(100% + 900px)}
+
+/* ======================= SUNSET: a wall of fire =========================== */
+body[data-t=sunset] #thx .d{left:-10%;right:-10%;bottom:-8%;height:46%;
+ background:radial-gradient(60% 80% at 50% 100%,#ffb347cc,#ff5a2d77 40%,transparent 72%);animation:heat 2.6s ease-in-out infinite alternate}
+@keyframes heat{from{transform:scale(1,.92);opacity:.7}to{transform:scale(1.06,1.08);opacity:1}}
+body[data-t=sunset] #thx .e,body[data-t=sunset] #thx .g{left:0;right:0;bottom:0}
+body[data-t=sunset] #thx .e{height:30%}
+body[data-t=sunset] #thx .g{height:22%}
+body[data-t=sunset] #thx .e svg,body[data-t=sunset] #thx .g svg{display:block;width:100%;height:100%}
+#thx .fire path{transform-box:fill-box;transform-origin:50% 100%;animation:lick var(--d,1.7s) ease-in-out var(--dl,0s) infinite}
+@keyframes lick{0%,100%{transform:scale(1,1) skewX(0)}22%{transform:scale(.9,1.14) skewX(3.5deg)}48%{transform:scale(1.07,.88) skewX(-3deg)}74%{transform:scale(.95,1.1) skewX(2.2deg)}}
+body[data-t=sunset] #thx .f{left:-20%;right:-20%;top:20%;height:60%;
+ background:radial-gradient(22% 26% at 28% 80%,#1a050a55,transparent 70%),radial-gradient(26% 30% at 64% 90%,#1a050a44,transparent 70%),radial-gradient(18% 22% at 86% 70%,#1a050a40,transparent 70%);
+ animation:smoke 16s ease-in-out infinite alternate}
+@keyframes smoke{from{transform:translate3d(-4%,6%,0) scale(1)}to{transform:translate3d(4%,-8%,0) scale(1.15)}}
+
+/* ======================= FOREST: swaying pines, god-rays ================== */
+body[data-t=forest] #thx .d{height:34%;opacity:.55}
+body[data-t=forest] #thx .e{height:24%;opacity:.95}
+body[data-t=forest] #thx .f{inset:-5% -10% 20% -10%;
+ background:conic-gradient(from 150deg at 8% -6%,transparent 0 3deg,#e4ffb826 7deg,transparent 12deg,transparent 18deg,#e4ffb81c 23deg,transparent 29deg,transparent 36deg,#e4ffb81f 41deg,transparent 48deg);
+ -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%);
+ transform-origin:8% 0;animation:godray 13s ease-in-out infinite alternate}
+@keyframes godray{from{transform:rotate(-3deg);opacity:.5}to{transform:rotate(4deg);opacity:1}}
+
+/* ======================= NEON: skyline, beams, horizon ==================== */
+body[data-t=neon] #thx .d{left:0;right:0;bottom:44%;height:21%}
+body[data-t=neon] #thx .d svg{display:block;width:100%;height:100%}
+body[data-t=neon] #thx .d .wn{animation:flick var(--d,4s) steps(1) var(--dl,0s) infinite}
+@keyframes flick{0%,100%{opacity:.9}37%{opacity:.9}38%{opacity:.15}42%{opacity:.9}71%{opacity:.9}72%{opacity:.3}}
+body[data-t=neon] #thx .e{left:0;right:0;bottom:calc(44% - 2px);height:3px;
+ background:linear-gradient(90deg,transparent,#ff4f8b,#22d3ee,#ff4f8b,transparent);box-shadow:0 0 18px 3px #ff4f8bcc,0 0 60px 10px #7b1fff88;animation:horizon 3s ease-in-out infinite alternate}
+@keyframes horizon{from{opacity:.65}to{opacity:1}}
+body[data-t=neon] #thx .f{left:50%;bottom:44%;width:0;height:0}
+body[data-t=neon] #thx .f::before,body[data-t=neon] #thx .f::after{content:"";position:absolute;left:-60vmax;bottom:0;width:120vmax;height:120vmax;transform-origin:50% 100%;
+ background:conic-gradient(from -7deg at 50% 100%,transparent 0 0deg,#22d3ee33 3deg,transparent 7deg);mix-blend-mode:screen;-webkit-mask-image:linear-gradient(0deg,#000,transparent 80%);mask-image:linear-gradient(0deg,#000,transparent 80%);animation:beam 8s ease-in-out infinite alternate}
+body[data-t=neon] #thx .f::after{background:conic-gradient(from -7deg at 50% 100%,transparent 0 0deg,#ff4f8b33 3deg,transparent 7deg);animation-duration:11s;animation-direction:alternate-reverse}
+@keyframes beam{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+
+/* ======================= COSMIC: aurora, planet, dust ===================== */
+body[data-t=cosmic] #thx .d{left:-10%;right:-10%;top:6%;height:46%;opacity:.8;animation:auroraFloat 18s ease-in-out infinite alternate}
+body[data-t=cosmic] #thx .d svg{display:block;width:100%;height:100%}
+@keyframes auroraFloat{from{transform:translate3d(-3%,0,0) skewX(-4deg);opacity:.55}to{transform:translate3d(3%,-3%,0) skewX(4deg);opacity:.95}}
+body[data-t=cosmic] #thx .e{right:8%;bottom:15%;width:84px;height:84px;border-radius:50%;
+ background:radial-gradient(circle at 32% 30%,#ffe3ff,#c48bff 38%,#5a2fd0 72%,#1b0f55);box-shadow:0 0 40px #a98bff66,inset -10px -8px 22px #0b0630aa;animation:planet 14s ease-in-out infinite alternate}
+body[data-t=cosmic] #thx .e::before{content:"";position:absolute;left:-46%;right:-46%;top:36%;height:28%;border-radius:50%;border:3px solid #e9d8ffaa;border-left-color:#e9d8ff33;border-right-color:#e9d8ff33;transform:rotate(-18deg);box-shadow:0 0 14px #c9a8ff66}
+@keyframes planet{from{transform:translate3d(0,-8px,0)}to{transform:translate3d(-10px,10px,0)}}
+body[data-t=cosmic] #thx .f{inset:-15%;background:
+ radial-gradient(1px 1px at 15% 25%,#ffffffcc,transparent 60%),radial-gradient(1px 1px at 55% 12%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 82% 40%,#cfe4ff,transparent 60%),
+ radial-gradient(1px 1px at 35% 70%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 70% 85%,#ffe9b0,transparent 60%),radial-gradient(1px 1px at 8% 92%,#fff,transparent 60%);
+ background-size:340px 340px;animation:dust 90s linear infinite}
+@keyframes dust{to{transform:translate3d(-340px,-340px,0)}}
+
+/* ======================= CANDY: ribbon waves, lollipop swirl ============== */
+body[data-t=candy] #thx .e{right:-70px;top:-60px;width:260px;height:260px;border-radius:50%;opacity:.28;
+ background:repeating-conic-gradient(from 0deg,#ff8abf 0 18deg,#fff0f7 18deg 36deg,#ffe27a 36deg 54deg,#9affd8 54deg 72deg);
+ -webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ======================= scene-change wipe ================================
+   A themed wall sweeps up behind the UI, the theme swaps while it covers the
+   screen, then it leaves: waves for Ocean, flames for Sunset, mist for Forest,
+   glitch for Neon, aurora for Cosmic, scallops for Candy. */
+#thxw{--e:150px;position:fixed;left:0;right:0;top:0;z-index:-1;height:calc(160vh + 2*var(--e));pointer-events:none;display:none;transform:translate3d(0,100vh,0)}
+#thxw.go{display:block;animation:thxWipe 1.5s cubic-bezier(.5,0,.5,1) forwards}
+@keyframes thxWipe{from{transform:translate3d(0,100vh,0)}to{transform:translate3d(0,-100%,0)}}
+#thxw .ed{position:absolute;left:0;width:100%;height:var(--e);display:block}
+#thxw .ed.t{top:0}
+#thxw .ed.b{bottom:0;transform:scaleY(-1)}
+#thxw .bd{position:absolute;left:0;right:0;top:calc(var(--e) - 1px);bottom:calc(var(--e) - 1px);background:var(--wb)}
+#thxw .ed path{fill:var(--w1)}
+#thxw .ed path.fl2{fill:url(#thxg)}
+#thxw[data-w=ocean] {--w1:#1f86c9;--wb:linear-gradient(180deg,#1f86c9,#0a4d78 30%,#063a5e 70%,#1f86c9)}
+#thxw[data-w=sunset]{--w1:#c23a56;--wb:linear-gradient(180deg,#c23a56,#7a1f35 30%,#4a1224 70%,#c23a56)}
+#thxw[data-w=forest]{--w1:#1c7a4a;--wb:linear-gradient(180deg,#1c7a4a,#0d4a2e 30%,#07271a 70%,#1c7a4a)}
+#thxw[data-w=neon]  {--w1:#7b1fff;--wb:linear-gradient(180deg,#ff4f8b,#7b1fff 12%,#1b0b3a 50%,#7b1fff 88%,#22d3ee)}
+#thxw[data-w=cosmic]{--w1:#5a3fd8;--wb:radial-gradient(60% 40% at 50% 50%,#7b5cff,#251c78 70%),#251c78}
+#thxw[data-w=candy] {--w1:#ff8abf;--wb:linear-gradient(180deg,#ff8abf,#c94a86 35%,#6a2a5a 70%,#ff8abf)}
+
+/* ======================= CARDS: a light that travels the border =========== */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes ring{to{--ang:360deg}}
+body[data-t] .box{position:relative;transition:border-color .7s,box-shadow .7s,background-color .7s}
+body[data-t] .box::after{content:"";position:absolute;inset:-4px;padding:4px;border-radius:inherit;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--ang),transparent 0 68%,var(--a1) 84%,var(--a2) 92%,transparent 100%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ animation:ring 7s linear infinite}
+body[data-t] .dash>div,body[data-t] .prof,body[data-t] .picker,body[data-t] .ho-row,body[data-t] .tile,body[data-t] .lrow,body[data-t] .qi,body[data-t] #nav{transition:background-color .7s,border-color .7s,box-shadow .7s}
+body[data-t] #nav{box-shadow:0 -8px 30px -10px var(--a1)}
+/* Create-tab cards breathe in the theme colour (not while hovered, so the lift still works) */
+body[data-t] #soloHome .solo-card:not(:hover):not(:active){animation:cardBreath 5s ease-in-out infinite}
+body[data-t] #soloHome .solo-card:nth-child(2n){animation-delay:-1.7s}
+body[data-t] #soloHome .solo-card:nth-child(3n){animation-delay:-3.1s}
+@keyframes cardBreath{0%,100%{box-shadow:0 5px 0 #0003,0 0 0 0 transparent}50%{box-shadow:0 5px 0 #0003,0 0 26px -2px var(--a1)}}
+body[data-t] .lrow.me{box-shadow:0 0 24px -4px var(--a2)}
+body[data-t] .btn{transition:transform .12s,filter .3s}
+
+/* ---- respect people who ask for less motion ---- */
+@media (prefers-reduced-motion:reduce){
+  #thx.enter{animation:none}
+  #thx *,#thx *::before,#thx *::after{animation:none!important}
+  body[data-t] .box::after{animation:none}
+  body[data-t] #soloHome .solo-card{animation:none!important}
+  #thxw{display:none!important}
+}
+html.thx-lite body[data-t] .box::after{animation:none}
