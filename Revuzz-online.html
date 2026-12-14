@@ -745,6 +745,25 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 /* Create hub: compact cards, play options appear once there is a deck */
 /* The hub fills exactly the space above the bottom bar, so the page ends at the
    last card instead of trailing empty space. */
+
+/* ---- Create tab backdrops: each feature gets its own colour and pattern. Pure CSS
+   (no image files), built on the active theme's --bg so every theme still works. ---- */
+#create.screen{--cv-a:#7b5cff;--cv-b:#22d3ee;--cv-emoji:'📚';position:relative;
+  background-image:linear-gradient(180deg,#17124d,var(--bg));
+  background-image:var(--cv-pat,none),radial-gradient(120% 55% at 100% -8%,color-mix(in srgb,var(--cv-a) 52%,transparent),transparent 62%),radial-gradient(95% 50% at -8% 104%,color-mix(in srgb,var(--cv-b) 40%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,var(--cv-a)),var(--bg));
+  background-attachment:scroll;transition:background-color .3s}
+#create .st>.top{position:relative}
+#create .st>.top::after{content:var(--cv-emoji);position:absolute;right:2px;top:-6px;font-size:58px;line-height:1;opacity:.2;pointer-events:none;filter:saturate(1.2)}
+#create .st>.top>div{position:relative;z-index:1;max-width:calc(100% - 64px)}
+#create[data-view="home"]{--cv-a:#7b5cff;--cv-b:#22d3ee;--cv-emoji:'📚';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%2220%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M62 54v22M51 65h22%22/%3E%3Cpath d=%22M140 120v14M133 127h14%22/%3E%3Cpath d=%22M145 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z%22/%3E%3C/svg%3E")}
+#create[data-view="upload"]{--cv-a:#22d3ee;--cv-b:#2fe08a;--cv-emoji:'📤';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Cpath d=%22M30 70l16-20 16 20M46 50v46%22/%3E%3Cpath d=%22M110 40a14 14 0 0 1 27-3 11 11 0 0 1 2 22h-30a11 11 0 0 1 1-19z%22/%3E%3Cpath d=%22M120 128l10-12 10 12M130 116v30%22/%3E%3Ccircle cx=%2226%22 cy=%22140%22 r=%223%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3C/svg%3E")}
+#create[data-view="handouts"]{--cv-a:#9b7cff;--cv-b:#ff4f8b;--cv-emoji:'📚';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Crect x=%2220%22 y=%2226%22 width=%2246%22 height=%2260%22 rx=%225%22 transform=%22rotate(-8 43 56)%22/%3E%3Crect x=%2230%22 y=%2230%22 width=%2246%22 height=%2260%22 rx=%225%22/%3E%3Cpath d=%22M40 46h26M40 58h26M40 70h16%22/%3E%3Crect x=%22100%22 y=%2296%22 width=%2242%22 height=%2254%22 rx=%225%22 transform=%22rotate(7 121 123)%22/%3E%3Cpath d=%22M108 112h24M108 124h24%22/%3E%3C/svg%3E")}
+#create[data-view="summary"]{--cv-a:#ffc83d;--cv-b:#ff8a3d;--cv-emoji:'📄';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Cpath d=%22M16 34h70M16 54h110M16 74h90M16 94h120M16 114h60%22/%3E%3Ccircle cx=%22140%22 cy=%2234%22 r=%224%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22140%22 cy=%2274%22 r=%224%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M104 140h40%22/%3E%3C/svg%3E")}
+#create[data-view="questions"]{--cv-a:#2fe08a;--cv-b:#22d3ee;--cv-emoji:'✍️';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Ctext x=%2222%22 y=%2264%22 font-family=%22Arial,sans-serif%22 font-size=%2244%22 font-weight=%22800%22 fill=%22%23fff%22 stroke=%22none%22%3E%3F%3C/text%3E%3Ctext x=%22104%22 y=%22146%22 font-family=%22Arial,sans-serif%22 font-size=%2240%22 font-weight=%22800%22 fill=%22%23fff%22 stroke=%22none%22%3E%3F%3C/text%3E%3Ccircle cx=%22120%22 cy=%2240%22 r=%2212%22/%3E%3Cpath d=%22M114 40l5 5 8-10%22/%3E%3Cpath d=%22M30 120h34M30 134h22%22/%3E%3C/svg%3E")}
+#create[data-view="flash"]{--cv-a:#ff4f8b;--cv-b:#ffc83d;--cv-emoji:'🃏';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Crect x=%2218%22 y=%2226%22 width=%2264%22 height=%2244%22 rx=%228%22 transform=%22rotate(-9 50 48)%22/%3E%3Crect x=%2288%22 y=%2286%22 width=%2264%22 height=%2244%22 rx=%228%22 transform=%22rotate(8 120 108)%22/%3E%3Cpath d=%22M34 46h28M34 58h18%22 transform=%22rotate(-9 50 48)%22/%3E%3Cpath d=%22M104 106h28M104 118h18%22 transform=%22rotate(8 120 108)%22/%3E%3C/svg%3E")}
+#create[data-view="ai"]{--cv-a:#5b8cff;--cv-b:#b46bff;--cv-emoji:'✨';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Cpath d=%22M40 30l5 11 11 5-11 5-5 11-5-11-11-5 11-5z%22/%3E%3Cpath d=%22M128 100l4 8 8 4-8 4-4 8-4-8-8-4 8-4z%22/%3E%3Ccircle cx=%22110%22 cy=%2238%22 r=%225%22/%3E%3Ccircle cx=%22144%22 cy=%2264%22 r=%225%22/%3E%3Ccircle cx=%2296%22 cy=%2276%22 r=%225%22/%3E%3Cpath d=%22M114 42l26 18M106 42l-8 30M101 76l38-9%22/%3E%3Ccircle cx=%2234%22 cy=%22124%22 r=%222.6%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%22142%22 r=%222.6%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3C/svg%3E")}
+#create[data-view="home"]{--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%2220%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M62 54v22M51 65h22%22/%3E%3Cpath d=%22M140 120v14M133 127h14%22/%3E%3Cpath d=%22M145 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z%22/%3E%3C/svg%3E")}
+@media (prefers-contrast:more){#create.screen{background-image:none;background-color:var(--bg)}#create .st>.top::after{display:none}}
 #create.screen{min-height:0;height:calc(100vh - var(--navh,84px));height:calc(100dvh - var(--navh,84px));padding:18px 18px 10px;overflow-y:auto;overscroll-behavior:contain}
 #soloHome .solo-grid{grid-auto-rows:minmax(64px,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #soloHome .solo-card{position:relative;min-height:0;padding:14px 12px;border-radius:18px;box-shadow:0 5px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
@@ -1969,6 +1988,19 @@ function playChoicesHTML(label){
     '<button class="solo-go host" onclick="choosePlay(\'friends\')"><span class="si">👥</span><b>With friends</b><small>Share a room code</small></button>'+
   '</div></div>';
 }
+
+/* The Create tab picks its backdrop from the title of whatever feature is open. */
+const CREATE_VIEWS=[[/^create$/i,'home'],[/upload|notes saved/i,'upload'],[/^handouts$|^“/,'handouts'],[/summary/i,'summary'],[/ai review/i,'ai'],[/flash/i,'flash'],[/question|making/i,'questions']];
+function createViewSync(){
+  const t=document.getElementById('soloTitle'),c=document.getElementById('create');
+  if(!t||!c)return;
+  const v=(CREATE_VIEWS.find(r=>r[0].test(t.textContent||''))||[0,'home'])[1];
+  if(c.dataset.view!==v)c.dataset.view=v;
+}
+try{
+  const st=document.getElementById('soloTitle');
+  if(st){new MutationObserver(createViewSync).observe(st,{childList:true,characterData:true,subtree:true});createViewSync()}
+}catch(e){}
 function soloHome(){
   soloView='home';cbackBack=null;
   $('#soloTitle').textContent='Create';
