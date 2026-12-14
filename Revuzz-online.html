@@ -746,24 +746,6 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 /* The hub fills exactly the space above the bottom bar, so the page ends at the
    last card instead of trailing empty space. */
 
-/* ---- Create tab backdrops: each feature gets its own colour and pattern. Pure CSS
-   (no image files), built on the active theme's --bg so every theme still works. ---- */
-#create.screen{--cv-a:#7b5cff;--cv-b:#22d3ee;--cv-emoji:'📚';position:relative;
-  background-image:linear-gradient(180deg,#17124d,var(--bg));
-  background-image:var(--cv-pat,none),radial-gradient(120% 55% at 100% -8%,color-mix(in srgb,var(--cv-a) 52%,transparent),transparent 62%),radial-gradient(95% 50% at -8% 104%,color-mix(in srgb,var(--cv-b) 40%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,var(--cv-a)),var(--bg));
-  background-attachment:scroll;transition:background-color .3s}
-#create .st>.top{position:relative}
-#create .st>.top::after{content:var(--cv-emoji);position:absolute;right:2px;top:-6px;font-size:58px;line-height:1;opacity:.2;pointer-events:none;filter:saturate(1.2)}
-#create .st>.top>div{position:relative;z-index:1;max-width:calc(100% - 64px)}
-#create[data-view="home"]{--cv-a:#7b5cff;--cv-b:#22d3ee;--cv-emoji:'📚';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%2220%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M62 54v22M51 65h22%22/%3E%3Cpath d=%22M140 120v14M133 127h14%22/%3E%3Cpath d=%22M145 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z%22/%3E%3C/svg%3E")}
-#create[data-view="upload"]{--cv-a:#22d3ee;--cv-b:#2fe08a;--cv-emoji:'📤';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Cpath d=%22M30 70l16-20 16 20M46 50v46%22/%3E%3Cpath d=%22M110 40a14 14 0 0 1 27-3 11 11 0 0 1 2 22h-30a11 11 0 0 1 1-19z%22/%3E%3Cpath d=%22M120 128l10-12 10 12M130 116v30%22/%3E%3Ccircle cx=%2226%22 cy=%22140%22 r=%223%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3C/svg%3E")}
-#create[data-view="handouts"]{--cv-a:#9b7cff;--cv-b:#ff4f8b;--cv-emoji:'📚';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Crect x=%2220%22 y=%2226%22 width=%2246%22 height=%2260%22 rx=%225%22 transform=%22rotate(-8 43 56)%22/%3E%3Crect x=%2230%22 y=%2230%22 width=%2246%22 height=%2260%22 rx=%225%22/%3E%3Cpath d=%22M40 46h26M40 58h26M40 70h16%22/%3E%3Crect x=%22100%22 y=%2296%22 width=%2242%22 height=%2254%22 rx=%225%22 transform=%22rotate(7 121 123)%22/%3E%3Cpath d=%22M108 112h24M108 124h24%22/%3E%3C/svg%3E")}
-#create[data-view="summary"]{--cv-a:#ffc83d;--cv-b:#ff8a3d;--cv-emoji:'📄';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Cpath d=%22M16 34h70M16 54h110M16 74h90M16 94h120M16 114h60%22/%3E%3Ccircle cx=%22140%22 cy=%2234%22 r=%224%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22140%22 cy=%2274%22 r=%224%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M104 140h40%22/%3E%3C/svg%3E")}
-#create[data-view="questions"]{--cv-a:#2fe08a;--cv-b:#22d3ee;--cv-emoji:'✍️';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Ctext x=%2222%22 y=%2264%22 font-family=%22Arial,sans-serif%22 font-size=%2244%22 font-weight=%22800%22 fill=%22%23fff%22 stroke=%22none%22%3E%3F%3C/text%3E%3Ctext x=%22104%22 y=%22146%22 font-family=%22Arial,sans-serif%22 font-size=%2240%22 font-weight=%22800%22 fill=%22%23fff%22 stroke=%22none%22%3E%3F%3C/text%3E%3Ccircle cx=%22120%22 cy=%2240%22 r=%2212%22/%3E%3Cpath d=%22M114 40l5 5 8-10%22/%3E%3Cpath d=%22M30 120h34M30 134h22%22/%3E%3C/svg%3E")}
-#create[data-view="flash"]{--cv-a:#ff4f8b;--cv-b:#ffc83d;--cv-emoji:'🃏';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Crect x=%2218%22 y=%2226%22 width=%2264%22 height=%2244%22 rx=%228%22 transform=%22rotate(-9 50 48)%22/%3E%3Crect x=%2288%22 y=%2286%22 width=%2264%22 height=%2244%22 rx=%228%22 transform=%22rotate(8 120 108)%22/%3E%3Cpath d=%22M34 46h28M34 58h18%22 transform=%22rotate(-9 50 48)%22/%3E%3Cpath d=%22M104 106h28M104 118h18%22 transform=%22rotate(8 120 108)%22/%3E%3C/svg%3E")}
-#create[data-view="ai"]{--cv-a:#5b8cff;--cv-b:#b46bff;--cv-emoji:'✨';--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Cpath d=%22M40 30l5 11 11 5-11 5-5 11-5-11-11-5 11-5z%22/%3E%3Cpath d=%22M128 100l4 8 8 4-8 4-4 8-4-8-8-4 8-4z%22/%3E%3Ccircle cx=%22110%22 cy=%2238%22 r=%225%22/%3E%3Ccircle cx=%22144%22 cy=%2264%22 r=%225%22/%3E%3Ccircle cx=%2296%22 cy=%2276%22 r=%225%22/%3E%3Cpath d=%22M114 42l26 18M106 42l-8 30M101 76l38-9%22/%3E%3Ccircle cx=%2234%22 cy=%22124%22 r=%222.6%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%2258%22 cy=%22142%22 r=%222.6%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3C/svg%3E")}
-#create[data-view="home"]{--cv-pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22170%22 height=%22170%22 viewBox=%220 0 170 170%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.12%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%2220%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%2220%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Ccircle cx=%22105%22 cy=%22105%22 r=%222.2%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M62 54v22M51 65h22%22/%3E%3Cpath d=%22M140 120v14M133 127h14%22/%3E%3Cpath d=%22M145 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z%22/%3E%3C/svg%3E")}
-@media (prefers-contrast:more){#create.screen{background-image:none;background-color:var(--bg)}#create .st>.top::after{display:none}}
 #create.screen{min-height:0;height:calc(100vh - var(--navh,84px));height:calc(100dvh - var(--navh,84px));padding:18px 18px 10px;overflow-y:auto;overscroll-behavior:contain}
 #soloHome .solo-grid{grid-auto-rows:minmax(64px,auto);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #soloHome .solo-card{position:relative;min-height:0;padding:14px 12px;border-radius:18px;box-shadow:0 5px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
@@ -1021,9 +1003,111 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 .rm-res .ok span,.rm-res .ok em{color:#2fe08a}.rm-res .no span{color:#ff6b86}.rm-res .sk span{color:#ffc83d}
 @media (prefers-reduced-motion:reduce){.rm-bar{transition:none}}
 </style>
+<style id="fxCss">
+/* ============ Create tab: illustrated feature cards ============ */
+#soloHome .solo-card{overflow:hidden;isolation:isolate;border:2px solid #ffffff55;transition:transform .22s cubic-bezier(.2,1.4,.4,1),box-shadow .22s,filter .22s;-webkit-tap-highlight-color:transparent}
+#soloHome .solo-card>*{position:relative;z-index:2}
+#soloHome .solo-card::before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--cp);background-size:130px 130px;background-position:0 0;pointer-events:none}
+#soloHome .solo-card::after{content:var(--wm);position:absolute;z-index:1;right:-10px;bottom:-14px;font-size:76px;line-height:1;opacity:.16;transform:rotate(-14deg);pointer-events:none;filter:saturate(1.1)}
+#soloHome .solo-card .si{display:inline-block;filter:drop-shadow(0 3px 0 #0003);animation:cardBob 3.6s ease-in-out infinite}
+#soloHome .solo-card:nth-child(2) .si{animation-delay:-.6s}#soloHome .solo-card:nth-child(3) .si{animation-delay:-1.2s}
+#soloHome .solo-card:nth-child(4) .si{animation-delay:-1.8s}#soloHome .solo-card:nth-child(5) .si{animation-delay:-2.4s}#soloHome .solo-card:nth-child(6) .si{animation-delay:-3s}
+@keyframes cardBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-5deg)}}
+/* a soft light sweep crosses each card every few seconds, staggered */
+#soloHome .solo-card .shine,#soloHome .solo-card>.solo-count{z-index:3}
+#soloHome .solo-card{--sw:0s}
+#soloHome .solo-card::after{transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+#soloHome .solo-card:hover,#soloHome .solo-card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 0 #0003,0 12px 26px var(--cg,#0005);filter:brightness(1.04)}
+#soloHome .solo-card:hover::after,#soloHome .solo-card:focus-visible::after{transform:rotate(-6deg) scale(1.12);opacity:.3}
+#soloHome .solo-card:active{transform:translateY(2px) scale(.985);box-shadow:0 2px 0 #0003}
+#soloHome .solo-card b{text-shadow:0 1px 0 #ffffff66}
+@media (hover:none){#soloHome .solo-card:hover{transform:none;box-shadow:0 5px 0 #0003;filter:none}}
+#soloHome .solo-card.upload{--cp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22 viewBox=%220 0 130 130%22 fill=%22none%22 stroke=%22%2317103b%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%220.12%22%3E%3Cpath d=%22M22 50l14-18 14 18M36 32v40%22/%3E%3Cpath d=%22M96 28a12 12 0 0 1 23-3 9 9 0 0 1 2 18h-26a9 9 0 0 1 1-15z%22/%3E%3Cpath d=%22M96 96l9-11 9 11M105 85v26%22/%3E%3Ccircle cx=%2224%22 cy=%22104%22 r=%222.6%22 fill=%22%2317103b%22 stroke=%22none%22/%3E%3C/svg%3E");--wm:'📤';--cg:#ffc83d88;background:radial-gradient(120% 90% at 85% 0%,#ffe27a 0%,transparent 60%),linear-gradient(160deg,#ffc83d 0%,#f5a524 100%)}
+#soloHome .solo-card.handouts{--cp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22 viewBox=%220 0 130 130%22 fill=%22none%22 stroke=%22%2317103b%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%220.12%22%3E%3Crect x=%2216%22 y=%2220%22 width=%2238%22 height=%2250%22 rx=%225%22 transform=%22rotate(-8 35 45)%22/%3E%3Crect x=%2224%22 y=%2224%22 width=%2238%22 height=%2250%22 rx=%225%22/%3E%3Cpath d=%22M32 38h22M32 48h22M32 58h14%22/%3E%3Crect x=%2284%22 y=%2278%22 width=%2234%22 height=%2244%22 rx=%225%22 transform=%22rotate(7 101 100)%22/%3E%3Cpath d=%22M91 92h20M91 102h20%22/%3E%3C/svg%3E");--wm:'📚';--cg:#9b7cff88;background:radial-gradient(120% 90% at 85% 0%,#b9a3ff 0%,transparent 60%),linear-gradient(160deg,#9b7cff 0%,#7b5cff 100%)}
+#soloHome .solo-card.summary{--cp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22 viewBox=%220 0 130 130%22 fill=%22none%22 stroke=%22%2317103b%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%220.12%22%3E%3Cpath d=%22M14 28h56M14 44h88M14 60h72M14 76h96M14 92h48%22/%3E%3Ccircle cx=%22112%22 cy=%2228%22 r=%223.4%22 fill=%22%2317103b%22 stroke=%22none%22/%3E%3Ccircle cx=%22112%22 cy=%2260%22 r=%223.4%22 fill=%22%2317103b%22 stroke=%22none%22/%3E%3Cpath d=%22M84 112h32%22/%3E%3C/svg%3E");--wm:'📄';--cg:#22d3ee88;background:radial-gradient(120% 90% at 85% 0%,#7aeaff 0%,transparent 60%),linear-gradient(160deg,#22d3ee 0%,#12a9c9 100%)}
+#soloHome .solo-card.quiz{--cp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22 viewBox=%220 0 130 130%22 fill=%22none%22 stroke=%22%2317103b%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%220.12%22%3E%3Ctext x=%2216%22 y=%2256%22 font-family=%22Arial,sans-serif%22 font-size=%2240%22 font-weight=%22800%22 fill=%22%2317103b%22 stroke=%22none%22%3E%3F%3C/text%3E%3Ctext x=%2284%22 y=%22118%22 font-family=%22Arial,sans-serif%22 font-size=%2236%22 font-weight=%22800%22 fill=%22%2317103b%22 stroke=%22none%22%3E%3F%3C/text%3E%3Ccircle cx=%2298%22 cy=%2230%22 r=%2210%22/%3E%3Cpath d=%22M93 30l4 4 7-9%22/%3E%3Cpath d=%22M22 96h28M22 108h18%22/%3E%3C/svg%3E");--wm:'✍️';--cg:#ff4f8b88;background:radial-gradient(120% 90% at 85% 0%,#ff8fb8 0%,transparent 60%),linear-gradient(160deg,#ff4f8b 0%,#e0306f 100%)}
+#soloHome .solo-card.flash{--cp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22 viewBox=%220 0 130 130%22 fill=%22none%22 stroke=%22%2317103b%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%220.12%22%3E%3Crect x=%2212%22 y=%2220%22 width=%2252%22 height=%2236%22 rx=%227%22 transform=%22rotate(-9 38 38)%22/%3E%3Crect x=%2270%22 y=%2270%22 width=%2252%22 height=%2236%22 rx=%227%22 transform=%22rotate(8 96 88)%22/%3E%3Cpath d=%22M26 36h22M26 46h14%22 transform=%22rotate(-9 38 38)%22/%3E%3Cpath d=%22M84 86h22M84 96h14%22 transform=%22rotate(8 96 88)%22/%3E%3C/svg%3E");--wm:'🃏';--cg:#2fe08a88;background:radial-gradient(120% 90% at 85% 0%,#7af0b5 0%,transparent 60%),linear-gradient(160deg,#2fe08a 0%,#18b86a 100%)}
+#soloHome .solo-card.ai{--cp:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22 viewBox=%220 0 130 130%22 fill=%22none%22 stroke=%22%2317103b%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%220.12%22%3E%3Cpath d=%22M30 22l4 9 9 4-9 4-4 9-4-9-9-4 9-4z%22/%3E%3Cpath d=%22M102 84l3 7 7 3-7 3-3 7-3-7-7-3 7-3z%22/%3E%3Ccircle cx=%2288%22 cy=%2230%22 r=%224%22/%3E%3Ccircle cx=%22114%22 cy=%2252%22 r=%224%22/%3E%3Ccircle cx=%2276%22 cy=%2262%22 r=%224%22/%3E%3Cpath d=%22M91 33l20 15M85 33l-7 26M80 62l30-7%22/%3E%3Ccircle cx=%2226%22 cy=%22100%22 r=%222.2%22 fill=%22%2317103b%22 stroke=%22none%22/%3E%3C/svg%3E");--wm:'✨';--cg:#9b7cff88;background:radial-gradient(120% 90% at 85% 0%,#c9b6ff 0%,transparent 60%),linear-gradient(160deg,#9b7cff 0%,#6f56e8 100%)}
+@media (prefers-reduced-motion:reduce){#soloHome .solo-card .si{animation:none}#soloHome .solo-card{transition:none}}
+
+/* ============ Themes: living scenes ============ */
+#bg{transition:opacity .28s ease}
+#thx{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;transition:opacity .28s ease;contain:strict}
+#thx>div{position:absolute;pointer-events:none}
+#thx .p{inset:0}
+#thx .p i{position:absolute;display:block;will-change:transform,opacity}
+body.thx-swap #bg,body.thx-swap #thx{opacity:0}
+
+/* ---- Cosmic: twinkling stars, drifting nebula, shooting stars ---- */
+body[data-t=cosmic] #thx .a{inset:-10%;background:
+ radial-gradient(1.6px 1.6px at 12% 18%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 28% 62%,#cfe4ff,transparent 60%),radial-gradient(1.8px 1.8px at 46% 28%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 63% 74%,#ffe9b0,transparent 60%),radial-gradient(1.6px 1.6px at 79% 16%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 91% 52%,#d8c8ff,transparent 60%),radial-gradient(1.4px 1.4px at 8% 86%,#fff,transparent 60%),radial-gradient(1.4px 1.4px at 54% 92%,#bfe9ff,transparent 60%);
+ background-size:260px 260px;animation:twinkle 4.2s ease-in-out infinite alternate}
+body[data-t=cosmic] #thx .b{inset:-10%;background:
+ radial-gradient(1.2px 1.2px at 20% 40%,#fff,transparent 60%),radial-gradient(1.6px 1.6px at 70% 34%,#ffd9f1,transparent 60%),radial-gradient(1.2px 1.2px at 40% 80%,#fff,transparent 60%),radial-gradient(1.4px 1.4px at 88% 88%,#c9f0ff,transparent 60%),radial-gradient(1.2px 1.2px at 6% 8%,#fff,transparent 60%);
+ background-size:190px 190px;animation:twinkle 6.3s ease-in-out -2s infinite alternate}
+body[data-t=cosmic] #thx .c{inset:-30%;background:radial-gradient(40% 30% at 30% 35%,#7b5cff55,transparent 70%),radial-gradient(36% 30% at 72% 62%,#22d3ee33,transparent 70%),radial-gradient(30% 26% at 55% 15%,#ff4f8b2a,transparent 70%);animation:nebula 46s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+@keyframes nebula{from{transform:translate3d(-4%,2%,0) rotate(0) scale(1)}to{transform:translate3d(5%,-3%,0) rotate(8deg) scale(1.12)}}
+body[data-t=cosmic] #thx .p i{left:var(--x);top:var(--t);width:var(--s);height:2px;background:linear-gradient(90deg,#fff,transparent);border-radius:2px;opacity:0;transform:rotate(28deg) translateX(0);animation:shoot var(--d) linear var(--dl) infinite}
+@keyframes shoot{0%,86%{opacity:0;transform:rotate(28deg) translateX(0)}88%{opacity:.9}100%{opacity:0;transform:rotate(28deg) translateX(420px)}}
+
+/* ---- Ocean: light rays, two wave layers, rising bubbles ---- */
+body[data-t=ocean] #thx .a{inset:-20% -10% 30%;background:repeating-linear-gradient(104deg,transparent 0 60px,#8fe9ff1a 60px 90px,transparent 90px 170px);transform-origin:50% 0;animation:rays 12s ease-in-out infinite alternate;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+@keyframes rays{from{transform:translateX(-3%) skewX(-3deg);opacity:.55}to{transform:translateX(3%) skewX(3deg);opacity:1}}
+body[data-t=ocean] #thx .b,body[data-t=ocean] #thx .c{left:-50%;width:200%;bottom:0;background-repeat:repeat-x}
+body[data-t=ocean] #thx .b{height:150px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='150' viewBox='0 0 400 150'%3E%3Cpath d='M0 70q50-40 100 0t100 0 100 0 100 0v80H0z' fill='%2322d3ee' fill-opacity='.16'/%3E%3C/svg%3E");background-size:400px 150px;animation:waveX 16s linear infinite}
+body[data-t=ocean] #thx .c{height:110px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='110' viewBox='0 0 300 110'%3E%3Cpath d='M0 50q37-34 75 0t75 0 75 0 75 0v60H0z' fill='%238fe9ff' fill-opacity='.09'/%3E%3C/svg%3E");background-size:300px 110px;animation:waveX 11s linear infinite reverse}
+@keyframes waveX{to{transform:translate3d(-400px,0,0)}}
+body[data-t=ocean] #thx .p i{left:var(--x);bottom:-30px;width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid #bff4ffaa;background:radial-gradient(circle at 30% 28%,#ffffffcc 0 12%,#ffffff1c 40%,transparent 70%);opacity:0;animation:bubble var(--d) linear var(--dl) infinite}
+@keyframes bubble{0%{opacity:0;transform:translate3d(0,0,0)}10%{opacity:.85}25%{transform:translate3d(14px,-28vh,0)}50%{transform:translate3d(-12px,-58vh,0)}75%{transform:translate3d(12px,-88vh,0)}100%{opacity:0;transform:translate3d(0,-118vh,0)}}
+
+/* ---- Sunset: pulsing sun, drifting clouds, rising embers ---- */
+body[data-t=sunset] #thx .a{left:50%;top:-140px;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:radial-gradient(circle,#fff3c4 0 22%,#ffb347aa 38%,#ff6a3d44 58%,transparent 72%);animation:sunPulse 6s ease-in-out infinite}
+@keyframes sunPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.1);opacity:1}}
+body[data-t=sunset] #thx .b{left:-40%;top:16%;width:60%;height:70px;border-radius:70px;background:radial-gradient(60% 100% at 50% 100%,#ffd9b855,transparent 70%),radial-gradient(40% 90% at 28% 60%,#ffc8a044,transparent 70%),radial-gradient(40% 90% at 74% 70%,#ffc8a03a,transparent 70%);animation:cloudA 70s linear infinite}
+body[data-t=sunset] #thx .c{left:-50%;top:34%;width:70%;height:90px;border-radius:90px;background:radial-gradient(60% 100% at 50% 100%,#ff9a7a40,transparent 70%),radial-gradient(40% 90% at 30% 60%,#ffb09a33,transparent 70%);animation:cloudA 105s linear -40s infinite}
+@keyframes cloudA{to{transform:translate3d(260vw,0,0)}}
+body[data-t=sunset] #thx .p i{left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff0a8,#ff9a3d 55%,transparent 72%);box-shadow:0 0 10px #ff8a3d;opacity:0;animation:ember var(--d) ease-in var(--dl) infinite}
+@keyframes ember{0%{opacity:0;transform:translate3d(0,0,0) scale(.6)}12%{opacity:.9}60%{transform:translate3d(var(--dx),-62vh,0) scale(1)}100%{opacity:0;transform:translate3d(calc(var(--dx)*-.6),-112vh,0) scale(.3)}}
+
+/* ---- Forest: light shafts, drifting mist, fireflies and falling leaves ---- */
+body[data-t=forest] #thx .a{inset:-10% -20% 20%;background:repeating-linear-gradient(100deg,transparent 0 70px,#d6ffb01c 70px 110px,transparent 110px 240px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%);animation:shafts 14s ease-in-out infinite alternate}
+@keyframes shafts{from{transform:translateX(-4%);opacity:.5}to{transform:translateX(4%);opacity:1}}
+body[data-t=forest] #thx .b{left:-30%;width:160%;bottom:6%;height:160px;background:radial-gradient(50% 60% at 30% 60%,#bff5d433,transparent 70%),radial-gradient(45% 55% at 72% 50%,#bff5d42a,transparent 70%);animation:mist 28s ease-in-out infinite alternate}
+body[data-t=forest] #thx .c{left:-30%;width:160%;top:32%;height:130px;background:radial-gradient(50% 60% at 60% 50%,#9ff0c622,transparent 70%);animation:mist 40s ease-in-out -12s infinite alternate-reverse}
+@keyframes mist{from{transform:translate3d(-8%,0,0)}to{transform:translate3d(8%,-6px,0)}}
+body[data-t=forest] #thx .p i{left:var(--x);top:var(--t);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#f6ffb0 0 30%,#b6ff6a88 55%,transparent 72%);box-shadow:0 0 12px #c8ff7a;opacity:0;animation:fly var(--d) ease-in-out var(--dl) infinite alternate,blink 3.4s ease-in-out var(--dl) infinite}
+@keyframes fly{from{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--dx),var(--dy),0)}to{transform:translate3d(calc(var(--dx)*-.7),calc(var(--dy)*-1.2),0)}}
+@keyframes blink{0%,100%{opacity:.08}45%,55%{opacity:1}}
+body[data-t=forest] #thx .p i.lf{top:-30px;width:auto;height:auto;border-radius:0;background:none;box-shadow:none;font-size:var(--s);line-height:1;opacity:0;animation:leaf var(--d) linear var(--dl) infinite}
+@keyframes leaf{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}8%{opacity:.8}30%{transform:translate3d(36px,30vh,0) rotate(110deg)}60%{transform:translate3d(-30px,64vh,0) rotate(230deg)}100%{opacity:0;transform:translate3d(24px,112vh,0) rotate(380deg)}}
+
+/* ---- Neon: scrolling synthwave grid, striped sun, scan lines, floating shapes ---- */
+body[data-t=neon] #thx .a{left:-60%;right:-60%;bottom:0;height:46%;overflow:hidden;transform:perspective(260px) rotateX(58deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(0deg,#000 30%,transparent);mask-image:linear-gradient(0deg,#000 30%,transparent)}
+body[data-t=neon] #thx .a::before{content:"";position:absolute;left:0;right:0;top:-48px;bottom:0;background:linear-gradient(#ff4f8bcc 2px,transparent 2px),linear-gradient(90deg,#22d3eeaa 2px,transparent 2px);background-size:48px 48px;animation:gridRun 1.4s linear infinite}
+@keyframes gridRun{to{transform:translate3d(0,48px,0)}}
+body[data-t=neon] #thx .b{left:50%;bottom:30%;width:230px;height:230px;margin-left:-115px;border-radius:50%;background:linear-gradient(180deg,#ffe25a,#ff4f8b 55%,#9b2fff);-webkit-mask-image:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px),linear-gradient(180deg,#000 40%,transparent 100%);-webkit-mask-composite:source-in;mask-image:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px);opacity:.55;animation:sunNeon 5s ease-in-out infinite alternate}
+@keyframes sunNeon{from{opacity:.4;transform:translate3d(0,6px,0)}to{opacity:.75;transform:translate3d(0,-4px,0)}}
+body[data-t=neon] #thx .c{inset:0;background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px);animation:scan 6s linear infinite}
+@keyframes scan{0%,92%,100%{opacity:1}94%{opacity:.35}96%{opacity:1}98%{opacity:.5}}
+body[data-t=neon] #thx .p i{left:var(--x);bottom:-40px;width:var(--s);height:var(--s);border:2px solid hsl(calc(300 - var(--h)*.3) 100% 65%);box-shadow:0 0 12px hsl(calc(300 - var(--h)*.3) 100% 60%),inset 0 0 8px hsl(calc(300 - var(--h)*.3) 100% 60% / .5);opacity:0;animation:shape var(--d) linear var(--dl) infinite}
+body[data-t=neon] #thx .p i:nth-child(3n){border-radius:50%}
+body[data-t=neon] #thx .p i:nth-child(3n+1){transform:rotate(45deg);clip-path:none}
+@keyframes shape{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}10%{opacity:.8}100%{opacity:0;transform:translate3d(var(--dx),-112vh,0) rotate(300deg)}}
+
+/* ---- Candy: shifting pastel blobs, falling sprinkles, floating gumdrops ---- */
+body[data-t=candy] #thx .a{inset:-20%;background:radial-gradient(34% 30% at 24% 28%,#ff9ad155,transparent 70%),radial-gradient(30% 28% at 76% 62%,#ffd27a44,transparent 70%),radial-gradient(28% 26% at 40% 86%,#9affd844,transparent 70%);animation:blobs 18s ease-in-out infinite alternate}
+@keyframes blobs{from{transform:translate3d(-5%,2%,0) scale(1)}to{transform:translate3d(5%,-4%,0) scale(1.15)}}
+body[data-t=candy] #thx .b{left:0;right:0;top:-100%;height:200%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg stroke-linecap='round' stroke-width='5'%3E%3Cpath d='M20 30l10 6' stroke='%23ffe27a'/%3E%3Cpath d='M90 70l8-8' stroke='%239affd8'/%3E%3Cpath d='M160 40l4 11' stroke='%23ffffff'/%3E%3Cpath d='M50 130l11 3' stroke='%23ff9ad1'/%3E%3Cpath d='M130 150l-9 7' stroke='%238fe9ff'/%3E%3Cpath d='M190 110l9 4' stroke='%23ffe27a'/%3E%3Cpath d='M30 190l-4 10' stroke='%23ffffff'/%3E%3Cpath d='M110 205l10-3' stroke='%23ff9ad1'/%3E%3C/g%3E%3C/svg%3E");background-size:220px 220px;opacity:.55;animation:sprinkle 26s linear infinite}
+@keyframes sprinkle{to{transform:translate3d(0,50%,0)}}
+body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 10%,hsl(calc(var(--h)*.2 + 310) 100% 78%) 35%,hsl(calc(var(--h)*.2 + 310) 90% 62%) 100%);opacity:0;box-shadow:0 0 16px hsl(calc(var(--h)*.2 + 310) 100% 75% / .6);animation:gum var(--d) ease-in-out var(--dl) infinite}
+@keyframes gum{0%{opacity:0;transform:translate3d(0,0,0) scale(.8)}10%{opacity:.8}50%{transform:translate3d(var(--dx),-58vh,0) scale(1.05)}100%{opacity:0;transform:translate3d(calc(var(--dx)*-.5),-116vh,0) scale(.9)}}
+
+@media (prefers-reduced-motion:reduce){#thx *,#thx *::before{animation:none!important}#bg,#thx{transition:none}}
+</style>
 </head>
 <body>
-<div id="bg"></div><div id="fx"></div><div id="toast"></div>
+<div id="bg"></div><div id="thx" aria-hidden="true"></div><div id="fx"></div><div id="toast"></div>
 
 <section id="login" class="screen"><div class="st">
   <h1 class="logo"></h1><p class="tag">Log in with your student number</p>
@@ -1757,7 +1841,40 @@ function tuDraw(){const s=TU[ti];$('#tue').textContent=s[0];$('#tut').textConten
 function tuNext(){ti<2?(ti++,tuDraw()):tuEnd()}
 function tuEnd(){$('#tu').classList.remove('on');S.x.tu=1;save()}
 function thUI(){$('#ths').innerHTML=TH.map(([id,n,c])=>{const o=S.x.th.includes(id);return `<button class="chip${S.x.t===id?' sel':''}" data-th="${id}" onclick="setTh('${id}')">${o?'':'🔒 '}${n}${o?'':' · '+c+'🪙'}</button>`}).join('')}
-function applyTheme(){document.body.dataset.t=(S.x&&S.x.t)||'cosmic'}
+/* Themes are living scenes: a colour world (#bg), animated layers and drifting
+   particles (#thx), and the floating study symbols (#fx). Switching fades the
+   old scene out and the new one in instead of snapping. Only transform and
+   opacity are animated, so it stays smooth on a phone. */
+const THX_COUNT={cosmic:7,ocean:16,sunset:15,forest:22,neon:11,candy:18};
+let thxTimer=0;
+function thxBuild(t){
+  const el=document.getElementById('thx');if(!el)return;
+  const n=THX_COUNT[t]||0,R=Math.random;
+  const wrap=document.createElement('div');wrap.className='p';
+  for(let k=0;k<n;k++){
+    const i=document.createElement('i'),d=(t==='cosmic'?9+R()*10:t==='forest'?10+R()*14:t==='neon'?16+R()*14:12+R()*14);
+    let size=4+R()*10;
+    if(t==='ocean')size=6+R()*16;
+    if(t==='candy')size=10+R()*22;
+    if(t==='neon')size=14+R()*20;
+    if(t==='cosmic')size=70+R()*70;
+    if(t==='forest'&&R()<.4){i.className='lf';i.textContent=R()<.5?'🍃':'🍂';size=16+R()*10}
+    i.style.cssText='--x:'+(R()*96).toFixed(1)+'%;--s:'+size.toFixed(1)+'px;--d:'+d.toFixed(1)+'s;--dl:-'+(R()*d).toFixed(1)+'s;--dx:'+((R()-.5)*90).toFixed(0)+'px;--dy:'+((R()-.5)*60).toFixed(0)+'px;--h:'+((R()*360)|0)+';--t:'+(R()*100).toFixed(0)+'%';
+    if(t==='cosmic')i.style.cssText+=';--dl:-'+(R()*30).toFixed(1)+'s;--d:'+(14+R()*18).toFixed(1)+'s';
+    wrap.appendChild(i);
+  }
+  el.innerHTML='<div class="a"></div><div class="b"></div><div class="c"></div>';
+  el.appendChild(wrap);
+}
+function applyTheme(){
+  const t=(S.x&&S.x.t)||'cosmic',b=document.body;
+  clearTimeout(thxTimer);
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(b.dataset.t===t&&document.getElementById('thx')&&document.getElementById('thx').firstChild){return}
+  if(!b.dataset.t||calm){b.dataset.t=t;thxBuild(t);return}
+  b.classList.add('thx-swap');
+  thxTimer=setTimeout(()=>{b.dataset.t=t;thxBuild(t);requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('thx-swap')))},280);
+}
 function setTh(id){const t=TH.find(a=>a[0]===id);if(!S.x.th.includes(id)){if(S.coins<t[2])return toast('Need '+(t[2]-S.coins)+' more coins');S.coins-=t[2];S.x.th.push(id);toast('Unlocked '+t[1]+' theme!')}S.x.t=id;applyTheme();save();snd('ok');thUI();shopHead()}
 function loader(cb){$('#tip').textContent='💡 '+TIPS[Math.random()*TIPS.length|0];$('#ld').classList.add('on');setTimeout(()=>{$('#ld').classList.remove('on');cb()},1600)}
 function shake(){const g=$('#game');g.classList.remove('shk');void g.offsetWidth;g.classList.add('shk')}
@@ -1989,18 +2106,6 @@ function playChoicesHTML(label){
   '</div></div>';
 }
 
-/* The Create tab picks its backdrop from the title of whatever feature is open. */
-const CREATE_VIEWS=[[/^create$/i,'home'],[/upload|notes saved/i,'upload'],[/^handouts$|^“/,'handouts'],[/summary/i,'summary'],[/ai review/i,'ai'],[/flash/i,'flash'],[/question|making/i,'questions']];
-function createViewSync(){
-  const t=document.getElementById('soloTitle'),c=document.getElementById('create');
-  if(!t||!c)return;
-  const v=(CREATE_VIEWS.find(r=>r[0].test(t.textContent||''))||[0,'home'])[1];
-  if(c.dataset.view!==v)c.dataset.view=v;
-}
-try{
-  const st=document.getElementById('soloTitle');
-  if(st){new MutationObserver(createViewSync).observe(st,{childList:true,characterData:true,subtree:true});createViewSync()}
-}catch(e){}
 function soloHome(){
   soloView='home';cbackBack=null;
   $('#soloTitle').textContent='Create';
