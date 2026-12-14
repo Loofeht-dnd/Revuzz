@@ -984,6 +984,20 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
   #cbody .fc{height:220px}
 }
 </style>
+<style id="rmCss">
+.ans.picked{outline:3px solid var(--cyan,#22d3ee);outline-offset:-3px}
+.rm-bar{position:fixed;left:50%;bottom:calc(var(--dkh,72px) + 14px);transform:translate(-50%,12px);z-index:60;max-width:92vw;padding:9px 16px;border-radius:999px;background:rgba(20,16,48,.94);color:#fff;font:700 13px/1.2 system-ui,sans-serif;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 22px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.rm-bar.on{opacity:1;transform:translate(-50%,0)}
+.rm-bar::before{content:"⏳ "}
+.rm-res{margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);text-align:left}
+.rm-res>b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
+.rm-res div{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px}
+.rm-res span{width:20px;text-align:center;font-weight:900}
+.rm-res i{flex:1;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-res em{font-style:normal;font-weight:800;min-width:44px;text-align:right}
+.rm-res .ok span,.rm-res .ok em{color:#2fe08a}.rm-res .no span{color:#ff6b86}.rm-res .sk span{color:#ffc83d}
+@media (prefers-reduced-motion:reduce){.rm-bar{transition:none}}
+</style>
 </head>
 <body>
 <div id="bg"></div><div id="fx"></div><div id="toast"></div>
@@ -1461,6 +1475,7 @@ function onRoomUpdate(room,players){
   if($('#lobby').classList.contains('on'))paintLobby();
   if($('#victory').classList.contains('on'))mpBoardRender();
   try{chatSync()}catch(e){}
+  try{rmCheck()}catch(e){}
   /* The host ending the room mid-match (quit or log out) should not leave the
      guests guessing. They can still finish - their own row still accepts a
      score - so this is information, not an eviction. */
@@ -1712,8 +1727,8 @@ function shake(){const g=$('#game');g.classList.remove('shk');void g.offsetWidth
    so the running interval is left alone instead of being restarted. */
 function runTick(keep){if(S.mode==='Codebreaker'){cbTick();return}if(S.prac){clearInterval(G.tick);$('#timer').textContent='∞';return}if(keep&&G.tick){return}clearInterval(G.tick);G.tick=setInterval(()=>{G.left--;clock();G.left<=0&&end(false,-1)},1000)}
 async function toggleGameFullscreen(){const target=$('#game');try{if(document.fullscreenElement){await document.exitFullscreen()}else if(target.requestFullscreen){await target.requestFullscreen()}else if(target.webkitRequestFullscreen){target.webkitRequestFullscreen()}else{toast('Your browser is already showing the full-screen game layout.')}}catch(e){toast('Full-screen is unavailable in this browser; the game will stay expanded to the screen.')}}
-function pauseGame(){if(G.done)return;$('#mbtn').textContent='🎵 Music: '+(mus?'on':'off');clearInterval(G.tick);$('#pz').classList.add('on')}
-function resume(){$('#pz').classList.remove('on');runTick()}
+function pauseGame(){if(G.done&&!G.rm)return;$('#mbtn').textContent='🎵 Music: '+(mus?'on':'off');if(!G.rm)clearInterval(G.tick);$('#pz').classList.add('on')}
+function resume(){$('#pz').classList.remove('on');if(!(G.rm&&G.done))runTick()}
 const MN=[261,329,392,329,293,349,440,349];let MI=0,mus=1,mt;
 try{if(localStorage.getItem('rv_music')==='off')mus=0}catch(e){}
 const AMB={m:null,on:false,ch:null,step:0,nt:0,bpm:98,
@@ -3169,7 +3184,7 @@ function dkRender(which,useHint){
       if(btn){btn.disabled=!(G&&G.cbq);btn.textContent='↩ Back to the wall'}
     }else{
       const can=typeof canSkip==='function'&&canSkip();
-      if(note)note.textContent='The question moves to the back of the queue and comes back later. Your timer keeps running.';
+      if(note)note.textContent=(G&&G.rm)?'Pass on this question: no points, and it does not come back. The round still waits for everyone.':'The question moves to the back of the queue and comes back later. Your timer keeps running.';
       if(btn){btn.disabled=!can;btn.textContent=can?'⏭️ Skip this question':'Nothing to skip right now'}
     }
   }
@@ -3368,9 +3383,9 @@ let G;
    seat 0, because every mode treats G.P[0] as "you". */
 function roomRoster(){
   const me=(window.RVMP&&RVMP.me&&RVMP.me())||'';
-  const list=(((window.RVMP&&RVMP.players)||[])).map(p=>({n:p.name||'Player',a:p.avatar||S.av,me:p.user_id===me}));
+  const list=(((window.RVMP&&RVMP.players)||[])).map(p=>({n:p.name||'Player',a:p.avatar||S.av,me:p.user_id===me,u:p.user_id}));
   list.sort((a,b)=>(b.me?1:0)-(a.me?1:0));
-  if(!list.some(p=>p.me))list.unshift({n:S.name,a:S.av,me:true});
+  if(!list.some(p=>p.me))list.unshift({n:S.name,a:S.av,me:true,u:me});
   return list;
 }
 function startGame(shared){
@@ -3378,7 +3393,14 @@ function startGame(shared){
   const inRoom=!!(S.mp&&window.RVMP&&RVMP.room);
   const seats=inRoom?roomRoster():[{n:S.name,a:S.av,me:true},...BOT.map(([n,a])=>({n,a,me:false}))];
   const qs=(Array.isArray(shared)&&shared.length?shared:mkQs());
-  G={qs,i:0,gen:0,combo:0,right:0,missed:[],P:seats.map((p,k)=>({n:p.n,a:p.a,s:0,me:!!p.me,c:S.mode==='Territory Conquest'?HEX_COLORS[k%HEX_COLORS.length]:PC[k%PC.length]}))};
+  G={qs,i:0,gen:0,combo:0,right:0,missed:[],P:seats.map((p,k)=>({n:p.n,a:p.a,u:p.u||'',s:0,me:!!p.me,c:S.mode==='Territory Conquest'?HEX_COLORS[k%HEX_COLORS.length]:PC[k%PC.length]}))};
+  G.rm=null;rmBarHide();
+  /* Lockstep needs the room columns from supabase/12_room_sync.sql. Without them
+     the room still plays, the old way (nobody waits). */
+  if(inRoom&&(RVMP.players||[]).length>1&&RVMP.players.every(p=>'qn' in p)){
+    G.rm={key:String(RVMP.room.started_at||''),s:0,log:[],cb:null,stage:-1};
+    try{RVMP.setPoll(1000);RVMP.postRound(G.rm.key,0,[]).catch(()=>{})}catch(e){}
+  }
   go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;document.body.classList.toggle('terr',S.mode==='Territory Conquest');qPop(false);dkClose();cqSet(false);clearGameOverlays();document.body.classList.add('dk-open','dk-pl');$('#board').innerHTML='';board();syncDock();loader(()=>countdown(S.mode==='Codebreaker'?cbStart:showQ))}
 /* Overlays whose .on class lives outside the screens, so go('game') never touched
    them. Left open, the fixed ones cover the board and the answer box. */
@@ -3396,8 +3418,8 @@ if(m==='Territory Conquest')hexRender();
 if(m==='Codebreaker')$$('#mv .vault b').forEach((e,k)=>{const r=k<G.rev;e.textContent=r?G.code[k]:'?';e.classList.toggle('open',r)});
 if(m==='Boss Battle'){const N=['THE SLIME WARDEN','THE IRON COLOSSUS','THE ANCIENT DRAGON'];$('#mv').dataset.st=G.stage;$('#baStage').textContent='STAGE '+G.stage+' / 3';$('#baTurn').textContent='ROUND '+(G.i+1);$('#baName').textContent=N[G.stage-1];$('#mv .be').textContent=['🦠','👹','🐉'][G.stage-1]+(G.shield?'🛡️':'');$('#mv .bn').textContent=Math.max(0,G.hp)+' / '+G.mhp+' HP';$('#mv .bi2').style.width=Math.max(0,G.hp/G.mhp*100)+'%';$('#baTeamLabel').textContent=G.thp+' / '+G.thmax;$('#mv .th i').style.width=Math.max(0,G.thp/G.thmax*100)+'%';const st=$('#bossStats');if(st)st.innerHTML='<b>🗡️ '+(G.lastActions?.attack||0)+' Attack</b><span>🛡️ '+(G.lastActions?.defend||0)+' Defend</span><b>💚 '+(G.lastActions?.heal||0)+' Heal</b>';const lg=$('#bossLog');if(lg)lg.textContent=G.bossLog||'Answer the question to coordinate your team.';const warning=$('#baWarning');if(warning)warning.textContent=G.warning||['The Warden prepares a slime slam.','The Colossus is charging a crushing blow.','The Dragon is gathering its breath…'][G.stage-1];G.P.forEach((p,k)=>{const el=$('#baAct'+k);if(el)el.textContent=G.lastChoices?.[k]||'READY'})}
 if(m==='Tower Defense')tdRender();if(m==='Sky Climb')scRender();if(m==='Quiz Royale')qrRender()}
-function bossChoose(action){if(!G.bossPending||G.over)return;if(G.bossPending.gen!==G.bossGen)return;const p=G.bossPending;G.bossPending=null;bossResolve(p,action)}
-function bossResolve(p,playerAction){const actions={attack:0,defend:0,heal:0},choices=[];p.got.forEach((right,k)=>{let a=null;if(right){a=k===0?playerAction:['attack','defend','heal'][Math.random()*3|0];if(actions[a]!==undefined)actions[a]++}choices[k]=a||'MISSED'});G.bossActions=actions;G.lastActions={...actions};G.lastChoices=choices;modeStep(p.got);G.P.forEach((pl,k)=>pl.mood=p.got[k]?'':'sad');if(G.combo>=3)G.P[0].mood='wow';const total=actions.attack+actions.defend+actions.heal;const result=actions.attack===total?'CRITICAL STRIKE!':actions.defend===total?'PERFECT DEFENSE!':actions.heal===total?'TEAM RECOVERY!':'COMBINED TEAM STRATEGY';$('#box').innerHTML='<div class="boss-result"><b>'+result+'</b><p>🗡️ '+actions.attack+' Attack · 🛡️ '+actions.defend+' Defend · 💚 '+actions.heal+' Heal</p><small>'+G.bossLog+'</small></div>';board();$$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===p.k&&b.classList.add('no')});if(p.q.t==='id'||p.q.t==='en'){$('#ans')&&($('#ans').disabled=true);$('#box').insertAdjacentHTML('beforeend','<p class="note">'+(p.ok?'Correct!':'Answer: '+ans(p.q))+'</p>')}setTimeout(()=>$('#qcard').classList.add('out'),2000);const bgen=p.gen;setTimeout(()=>{if(bgen!==G.bossGen)return;G.bossPending=null;G.i++;G.i<G.qs.length&&!G.over?showQ():finish()},3300)}
+function bossChoose(action){if(G.rm&&G.rm.pickBoss){rmBossPick(action);return}if(!G.bossPending||G.over)return;if(G.bossPending.gen!==G.bossGen)return;const p=G.bossPending;G.bossPending=null;bossResolve(p,action)}
+function bossResolve(p,playerAction,acts){const actions={attack:0,defend:0,heal:0},choices=[];p.got.forEach((right,k)=>{let a=null;if(right){a=k===0?playerAction:(acts?(acts[k]||'attack'):['attack','defend','heal'][Math.random()*3|0]);if(actions[a]!==undefined)actions[a]++}choices[k]=a||'MISSED'});G.bossActions=actions;G.lastActions={...actions};G.lastChoices=choices;modeStep(p.got);G.P.forEach((pl,k)=>pl.mood=p.got[k]?'':'sad');if(G.combo>=3)G.P[0].mood='wow';const total=actions.attack+actions.defend+actions.heal;const result=actions.attack===total?'CRITICAL STRIKE!':actions.defend===total?'PERFECT DEFENSE!':actions.heal===total?'TEAM RECOVERY!':'COMBINED TEAM STRATEGY';$('#box').innerHTML='<div class="boss-result"><b>'+result+'</b><p>🗡️ '+actions.attack+' Attack · 🛡️ '+actions.defend+' Defend · 💚 '+actions.heal+' Heal</p><small>'+G.bossLog+'</small></div>';board();$$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===p.k&&b.classList.add('no')});if(p.q.t==='id'||p.q.t==='en'){$('#ans')&&($('#ans').disabled=true);$('#box').insertAdjacentHTML('beforeend','<p class="note">'+(p.ok?'Correct!':'Answer: '+ans(p.q))+'</p>')}setTimeout(()=>$('#qcard').classList.add('out'),2000);const bgen=p.gen;setTimeout(()=>{if(bgen!==G.bossGen)return;G.bossPending=null;G.i++;G.i<G.qs.length&&!G.over?showQ():finish()},3300)}
 // Hex map rules adapted from the supplied Revuzz React Territory Conquest mode.
 const HX=40, HD=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 function hexBuild(){const a=[],R=8;for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++)if(Math.abs(q+r)<=R){const x=HX*Math.sqrt(3)*(q+r/2),y=HX*1.5*r;a.push({q,r,x,y,d:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r)),kind:'plain',home:-1,id:a.length})}const ring=d=>a.filter(h=>h.d===d).sort((x,y)=>Math.atan2(x.y,x.x)-Math.atan2(y.y,y.x));let bases=[0,4,9,13,18,22,27,31].map(i=>ring(R)[i]);bases.forEach((h,p)=>{h.kind='base';h.home=p});[1,5,9,13,17,21,25,29].forEach(i=>{if(ring(4)[i])ring(4)[i].kind='town'});a.find(h=>h.d===0).kind='capital';[...ring(2).filter((h,i)=>i%5===1),...ring(5).filter((h,i)=>i%4===2)].forEach(h=>h.kind='shrine');const used=new Set(a.filter(h=>h.kind!=='plain').map(h=>h.id));const pool=a.filter(h=>h.d>=2&&h.kind==='plain');const pick=(kind,n,offset)=>{for(let j=0;j<n;j++){const ix=(offset+j*7)%pool.length,h=pool[ix];if(h&&!used.has(h.id)){h.kind=kind;used.add(h.id)}}};pick('chest',7,3);pick('boost',8,11);pick('expand',7,19);pick('shield',6,27);pick('forge',5,37);const idx=new Map(a.map(h=>[h.q+','+h.r,h.id]));const nb=a.map(h=>HD.map(([dq,dr])=>idx.get((h.q+dq)+','+(h.r+dr))??-1));return{hexes:a,nb,radius:R}}
@@ -3411,7 +3433,7 @@ function hIncome(st,p){return HMAP.hexes.reduce((n,h)=>n+(st.own[h.id]===p?hBonu
 function hScore(st,p){return HMAP.hexes.reduce((n,h)=>n+(st.own[h.id]===p?10+(h.kind==='capital'?30:h.kind==='town'?15:0):0),0)}
 function hBotTurn(p){let ap=G.hBank[p],log=[];for(let guard=0;guard<8&&ap>0;guard++){let best=null,bs=-1;HMAP.hexes.forEach(h=>{const t=hLegal(G.hState,p,h.id);if(!t||t.cost>ap)return;let v=Math.random();if(t.type==='claim')v+=2+hBonus(h)*3+HMAP.nb[h.id].filter(n=>n>=0&&G.hState.own[n]===-1).length*.2;else if(t.type==='attack')v+=2.5+hBonus(h)*2.5-t.cost*.4;else v+=HMAP.nb[h.id].some(n=>n>=0&&G.hState.own[n]>=0&&G.hState.own[n]!==p)?1.2:-1;if(v>bs){bs=v;best={id:h.id,t}}});if(!best||bs<1)break;const res=hAct(G.hState,p,best.id);G.hState=res.S;const tile=HMAP.hexes[best.id];if(res.t.type!=='fortify'){if(tile.kind==='boost')ap=Math.min(10,ap+2);if(tile.kind==='expand'){let n=0;for(const x of HMAP.nb[best.id])if(x>=0&&G.hState.own[x]===-1&&n<2){G.hState.own[x]=p;n++}G.hState=hSupply(G.hState)}if(tile.kind==='chest')ap=Math.min(10,ap+2);if(tile.kind==='shrine')ap=Math.min(10,ap+1);if(tile.kind==='shield')G.hState.def[best.id]=2;}ap-=best.t.cost;log.push((res.t.type==='claim'?'🚩':res.t.type==='attack'?'⚔️':'🛡️')+' '+G.P[p].n+' '+(res.t.type==='claim'?'claimed land':res.t.type==='attack'?'captured a hex':'fortified a hex'))}G.hBank[p]=ap;return log}
 function hexInit(){G.hState=hNew();G.hBank=Array(hexPlayers()).fill(0);G.hBuff=0;G.hRound=0;G.hLog=[];G.hPhase='question';G.hAP=0;G.hView=0;G.hZoom=1;G.hCX=0;G.hCY=0;G.hMoved=0}
-function hexRender(){const root=$('#hexGame');if(!root)return;const pv=$('#hexPan');const st=G.hState||hNew(),points=h=>[0,1,2,3,4,5].map(i=>{const a=(60*i-30)*Math.PI/180;return (h.x+(HX-1.5)*Math.cos(a)).toFixed(1)+','+(h.y+(HX-1.5)*Math.sin(a)).toFixed(1)}).join(' ');const targets=new Map();if(G.hPhase==='action')HMAP.hexes.forEach(h=>{const t=hLegal(st,0,h.id);if(t&&G.hBank[0]>=t.cost)targets.set(h.id,t.type)});const counts=G.P.map((_,p)=>st.own.filter(o=>o===p).length),icons={base:'🏠',capital:'🏛️',town:'🏘️',chest:'🎁',boost:'⚡',expand:'➕',shield:'🛡️',forge:'⚒️',shrine:'✨'};const W=HX*Math.sqrt(3)*(HMAP.radius*2+2),H=HX*1.5*(HMAP.radius*2+2);root.innerHTML=`<div class="hex-zoomctl"><button onclick="hexZoomStep(1)" aria-label="Zoom in">＋</button><button onclick="hexZoomStep(-1)" aria-label="Zoom out">−</button><button onclick="hexFit()" aria-label="Show the whole map">⤢</button><span class="hex-zl" id="hexZoomLbl"></span></div><div class="hex-hud"><b>🌍 Grand Conquest · ${HMAP.hexes.length} tiles</b><b>⚡ ${G.hBank[0]||0} AP</b><span>Round ${G.hRound||1}/${G.qs.length}</span></div><div class="hex-legend">${G.P.map((p,k)=>`<div class="hex-player ${k===0?'me':''}"><b style="color:${HEX_COLORS[k]}">${counts[k]}</b>${p.n}</div>`).join('')}</div><div class="hex-world"><div class="hex-world-tip">☝ Drag to explore · Pinch/scroll to zoom · Tap a tile to conquer</div><div class="hex-wrap" id="hexPan"><div class="hex-zoom" id="hexZoomBox"><svg class="hex-map" width="${W+70}" height="${H+70}" viewBox="${-W/2-35} ${-H/2-35} ${W+70} ${H+70}" role="img" aria-label="Large draggable territory conquest world map">${HMAP.hexes.map(h=>{const o=st.own[h.id],fill=o<0?'#1b1850':HEX_COLORS[o];return `<polygon points="${points(h)}" fill="${fill}" fill-opacity="${o<0?1:.84}" stroke="${o<0?'#51498e':HEX_COLORS[o]}" stroke-width="2"/>`}).join('')}${HMAP.hexes.map(h=>{const parent=st.parent[h.id];if(parent===undefined||parent<0||parent===h.id)return'';const z=HMAP.hexes[parent];return `<line x1="${h.x}" y1="${h.y}" x2="${z.x}" y2="${z.y}" stroke="#fff" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="4 3"/>`}).join('')}${HMAP.hexes.map(h=>{const mark=icons[h.kind]||'';return `<g pointer-events="none">${mark?`<text x="${h.x}" y="${h.y+5}" text-anchor="middle" font-size="${h.kind==='base'?24:22}">${h.kind==='base'?G.P[h.home].n.slice(0,1):mark}</text>`:''}${Array.from({length:st.def[h.id]},(_,i)=>`<circle cx="${h.x-6+i*6}" cy="${h.y+21}" r="2.6" fill="#fff"/>`).join('')}</g>`}).join('')}${[...targets].map(([id,type])=>{const h=HMAP.hexes[id];return `<polygon points="${points(h)}" fill="none" stroke="${type==='attack'?'#ff4f6b':type==='fortify'?'#ffc83d':'#fff'}" stroke-width="3.5" stroke-dasharray="5 3"/>`}).join('')}${HMAP.hexes.map(h=>`<polygon points="${points(h)}" fill="transparent" stroke="transparent" onclick="hexTap(${h.id})" style="cursor:pointer"/>`).join('')}</svg></div></div></div><div class="hex-note">🎁 Chest = hard-question reward · ⚡ Boost = +2 AP · ➕ Expansion = claim up to 2 extra tiles · 🛡️ Shield = fortify · ⚒️ Forge = attack power · ✨ Shrine = bonus AP income. Towns and the capital generate AP each round.</div><div class="hex-actions">${G.hPhase==='action'?'<button class="btn green" onclick="hexEndTurn()">End turn</button>':''}<button class="btn" onclick="hexCenter()">◎ Center map</button></div><div class="hex-log">${(G.hLog||[]).slice(-5).map(x=>`<div>${x}</div>`).join('')||'Answer questions correctly to earn AP and expand your empire.'}</div>`;hexEnablePan();const np=$('#hexPan');if(np&&np.clientWidth>0){if(!G.hView){G.hView=1;hexStart()}else hexView()}else setTimeout(()=>{const p=$('#hexPan');if(p&&!G.hView&&p.clientWidth>0){G.hView=1;hexStart()}},90)}
+function hexRender(){const root=$('#hexGame');if(!root)return;const pv=$('#hexPan');const st=G.hState||hNew(),points=h=>[0,1,2,3,4,5].map(i=>{const a=(60*i-30)*Math.PI/180;return (h.x+(HX-1.5)*Math.cos(a)).toFixed(1)+','+(h.y+(HX-1.5)*Math.sin(a)).toFixed(1)}).join(' ');const targets=new Map();if(G.hPhase==='action')HMAP.hexes.forEach(h=>{const t=hLegal(st,0,h.id);if(t&&G.hBank[0]>=t.cost)targets.set(h.id,t.type)});const counts=G.P.map((_,p)=>st.own.filter(o=>o===p).length),icons={base:'🏠',capital:'🏛️',town:'🏘️',chest:'🎁',boost:'⚡',expand:'➕',shield:'🛡️',forge:'⚒️',shrine:'✨'};const W=HX*Math.sqrt(3)*(HMAP.radius*2+2),H=HX*1.5*(HMAP.radius*2+2);root.innerHTML=`<div class="hex-zoomctl"><button onclick="hexZoomStep(1)" aria-label="Zoom in">＋</button><button onclick="hexZoomStep(-1)" aria-label="Zoom out">−</button><button onclick="hexFit()" aria-label="Show the whole map">⤢</button><span class="hex-zl" id="hexZoomLbl"></span></div><div class="hex-hud"><b>🌍 Grand Conquest · ${HMAP.hexes.length} tiles</b><b>⚡ ${G.hBank[0]||0} AP</b><span>Round ${G.hRound||1}/${G.qs.length}</span></div><div class="hex-legend">${G.P.map((p,k)=>`<div class="hex-player ${k===0?'me':''}"><b style="color:${HEX_COLORS[k]}">${counts[k]}</b>${p.n}</div>`).join('')}</div><div class="hex-world"><div class="hex-world-tip">☝ Drag to explore · Pinch/scroll to zoom · Tap a tile to conquer</div><div class="hex-wrap" id="hexPan"><div class="hex-zoom" id="hexZoomBox"><svg class="hex-map" width="${W+70}" height="${H+70}" viewBox="${-W/2-35} ${-H/2-35} ${W+70} ${H+70}" role="img" aria-label="Large draggable territory conquest world map">${HMAP.hexes.map(h=>{const o=st.own[h.id],fill=o<0?'#1b1850':HEX_COLORS[o];return `<polygon points="${points(h)}" fill="${fill}" fill-opacity="${o<0?1:.84}" stroke="${o<0?'#51498e':HEX_COLORS[o]}" stroke-width="2"/>`}).join('')}${HMAP.hexes.map(h=>{const parent=st.parent[h.id];if(parent===undefined||parent<0||parent===h.id)return'';const z=HMAP.hexes[parent];return `<line x1="${h.x}" y1="${h.y}" x2="${z.x}" y2="${z.y}" stroke="#fff" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="4 3"/>`}).join('')}${HMAP.hexes.map(h=>{const mark=icons[h.kind]||'';return `<g pointer-events="none">${mark?`<text x="${h.x}" y="${h.y+5}" text-anchor="middle" font-size="${h.kind==='base'?24:22}">${h.kind==='base'?(G.P[h.home]?G.P[h.home].n.slice(0,1):'·'):mark}</text>`:''}${Array.from({length:st.def[h.id]},(_,i)=>`<circle cx="${h.x-6+i*6}" cy="${h.y+21}" r="2.6" fill="#fff"/>`).join('')}</g>`}).join('')}${[...targets].map(([id,type])=>{const h=HMAP.hexes[id];return `<polygon points="${points(h)}" fill="none" stroke="${type==='attack'?'#ff4f6b':type==='fortify'?'#ffc83d':'#fff'}" stroke-width="3.5" stroke-dasharray="5 3"/>`}).join('')}${HMAP.hexes.map(h=>`<polygon points="${points(h)}" fill="transparent" stroke="transparent" onclick="hexTap(${h.id})" style="cursor:pointer"/>`).join('')}</svg></div></div></div><div class="hex-note">🎁 Chest = hard-question reward · ⚡ Boost = +2 AP · ➕ Expansion = claim up to 2 extra tiles · 🛡️ Shield = fortify · ⚒️ Forge = attack power · ✨ Shrine = bonus AP income. Towns and the capital generate AP each round.</div><div class="hex-actions">${G.hPhase==='action'?'<button class="btn green" onclick="hexEndTurn()">End turn</button>':''}<button class="btn" onclick="hexCenter()">◎ Center map</button></div><div class="hex-log">${(G.hLog||[]).slice(-5).map(x=>`<div>${x}</div>`).join('')||'Answer questions correctly to earn AP and expand your empire.'}</div>`;hexEnablePan();const np=$('#hexPan');if(np&&np.clientWidth>0){if(!G.hView){G.hView=1;hexStart()}else hexView()}else setTimeout(()=>{const p=$('#hexPan');if(p&&!G.hView&&p.clientWidth>0){G.hView=1;hexStart()}},90)}
 function hexGeo(el,svg){
   const bw=parseFloat(svg.getAttribute('width'))||1,bh=parseFloat(svg.getAttribute('height'))||1;
   const vw=el.clientWidth||1,vh=el.clientHeight||1;
@@ -3475,8 +3497,18 @@ function hexReward(h,p){if(h.kind==='boost'){G.hBank[p]=Math.min(10,G.hBank[p]+2
 function hexChestChallenge(id){const pool=(G.qs||[]).filter(q=>q.t==='mc'&&q.a?.length>=2);if(!pool.length){G.hLog.push('🎁 Chest opened: +3 AP');G.hBank[0]=Math.min(10,G.hBank[0]+3);return}const q=pool[Math.random()*pool.length|0];G.hChest={id,q};const modal=document.createElement('div');modal.id='hexChestModal';modal.className='hex-chest-modal';modal.innerHTML=`<div class="hex-chest-card"><b>🎁 RARE TREASURE CHEST</b><p>${q.q}</p>${q.a.map((a,k)=>`<button onclick="hexChestAnswer(${k})">${String.fromCharCode(65+k)}. ${a}</button>`).join('')}<small>Hard challenge · Correct answer unlocks a rare reward!</small></div>`;document.body.appendChild(modal);snd('cd')}
 function hexChestAnswer(k){if(!G.hChest)return;const q=G.hChest.q,ok=k===0;G.hChest=null;$('#hexChestModal')?.remove();if(ok){const prize=['⚡ +3 AP','🛡️ +2 defense','➕ +3 bonus tiles','⚒️ Attack power'][Math.random()*4|0];if(prize.includes('AP'))G.hBank[0]=Math.min(10,G.hBank[0]+3);else if(prize.includes('defense'))G.hState.def[HMAP.hexes.find(h=>G.hState.own[h.id]===0)?.id||0]=2;else if(prize.includes('tiles')){let n=0;for(const h of HMAP.hexes){if(n>=3)break;if(h.d<6&&G.hState.own[h.id]===-1&&HMAP.nb[h.id].some(x=>x>=0&&G.hState.own[x]===0)){G.hState.own[h.id]=0;n++}}G.hState=hSupply(G.hState)}else G.hBuff=(G.hBuff||0)+2;G.hLog.push('🏆 Chest challenge cleared! Rare reward: '+prize);toast('🏆 Correct! '+prize)}else{G.hBank[0]=Math.max(0,G.hBank[0]-1);G.hLog.push('💨 Chest challenge failed: rival bots got the treasure');const N=hexPlayers();if(N>1){const bot=1+(Math.random()*(N-1)|0);G.hBank[bot]=Math.min(10,G.hBank[bot]+2)}toast('❌ Wrong! A rival claimed the treasure')}hexRender()}
 function hexTap(id){if($('#hexPan')?.dataset.dragged==='1')return;if(S.mode!=='Territory Conquest'||G.hPhase!=='action')return;const t=hLegal(G.hState,0,id);if(!t)return toast('Choose a highlighted tile next to your territory');if(G.hBank[0]<t.cost)return toast('Not enough Action Points');const h=HMAP.hexes[id],res=hAct(G.hState,0,id);if(res.t.type==='attack'&&(G.hBuff||0)>0){G.hBuff--;G.hLog.push('⚒️ Forge power consumed for this attack')}G.hState=res.S;G.hBank[0]-=t.cost;hexReward(h,0);G.P.forEach((p,k)=>p.s=hScore(G.hState,k));G.hLog.push((t.type==='claim'?'🚩 Claimed':t.type==='attack'?'⚔️ Captured':'🛡️ Fortified')+' '+h.kind+' tile · '+G.hBank[0]+' AP left');snd('ok');mv()}
-function hexAfterAnswer(got,fast){const N=hexPlayers(),acc=[.45,.6,.75][df()];G.hRound=G.i+1;G.hBank[0]=Math.min(10,G.hBank[0]+(got[0]?(fast?3:2):0));for(let k=1;k<N;k++){const gain=Math.random()<acc?(Math.random()<.4?2:1):0;G.hBank[k]=Math.min(10,G.hBank[k]+gain)}const order=Array.from({length:Math.max(0,N-1)},(_,i)=>i+1).sort(()=>Math.random()-.5),before=Math.floor(Math.random()*Math.max(1,N));order.slice(0,before).forEach(k=>G.hLog.push(...hBotTurn(k)));G.hLate=order.slice(before);G.hPhase='action';G.hLog.push(`${before} rival${before===1?'':'s'} moved before you. Spend your ${G.hBank[0]} AP.`);G.P.forEach((p,k)=>p.s=hScore(G.hState,k));qPop(false);$('#box').innerHTML='';toast(got[0]?'✅ Correct — AP earned':'❌ No AP this round');board();hexRender();if(dkCurrent())dkRender()}
-function hexEndTurn(){if(G.hPhase!=='action')return;qPop(false);G.hPhase='bots';(G.hLate||[]).forEach(k=>G.hLog.push(...hBotTurn(k)));G.hLate=[];G.hLog=G.hLog.slice(-12);for(let k=0;k<hexPlayers();k++)G.hBank[k]=Math.min(10,G.hBank[k]+hIncome(G.hState,k));G.P.forEach((p,k)=>p.s=hScore(G.hState,k));G.hPhase='question';board();if(G.i+1>=G.qs.length||G.over){G.P.forEach((p,k)=>p.s=hScore(G.hState,k));finish();return}G.i++;showQ();}
+function hexAfterAnswer(got,fast){const N=hexPlayers(),acc=[.45,.6,.75][df()];G.hRound=G.i+1;G.hBank[0]=Math.min(10,G.hBank[0]+(got[0]?(fast?3:2):0));for(let k=1;k<N;k++){const gain=G.rm?(got[k]?2:0):(Math.random()<acc?(Math.random()<.4?2:1):0);G.hBank[k]=Math.min(10,G.hBank[k]+gain)}const order=Array.from({length:Math.max(0,N-1)},(_,i)=>i+1).sort(()=>Math.random()-.5),before=Math.floor(Math.random()*Math.max(1,N));order.slice(0,before).forEach(k=>G.hLog.push(...hBotTurn(k)));G.hLate=order.slice(before);G.hPhase='action';G.hLog.push(`${before} rival${before===1?'':'s'} moved before you. Spend your ${G.hBank[0]} AP.`);G.P.forEach((p,k)=>p.s=hScore(G.hState,k));qPop(false);$('#box').innerHTML='';toast(got[0]?'✅ Correct — AP earned':'❌ No AP this round');board();hexRender();if(dkCurrent())dkRender()}
+function hexEndTurn(){
+  if(G.hPhase!=='action')return;
+  if(G.rm){
+    /* the whole room ends the map turn together, then the next question opens */
+    qPop(false);G.hPhase='sync';
+    rmStage([0,0,''],function(){G.hPhase='action';hexEndTurn0()},{cap:90000,label:'Waiting for everyone to end their turn'});
+    return;
+  }
+  hexEndTurn0();
+}
+function hexEndTurn0(){if(G.hPhase!=='action')return;qPop(false);G.hPhase='bots';(G.hLate||[]).forEach(k=>G.hLog.push(...hBotTurn(k)));G.hLate=[];G.hLog=G.hLog.slice(-12);for(let k=0;k<hexPlayers();k++)G.hBank[k]=Math.min(10,G.hBank[k]+hIncome(G.hState,k));G.P.forEach((p,k)=>p.s=hScore(G.hState,k));G.hPhase='question';board();if(G.i+1>=G.qs.length||G.over){G.P.forEach((p,k)=>p.s=hScore(G.hState,k));finish();return}G.i++;showQ();}
 
 // Tower Defense: monsters march along a road toward your base. Correct answers earn parts; spend them to place and upgrade towers.
 const TD_COLS=9,TD_ROWS=6,TD_T=40;
@@ -3586,6 +3618,9 @@ if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick(keep);G.hintFor=null;llSync(
    Codebreaker has no question queue, so it never shows the button. */
 function canSkip(){
   if(S.mode==='Codebreaker')return false;
+  /* In a room the queue is shared, so a skip is a pass: no points, and the round
+     still waits for everyone. */
+  if(G&&G.rm)return !G.done&&!G.over&&G.left>1&&G.qs&&G.i<G.qs.length;
   if(!G||!G.qs||!G.qs.length||G.i>=G.qs.length-1)return false;
   if(G.left<=1)return false;
   const q=G.qs[G.i];
@@ -3593,6 +3628,7 @@ function canSkip(){
 }
 function skipQ(){
   if(!canSkip()||G.done)return;
+  if(G.rm){snd('tap');toast('Skipped — no points this round');return end(false,-1,null,true)}
   const q=G.qs[G.i];
   G.sk=G.sk||[];G.sk.push(q);G.skipLock=q;
   G.qs.splice(G.i,1);G.qs.push(q);
@@ -3648,15 +3684,159 @@ function undoTyped(){
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
-function end(ok,k,el,sk){if(G.done)return;G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0];if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q)});
-if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p);
-if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
-if(G.combo>1){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
-else if(!sk){G.missed.push(q.q);(G.mq=G.mq||[]).push(q);G.combo=0;$('#combo').hidden=true;flash('#ff4f6baa');snd('no');vib([70,40,70]);shake()}
+function end(ok,k,el,sk){if(G.done)return;G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q)});
+if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);if(!G.rm){flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p)}
+if(el&&!G.rm){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
+if(G.combo>1&&!G.rm){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
+else if(!sk){G.missed.push(q.q);(G.mq=G.mq||[]).push(q);G.combo=0;if(!G.rm){$('#combo').hidden=true;flash('#ff4f6baa');snd('no');vib([70,40,70]);shake()}}
+if(G.rm)return rmAnswered(ok,k,q,sk,me.s-s0,el);
 const got=[ok,...G.P.slice(1).map(b=>{const w=Math.random()<[.45,.6,.75][df()];w&&(b.s+=100+(Math.random()*40|0));return w})];if(S.mode==='Territory Conquest'){hexAfterAnswer(got,ok&&G.left>=G.lim-8);return}if(S.mode==='Boss Battle'){G.P.forEach((p,k)=>p.mood=got[k]?'':'sad');G.bossGen=(G.bossGen||0)+1;const pending={got,k,ok,q,gen:G.bossGen};if(ok){G.bossPending=pending;$('#box').innerHTML='<div class="boss-pick"><b>Correct! Choose your team action</b><p>Your bots are choosing their actions too.</p><div class="boss-actions"><button class="btn red" onclick="bossChoose(\'attack\')">🗡️ Attack</button><button class="btn blue" onclick="bossChoose(\'defend\')">🛡️ Defend</button><button class="btn green" onclick="bossChoose(\'heal\')">💚 Heal</button></div></div>';return}else{bossResolve(pending,null);return}}modeStep(got);G.P.forEach((p,k)=>p.mood=got[k]?'':'sad');if(G.combo>=3)G.P[0].mood='wow';if(Math.random()<.3)setTimeout(()=>emote(['🔥','👏','😂'][Math.random()*3|0],1),600);
 $$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===k&&b.classList.add('no')});
 if(q.t==='id'||q.t==='en'){$('#ans').disabled=true;el&&(el.disabled=true);$('#box').insertAdjacentHTML('beforeend',`<p class="note">${ok?'Correct!':'Answer: '+ans(q)} <button class="lnk" onclick="undoTyped()">↺ Change answer</button></p>`)}
 board();setTimeout(()=>$('#qcard').classList.add('out'),2000);const genAt=G.gen||0;setTimeout(()=>{if((G.gen||0)!==genAt)return;G.typedUndo=null;G.i++;if(G.i<G.qs.length&&!G.over){showQ()}else if(S.mode==='Tower Defense'&&G.td&&!G.over&&tdBusy()){G.td.endWait=1}else finish()},2700)}
+/* ---------- Lockstep rooms ----------
+   In a room every device plays the same round together:
+     1. everyone sees the same question and the clock starts for all of them
+     2. when you answer, your result is posted and your screen LOCKS (it does not
+        say right or wrong yet, so nobody learns the answer from a friend's screen)
+     3. the game waits until every player in the room has answered or run out of time
+     4. then the real results appear for everybody at once - who was right, the
+        points each player earned, mode effects - and a few seconds later everyone
+        moves to the next question together.
+   Other players' scores are their REAL scores from the room, not random numbers.
+   A player who closes the tab or loses signal is dropped from the wait after
+   about 20 seconds; nobody is held up for more than the stage's cap. */
+const RM_REVEAL_MS=3700;
+function rmBar(t){
+  let b=document.getElementById('rmBar');
+  if(!b){b=document.createElement('div');b.id='rmBar';b.className='rm-bar';b.setAttribute('role','status');b.setAttribute('aria-live','polite');document.body.appendChild(b)}
+  b.textContent=t;b.classList.add('on');
+}
+function rmBarHide(){const b=document.getElementById('rmBar');if(b)b.classList.remove('on')}
+/* One finished step (an answer, or a Territory map turn) goes out to the room
+   and the callback runs when everyone has done the same step. */
+function rmStage(entry,done,opt){
+  const R=G.rm;opt=opt||{};
+  const s=R.s++;
+  R.log[s]=entry;R.cb=done;R.stage=s;R.at=Date.now();R.cap=opt.cap||60000;R.label=opt.label||'Waiting for the other players';
+  R.acked=false;R.sent=0;
+  rmSend();rmCheck();
+}
+function rmSend(){
+  const R=G.rm;if(!R||!window.RVMP)return;
+  R.sent=Date.now();
+  RVMP.postRound(R.key,R.s,R.log).then(()=>{R.acked=true;return RVMP.refresh()}).then(()=>rmCheck()).catch(()=>{R.acked=false});
+}
+function rmPlayerState(p,s){
+  const R=G.rm,arrived=p.qk===R.key&&(Number(p.qn)||0)>s;
+  const t=Date.parse(p.seen_at||'')||0,alive=arrived||Date.now()-t<20000;
+  return {arrived,alive};
+}
+function rmCheck(){
+  const R=G&&G.rm;if(!R||!R.cb||!window.RVMP)return;
+  const s=R.stage,now=Date.now();
+  if(!R.acked&&now-R.sent>2500)rmSend();
+  const others=(RVMP.players||[]).filter(p=>p.user_id!==RVMP.me()).map(p=>({p,st:rmPlayerState(p,s)})).filter(x=>x.st.alive);
+  const done=others.filter(x=>x.st.arrived).length+1,total=others.length+1;
+  const timedOut=now-R.at>R.cap;
+  if((done<total&&!timedOut)||(!R.acked&&now-R.at<8000)){
+    rmBar(R.label+' · '+done+'/'+total+' ready');
+    return;
+  }
+  const cb=R.cb;R.cb=null;rmBarHide();
+  cb(rmRows(s));
+}
+/* One entry per seat for this step: who was right, the points, the action. */
+function rmRows(s){
+  const R=G.rm;
+  return G.P.map((pl,k)=>{
+    let e=null;
+    if(k===0)e=R.log[s];
+    else{
+      const p=(RVMP.players||[]).find(x=>x.user_id===pl.u);
+      if(p&&p.qk===R.key&&Array.isArray(p.qlog))e=p.qlog[s];
+    }
+    if(!e)return {ok:0,pts:0,act:'',in:false};
+    return {ok:Math.max(0,Math.min(2,+e[0]||0)),pts:Math.max(0,Math.min(900,+e[1]||0)),act:String(e[2]||'').slice(0,10),in:true};
+  });
+}
+/* You answered (or time ran out). Lock the screen without saying right/wrong. */
+function rmAnswered(ok,k,q,sk,pts,el){
+  const R=G.rm;
+  R.mine={ok:sk?2:(ok?1:0),pts:Math.max(0,pts|0),act:''};
+  R.fast=!!ok&&G.left>=G.lim-8;
+  $$('.ans').forEach((b,j)=>{b.disabled=true;if(j===k)b.classList.add('picked')});
+  if(q.t==='id'||q.t==='en'){const a=$('#ans');if(a)a.disabled=true;if(el)el.disabled=true}
+  if(S.mode==='Boss Battle'&&ok&&!sk){
+    /* your team action is part of your turn, so it goes out with your answer */
+    R.pickBoss=true;
+    $('#box').innerHTML='<div class="boss-pick"><b>Answer locked in — choose your team action</b><p>Your teammates are choosing theirs too.</p><div class="boss-actions"><button class="btn red" onclick="bossChoose(\'attack\')">🗡️ Attack</button><button class="btn blue" onclick="bossChoose(\'defend\')">🛡️ Defend</button><button class="btn green" onclick="bossChoose(\'heal\')">💚 Heal</button></div></div>';
+    const at=G.i;setTimeout(()=>{if(G.rm&&G.rm.pickBoss&&G.i===at)rmBossPick('attack')},12000);
+    return;
+  }
+  rmStage([R.mine.ok,R.mine.pts,''],rmReveal);
+}
+function rmBossPick(action){
+  const R=G.rm;if(!R||!R.pickBoss)return;
+  R.pickBoss=false;R.mine.act=action;
+  rmStage([R.mine.ok,R.mine.pts,action],rmReveal);
+}
+function rmStrip(rows){
+  return '<div class="rm-res"><b>Round results</b>'+G.P.map((p,k)=>{
+    const r=rows[k],cls=r.ok===1?'ok':r.ok===2?'sk':'no',mark=!r.in?'…':r.ok===1?'✓':r.ok===2?'⏭':'✗';
+    return '<div class="'+cls+'"><span>'+mark+'</span><i>'+soloEsc(p.n)+(p.me?' (you)':'')+'</i><em>'+(r.ok===1?'+'+r.pts:'')+'</em></div>';
+  }).join('')+'</div>';
+}
+function nextAfterAnswer(){
+  G.typedUndo=null;G.i++;
+  if(G.i<G.qs.length&&!G.over){showQ()}
+  else if(S.mode==='Tower Defense'&&G.td&&!G.over&&tdBusy()){G.td.endWait=1}
+  else finish();
+}
+/* Everyone is in. Show what really happened, apply it, and move on together. */
+function rmReveal(rows){
+  const R=G.rm;if(!R||G.finished)return;
+  const q=G.qs[G.i],mine=rows[0],k=G.answerIndex;
+  const got=rows.map(r=>r.ok===1);
+  /* feedback you would have had at the moment of answering */
+  if(mine.ok===1){
+    flash('#2fe08a66');snd('ok');vib(40);
+    const b=document.createElement('b');b.className='plus';b.textContent='+'+mine.pts;$('#qcard').append(b);
+    const r=$('#qcard').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22);
+    if(G.combo>1){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}
+  }else if(mine.ok===0){$('#combo').hidden=true;flash('#ff4f6baa');snd('no');vib([70,40,70]);shake()}
+  /* everyone else's real points (Territory scores come from the map) */
+  if(S.mode!=='Territory Conquest')G.P.forEach((p,i)=>{if(i>0)p.s+=rows[i].pts});
+  if(S.mode==='Territory Conquest'){
+    hexAfterAnswer(got,!!R.fast);
+    toast(mine.ok===1?'✅ Correct — AP earned':mine.ok===2?'⏭ Skipped':'❌ No AP this round');
+    return;
+  }
+  if(S.mode==='Boss Battle'){
+    G.P.forEach((p,i)=>p.mood=got[i]?'':'sad');
+    G.bossGen=(G.bossGen||0)+1;
+    bossResolve({got,k,ok:mine.ok===1,q,gen:G.bossGen},mine.act||null,rows.map(r=>r.act));
+    $('#box').insertAdjacentHTML('beforeend',rmStrip(rows));
+    return;
+  }
+  modeStep(got);
+  G.P.forEach((p,i)=>p.mood=got[i]?'':'sad');
+  if(G.combo>=3)G.P[0].mood='wow';
+  $$('.ans').forEach((b,j)=>{b.disabled=true;b.classList.remove('picked');G.o[j].ok?b.classList.add('ok'):j===k&&b.classList.add('no')});
+  if(q.t==='id'||q.t==='en')$('#box').insertAdjacentHTML('beforeend','<p class="note">'+(mine.ok===1?'Correct!':mine.ok===2?'Skipped. Answer: '+soloEsc(ans(q)):'Answer: '+soloEsc(ans(q)))+'</p>');
+  $('#box').insertAdjacentHTML('beforeend',rmStrip(rows));
+  board();
+  setTimeout(()=>$('#qcard').classList.add('out'),RM_REVEAL_MS-700);
+  const genAt=G.gen||0;
+  setTimeout(()=>{if((G.gen||0)!==genAt||G.finished)return;nextAfterAnswer()},RM_REVEAL_MS);
+}
+/* Leaving the match (finished, or the game ended for you early) must not hold
+   the others up: count this player as past every remaining round. */
+function rmFinish(){
+  const R=G&&G.rm;if(!R||R.fin)return;
+  R.fin=1;R.cb=null;rmBarHide();
+  try{RVMP.postRound(R.key,99,R.log).catch(()=>{})}catch(e){}
+}
 function quitGame(){
   qPop(false);dkClose();
   
@@ -3680,7 +3860,7 @@ function logoutApp(){
     Promise.resolve().then(()=>RVMP.host?RVMP.end():RVMP.leave()).catch(()=>{}).then(done).catch(done);
   }else done();
 }
-function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q)})})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
+function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q)})})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
 streakMerge();if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}streakWrite();x.tot+=G.right;x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);x.rec={mode:S.mode,pos,pts:m.s};
 const cd={win:pos===1,fire:(G.maxc||0)>=5,perf:G.right===G.qs.length,sch:x.tot>=50,quest:!!x.q.done,boss:S.mode==='Boss Battle'&&!!G.win,tower:S.mode==='Tower Defense'&&!!G.win,summit:S.mode==='Sky Climb'&&pos===1,royale:S.mode==='Quiz Royale'&&pos===1};BD.filter(b=>cd[b[0]]&&!x.bd.includes(b[0])).forEach((b,k)=>{x.bd.push(b[0]);setTimeout(()=>{toast('🏅 Badge: '+b[1]+' '+b[2]);snd('win')},3600+k*2700)});save()}
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${p.n} · ${p.s}</div><div class="block">${c[1]}</div></div>`;

@@ -34,7 +34,8 @@ revuzz-online/
     07_admin.sql          claim-aware is_admin(), role changes, content unlock
     08_economy.sql        score recomputed from the answer list; grants
     09_password_reset.sql teacher-issued temporary passwords
-    ALL.sql               the nine files above, joined (paste once)
+    12_room_sync.sql      lockstep rooms: everyone answers each question together
+    ALL.sql               every numbered file above, joined (paste once)
     verify.sql            read-only health check after setup
     demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
     functions/
