@@ -216,11 +216,20 @@
   }
 
   /* ---------- applyTheme (replaces the game's fade-swap) ---------- */
+  var previewId = null;                                  // theme being previewed (not owned yet)
+  function go(t) {
+    var thx = document.getElementById('thx'), w = document.getElementById('thxw');
+    clearTimeout(wipeTimer);                              // a newer request cancels a pending swap
+    if (body.dataset.t === t && thx && thx.firstChild) { if (w) w.classList.remove('go'); return; }
+    if (!body.dataset.t || calm()) { body.dataset.t = t; build(t); watchFps(); return; }
+    wipe(t, function () {
+      // swap on a frame boundary so the DOM work never lands mid-paint
+      requestAnimationFrame(function () { body.dataset.t = t; build(t); watchFps(); });
+    });
+  }
   function apply() {
-    var st = (typeof S !== 'undefined') ? S : null, t = (st && st.x && st.x.t) || 'cosmic', thx = document.getElementById('thx');
-    if (body.dataset.t === t && thx && thx.firstChild) return;
-    if (!body.dataset.t || calm()) { body.dataset.t = t; build(t); return; }
-    wipe(t, function () { body.dataset.t = t; build(t); });
+    var st = (typeof S !== 'undefined') ? S : null;
+    go(previewId || (st && st.x && st.x.t) || 'cosmic');
   }
   window.applyTheme = apply;
 
@@ -246,6 +255,112 @@
 
   /* ---------- pause while hidden ---------- */
   document.addEventListener('visibilitychange', function () { doc.classList.toggle('thx-pause', document.hidden); });
+
+  /* ---------- adaptive smoothness ----------
+     Measures real frame rate for a few seconds after every scene change. Fast
+     devices keep everything. If a phone struggles, it steps down in tiers:
+     eco (no travelling border light, no parallax, SMIL aurora paused, lightest
+     extras hidden), then lite. Nothing is removed for devices that can handle it. */
+  var fpsRun = 0;
+  function watchFps() {
+    var run = ++fpsRun, frames = 0, start = 0, last = 0, worst = 0;
+    function tick(now) {
+      if (run !== fpsRun || document.hidden) return;
+      if (!start) start = last = now;
+      var dt = now - last; last = now; if (dt > worst) worst = dt;
+      frames++;
+      if (now - start < 3000) return requestAnimationFrame(tick);
+      var fps = frames / ((now - start) / 1000);
+      if (fps < 30) doc.classList.add('thx-eco', 'thx-lite');
+      else if (fps < 48) doc.classList.add('thx-eco');
+      if (doc.classList.contains('thx-eco')) {
+        var a = document.querySelectorAll('#thx svg');
+        for (var i = 0; i < a.length; i++) if (a[i].pauseAnimations && a[i].querySelector('animate')) { try { a[i].pauseAnimations(); } catch (e) {} }
+      }
+    }
+    setTimeout(function () { requestAnimationFrame(tick); }, 1700); // skip the wipe itself
+  }
+
+  /* ---------- buy flow: live preview + confirmation ---------- */
+  var INFO = {
+    cosmic: ['Cosmic', 'Aurora skies, a ringed planet and drifting stars.'],
+    ocean:  ['Ocean',  'Rolling waves, glowing light and fish swimming by.'],
+    sunset: ['Sunset', 'A burning horizon with flickering flames and embers.'],
+    forest: ['Forest', 'Swaying pines, light rays and fireflies.'],
+    neon:   ['Neon',   'A synthwave skyline, laser beams and a glowing horizon.'],
+    candy:  ['Candy',  'Ribbon waves, sprinkles and a spinning lollipop swirl.']
+  };
+  var origSetTh = window.setTh, sheet = null, lastFocus = null;
+
+  function themeRow(id) {
+    if (typeof TH === 'undefined') return null;
+    for (var i = 0; i < TH.length; i++) if (TH[i][0] === id) return TH[i];
+    return null;
+  }
+  function owned(id) { return typeof S !== 'undefined' && S && S.x && S.x.th && S.x.th.indexOf(id) > -1; }
+
+  function closePreview(revert) {
+    if (!sheet) return;
+    var sh = sheet; sheet = null; previewId = null;
+    sh.classList.remove('on');
+    setTimeout(function () { if (sh.parentNode) sh.parentNode.removeChild(sh); }, 380);
+    document.removeEventListener('keydown', onKey, true);
+    if (revert) apply();                                   // go back to the theme they actually own
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+  function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closePreview(true); } }
+
+  function openPreview(id) {
+    var row = themeRow(id); if (!row) return origSetTh(id);
+    var price = row[2], coins = (typeof S !== 'undefined' && S) ? S.coins : 0, info = INFO[id] || [row[1], ''];
+    if (sheet) closePreview(false);
+    lastFocus = document.activeElement;
+    previewId = id; apply();                               // whole UI re-skins live behind the panel
+
+    var after = coins - price, can = after >= 0;
+    sheet = document.createElement('div');
+    sheet.id = 'thbuy'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Preview ' + info[0] + ' theme');
+    sheet.innerHTML =
+      '<div class="thb-catch"></div>' +
+      '<div class="thb-card">' +
+        '<button class="thb-grab" type="button" aria-label="Hide or show panel"><i></i></button>' +
+        '<div class="thb-tag">Previewing live</div>' +
+        '<h3>' + info[0] + ' theme</h3>' +
+        '<p class="thb-desc">' + info[1] + '</p>' +
+        '<div class="thb-bal"><span>Price <b>🪙 ' + price + '</b></span><span>You have <b>🪙 ' + coins + '</b></span><span>' +
+          (can ? 'After <b>🪙 ' + after + '</b>' : '<b class="thb-need">Need ' + (-after) + ' more</b>') + '</span></div>' +
+        '<button class="btn yellow thb-buy" type="button"' + (can ? '' : ' disabled') + '>' + (can ? 'Buy for 🪙 ' + price : 'Not enough coins') + '</button>' +
+        '<button class="thb-cancel" type="button">Not now</button>' +
+        '<button class="thb-peek" type="button">👁 Full view</button>' +
+      '</div>';
+    document.body.appendChild(sheet);
+    void sheet.offsetWidth; sheet.classList.add('on');
+
+    var card = sheet.querySelector('.thb-card');
+    function toggle() { sheet.classList.toggle('peek'); }
+    sheet.querySelector('.thb-grab').onclick = toggle;
+    sheet.querySelector('.thb-peek').onclick = toggle;
+    sheet.querySelector('.thb-catch').onclick = toggle;
+    sheet.querySelector('.thb-cancel').onclick = function () { closePreview(true); };
+    var buy = sheet.querySelector('.thb-buy');
+    buy.onclick = function () {
+      if (buy.disabled) return; buy.disabled = true;
+      var ok = false;
+      try { origSetTh(id); ok = owned(id); } catch (e) {}
+      if (ok) {
+        closePreview(false);                               // already showing the new theme, nothing to revert
+        try { burst(innerWidth / 2, innerHeight * .55, 40); } catch (e) {}
+      } else { buy.disabled = false; closePreview(true); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    setTimeout(function () { var c = sheet && sheet.querySelector('.thb-cancel'); if (c) c.focus({ preventScroll: true }); }, 60);
+  }
+
+  // Owned themes switch straight away; locked ones go through preview + confirm.
+  window.setTh = function (id) {
+    if (owned(id)) { closePreview(false); return origSetTh(id); }
+    openPreview(id);
+  };
 
   /* ---------- the page may already have a theme running: upgrade it in place ---------- */
   if (body.dataset.t && document.getElementById('thx')) build(body.dataset.t);
