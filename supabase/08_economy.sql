@@ -47,6 +47,7 @@ declare
   v_coins      int;
   v_xp         int;
   v_quest      int := 0;
+  v_quest_xp   int := 0;
   v_today      date := public.revuzz_today();
   v_xp_now     int;
   v_lvl        int;
@@ -197,6 +198,7 @@ begin
                      where user_id = v_uid and activity_date = v_today), false)
        and coalesce(v_today_n, 0) >= 10 then
       v_quest := 50;
+      v_quest_xp := 25;
       update public.daily_activity set quest_completed = true
       where user_id = v_uid and activity_date = v_today;
     end if;
@@ -204,7 +206,7 @@ begin
     update public.profiles
        set coins         = greatest(0, coins + v_coins + v_quest),
            total_correct = total_correct + v_correct,
-           xp            = xp + v_xp
+           xp            = xp + v_xp + v_quest_xp
      where id = v_uid;
 
     -- Level-ups use the same 100-per-level curve as the game.

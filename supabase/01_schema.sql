@@ -49,6 +49,7 @@ create table if not exists public.profiles (
   streak          integer not null default 0 check (streak >= 0),
   last_played_on  date,
   total_correct   integer not null default 0 check (total_correct >= 0),
+  stats           jsonb not null default '{}'::jsonb,
   last_result     jsonb,
   inventory       jsonb not null default '{"f":0,"t":0,"s":0}'::jsonb,
   preferences     jsonb not null default '{"noVib":0,"ts":0,"rm":0,"hc":0}'::jsonb,
@@ -56,6 +57,8 @@ create table if not exists public.profiles (
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists stats jsonb not null default '{}'::jsonb;
 
 -- Usernames are unique regardless of letter case.
 create unique index if not exists profiles_username_lower_key

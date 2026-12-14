@@ -241,6 +241,7 @@
             last: p.last_played_on || '',
             rec: p.last_result || null,
             bd: badges,
+            st: p.stats || {},
             tot: p.total_correct || 0,
             th: themes.length ? themes : ['cosmic'],
             t: p.active_theme || 'cosmic',
@@ -315,6 +316,7 @@
       preferences: x.opt || {},
       tour_done: !!x.tu,
       badges: x.bd || [],
+      stats: x.st || {},
       accessories: x.own || [],
       themes: (x.th && x.th.length ? x.th : ['cosmic']),
       modes: x.seen || [],
@@ -339,10 +341,26 @@
       S.x.tot = b.total_correct;
       changed = true;
     }
+    if (S.x && typeof b.daily_correct === 'number') {
+      var q = S.x.q || (S.x.q = { d: '', n: 0, done: 0 });
+      var nd = b.daily_date || q.d;
+      var nn = Math.max(0, b.daily_correct | 0);
+      var dd = !!b.daily_done;
+      var wasDone = !!q.done;
+      if (q.d !== nd || (q.n | 0) !== nn || wasDone !== dd) {
+        q.d = nd; q.n = nn; q.done = dd ? 1 : 0; changed = true;
+      }
+      if (!wasDone && dd) {
+        S.x.st = S.x.st || {};
+        S.x.st.quests = (S.x.st.quests | 0) + 1;
+      }
+    }
     if (!changed) return;
 
-    try { $('#pfsub').textContent = 'Level ' + S.lvl + ' · 🪙 ' + S.coins; } catch (e) {}
+    try { if (typeof window.awardBadges === 'function') window.awardBadges(); } catch (e) {}
+    try { $('#pfsub').textContent = 'Level ' + S.lvl + ' · 🪙 ' + S.coins + ' · 🏅 ' + ((S.x && S.x.bd) || []).length + '/' + (typeof BD !== 'undefined' ? BD.length : 0); } catch (e) {}
     try { shopHead(); } catch (e) {}
+    try { if ($('#menu') && $('#menu').classList.contains('on') && typeof INIT !== 'undefined' && INIT.menu) INIT.menu(); } catch (e) {}
     try { var d = DB.get(); if (d[S.sn]) { d[S.sn].coins = S.coins; d[S.sn].xp = S.xp; d[S.sn].lvl = S.lvl; DB.set(d); } } catch (e) {}
   }
 
@@ -2614,6 +2632,14 @@
       body: text
     }).select().single().then(function (res) {
       if (res.error) throw res.error;
+      try {
+        if (typeof S !== 'undefined' && S.x) {
+          S.x.st = S.x.st || {};
+          S.x.st.chats = (S.x.st.chats | 0) + 1;
+          if (typeof window.awardBadges === 'function') window.awardBadges();
+          if (typeof window.save === 'function') window.save();
+        }
+      } catch (e) {}
       return res.data;
     });
   };
