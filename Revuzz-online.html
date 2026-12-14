@@ -1936,7 +1936,7 @@ function makeQuestionsFor(id,want,existing){
   if(have.length>=need)return Promise.resolve(have.length);
   const keep=qs=>{
     const all=[...(have||[]),...(qs||[])],seen=new Set(),out=[];
-    all.forEach(q=>{const k=String((q&&q.q)||'').trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);out.push(q)}});
+    all.forEach(q=>{const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);out.push(q)}});
     if(!out.length)return 0;
     stashLessonQuestions(id,out);lesIndexAdd(id,out);return out.length;
   };
@@ -2271,10 +2271,11 @@ function mkQs(cfg){
   const c=cfg||null;
   const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8);
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
-  const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;if(!p.length)p=Q;
+  const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t)&&qValid(q));if(!p.length)p=b.filter(qValid);if(!p.length)p=Q;
+  const seenP=new Set();p=p.filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seenP.has(k))return false;seenP.add(k);return true});
   if(p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(p,n-p.length,codes);if(more.length)p=p.concat(more)}
   const r=[],seen=new Set();
-  for(const q of sh(p)){const k=String((q&&q.q)||'').trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}
+  for(const q of sh(p)){const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}
   return r
 }
 function mkMatchQs(){
@@ -2453,6 +2454,15 @@ function deckForLessons(ids){
    handouts narrows them to the questions written from those notes. The sample
    questions are only a silent last resort for an account with no questions yet,
    so a brand-new player can still start a match. */
+function qKey(q){return String((q&&q.q)||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function qValid(q){
+  if(!q||!q.q)return false;
+  if(q.t!=='tf')return true;
+  const t=String(q.q).trim();
+  if(/\?\s*$/.test(t))return false;
+  if(/^(what|which|who|whom|whose|when|where|why|how|is|are|was|were|do|does|did|can|could|should|would|will|has|have|had)\b/i.test(t)&&!/[.!]\s*$/.test(t))return false;
+  return true;
+}
 function deckPool(){
   const quiz=(S.x&&S.x.quiz)||[];
   const ids=gameLesIds();
@@ -2462,8 +2472,8 @@ function deckPool(){
        used every question in My quiz - which is the jumbled mix. */
     const seen=new Set(),sub=[];
     ids.forEach(id=>lesQs(id).forEach(q=>{
-      const k=String((q&&q.q)||'').trim().toLowerCase();
-      if(k&&!seen.has(k)){seen.add(k);sub.push(q)}
+      const k=qKey(q);
+      if(k&&qValid(q)&&!seen.has(k)){seen.add(k);sub.push(q)}
     }));
     if(sub.length)return sub;
     /* Only reachable when a picked handout has no text to write questions
@@ -3278,7 +3288,8 @@ function lesQs(id){
    the 40-question game deck or on this device's index. */
 function stashLessonQuestions(id,qs){
   if(!id)return;
-  const clean=(qs||[]).slice(0,60);
+  const seen=new Set();
+  const clean=(qs||[]).filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seen.has(k))return false;seen.add(k);return true}).slice(0,60);
   const r=(soloLessons||[]).find(function(x){return String(x.id)===String(id)});
   if(r)r.questions=clean;
   lesQCachePut(id,clean);
@@ -4412,7 +4423,7 @@ function logoutApp(){
     }).catch(()=>{}).then(done).catch(done);
   }else done();
 }
-function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q)})})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
+function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q)})})}if(!G.mp&&!S.prac&&window.RVMP&&RVMP.reportGame){const rr=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pp=rr.findIndex(p=>p.me)+1,mm=rr[pp-1];RVMP.reportGame({mode:S.mode,score:mm?mm.s:0,correct:G.right,total:G.qs.length,won:pp===1,types:S.types}).catch(()=>{})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();if(!S.prac){if(x.q.d!==t0)x.q={d:t0,n:0,done:0};x.q.n+=G.right;if(x.q.n>=10&&!x.q.done){x.q.done=1;S.coins+=50;setTimeout(()=>toast('🎯 Daily quest done! +50 🪙'),2800)}
 streakMerge();if(x.last!==t0){x.streak=x.last===td(1)?x.streak+1:1;x.last=t0}streakWrite();x.tot+=G.right;x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);x.rec={mode:S.mode,pos,pts:m.s};
 const cd={win:pos===1,fire:(G.maxc||0)>=5,perf:G.right===G.qs.length,sch:x.tot>=50,quest:!!x.q.done,boss:S.mode==='Boss Battle'&&!!G.win,tower:S.mode==='Tower Defense'&&!!G.win,summit:S.mode==='Sky Climb'&&pos===1,royale:S.mode==='Quiz Royale'&&pos===1};BD.filter(b=>cd[b[0]]&&!x.bd.includes(b[0])).forEach((b,k)=>{x.bd.push(b[0]);setTimeout(()=>{toast('🏅 Badge: '+b[1]+' '+b[2]);snd('win')},3600+k*2700)});save()}
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${p.n} · ${p.s}</div><div class="block">${c[1]}</div></div>`;
