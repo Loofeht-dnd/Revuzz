@@ -2141,6 +2141,7 @@
     if (code === 'started') return 'That game has already started. Ask the host for a new code.';
     if (code === 'code_taken') return 'That code was just taken. Try again.';
     if (code === 'not_host') return 'Only the host can start the game.';
+    if (code === 'not_ready') return 'Everyone has to tap Ready before the match can start.';
     if (/relation .* does not exist|schema cache/i.test(msg)) {
       return 'The rooms table is missing. Run supabase/ALL.sql in the SQL editor.';
     }
@@ -2154,7 +2155,7 @@
     var map = {
       'P0002': 'no_room', 'P0003': 'not_member', 'P0004': 'not_playing',
       'P0005': 'stale_question', 'P0006': 'late', 'P0007': 'wrong_phase',
-      'P0008': 'not_your_turn', '42501': 'not_host', '28000': 'offline'
+      'P0008': 'not_your_turn', 'P0009': 'not_ready', '42501': 'not_host', '28000': 'offline'
     };
     var e = new Error(msg || code || 'room_error');
     e.code = map[code] || code || 'room_error';
@@ -2197,7 +2198,7 @@
         started_at: d.started_at, difficulty: d.difficulty,
         questions: MP.questions || []
       });
-      MP.pollMs = d.status === 'playing' ? 1200 : 2000;
+      MP.pollMs = d.status === 'playing' ? 1200 : 1500;
       mpEmit();
       return d;
     }).catch(function (e) {
@@ -2224,6 +2225,13 @@
   MP.action = function (payload) {
     if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
     return mpRpc('mp_action', { p_code: MP.room.code, p_action: payload || {} })
+      .then(function (d) { return MP.sync().then(function () { return d; }); });
+  };
+
+  /* Lobby ready flag. Only the caller's own seat can be changed. */
+  MP.ready = function (on) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    return mpRpc('mp_ready', { p_code: MP.room.code, p_ready: on !== false })
       .then(function (d) { return MP.sync().then(function () { return d; }); });
   };
 
@@ -2408,7 +2416,7 @@
     MP.timer = null;
   };
 
-  MP.pollMs = 2000;
+  MP.pollMs = 1500;
   MP.setPoll = function (ms) {
     MP.pollMs = Math.max(700, Math.min(5000, Number(ms) || 2000));
   };
@@ -2493,7 +2501,7 @@
   MP.leave = function () {
     var room = MP.room, status = room && room.status;
     MP.stop();
-    MP.pollMs = 2000;
+    MP.pollMs = 1500;
     MP.room = null;
     MP.players = [];
     MP.host = false;
@@ -2518,7 +2526,7 @@
      the final score. */
   MP.detach = function () {
     MP.stop();
-    MP.pollMs = 2000;
+    MP.pollMs = 1500;
     MP.room = null;
     MP.players = [];
     MP.host = false;
