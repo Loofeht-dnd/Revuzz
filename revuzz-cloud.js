@@ -1147,7 +1147,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-12a',
+      build: '2026-12-14a',
       loginPassword: loginPassword,
       /* No reset mail can reach a synthetic address, so the student proves the
          old password (roughly) and sets a new one. */
@@ -1815,28 +1815,77 @@
     return q;
   }
 
+  /* The AI function caps each reply at about 3,500 tokens, which fits roughly a
+     dozen questions. Asking for more in one request gets the reply cut off, so
+     a big quiz (13-50) is written in batches of at most 10. When the handout is
+     long enough, each batch reads a different part of it, so the questions
+     spread across the whole handout instead of repeating. */
+  var AI_BATCH = 10;
+
+  function splitBody(body, n) {
+    var t = String(body || '').replace(/\r\n/g, '\n').trim();
+    if (t.length < n * 600) return null;
+    var paras = t.split(/\n\s*\n/), parts = [], size = t.length / n, cur = '';
+    paras.forEach(function (p) {
+      if (cur.length >= size && parts.length < n - 1) { parts.push(cur); cur = ''; }
+      cur += (cur ? '\n\n' : '') + p;
+    });
+    if (cur) parts.push(cur);
+    parts = parts.map(function (x) { return x.slice(0, 14000); }).filter(function (x) { return x.length >= 40; });
+    return parts.length === n ? parts : null;
+  }
+
+  function questionsResult(list) {
+    var seen = {}, rows = [], last = null;
+    list.forEach(function (d) {
+      last = d;
+      (d.questions || []).map(toGameQuestion).filter(Boolean).forEach(function (q) {
+        var k = String(q.q).toLowerCase();
+        if (seen[k]) return;
+        seen[k] = 1;
+        rows.push(q);
+      });
+    });
+    return { mode: last && last.mode, note: (last && last.note) || '', quota: last && last.quota, rows: rows };
+  }
+
   AI.questions = function (opts) {
     opts = opts || {};
     if (!AI.lesson || !AI.lesson.id) {
       return Promise.reject(aiError('no_lesson', 'Upload a handout first.'));
     }
+    var want = Math.min(Math.max(Number(opts.count) || 8, 1), 50);
+    var types = opts.types && opts.types.length ? opts.types : ['mc', 'tf'];
+    var lessonId = AI.lesson.id, title = AI.lesson.title;
     return aiCheckStatus().then(function (s) {
       if (!s.configured) {
         throw aiError('ai_not_configured', 'AI is not configured yet.');
       }
-      return aiPost({
-        action: 'questions',
-        lesson_id: AI.lesson.id,
-        count: Math.min(Math.max(Number(opts.count) || 8, 1), 50),
-        types: opts.types && opts.types.length ? opts.types : ['mc', 'tf']
-      });
-    }).then(function (d) {
-      return {
-        mode: d.mode,
-        note: d.note || '',
-        quota: d.quota,
-        rows: (d.questions || []).map(toGameQuestion).filter(Boolean)
-      };
+      if (want <= AI_BATCH) {
+        return aiPost({ action: 'questions', lesson_id: lessonId, count: want, types: types })
+          .then(function (d) { return [d]; });
+      }
+      var n = Math.ceil(want / AI_BATCH);
+      var per = Math.ceil(want / n) + 1;
+      return AI.loadBody().then(function (body) { return splitBody(body, n); }, function () { return null; })
+        .then(function (parts) {
+          var jobs = [];
+          for (var i = 0; i < n; i++) {
+            jobs.push(aiPost(parts
+              ? { action: 'questions', text: parts[i], title: title, count: per, types: types }
+              : { action: 'questions', lesson_id: lessonId, count: per, types: types })
+              .then(function (d) { return { ok: d }; }, function (e) { return { err: e }; }));
+          }
+          return Promise.all(jobs);
+        }).then(function (res) {
+          var good = res.filter(function (r) { return r.ok; }).map(function (r) { return r.ok; });
+          if (!good.length) throw res[0].err;
+          return good;
+        });
+    }).then(function (list) {
+      var r = questionsResult(list);
+      r.rows = r.rows.slice(0, want);
+      return r;
     });
   };
 
