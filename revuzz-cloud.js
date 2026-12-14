@@ -2147,6 +2147,86 @@
     return friendly(e);
   };
 
+  /* ---- server-authoritative match API (supabase/12_rooms_sync.sql) ---- */
+  function mpRpcError(err) {
+    var code = String((err && err.code) || '');
+    var msg = String((err && err.message) || '');
+    var map = {
+      'P0002': 'no_room', 'P0003': 'not_member', 'P0004': 'not_playing',
+      'P0005': 'stale_question', 'P0006': 'late', 'P0007': 'wrong_phase',
+      'P0008': 'not_your_turn', '42501': 'not_host', '28000': 'offline'
+    };
+    var e = new Error(msg || code || 'room_error');
+    e.code = map[code] || code || 'room_error';
+    e.sqlstate = code;
+    return e;
+  }
+
+  function mpRpc(name, args) {
+    return state.client.rpc(name, args).then(function (res) {
+      if (res.error) throw mpRpcError(res.error);
+      return res.data;
+    });
+  }
+
+  /* Deadline maths uses the server clock, never the device clock. */
+  MP.now = function () { return Date.now() + (MP.skew || 0); };
+  MP.remaining = function () {
+    var d = MP.snap && MP.snap.deadline;
+    if (!d) return null;
+    return Math.max(0, Math.ceil((Date.parse(d) - MP.now()) / 1000));
+  };
+
+  MP.sync = function (full) {
+    if (!mpReady() || !MP.room) return Promise.resolve(null);
+    var wantFull = full === true || !MP.questions;
+    return mpRpc('mp_sync', { p_code: MP.room.code, p_full: wantFull }).then(function (d) {
+      MP.legacy = false;
+      MP.snap = d;
+      MP.skew = Date.parse(d.server_now) - Date.now();
+      /* A rematch keeps the code but changes started_at: drop the cached
+         questions so the next poll fetches the new set. */
+      if (MP.room && d.started_at && MP.room.started_at && d.started_at !== MP.room.started_at) {
+        MP.questions = null;
+      }
+      if (d.questions) MP.questions = d.questions;
+      MP.players = d.players || [];
+      MP.host = d.host === MP.me();
+      MP.room = Object.assign(MP.room || {}, {
+        code: d.code, host_id: d.host, status: d.status, mode: d.mode,
+        started_at: d.started_at, difficulty: d.difficulty,
+        questions: MP.questions || []
+      });
+      MP.pollMs = d.status === 'playing' ? 1200 : 2000;
+      mpEmit();
+      return d;
+    }).catch(function (e) {
+      var msg = String((e && e.message) || '');
+      if (/function .* does not exist|could not find the function|schema cache/i.test(msg)) {
+        MP.legacy = true;
+        return null;
+      }
+      MP.lastError = e;
+      if (e.code === 'no_room' || e.code === 'not_member') { MP.room = null; MP.snap = null; }
+      return null;
+    });
+  };
+
+  MP.answer = function (idx, text, action) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    return mpRpc('mp_answer', {
+      p_code: MP.room.code, p_index: idx,
+      p_answer: text == null ? '' : String(text),
+      p_action: action || null
+    }).then(function (d) { return MP.sync().then(function () { return d; }); });
+  };
+
+  MP.action = function (payload) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    return mpRpc('mp_action', { p_code: MP.room.code, p_action: payload || {} })
+      .then(function (d) { return MP.sync().then(function () { return d; }); });
+  };
+
   function mpJoinSelf(code) {
     var row = {
       room_code: code,
@@ -2186,7 +2266,7 @@
     };
     /* A reload loses the local code, so the old room would sit in the lobby
        forever with guests waiting for a host who is gone. One host, one room. */
-    return state.client.from('rooms').delete().eq('host_id', MP.me())
+    return state.client.from('rooms').delete().eq('host_id', MP.me()).eq('status', 'lobby')
       .then(function () {
         return state.client.from('rooms').insert(row).select().single();
       }).then(function (res) {
@@ -2235,10 +2315,21 @@
     return state.client.from('rooms').select('*').eq('code', up).maybeSingle().then(function (res) {
       if (res.error) throw res.error;
       if (!res.data) throw mpError('no_room');
-      if (res.data.status !== 'lobby') throw mpError('started');
-      MP.room = res.data;
-      MP.host = res.data.host_id === MP.me();
-      return mpJoinSelf(res.data.code).then(function () { return res.data; });
+      var room = res.data;
+      MP.room = room;
+      MP.host = room.host_id === MP.me();
+      if (room.status !== 'lobby') {
+        /* A match is already running: only a player who still holds a seat may
+           rejoin, and they resume the shared state rather than a new game. */
+        return state.client.from('room_players').select('user_id')
+          .eq('room_code', room.code).eq('user_id', MP.me()).maybeSingle()
+          .then(function (r) {
+            if (r.error) throw r.error;
+            if (!r.data) throw mpError('started');
+            return MP.sync(true).then(function () { return MP.room; });
+          });
+      }
+      return mpJoinSelf(room.code).then(function () { return room; });
     });
   };
 
@@ -2261,6 +2352,13 @@
 
   MP.refresh = function () {
     if (!mpReady() || !MP.room) return Promise.resolve(null);
+    if (!MP.legacy) {
+      return MP.sync().then(function (d) {
+        if (d) return MP.room;
+        if (MP.legacy) return MP.refresh();
+        return MP.room;
+      });
+    }
     var code = MP.room.code;
     return Promise.all([
       state.client.from('rooms').select('*').eq('code', code).maybeSingle(),
@@ -2291,10 +2389,16 @@
   MP.watch = function (fn) {
     if (typeof fn === 'function') MP.onUpdate = fn;
     if (MP.timer) return;
+    MP.lastPoll = 0;
+    /* A fixed 250 ms tick throttled by MP.pollMs: 2 s in the lobby, 1.2 s while
+       a match runs. The server snapshot sets MP.pollMs itself. */
     MP.timer = setInterval(function () {
+      var now = Date.now();
+      if (now - MP.lastPoll < (MP.pollMs || 2000)) return;
+      MP.lastPoll = now;
       MP.refresh();
       mpBeat();
-    }, MP.pollMs || 2000);
+    }, 250);
     MP.refresh();
     mpBeat();
   };
@@ -2304,12 +2408,9 @@
     MP.timer = null;
   };
 
-  /* Faster polling while a match is on, so everyone moves to the next question
-     within about a second of each other. Back to 2s when the room is left. */
   MP.pollMs = 2000;
   MP.setPoll = function (ms) {
     MP.pollMs = Math.max(700, Math.min(5000, Number(ms) || 2000));
-    if (MP.timer) { clearInterval(MP.timer); MP.timer = null; MP.watch(); }
   };
 
   /* Lockstep: publish this player's progress. `log` holds one entry per round
@@ -2327,22 +2428,16 @@
     });
   };
 
-  /* The host freezes the question set into the room, so every device plays the
-     same items. Guests see status 'playing' on their next poll and start. */
-  MP.start = function (questions) {
+  /* The host freezes the question set and the server starts the match clock.
+     Guests see status 'playing' on their next poll and join the same state. */
+  MP.start = function (questions, topo) {
     if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
     if (!MP.host) return Promise.reject(mpError('not_host'));
     var qs = (Array.isArray(questions) ? questions : []).slice(0, 40);
-    return state.client.from('rooms').update({
-      questions: qs,
-      status: 'playing',
-      started_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    }).eq('code', MP.room.code).select().single().then(function (res) {
-      if (res.error) throw res.error;
-      MP.room = res.data;
-      mpEmit();
-      return res.data;
+    return mpRpc('mp_start', {
+      p_code: MP.room.code, p_questions: qs, p_topo: topo || null
+    }).then(function () {
+      return MP.sync(true).then(function () { return MP.room; });
     });
   };
 
@@ -2396,13 +2491,18 @@
   /* Leaving the lobby removes the player; the host also removes the room, so
      nobody is left waiting in a lobby that can never start. */
   MP.leave = function () {
-    var room = MP.room;
+    var room = MP.room, status = room && room.status;
     MP.stop();
     MP.pollMs = 2000;
     MP.room = null;
     MP.players = [];
     MP.host = false;
+    MP.snap = null;
+    MP.questions = null;
     if (!mpReady() || !room) return Promise.resolve(false);
+    /* Leaving a running match keeps the seat: the server still owns the match,
+       the others keep their scores, and this player can rejoin later. */
+    if (status === 'playing') return Promise.resolve(true);
     return state.client.from('room_players')
       .delete().eq('room_code', room.code).eq('user_id', MP.me())
       .then(function () {
@@ -2422,6 +2522,8 @@
     MP.room = null;
     MP.players = [];
     MP.host = false;
+    MP.snap = null;
+    MP.questions = null;
   };
 
   window.RVMP = MP;
