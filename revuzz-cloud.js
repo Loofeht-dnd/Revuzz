@@ -2180,17 +2180,18 @@
 
   MP.sync = function (full) {
     if (!mpReady() || !MP.room) return Promise.resolve(null);
-    var wantFull = full === true || !MP.questions;
+    var wantFull = full === true || !MP.questions || !MP.questions.length;
     return mpRpc('mp_sync', { p_code: MP.room.code, p_full: wantFull }).then(function (d) {
       MP.legacy = false;
       MP.snap = d;
       MP.skew = Date.parse(d.server_now) - Date.now();
-      /* A rematch keeps the code but changes started_at: drop the cached
-         questions so the next poll fetches the new set. */
+      /* A new match (first start or rematch) must refetch the deck. An empty
+         lobby deck is not a valid cache. */
+      if (MP.room && d.status === 'playing' && MP.room.status === 'lobby') MP.questions = null;
       if (MP.room && d.started_at && MP.room.started_at && d.started_at !== MP.room.started_at) {
         MP.questions = null;
       }
-      if (d.questions) MP.questions = d.questions;
+      if (d.questions && d.questions.length) MP.questions = d.questions;
       MP.players = d.players || [];
       MP.host = d.host === MP.me();
       MP.room = Object.assign(MP.room || {}, {

@@ -1628,9 +1628,17 @@ function onRoomUpdate(room,players){
   /* Start once per host start, not once per page: a player who already played
      a match still has G, and a rematch keeps the same room. */
   const key=room.code+':'+(room.started_at||'');
-  if(room.status==='playing'&&!RVMP.host&&mpRunKey!==key&&Array.isArray(room.questions)&&room.questions.length){
+  if(room.status==='playing'&&!RVMP.host&&mpRunKey!==key){
     mpRunKey=key;mpWaitFrom=0;
-    startGame(room.questions);
+    const start=qs=>{
+      if(Array.isArray(qs)&&qs.length)startGame(qs);
+      else{mpRunKey='';toast('Could not load the match questions — refresh the page')}
+    };
+    if(Array.isArray(room.questions)&&room.questions.length)start(room.questions);
+    else if(window.RVMP&&RVMP.sync)RVMP.sync(true)
+      .then(()=>start((RVMP.room&&RVMP.room.questions)||[]))
+      .catch(()=>{mpRunKey='';toast('Could not join the match — refresh the page')});
+    else start([]);
   }
   if(G&&G.mp)mpApply();
 }
