@@ -1145,6 +1145,8 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
     <div class="pick" id="lobbyDiff"></div>
     <h3>Question types</h3>
     <div class="pick" id="lobbyTypes"></div>
+    <h3>Questions</h3>
+    <div class="pick" id="lobbyCount"></div>
   </div>
   <div class="sh" style="margin-top:18px"><h2 style="margin:0">Players</h2><span id="cnt"></span></div><div id="plist"></div>
   <div class="foot">
@@ -1416,8 +1418,9 @@ function joinRoom(){
   RVMP.join(code).then(room=>{
     S.code=room.code;S.mp='guest';S.solo=false;
     if(room.mode)S.mode=room.mode;
-    if(Array.isArray(room.types)&&room.types.length)S.types=room.types;
-    if(typeof room.difficulty==='number')S.diff=room.difficulty;
+    const c=lobbyCfg();
+    if(Array.isArray(room.types)&&room.types.length)c.types=room.types;
+    if(typeof room.difficulty==='number')c.diff=room.difficulty;
     go('lobby');
   }).catch(e=>toast(RVMP.friendly(e)));
 }
@@ -1453,7 +1456,7 @@ function hostFriends(){choosePlay('friends')}
 let pickOpen='';
 function togglePick(id){
   pickOpen=pickOpen===id?'':id;
-  ['lobbyDiff','lobbyTypes'].forEach(k=>{
+  ['lobbyDiff','lobbyTypes','lobbyCount'].forEach(k=>{
     const w=document.getElementById(k);if(!w)return;
     const on=pickOpen===k;
     w.classList.toggle('open',on);
@@ -1479,29 +1482,43 @@ document.addEventListener('click',e=>{if(pickOpen&&!pickInside&&!(e.target&&e.ta
 
 function initTypes(){
   const box=$('#lobbyTypes');if(!box)return;
-  S.types=S.types||[S.type||'Multiple choice'];
+  const c=lobbyCfg();c.types=c.types||[S.type||'Multiple choice'];
   const ro=mpLive()&&!RVMP.host;
-  const all=S.types.length===QTYPE_NAMES.length;
-  const label=all?'All types':S.types.length===1?S.types[0]:S.types.length+' types';
+  const all=c.types.length===QTYPE_NAMES.length;
+  const label=all?'All types':c.types.length===1?c.types[0]:c.types.length+' types';
   box.innerHTML=
     `<button class="pick-btn" ${ro?'disabled':''} onclick="togglePick('lobbyTypes')" aria-haspopup="true" aria-expanded="${box.classList.contains('open')}"><span class="pick-val">${soloEsc(label)}</span><span class="pick-caret">▾</span></button>`+
     `<div class="pick-menu" role="group" aria-label="Question types">`+
-      QTYPE_NAMES.map(t=>`<button class="pick-opt${S.types.includes(t)?' sel':''}" onclick="toggleType('${t}')" aria-pressed="${S.types.includes(t)}">${t}<span class="pick-tick">${S.types.includes(t)?'✓':''}</span></button>`).join('')+
+      QTYPE_NAMES.map(t=>`<button class="pick-opt${c.types.includes(t)?' sel':''}" onclick="toggleType('${t}')" aria-pressed="${c.types.includes(t)}">${t}<span class="pick-tick">${c.types.includes(t)?'✓':''}</span></button>`).join('')+
       `<button class="pick-opt" onclick="selectAllTypes()">Select all</button>`+
     `</div>`;
 }
 function toggleType(t){
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the question types');
-  S.types=S.types||[S.type];
-  if(S.types.includes(t)){if(S.types.length===1)return toast('Select at least one question type');S.types=S.types.filter(x=>x!==t)}else S.types.push(t);
-  S.type=S.types.length===1?S.types[0]:'Mixed questions';
+  const c=lobbyCfg();c.types=c.types||[S.type];
+  if(c.types.includes(t)){if(c.types.length===1)return toast('Select at least one question type');c.types=c.types.filter(x=>x!==t)}else c.types.push(t);
   initTypes();syncRoomMeta();
 }
 function selectAllTypes(){
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the question types');
-  S.types=[...QTYPE_NAMES];S.type='Mixed questions';initTypes();syncRoomMeta();
+  lobbyCfg().types=[...QTYPE_NAMES];initTypes();syncRoomMeta();
 }
-function selectedCodes(){return (S.types&&S.types.length?S.types:[S.type]).flatMap(t=>TY[t]||[])}
+function lobbyCountUI(){
+  const box=$('#lobbyCount');if(!box)return;
+  const c=lobbyCfg(),cur=c.count||lobbyDefaultCount(),ro=mpLive()&&!RVMP.host;
+  const opts=[5,10,12,15,20,25,30];if(!opts.includes(cur))opts.push(cur);opts.sort((a,b)=>a-b);
+  box.innerHTML=
+    `<button class="pick-btn" ${ro?'disabled':''} onclick="togglePick('lobbyCount')" aria-haspopup="true" aria-expanded="${box.classList.contains('open')}"><span class="pick-val">${cur} questions</span><span class="pick-caret">▾</span></button>`+
+    `<div class="pick-menu" role="group" aria-label="Question count">`+
+      opts.map(n=>`<button class="pick-opt${cur===n?' sel':''}" onclick="setLobbyCount(${n})" aria-pressed="${cur===n}">${n} questions</button>`).join('')+
+    `</div>`;
+}
+function setLobbyCount(n){
+  if(mpLive()&&!RVMP.host)return toast('Only the host can change the question count');
+  lobbyCfg().count=Math.max(1,Math.min(50,+n||lobbyDefaultCount()));
+  lobbyCountUI();closePicks();
+}
+function selectedCodes(types){return ((types&&types.length)?types:(S.types&&S.types.length?S.types:[S.type])).flatMap(t=>TY[t]||[])}
 function pickGame(m,ok){
   if(!ok)return toast(m+' is coming soon');
   S.mode=m;
@@ -1516,9 +1533,22 @@ let lobbyTries=0;
 
 function mpLive(){return !!(window.RVMP&&RVMP.canUse&&RVMP.canUse()&&RVMP.room)}
 
+function inLobbyCtx(){const l=document.getElementById('lobby');return !!(l&&l.classList.contains('on'))}
+function lobbyDefaultCount(){return {'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8}
+function lobbyCfg(){
+  if(!S.lobby||S.lobby.mode!==S.mode){
+    S.lobby={mode:S.mode,
+      types:[...((S.types&&S.types.length)?S.types:[S.type||'Multiple choice'])],
+      diff:(typeof S.diff==='number'?S.diff:1),
+      count:lobbyDefaultCount(),
+      les:(S.x&&Array.isArray(S.x.lesL)?S.x.lesL.map(String):(S.x&&S.x.les?[String(S.x.les)]:[]))};
+  }
+  return S.lobby;
+}
 function syncRoomMeta(){
   if(!mpLive()||!RVMP.host||!RVMP.setMeta)return;
-  RVMP.setMeta({mode:S.mode,types:S.types||[S.type],difficulty:df()}).catch(()=>{});
+  const c=lobbyCfg();
+  RVMP.setMeta({mode:S.mode,types:c.types||[S.type],difficulty:(typeof c.diff==='number'?c.diff:1)}).catch(()=>{});
 }
 
 function initLobby(){
@@ -1575,7 +1605,7 @@ function paintLobby(){
   else if(!live||!hasReady){btn.textContent='▶ Start game';btn.disabled=false}
   else if(allReady){btn.textContent='▶ Start match';btn.disabled=false}
   else{btn.textContent='Waiting for players — '+readyN+'/'+seated+' ready';btn.disabled=true}
-  if(!pickOpen){dfUI();initTypes()}
+  if(!pickOpen){dfUI();initTypes();lobbyCountUI()}
   lobbyLesUI();
   const rows=[];
   if(live){
@@ -1611,8 +1641,9 @@ function onRoomUpdate(room,players){
   /* Guests follow the host's setup, so both devices play the same match. */
   if(!RVMP.host){
     if(room.mode)S.mode=room.mode;
-    if(Array.isArray(room.types)&&room.types.length)S.types=room.types;
-    if(typeof room.difficulty==='number')S.diff=room.difficulty;
+    const c=lobbyCfg();
+    if(Array.isArray(room.types)&&room.types.length)c.types=room.types;
+    if(typeof room.difficulty==='number')c.diff=room.difficulty;
   }
   if($('#lobby').classList.contains('on'))paintLobby();
   if($('#victory').classList.contains('on'))mpBoardRender();
@@ -1699,18 +1730,15 @@ function mpRunTick(){
 }
 
 function mpLock(msg){
-  clearInterval(G.tick);
+  if(G)clearInterval(G.tick);
   $$('.ans').forEach(b=>b.disabled=true);
   const a=$('#ans');if(a)a.disabled=true;
   const b=$('#box .btn.yellow');if(b)b.disabled=true;
-  if(msg)mpBar(msg);
 }
 
 function mpWait(){
   const s=mpSnap();if(!s)return;
-  const w=s.waiting||[],mine=s.mine||{};
-  if(mine.submitted)mpBar(w.length?('Answer sent — waiting for '+w.length+' player'+(w.length===1?'':'s')):'Everyone answered — revealing…');
-  else mpBar(w.length?('Waiting for '+w.join(', ')):'');
+  mpBarOff();
   mpApplyPlayers(s.players);
 }
 
@@ -1721,7 +1749,7 @@ function mpSubmit(k,sk){
   const q=G.qs[G.i]||{};
   let text='';
   if(!sk){ if(q.t==='id'||q.t==='en')text=G.typed||''; else if(k>=0&&G.o&&G.o[k])text=G.o[k].t; }
-  mpLock(sk?'Skipped — waiting for the others':'Answer sent — waiting for the others');
+  mpLock();
   window.RVMP.answer(G.i,text,null).then(r=>{if(r&&r.need_action)mpBossPick()}).catch(e=>{
     G.mpDone=false;toast(window.RVMP.friendly(e));
     if(!(e&&(e.code==='late'||e.code==='not_playing'))){const a=$('#ans');if(a)a.disabled=false;$$('.ans').forEach(b=>b.disabled=false)}
@@ -1731,11 +1759,10 @@ function mpSubmit(k,sk){
 function mpBossPick(){
   if(!mpServer())return;
   $('#box').innerHTML='<div class="boss-pick"><b>Correct! Choose your team action</b><p>Your teammates are choosing theirs too.</p><div class="boss-actions"><button class="btn red" onclick="mpBossAction(\'attack\')">🗡️ Attack</button><button class="btn blue" onclick="mpBossAction(\'defend\')">🛡️ Defend</button><button class="btn green" onclick="mpBossAction(\'heal\')">💚 Heal</button></div></div>';
-  mpBar('Choose your action');
+  clearInterval(G.tick);const tm=$('#timer');if(tm)tm.textContent='';
 }
 function mpBossAction(a){
   if(!mpServer())return;
-  mpBar('Action sent — waiting for the others');
   window.RVMP.action({boss:a}).catch(e=>toast(window.RVMP.friendly(e)));
 }
 
@@ -1800,30 +1827,27 @@ function mpAction(){
   const seats=(s.state&&s.state.seats)||[];
   G.hBank=seats.map(uid=>((t.bank&&t.bank[uid])|0));
   G.hRound=t.round|0;G.hLog=Array.isArray(t.log)?t.log.slice():[];
-  const order=t.order||[],turn=t.turn|0,cur=order[turn];
-  const mine=turn<order.length&&cur===G.hSeat;
-  G.hPhase=mine?'action':'question';
+  G.hDone=!!(t.done&&t.done[String(RVMP.me())]);
+  G.hPhase='action';
   try{qPop(false)}catch(e){}
   try{hexRender()}catch(e){}
-  const nm=(cur!=null&&G.P[cur])?G.P[cur].n:'…';
-  $('#box').innerHTML='<div class="note" style="font-size:15px">'+(mine
-    ?'🎯 Your turn — tap a highlighted tile ('+(G.hBank[G.hSeat]|0)+' AP), or end your turn.'
-    :'⏳ Waiting for '+soloEsc(nm)+'…')+'</div>';
-  if(mine){const b=document.createElement('button');b.className='btn green';b.textContent='End turn';b.onclick=mpEndTurn;$('#box').appendChild(b)}
+  $('#box').innerHTML='<div class="note" style="font-size:15px">'+(G.hDone
+    ?'✅ Turn ended — the next question starts when everyone is done.'
+    :'🎯 Tap a highlighted tile ('+(G.hBank[G.hSeat]|0)+' AP), or end your turn.')+'</div>';
+  if(!G.hDone){const b=document.createElement('button');b.className='btn green';b.textContent='End turn';b.onclick=mpEndTurn;$('#box').appendChild(b)}
   board();
 }
 
 function mpHexTap(id){
   const s=mpSnap(),t=s&&s.state&&s.state.terr;if(!t)return;
-  if((t.order||[])[t.turn|0]!==G.hSeat)return toast('Wait for your turn');
+  if(s.phase!=='action')return;
+  if(t.done&&t.done[String(window.RVMP.me())])return toast('You ended your turn');
   const leg=hLegal(G.hState,G.hSeat,id);if(!leg)return toast('Choose a highlighted tile next to your territory');
   if((G.hBank[G.hSeat]|0)<leg.cost)return toast('Not enough Action Points');
-  mpBar('Move sent — waiting for the server');
   window.RVMP.action({tile:id}).catch(e=>toast(window.RVMP.friendly(e)));
 }
 function mpEndTurn(){
   if(!mpServer())return;
-  mpBar('Turn ended — waiting for the server');
   window.RVMP.action({end:true}).catch(e=>toast(window.RVMP.friendly(e)));
 }
 
@@ -1905,10 +1929,10 @@ function lobbyStart(ready){
       });
     }
   }
-  if(!mpLive())return startGame();
+  if(!mpLive())return startGame(mkQs(lobbyCfg()),lobbyCfg().diff);
   if(!RVMP.host)return toast('Waiting for the host to start…');
   syncRoomMeta();
-  const qs=mkQs(),btn=$('#lobbyStartBtn');
+  const qs=mkQs(lobbyCfg()),btn=$('#lobbyStartBtn');
   if(btn){btn.disabled=true;btn.textContent='Starting…'}
   RVMP.start(qs,mpTopo()).then(room=>{
     mpRunKey=room.code+':'+(room.started_at||'');
@@ -2006,7 +2030,7 @@ function rematch(){
     if(G&&G.mp){
       /* A server match restarts through mp_start so every device resets. */
       if(!RVMP.host)return toast('Waiting for the host to start a rematch');
-      const qs=mkQs();
+      const qs=mkQs(lobbyCfg());
       return RVMP.start(qs,mpTopo()).then(()=>{mpRunKey='';startGame(qs)}).catch(e=>toast(RVMP.friendly(e)));
     }
     if(Array.isArray(RVMP.room.questions)&&RVMP.room.questions.length)return startGame(RVMP.room.questions);
@@ -2035,7 +2059,8 @@ function mpBoardRender(){
   const rows=[...RVMP.players].sort((a,b)=>(b.score||0)-(a.score||0));
   const me=RVMP.me(),n=(RVMP.room.questions||[]).length;
   const total=rows.length,done=rows.filter(p=>p.finished).length;
-  const waiting=total>0&&done<total;
+  const soloPace=S.mode==='Codebreaker'||S.mode==='Tower Defense';
+  const waiting=!soloPace&&total>0&&done<total;
   /* A player who closed the tab must not lock the board forever. */
   const timeout=waiting&&mpWaitFrom&&Date.now()-mpWaitFrom>90000;
   const head='<h2>Room '+RVMP.room.code+'</h2>';
@@ -2155,7 +2180,13 @@ function music(){mus=mus?0:1;try{localStorage.setItem('rv_music',mus?'on':'off')
 {const b=document.getElementById('mbtn');b&&(b.textContent='🎵 Music: '+(mus?'on':'off'))}
 document.addEventListener('visibilitychange',()=>{if(!AC||!AMB.m)return;document.hidden?AC.suspend():(AC.resume())});
 function pulse(s,c){const e=$(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
-function mkQs(){const n={'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10}[S.mode]||8;const b=deckPool(),codes=selectedCodes();let p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;if(!p.length)p=Q;const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)}
+function mkQs(cfg){
+  const c=cfg||null;
+  const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8);
+  const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
+  const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t));if(!p.length)p=b;if(!p.length)p=Q;
+  const r=[];while(r.length<n)r.push(...sh(p));return r.slice(0,n)
+}
 /* Handouts replace the old "built-in / my quiz" source switch. Ticking one or
    more narrows the match to the questions written from those notes.
    The lobby shows a one-card carousel (arrows, dots, swipe) so the setup box
@@ -2297,6 +2328,7 @@ function rvLesListRead(){
 }
 function rvLesListWrite(list){try{localStorage.setItem(rvLesListKey(),JSON.stringify(list))}catch(e){}}
 function gameLesIds(){
+  if(inLobbyCtx())return (lobbyCfg().les||[]).map(String).filter(Boolean);
   if(S.x&&Array.isArray(S.x.lesL))return S.x.lesL.map(String).filter(Boolean);
   const list=rvLesListRead();
   if(list.length)return list;
@@ -2305,6 +2337,7 @@ function gameLesIds(){
 }
 function setGameLesList(ids){
   const list=[...new Set((ids||[]).map(String).filter(Boolean))];
+  if(inLobbyCtx()){lobbyCfg().les=list;return}
   if(S.x){S.x.lesL=list;S.x.les=list[0]||''}
   rvLesListWrite(list);
   try{list[0]?localStorage.setItem(rvLesKey(),list[0]):localStorage.removeItem(rvLesKey())}catch(e){}
@@ -3489,10 +3522,11 @@ $('#olist').innerHTML='<div class="box">'+row('Sound','snd','On','Off',mute?1:0)
 function changePw(){if(window.RVCloud&&RVCloud.changePassword)return RVCloud.changePassword();toast('Password changes need an internet connection and a login')}
 function demo(){if(!window.REVUZZ_DEMO)return toast('Demo mode is disabled in this build');Object.assign(S,{sn:'demo',name:'Demo',full:'Demo, Student',last:'Demo',first:'Student',middle:'',grade:'12',strand:'ICT',yr:'2026–2027',xp:40,lvl:3,coins:500,av:rnd(),x:Object.assign(X0(),{tu:1})});go('menu')}
 if(window.REVUZZ_DEMO){const db=$('#demoBtn');if(db)db.style.display=''}
-const BASE=[40,30,20],df=()=>S.diff??1,LL=[['f','🎯','50/50',30],['t','⏱️','+5 seconds',20],['s','🔑','Get answer',40]];
+const BASE=[40,30,20],df=()=>S.matchDiff??S.diff??1,LL=[['f','🎯','50/50',30],['t','⏱️','+5 seconds',20],['s','🔑','Get answer',40]];
 function dfUI(){
   const box=$('#lobbyDiff');if(!box)return;
-  const names=['Easy','Normal','Hard'],cur=df(),ro=mpLive()&&!RVMP.host;
+  const c=lobbyCfg();
+  const names=['Easy','Normal','Hard'],cur=(typeof c.diff==='number'?c.diff:1),ro=mpLive()&&!RVMP.host;
   const val=`${names[cur]} <small>${BASE[cur]}s</small>${S.prac?' <small>· Practice</small>':''}`;
   box.innerHTML=
     `<button class="pick-btn" ${ro?'disabled':''} onclick="togglePick('lobbyDiff')" aria-haspopup="true" aria-expanded="${box.classList.contains('open')}"><span class="pick-val">${val}</span><span class="pick-caret">▾</span></button>`+
@@ -3503,7 +3537,7 @@ function dfUI(){
 }
 function setDiff(i){
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the difficulty');
-  S.diff=i;dfUI();syncRoomMeta();closePicks();
+  lobbyCfg().diff=i;dfUI();syncRoomMeta();closePicks();
 }
 function togglePrac(){S.prac=!S.prac;dfUI();closePicks()}
 function llOwned(){return LL.reduce((n,r)=>n+(S.x.inv[r[0]]||0),0)}
@@ -3791,10 +3825,12 @@ function roomRoster(){
   if(!list.some(p=>p.me))list.unshift({n:S.name,a:S.av,me:true,u:me});
   return list;
 }
-function startGame(shared){
+function startGame(shared,matchDiff){
   lt.forEach(clearTimeout);
   const inRoom=!!(S.mp&&window.RVMP&&RVMP.room);
-  const srv=!!(inRoom&&window.RVMP&&RVMP.snap&&RVMP.snap.status==='playing');
+  const soloPace=S.mode==='Codebreaker'||S.mode==='Tower Defense';
+  const srv=!!(inRoom&&!soloPace&&window.RVMP&&RVMP.snap&&RVMP.snap.status==='playing');
+  S.matchDiff=(typeof matchDiff==='number')?matchDiff:(inRoom?(lobbyCfg().diff??S.diff):S.diff);
   let seats=inRoom?roomRoster():[{n:S.name,a:S.av,me:true},...BOT.map(([n,a])=>({n,a,me:false}))];
   if(srv){const ss=mpSeats();if(ss.length)seats=ss}
   const qs=(Array.isArray(shared)&&shared.length?shared:mkQs());
@@ -3802,7 +3838,7 @@ function startGame(shared){
   G.rm=null;rmBarHide();
   if(srv){G.hSeat=(RVMP.snap.seat|0)}
   /* Legacy client lockstep, only when the server RPCs are not present. */
-  else if(inRoom&&(RVMP.players||[]).length>1&&RVMP.players.every(p=>'qn' in p)){
+  else if(inRoom&&!soloPace&&(RVMP.players||[]).length>1&&RVMP.players.every(p=>'qn' in p)){
     G.rm={key:String(RVMP.room.started_at||''),s:0,log:[],cb:null,stage:-1};
     try{RVMP.setPoll(1000);RVMP.postRound(G.rm.key,0,[]).catch(()=>{})}catch(e){}
   }
@@ -4276,7 +4312,7 @@ const cd={win:pos===1,fire:(G.maxc||0)>=5,perf:G.right===G.qs.length,sch:x.tot>=
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${p.n} · ${p.s}</div><div class="block">${c[1]}</div></div>`;
 const right=G.right,tot=G.qs.length;G.res={pos,pts:m.s};
 const inRoom=!!(window.RVMP&&RVMP.room);
-$('#victory').innerHTML=`<h1 class="title">${inRoom?'Match finished!':(pos===1?'Victory!':'Well played!')}</h1><p class="sub">${inRoom?'You scored '+m.s+' pts. The room board below unlocks when every player finishes.':`You placed #${pos} with ${m.s} pts${S.prac?' (practice, no rewards)':''}`}</p>${S.mode==='Codebreaker'?`<p class="hint">${G.win?'You won the vault race!':(G.cbWinner&&G.cbWinner!=='Time ran out'?G.cbWinner+' won the vault race.':'The vaults stayed locked.')}</p>`:''}${scene()}
+$('#victory').innerHTML=`<h1 class="title">${inRoom?'Match finished!':(pos===1?'Victory!':'Well played!')}</h1><p class="sub">${inRoom?((S.mode==='Codebreaker'||S.mode==='Tower Defense')?'You scored '+m.s+' pts. The room board shows the race as others finish.':'You scored '+m.s+' pts. The room board below unlocks when every player finishes.'):`You placed #${pos} with ${m.s} pts${S.prac?' (practice, no rewards)':''}`}</p>${S.mode==='Codebreaker'?`<p class="hint">${G.win?'You won the vault race!':(G.cbWinner&&G.cbWinner!=='Time ran out'?G.cbWinner+' won the vault race.':'The vaults stayed locked.')}</p>`:''}${scene()}
 ${inRoom?'':`<div class="podium">${pd(r[1],'b2',.3)}${pd(r[0],'b1',.9,1)}${pd(r[2],'b3',.1)}</div>
 <div class="row4"><span class="rk">4</span><span class="av" style="--c:${r[3].c}">${svg(r[3].a)}</span><span class="nm">${r[3].n}</span><b>${r[3].s}</b></div>`}
 ${up?`<div class="lvlup">LEVEL UP! Lv ${S.lvl}</div>`:''}
