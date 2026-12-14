@@ -3446,6 +3446,19 @@ function lbNm(x){return String(x==null?'':x).trim().toLowerCase()}
 function lbFind(rows,sn,name){return rows.find(x=>sn&&x.sn===sn)||rows.find(x=>!x.sn&&lbNm(x.name)===lbNm(name))}
 function lbUpsert(rows,sn,a){if(!a||!a.user||/^master$/i.test(a.user))return null;let e=lbFind(rows,sn,a.user);if(!e){e={name:a.user,sn,score:0,games:0,wins:0,mode:'',joined:Date.now(),updated:Date.now()};rows.push(e)}Object.assign(e,{sn,name:a.user,bd:(a.x&&a.x.bd)||e.bd||[],av:a.av||e.av,lvl:a.lvl||1,xp:a.xp||0,full:a.full||'',grade:a.grade,strand:a.strand});return e}
 function lbSync(){const rows=lbGet(),d=DB.get();Object.keys(d).forEach(sn=>lbUpsert(rows,sn,d[sn]));if(S.sn&&S.sn!=='demo'&&!S.isMaster)lbUpsert(rows,S.sn,{user:S.name,av:S.av,x:S.x,lvl:S.lvl,xp:S.xp,full:S.full,grade:S.grade,strand:S.strand});lbSave(rows);return rows}
+function lbCleanOld(){
+  try{
+    const key='rv_clean_20261214_keep7';
+    if(localStorage.getItem(key))return;
+    const keep=new Set(['loofeht','loofehts','aella','kriz','khyzzer','cathyotenko','daddyoleg']);
+    const d=DB.get();let changed=false;
+    Object.keys(d).forEach(sn=>{const a=d[sn],n=String((a&&a.user)||'').trim().toLowerCase();if(!n||!keep.has(n)){delete d[sn];changed=true}});
+    if(changed)DB.set(d);
+    lbSave([]);
+    localStorage.setItem(key,'1');
+  }catch(e){}
+}
+lbCleanOld();
 function lbRecord(){if(S.isMaster||S.sn==='demo'||!S.name)return;const rows=lbSync(),e=lbFind(rows,S.sn,S.name);if(!e)return;e.last=Date.now();e.updated=Date.now();if(!S.prac){const me=G.P[0],top=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s)[0],won=G.P.length>1&&top===me?1:0;e.score=Math.max(e.score||0,me?.s||0);e.games=(e.games||0)+1;e.wins=(e.wins||0)+won;e.mode=S.mode}lbSave(rows)}
 function lbEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lbAgo(t){if(!t)return 'Never';const d=Date.now()-t,m=Math.floor(d/6e4);if(m<1)return 'Just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);if(h<24)return h+' hr ago';const dy=Math.floor(h/24);if(dy<7)return dy+(dy>1?' days ago':' day ago');return new Date(t).toLocaleDateString()}
