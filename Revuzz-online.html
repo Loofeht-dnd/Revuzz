@@ -1836,6 +1836,7 @@ function mpAction(){
     :'🎯 Tap a highlighted tile ('+(G.hBank[G.hSeat]|0)+' AP), or end your turn.')+'</div>';
   if(!G.hDone){const b=document.createElement('button');b.className='btn green';b.textContent='End turn';b.onclick=mpEndTurn;$('#box').appendChild(b)}
   board();
+  if(s.chest)mpChestOpen(s.chest);
 }
 
 function mpHexTap(id){
@@ -1844,11 +1845,30 @@ function mpHexTap(id){
   if(t.done&&t.done[String(window.RVMP.me())])return toast('You ended your turn');
   const leg=hLegal(G.hState,G.hSeat,id);if(!leg)return toast('Choose a highlighted tile next to your territory');
   if((G.hBank[G.hSeat]|0)<leg.cost)return toast('Not enough Action Points');
-  window.RVMP.action({tile:id}).catch(e=>toast(window.RVMP.friendly(e)));
+  window.RVMP.action({tile:id}).then(r=>{if(r&&r.need_chest)mpChestOpen(r.need_chest)}).catch(e=>toast(window.RVMP.friendly(e)));
 }
 function mpEndTurn(){
   if(!mpServer())return;
-  window.RVMP.action({end:true}).catch(e=>toast(window.RVMP.friendly(e)));
+  window.RVMP.action({end:true}).then(r=>{if(r&&r.need_chest)mpChestOpen(r.need_chest)}).catch(e=>toast(window.RVMP.friendly(e)));
+}
+
+function mpChestOpen(info){
+  if(!info||info.idx==null||!G||document.getElementById('mpChestModal'))return;
+  const q=(G.qs||[])[info.idx];if(!q||!Array.isArray(q.a))return;
+  G.mpChest=info;
+  const modal=document.createElement('div');modal.id='mpChestModal';modal.className='hex-chest-modal';
+  modal.innerHTML=`<div class="hex-chest-card"><b>🎁 TREASURE CHEST</b><p>${soloEsc(q.q)}</p>${q.a.map((a,k)=>`<button onclick="mpChestAnswer(${k})">${String.fromCharCode(65+k)}. ${soloEsc(a)}</button>`).join('')}<small>Only you answer this chest. Correct = +3 AP.</small></div>`;
+  document.body.appendChild(modal);snd('cd');
+}
+function mpChestAnswer(k){
+  const info=G&&G.mpChest,q=(G&&G.qs||[])[info&&info.idx];
+  if(!info||!q||!Array.isArray(q.a))return;
+  const ans=q.a[k];
+  document.getElementById('mpChestModal')?.remove();G.mpChest=null;
+  window.RVMP.chestAnswer(info.tile,ans).then(r=>{
+    toast(r&&r.correct?'🎁 Chest solved: +3 AP':'❌ Chest failed — no reward');
+    return RVMP.sync(true);
+  }).catch(e=>toast(RVMP.friendly(e)));
 }
 
 function mpDone(){
@@ -1932,6 +1952,7 @@ function lobbyStart(ready){
   if(!mpLive())return startGame(mkQs(lobbyCfg()),lobbyCfg().diff);
   if(!RVMP.host)return toast('Waiting for the host to start…');
   syncRoomMeta();
+  if(S.mode==='Territory Conquest')hexSetSeats((RVMP.players||[]).length);
   const qs=mkQs(lobbyCfg()),btn=$('#lobbyStartBtn');
   if(btn){btn.disabled=true;btn.textContent='Starting…'}
   RVMP.start(qs,mpTopo()).then(room=>{
@@ -2031,6 +2052,7 @@ function rematch(){
       /* A server match restarts through mp_start so every device resets. */
       if(!RVMP.host)return toast('Waiting for the host to start a rematch');
       const qs=mkQs(lobbyCfg());
+      if(S.mode==='Territory Conquest')hexSetSeats((RVMP.players||[]).length);
       return RVMP.start(qs,mpTopo()).then(()=>{mpRunKey='';startGame(qs)}).catch(e=>toast(RVMP.friendly(e)));
     }
     if(Array.isArray(RVMP.room.questions)&&RVMP.room.questions.length)return startGame(RVMP.room.questions);
@@ -2058,16 +2080,16 @@ function mpBoardRender(){
   const out=$('#mpBoard');if(!out||!window.RVMP||!RVMP.room)return;
   const rows=[...RVMP.players].sort((a,b)=>(b.score||0)-(a.score||0));
   const me=RVMP.me(),n=(RVMP.room.questions||[]).length;
-  const total=rows.length,done=rows.filter(p=>p.finished).length;
+  const total=rows.length,done=rows.filter(p=>p.finished||p.quit).length;
   const soloPace=S.mode==='Codebreaker'||S.mode==='Tower Defense';
   const waiting=!soloPace&&total>0&&done<total;
   /* A player who closed the tab must not lock the board forever. */
   const timeout=waiting&&mpWaitFrom&&Date.now()-mpWaitFrom>90000;
   const head='<h2>Room '+RVMP.room.code+'</h2>';
-  const who=p=>'<div class="row4 mp-who"><span class="rk">'+(p.finished?'✓':'…')+'</span>'+
+  const who=p=>'<div class="row4 mp-who"><span class="rk">'+((p.finished||p.quit)?'✓':'…')+'</span>'+
     '<span class="av" style="--c:'+PC[(rows.indexOf(p))%4]+'">'+svg(p.avatar||S.av)+'</span>'+
     '<span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+'</span>'+
-    '<b class="mp-state'+(p.finished?' ok':'')+'">'+(p.finished?'finished':'still playing')+'</b></div>';
+    '<b class="mp-state'+((p.finished||p.quit)?' ok':'')+'">'+(p.finished?'finished':p.quit?'left':'still playing')+'</b></div>';
   /* Build the markup first, and touch the page only if it differs from what is
      already there. The room poll runs every second or so; re-writing identical
      markup restarted the row animations and made the board blink or vanish. */
@@ -2092,7 +2114,7 @@ function mpBoardRender(){
   paint(head+'<p class="hint">'+(timeout&&waiting
       ?'Some players did not finish. Showing the scores reported so far.'
       :'All players finished — final room standings.')+' '+n+' questions, the same for everyone. Each device reports its own score.</p>'+
-    rows.map((p,k)=>'<div class="row4"><span class="rk">'+(k+1)+'</span><span class="av" style="--c:'+PC[k%4]+'">'+svg(p.avatar||S.av)+'</span><span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+'</span><b>'+(p.finished?p.score:'—')+'</b></div>').join(''));
+    rows.map((p,k)=>'<div class="row4"><span class="rk">'+(k+1)+'</span><span class="av" style="--c:'+PC[k%4]+'">'+svg(p.avatar||S.av)+'</span><span class="nm">'+soloEsc(p.name)+(p.user_id===me?' (you)':'')+(p.quit?' · left':'')+'</span><b>'+(p.finished||p.quit?p.score:'—')+'</b></div>').join(''));
 }
 
 function leaveVictory(){
@@ -3833,6 +3855,7 @@ function startGame(shared,matchDiff){
   S.matchDiff=(typeof matchDiff==='number')?matchDiff:(inRoom?(lobbyCfg().diff??S.diff):S.diff);
   let seats=inRoom?roomRoster():[{n:S.name,a:S.av,me:true},...BOT.map(([n,a])=>({n,a,me:false}))];
   if(srv){const ss=mpSeats();if(ss.length)seats=ss}
+  if(S.mode==='Territory Conquest')hexSetSeats(seats.length);
   const qs=(Array.isArray(shared)&&shared.length?shared:mkQs());
   G={qs,i:0,gen:0,combo:0,right:0,missed:[],mp:srv?1:0,P:seats.map((p,k)=>({n:p.n,a:p.a,u:p.u||'',s:0,me:!!p.me,c:S.mode==='Territory Conquest'?HEX_COLORS[k%HEX_COLORS.length]:PC[k%PC.length]}))};
   G.rm=null;rmBarHide();
@@ -3863,10 +3886,11 @@ function bossChoose(action){if(G.rm&&G.rm.pickBoss){rmBossPick(action);return}if
 function bossResolve(p,playerAction,acts){const actions={attack:0,defend:0,heal:0},choices=[];p.got.forEach((right,k)=>{let a=null;if(right){a=k===0?playerAction:(acts?(acts[k]||'attack'):['attack','defend','heal'][Math.random()*3|0]);if(actions[a]!==undefined)actions[a]++}choices[k]=a||'MISSED'});G.bossActions=actions;G.lastActions={...actions};G.lastChoices=choices;modeStep(p.got);G.P.forEach((pl,k)=>pl.mood=p.got[k]?'':'sad');if(G.combo>=3)G.P[0].mood='wow';const total=actions.attack+actions.defend+actions.heal;const result=actions.attack===total?'CRITICAL STRIKE!':actions.defend===total?'PERFECT DEFENSE!':actions.heal===total?'TEAM RECOVERY!':'COMBINED TEAM STRATEGY';$('#box').innerHTML='<div class="boss-result"><b>'+result+'</b><p>🗡️ '+actions.attack+' Attack · 🛡️ '+actions.defend+' Defend · 💚 '+actions.heal+' Heal</p><small>'+G.bossLog+'</small></div>';board();$$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===p.k&&b.classList.add('no')});if(p.q.t==='id'||p.q.t==='en'){$('#ans')&&($('#ans').disabled=true);$('#box').insertAdjacentHTML('beforeend','<p class="note">'+(p.ok?'Correct!':'Answer: '+ans(p.q))+'</p>')}setTimeout(()=>$('#qcard').classList.add('out'),2000);const bgen=p.gen;setTimeout(()=>{if(bgen!==G.bossGen)return;G.bossPending=null;G.i++;G.i<G.qs.length&&!G.over?showQ():finish()},3300)}
 // Hex map rules adapted from the supplied Revuzz React Territory Conquest mode.
 const HX=40, HD=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
-function hexBuild(){const a=[],R=8;for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++)if(Math.abs(q+r)<=R){const x=HX*Math.sqrt(3)*(q+r/2),y=HX*1.5*r;a.push({q,r,x,y,d:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r)),kind:'plain',home:-1,id:a.length})}const ring=d=>a.filter(h=>h.d===d).sort((x,y)=>Math.atan2(x.y,x.x)-Math.atan2(y.y,y.x));let bases=[0,4,9,13,18,22,27,31].map(i=>ring(R)[i]);bases.forEach((h,p)=>{h.kind='base';h.home=p});[1,5,9,13,17,21,25,29].forEach(i=>{if(ring(4)[i])ring(4)[i].kind='town'});a.find(h=>h.d===0).kind='capital';[...ring(2).filter((h,i)=>i%5===1),...ring(5).filter((h,i)=>i%4===2)].forEach(h=>h.kind='shrine');const used=new Set(a.filter(h=>h.kind!=='plain').map(h=>h.id));const pool=a.filter(h=>h.d>=2&&h.kind==='plain');const pick=(kind,n,offset)=>{for(let j=0;j<n;j++){const ix=(offset+j*7)%pool.length,h=pool[ix];if(h&&!used.has(h.id)){h.kind=kind;used.add(h.id)}}};pick('chest',7,3);pick('boost',8,11);pick('expand',7,19);pick('shield',6,27);pick('forge',5,37);const idx=new Map(a.map(h=>[h.q+','+h.r,h.id]));const nb=a.map(h=>HD.map(([dq,dr])=>idx.get((h.q+dq)+','+(h.r+dr))??-1));return{hexes:a,nb,radius:R}}
-const HMAP=hexBuild(), hBonus=h=>h.kind==='capital'?3:h.kind==='town'?2:h.kind==='shrine'?1:0;
+function hexBuild(n=8){const a=[],R=8;for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++)if(Math.abs(q+r)<=R){const x=HX*Math.sqrt(3)*(q+r/2),y=HX*1.5*r;a.push({q,r,x,y,d:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r)),kind:'plain',home:-1,id:a.length})}const ring=d=>a.filter(h=>h.d===d).sort((x,y)=>Math.atan2(x.y,x.x)-Math.atan2(y.y,y.x));const seats=Math.max(2,Math.min(8,n|0)),rr=ring(R);const bases=Array.from({length:seats},(_,k)=>rr[Math.round(k*rr.length/seats)]);bases.forEach((h,p)=>{h.kind='base';h.home=p});[1,5,9,13,17,21,25,29].forEach(i=>{if(ring(4)[i])ring(4)[i].kind='town'});a.find(h=>h.d===0).kind='capital';[...ring(2).filter((h,i)=>i%5===1),...ring(5).filter((h,i)=>i%4===2)].forEach(h=>h.kind='shrine');const used=new Set(a.filter(h=>h.kind!=='plain').map(h=>h.id));const pool=a.filter(h=>h.d>=2&&h.kind==='plain');const pick=(kind,n,offset)=>{for(let j=0;j<n;j++){const ix=(offset+j*7)%pool.length,h=pool[ix];if(h&&!used.has(h.id)){h.kind=kind;used.add(h.id)}}};pick('chest',7,3);pick('boost',8,11);pick('expand',7,19);pick('shield',6,27);pick('forge',5,37);const idx=new Map(a.map(h=>[h.q+','+h.r,h.id]));const nb=a.map(h=>HD.map(([dq,dr])=>idx.get((h.q+dq)+','+(h.r+dr))??-1));return{hexes:a,nb,radius:R,seats}}
+let HMAP=hexBuild(8), hBonus=h=>h.kind==='capital'?3:h.kind==='town'?2:h.kind==='shrine'?1:0;
 function hexPlayers(){return (typeof G!=='undefined'&&G&&Array.isArray(G.P)&&G.P.length)?G.P.length:8}
 function hSupply(S0){const N=hexPlayers(),own=[...S0.own],def=[...S0.def],parent=Array(own.length).fill(-1),cut=Array(N).fill(0),seen=new Set();for(let p=0;p<N;p++){const base=HMAP.hexes.find(h=>h.home===p);if(!base)continue;const queue=[base.id];seen.add(base.id);parent[base.id]=base.id;while(queue.length){const h=queue.shift();HMAP.nb[h].forEach(n=>{if(n>=0&&own[n]===p&&!seen.has(n)){seen.add(n);parent[n]=h;queue.push(n)}})}}own.forEach((o,i)=>{if(o>=0&&!seen.has(i)){cut[o]++;own[i]=-1;def[i]=0}});return{own,def,parent,cut}}
+function hexSetSeats(n){n=Math.max(2,Math.min(8,n|0));if(!HMAP||HMAP.seats!==n)HMAP=hexBuild(n)}
 function hNew(){const N=hexPlayers(),own=Array(HMAP.hexes.length).fill(-1);HMAP.hexes.forEach(h=>{if(h.kind==='base'&&h.home<N)own[h.id]=h.home});return hSupply({own,def:Array(own.length).fill(0)})}
 function hLegal(st,p,id){const h=HMAP.hexes[id],o=st.own[id];if(h.kind==='base')return null;if(o===p)return st.def[id]<3?{type:'fortify',cost:1}:null;if(!HMAP.nb[id].some(n=>n>=0&&st.own[n]===p))return null;return o===-1?{type:'claim',cost:h.kind==='capital'?3:1}:{type:'attack',cost:st.def[id]+2}}
 function hAct(st,p,id){const t=hLegal(st,p,id);if(!t)return null;const own=[...st.own],def=[...st.def],prev=st.own[id];if(t.type==='fortify')def[id]++;else{own[id]=p;def[id]=0}return{S:hSupply({own,def}),t,prev}}

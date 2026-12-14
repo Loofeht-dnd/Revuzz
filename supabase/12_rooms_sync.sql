@@ -34,6 +34,10 @@ alter table public.rooms
 -- client starts on the same server timestamp instead of whenever it loaded.
 alter table public.room_players
   add column if not exists ready boolean not null default false;
+-- A player who leaves a live match keeps the row and score; the result board
+-- counts them as done instead of waiting for them.
+alter table public.room_players
+  add column if not exists quit boolean not null default false;
 
 do $$
 begin
@@ -1202,7 +1206,8 @@ begin
     select 1 from public.room_players p
      where p.room_code = p_code
        and public._mp_fresh(p.seen_at)
-       and coalesce((r.state->'terr'->'bank'->>(p.user_id::text))::int, 0) > 0
+       and (coalesce((r.state->'terr'->'bank'->>(p.user_id::text))::int, 0) > 0
+            or (coalesce(r.state->'terr'->'chest', '{}'::jsonb) ? (p.user_id::text)))
        and not coalesce((r.state->'terr'->'done'->>(p.user_id::text))::boolean, false)
   ) then return 'run'; end if;
   return 'end';
@@ -1287,7 +1292,7 @@ begin
     raise exception 'not_member' using errcode = 'P0003';
   end if;
 
-  update public.room_players set seen_at = now()
+  update public.room_players set seen_at = now(), quit = false
    where room_code = v_code and user_id = v_me;
 
   -- A closed host tab must not wedge the lobby: the first player still polling
@@ -1345,6 +1350,7 @@ begin
       'score', p.score,
       'finished', p.finished,
       'ready', coalesce(p.ready, false),
+      'quit', coalesce(p.quit, false),
       'active', public._mp_fresh(p.seen_at),
       'answered', exists (
         select 1 from public.room_answers a
@@ -1434,8 +1440,9 @@ begin
                       else coalesce((select ready from public.room_players
                                       where room_code = v_code and user_id = v_me), false) end,
     'state', case when r.state ? 'terr'
-                  then jsonb_set(r.state, '{terr}', (r.state->'terr') - 'topo')
+                  then jsonb_set(r.state, '{terr}', (r.state->'terr') - 'topo' - 'chest')
                   else r.state end,
+    'chest', coalesce(r.state->'terr'->'chest'->(v_me::text), 'null'::jsonb),
     'players', v_players,
     'answers', v_answers,
     'mine', v_mine,
@@ -1578,6 +1585,7 @@ declare
   v_msg text;
   v_nb jsonb;
   v_claimed int;
+  v_bonus_idx int;
 begin
   if v_me is null then raise exception 'not_logged_in' using errcode = '28000'; end if;
   if p_action is null or jsonb_typeof(p_action) <> 'object' then
@@ -1609,6 +1617,9 @@ begin
   st := r.state;
   v_seat := public._mp_terr_seat(st, v_me);
   if v_seat < 0 then raise exception 'not_seated' using errcode = 'P0003'; end if;
+  if st->'terr'->'chest'->(v_me::text) is not null then
+    return jsonb_build_object('ok', true, 'need_chest', st->'terr'->'chest'->(v_me::text));
+  end if;
   if coalesce((st->'terr'->'done'->>(v_me::text))::boolean, false) then
     return jsonb_build_object('ok', true, 'ended', true, 'already', true);
   end if;
@@ -1668,8 +1679,15 @@ begin
       end loop;
       v_msg := v_msg || ' · ➕ ' || v_claimed || ' bonus tiles';
     elsif v_kind = 'chest' then
-      v_bank := least(10, v_bank + 3);
-      v_msg := v_msg || ' · 🎁 +3 AP';
+      select (t.ord - 1) into v_bonus_idx
+        from jsonb_array_elements(r.questions) with ordinality t(x, ord)
+       where x->>'t' = 'mc' and (t.ord - 1) <> r.q_index
+       order by random() limit 1;
+      if v_bonus_idx is null then v_bonus_idx := r.q_index; end if;
+      st := jsonb_set(st, '{terr,chest}', coalesce(st->'terr'->'chest', '{}'::jsonb));
+      st := jsonb_set(st, array['terr','chest',v_me::text],
+        jsonb_build_object('tile', v_tile, 'idx', v_bonus_idx));
+      v_msg := v_msg || ' · 🎁 chest question';
     elsif v_kind = 'shield' then
       st := jsonb_set(st, '{terr,def}',
         jsonb_set(st->'terr'->'def', array[v_tile::text],
@@ -1688,7 +1706,7 @@ begin
     v_msg || ' · ' || v_bank || ' AP left · '
     || (select name from public.room_players where room_code = v_code and user_id = v_me)));
 
-  if v_bank <= 0 then
+  if v_bank <= 0 and not (st->'terr'->'chest' ? v_me::text) then
     st := jsonb_set(st, array['terr','done',v_me::text], 'true'::jsonb);
   end if;
 
@@ -1697,7 +1715,51 @@ begin
   perform public._mp_terr_scores(v_code);
   perform public._mp_terr_next_turn(v_code);
 
-  return jsonb_build_object('ok', true, 'bank', v_bank, 'done', v_bank <= 0);
+  return jsonb_build_object('ok', true, 'bank', v_bank, 'done', v_bank <= 0,
+    'need_chest', st->'terr'->'chest'->(v_me::text));
+end $$;
+
+create or replace function public.mp_chest_answer(p_code text, p_tile integer, p_answer text)
+returns jsonb
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_code text := public._mp_room_code(p_code);
+  v_me uuid := auth.uid();
+  r public.rooms;
+  st jsonb;
+  v_pend jsonb;
+  v_idx int;
+  v_q jsonb;
+  v_ok boolean;
+  v_bank int;
+begin
+  if v_me is null then raise exception 'not_logged_in' using errcode = '28000'; end if;
+  select * into r from public.rooms where code = v_code for update;
+  if not found then raise exception 'no_room' using errcode = 'P0002'; end if;
+  if r.status <> 'playing' or r.mode <> 'Territory Conquest' or r.phase <> 'action' then
+    raise exception 'wrong_phase' using errcode = 'P0007';
+  end if;
+  st := r.state;
+  v_pend := st->'terr'->'chest'->(v_me::text);
+  if v_pend is null then raise exception 'no_chest' using errcode = 'P0002'; end if;
+  if (v_pend->>'tile')::int <> p_tile then raise exception 'wrong_chest'; end if;
+  v_idx := (v_pend->>'idx')::int;
+  v_q := r.questions->v_idx;
+  v_ok := public._mp_correct(v_q, p_answer);
+  v_bank := coalesce((st->'terr'->'bank'->>(v_me::text))::int, 0);
+  if v_ok then v_bank := least(10, v_bank + 3); end if;
+  st := jsonb_set(st, array['terr','bank',v_me::text], to_jsonb(v_bank));
+  st := jsonb_set(st, '{terr,chest}', (st->'terr'->'chest') - v_me::text);
+  st := jsonb_set(st, array['terr','done',v_me::text], to_jsonb(v_bank <= 0));
+  st := jsonb_set(st, '{terr,log}', public._mp_push_log(st->'terr'->'log',
+    case when v_ok then '🎁 Chest solved: +3 AP' else '🎁 Chest failed: no reward' end
+    || ' · ' || (select name from public.room_players where room_code = v_code and user_id = v_me)));
+  update public.rooms set state = st, revision = revision + 1, updated_at = now()
+   where code = v_code;
+  perform public._mp_terr_scores(v_code);
+  perform public._mp_terr_next_turn(v_code);
+  return jsonb_build_object('ok', true, 'correct', v_ok, 'bank', v_bank);
 end $$;
 
 revoke all on function public.mp_ready(text, boolean) from public;
@@ -1706,6 +1768,7 @@ grant execute on function public.mp_start(text, jsonb, jsonb) to authenticated;
 grant execute on function public.mp_sync(text, boolean) to authenticated;
 grant execute on function public.mp_answer(text, integer, text, text) to authenticated;
 grant execute on function public.mp_action(text, jsonb) to authenticated;
+grant execute on function public.mp_chest_answer(text, integer, text) to authenticated;
 
 -- Reading the room is already allowed; room_answers stays closed to clients.
 grant select on public.rooms, public.room_players to authenticated;
