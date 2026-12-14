@@ -1776,6 +1776,14 @@
     return t.replace(/[\s,;:.\-]+$/, '') + '…';
   }
 
+  function qKeyOf(q) { return String((q && q.q) || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function isStatement(t) {
+    t = String(t || '').trim();
+    if (!t) return false;
+    if (/\?\s*$/.test(t)) return false;
+    if (/^(what|which|who|whom|whose|when|where|why|how|is|are|was|were|do|does|did|can|could|should|would|will|has|have|had)\b/i.test(t) && !/[.!]\s*$/.test(t)) return false;
+    return true;
+  }
   function toGameQuestion(r) {
     var type = String((r && r.type) || '').toLowerCase();
     var prompt = shortText(r && r.prompt, 120);
@@ -1797,7 +1805,16 @@
       if (correct.length > maxOther + 6) return null;
       q.a = choices;
     } else if (type === 'tf') {
-      q.c = !!r.answer;
+      if (!isStatement(prompt)) return null;
+      var ans = r.answer;
+      if (typeof ans === 'string') {
+        var at = ans.trim().toLowerCase();
+        if (at === 'true' || at === 't' || at === 'yes' || at === '1') q.c = true;
+        else if (at === 'false' || at === 'f' || at === 'no' || at === '0') q.c = false;
+        else return null;
+      } else if (typeof ans === 'boolean') q.c = ans;
+      else if (ans === 1 || ans === 0) q.c = !!ans;
+      else return null;
     } else if (type === 'id') {
       var ids = (Array.isArray(r.answer) ? r.answer : [r.answer])
         .map(function (a) { return shortText(a, 40); }).filter(Boolean);
@@ -1840,7 +1857,7 @@
     list.forEach(function (d) {
       last = d;
       (d.questions || []).map(toGameQuestion).filter(Boolean).forEach(function (q) {
-        var k = String(q.q).toLowerCase();
+        var k = qKeyOf(q);
         if (seen[k]) return;
         seen[k] = 1;
         rows.push(q);
@@ -1919,7 +1936,7 @@
   AI.rephrase = function (rows, need, types) {
     var out = [], seen = {};
     var base = (rows || []).filter(function (q) { return q && q.q; });
-    base.forEach(function (q) { seen[String(q.q).toLowerCase()] = 1; });
+    base.forEach(function (q) { seen[qKeyOf(q)] = 1; });
     var allowed = (types || []).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
     function answerOf(q) {
       if (!q) return '';
@@ -1996,6 +2013,7 @@
         else if (src && !/\?$/.test(src)) tfCore = src;
         else if (answer) tfCore = text + ' — the correct answer is ' + answer + '.';
         else return null;
+        if (!isStatement(tfCore)) return null;
         var tfStem = r === 0 ? tfCore : (REPHRASE.tf[r % REPHRASE.tf.length]).replace('{q}', tfCore);
         return { t: 'tf', q: tfStem, c: q.t === 'tf' ? !!q.c : true };
       }
@@ -2020,7 +2038,7 @@
         if (!v) continue;
         if (q.topic) v.topic = q.topic;
         if (q.src) v.src = q.src; else { var sv = sourceOf(q); if (sv) v.src = sv; }
-        var key = String(v.q).toLowerCase();
+        var key = qKeyOf(v);
         if (seen[key]) continue;
         seen[key] = 1;
         out.push(v);
@@ -2124,6 +2142,7 @@
           }
         }
       } else if (type === 'tf') {
+        if (!isStatement(it.s)) continue;
         var wantTrue = tfTrue <= tfFalse, d1 = others(it, 1)[0];
         if (!wantTrue && d1) {
           var re = new RegExp('\\b' + it.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
@@ -2134,7 +2153,7 @@
       }
       }
       if (!q) return;
-      var key = q.q.toLowerCase();
+      var key = qKeyOf(q);
       if (seen[key]) return;
       seen[key] = 1;
       if (q.t === 'tf') { if (q.c) tfTrue++; else tfFalse++; }
@@ -2175,10 +2194,10 @@
     if (typeof S === 'undefined' || !S.x) return 0;
     var deck = S.x.quiz || [];
     var seen = {};
-    deck.forEach(function (q) { seen[String(q.q || '').toLowerCase()] = 1; });
+    deck.forEach(function (q) { seen[qKeyOf(q)] = 1; });
     var added = 0;
     (rows || []).forEach(function (q) {
-      var key = String(q.q || '').toLowerCase();
+      var key = qKeyOf(q);
       if (!key || seen[key] || deck.length >= 40) return;
       seen[key] = 1;
       deck.push(q);
@@ -2559,6 +2578,22 @@
       finished: true,
       seen_at: new Date().toISOString()
     }).eq('room_code', MP.room.code).eq('user_id', MP.me()).then(function (res) {
+      if (res.error) throw res.error;
+      return true;
+    });
+  };
+
+  MP.reportGame = function (p) {
+    p = p || {};
+    if (!state.client || !state.user) return Promise.resolve(null);
+    return state.client.rpc('record_game_result', {
+      p_mode: String(p.mode || 'Solo').slice(0, 60),
+      p_score: Math.max(0, Math.round(Number(p.score) || 0)),
+      p_correct: Math.max(0, Math.round(Number(p.correct) || 0)),
+      p_total: Math.max(0, Math.round(Number(p.total) || 0)),
+      p_won: !!p.won,
+      p_types: Array.isArray(p.types) ? p.types.map(String) : []
+    }).then(function (res) {
       if (res.error) throw res.error;
       return true;
     });
