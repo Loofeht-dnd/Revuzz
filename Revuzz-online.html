@@ -66,7 +66,7 @@ h2{margin:0 0 12px;font:400 24px var(--display)}
 /* Play board: the six modes stretch to fill the screen, so the tab ends just
    above the nav instead of leaving a dead band of empty space at the bottom. */
 #pick.screen.on{display:flex;flex-direction:column;padding-bottom:calc(94px + env(safe-area-inset-bottom))}
-#pick .games{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:700px;margin-bottom:0}
+#pick .games{flex:1 1 auto;min-height:auto;grid-auto-rows:minmax(150px,1fr);max-height:700px;margin-bottom:0}
 #pick .game{justify-content:space-between;padding:14px}
 #pick .game .ico{position:static;margin:0;font-size:clamp(30px,9vw,46px);line-height:1}
 #pick .game .gt{display:block;min-width:0}
@@ -881,7 +881,8 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 <style>
 /* ---------- Create: compact, phone-first ----------
    One back chip, one row of tabs, tighter cards, full-width question types. */
-#create.screen{padding:14px 14px 14px;display:flex;flex-direction:column}
+#create.screen{padding:14px 14px 14px;flex-direction:column}
+#create.screen.on{display:flex}
 #create>.st{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
 #soloHome{flex:1 1 auto;flex-direction:column;min-height:0}
 #soloHome .solo-grid{flex:1 1 auto;grid-auto-rows:minmax(64px,1fr)}
