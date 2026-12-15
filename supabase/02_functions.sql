@@ -224,6 +224,7 @@ begin
     inventory      = case when jsonb_typeof(p->'inventory') = 'object' then p->'inventory' else inventory end,
     preferences    = case when jsonb_typeof(p->'preferences') = 'object' then p->'preferences' else preferences end,
     stats          = case when jsonb_typeof(p->'stats') = 'object' then p->'stats' else stats end,
+    friends        = case when jsonb_typeof(p->'friends') = 'array' then p->'friends' else friends end,
     tour_done      = coalesce((p->>'tour_done')::boolean, tour_done)
   where id = v_uid;
 

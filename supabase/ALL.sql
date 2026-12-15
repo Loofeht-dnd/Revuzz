@@ -51,6 +51,7 @@ create table if not exists public.profiles (
   last_played_on  date,
   total_correct   integer not null default 0 check (total_correct >= 0),
   stats           jsonb not null default '{}'::jsonb,
+  friends         jsonb not null default '[]'::jsonb,
   last_result     jsonb,
   inventory       jsonb not null default '{"f":0,"t":0,"s":0}'::jsonb,
   preferences     jsonb not null default '{"noVib":0,"ts":0,"rm":0,"hc":0}'::jsonb,
@@ -60,6 +61,7 @@ create table if not exists public.profiles (
 );
 
 alter table public.profiles add column if not exists stats jsonb not null default '{}'::jsonb;
+alter table public.profiles add column if not exists friends jsonb not null default '[]'::jsonb;
 
 -- Usernames are unique regardless of letter case.
 create unique index if not exists profiles_username_lower_key
@@ -519,6 +521,7 @@ begin
     inventory      = case when jsonb_typeof(p->'inventory') = 'object' then p->'inventory' else inventory end,
     preferences    = case when jsonb_typeof(p->'preferences') = 'object' then p->'preferences' else preferences end,
     stats          = case when jsonb_typeof(p->'stats') = 'object' then p->'stats' else stats end,
+    friends        = case when jsonb_typeof(p->'friends') = 'array' then p->'friends' else friends end,
     tour_done      = coalesce((p->>'tour_done')::boolean, tour_done)
   where id = v_uid;
 
@@ -1714,6 +1717,7 @@ begin
                           else inventory end,
     preferences    = case when jsonb_typeof(p->'preferences') = 'object' then p->'preferences' else preferences end,
     stats          = case when jsonb_typeof(p->'stats') = 'object' then p->'stats' else stats end,
+    friends        = case when jsonb_typeof(p->'friends') = 'array' then p->'friends' else friends end,
     tour_done      = coalesce((p->>'tour_done')::boolean, tour_done)
   where id = v_uid;
 
