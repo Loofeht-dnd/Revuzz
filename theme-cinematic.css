@@ -13,6 +13,12 @@ body[data-t=sunset]{--a1:#ff8a3d;--a2:#ffd27a}
 body[data-t=forest]{--a1:#31e08a;--a2:#e4ffb8}
 body[data-t=neon]  {--a1:#ff4f8b;--a2:#22d3ee}
 body[data-t=candy] {--a1:#ff8a9b;--a2:#ffe27a}
+body[data-t=aurora]{--a1:#5ef2c0;--a2:#a78bfa}
+body[data-t=lava]  {--a1:#ff6a3d;--a2:#ffc83d}
+body[data-t=galaxy]{--a1:#a78bfa;--a2:#22d3ee}
+body[data-t=sakura]{--a1:#ff9ec4;--a2:#ffd0e2}
+body[data-t=matrix]{--a1:#5ef2a0;--a2:#b8ffd6}
+body[data-t=storm] {--a1:#7dd3fc;--a2:#eaf9ff}
 body:not([data-t]){--a1:#7b5cff;--a2:#22d3ee}
 
 /* ---- scene base: slow cinematic entrance + parallax ---- */
@@ -134,6 +140,12 @@ body[data-t=candy] #thx .e{right:-70px;top:-60px;width:260px;height:260px;border
 #thxw[data-w=neon]  {--w1:#7b1fff;--wb:linear-gradient(180deg,#ff4f8b,#7b1fff 12%,#1b0b3a 50%,#7b1fff 88%,#22d3ee)}
 #thxw[data-w=cosmic]{--w1:#5a3fd8;--wb:radial-gradient(60% 40% at 50% 50%,#7b5cff,#251c78 70%),#251c78}
 #thxw[data-w=candy] {--w1:#ff8abf;--wb:linear-gradient(180deg,#ff8abf,#c94a86 35%,#6a2a5a 70%,#ff8abf)}
+#thxw[data-w=aurora]{--w1:#0e6b62;--wb:linear-gradient(180deg,#5ef2c0,#0e6b62 14%,#03242a 55%,#a78bfa)}
+#thxw[data-w=lava]  {--w1:#d8441a;--wb:linear-gradient(180deg,#ffc83d,#d8441a 16%,#5a1208 55%,#1a0504 85%,#ff6a3d)}
+#thxw[data-w=galaxy]{--w1:#4a2fb8;--wb:radial-gradient(50% 35% at 30% 40%,#7b5cff,transparent 70%),radial-gradient(40% 30% at 75% 65%,#22d3ee88,transparent 70%),#140c47}
+#thxw[data-w=sakura]{--w1:#ff9ec4;--wb:linear-gradient(180deg,#ffd0e2,#ff9ec4 18%,#8a2d58 55%,#3a1028)}
+#thxw[data-w=matrix]{--w1:#0a6a3c;--wb:repeating-linear-gradient(90deg,#5ef2a022 0 2px,transparent 2px 24px),linear-gradient(180deg,#5ef2a0,#0a6a3c 14%,#02120a 60%,#0a6a3c)}
+#thxw[data-w=storm] {--w1:#2a5f99;--wb:linear-gradient(180deg,#eaf9ff,#2a5f99 12%,#0b1d3a 55%,#050b18)}
 
 /* ======================= CARDS: a light that travels the border =========== */
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
@@ -341,3 +353,139 @@ body[data-t=storm] #thx .f{inset:-15%;background:repeating-linear-gradient(112de
 
 html.thx-lite #thx .pm-snow,html.thx-lite #thx .pm-ash,html.thx-lite #thx .pm-rain,html.thx-eco #thx .pm-comet{display:none}
 @media (prefers-reduced-motion:reduce){#thx .pm i,#thx .pm i::before,#thx .pm i::after,#thx .pm::after{animation:none!important}}
+
+
+/* ==========================================================================
+   Premium scenes v2: Aurora, Lava, Galaxy, Sakura, Matrix, Storm
+   Same idea as Neon / Candy / Forest: layered depth (far, mid, near),
+   a few living details and one recognisable landmark per theme.
+   ========================================================================== */
+@keyframes pmTw{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+@keyframes pmSpin{to{transform:rotate(360deg)}}
+@keyframes pmSwing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* ---------------------------- AURORA ---------------------------------- */
+#thx .pm-stars{position:absolute;inset:0;display:block}
+#thx .pm-stars b{position:absolute;display:block;width:var(--s);height:var(--s);border-radius:50%;background:#e8fffa;box-shadow:0 0 6px #b9ffe8;animation:pmTw var(--d) ease-in-out var(--dl) infinite alternate}
+#thx .pm-aurora .pm-halo{right:calc(12% - 54px);top:calc(10% - 54px);width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#5ef2c044,#a78bfa14 52%,transparent 70%);animation:pmFloat 9s ease-in-out infinite alternate}
+#thx .pm-aurora .pm-shoot{left:8%;top:12%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#fff);filter:drop-shadow(0 0 6px #b9ffe8);opacity:0;animation:pmShoot 11s ease-in infinite}
+@keyframes pmShoot{0%,70%{opacity:0;transform:translate3d(0,0,0) rotate(24deg)}72%{opacity:1}82%,100%{opacity:0;transform:translate3d(62vw,30vh,0) rotate(24deg)}}
+#thx .pm-aurora .pm-ridge.r3{height:42%;background:linear-gradient(180deg,#1b8a86aa,#0a4a4a 75%);clip-path:polygon(0 100%,0 62%,8% 40%,15% 52%,26% 22%,35% 48%,47% 30%,58% 54%,69% 20%,80% 50%,90% 34%,100% 52%,100% 100%);opacity:.55;filter:none}
+#thx .pm-aurora .pm-ridge.r2{height:34%;background:linear-gradient(180deg,#0f6663,#052b2e 75%);clip-path:polygon(0 100%,0 50%,12% 36%,22% 54%,34% 26%,46% 52%,57% 38%,68% 58%,80% 30%,92% 52%,100% 42%,100% 100%);opacity:.8;filter:none}
+#thx .pm-aurora .pm-lake{left:0;right:0;bottom:0;height:8%;background:linear-gradient(180deg,#03121a00,#0a4a4a88 38%,#021014);overflow:hidden}
+#thx .pm-aurora .pm-lake::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,#5ef2c033 0 2px,transparent 2px 9px);animation:pmLake 6s ease-in-out infinite alternate}
+@keyframes pmLake{from{transform:translateX(-3%);opacity:.35}to{transform:translateX(3%);opacity:.8}}
+#thx .pm-aurora .pm-snow.s2{background-size:120px 120px,190px 190px,260px 260px;opacity:.3;animation-duration:38s}
+body[data-t=aurora] #thx .h{inset:0;background:repeating-linear-gradient(90deg,transparent 0 54px,#5ef2c010 54px 62px,transparent 62px 130px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 62%);mask-image:linear-gradient(180deg,#000,transparent 62%);animation:auroraMist 14s ease-in-out infinite alternate}
+
+/* ----------------------------- LAVA ----------------------------------- */
+#thx .pm-lava .pm-volcano.v2{left:18%;width:62%;height:28%;transform:translateX(-50%);background:linear-gradient(180deg,#3a0c07,#0d0302);clip-path:polygon(0 100%,0 80%,30% 52%,48% 20%,70% 54%,100% 84%,100% 100%);opacity:.7}
+#thx .pm-lava .pm-plume{left:50%;bottom:36%;width:34%;height:30%;margin-left:-17%;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#3a1209cc,#1a0705aa 50%,transparent 74%);filter:blur(12px);animation:pmPlume 9s ease-out infinite}
+#thx .pm-lava .pm-plume.p2{animation-delay:-4.5s;width:26%;margin-left:-6%}
+@keyframes pmPlume{0%{transform:translate3d(0,0,0) scale(.5);opacity:0}15%{opacity:.9}100%{transform:translate3d(10%,-70%,0) scale(1.7);opacity:0}}
+#thx .pm-lava .pm-flow{left:50%;bottom:1%;width:3.6%;height:34%;margin-left:-4%;transform-origin:50% 0;background:linear-gradient(180deg,#fff0a8,#ffc83d 22%,#ff6a3d 62%,#b62f14);clip-path:polygon(34% 0,66% 0,86% 38%,100% 100%,0 100%,14% 42%);filter:drop-shadow(0 0 7px #ff6a3d);animation:pmFlow 2.8s ease-in-out infinite alternate}
+#thx .pm-lava .pm-flow.f2{margin-left:-14%;width:3%;height:26%;bottom:3%;transform:rotate(26deg);animation-delay:-1s}
+#thx .pm-lava .pm-flow.f3{margin-left:7%;width:3%;height:25%;bottom:3%;transform:rotate(-24deg);animation-delay:-1.9s}
+@keyframes pmFlow{from{opacity:.55}to{opacity:1}}
+#thx .pm-lava .pm-spark{left:50%;bottom:36%;width:3px;height:3px;border-radius:50%;background:#ffd27a;
+ box-shadow:-26px -22px 0 #ffc83d,18px -46px 0 #ff8a3d,-8px -70px 0 #ffd27a,34px -88px 0 #ff6a3d,-40px -104px 0 #ffc83d,6px -128px 0 #ff8a3d,26px -150px 0 #ffd27a,-22px -168px 0 #ff6a3d;animation:pmSpark 2.6s ease-out infinite}
+@keyframes pmSpark{0%{opacity:0;transform:translate3d(0,24px,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate3d(0,-60px,0) scale(1.1)}}
+#thx .pm-lava .pm-heat{left:-5%;right:-5%;bottom:0;height:36%;background:repeating-linear-gradient(180deg,transparent 0 6px,#ffb34714 6px 8px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);animation:pmHeat 3s ease-in-out infinite alternate}
+@keyframes pmHeat{from{transform:translate3d(-1.5%,0,0) scaleY(1)}to{transform:translate3d(1.5%,-4px,0) scaleY(1.06)}}
+
+/* ----------------------------- GALAXY --------------------------------- */
+#thx .pm-galaxy .pm-arm{left:-22%;top:34%;width:96vmin;height:96vmin;border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,#a78bfa66 0 9deg,#22d3ee22 9deg 20deg,transparent 20deg 60deg);-webkit-mask-image:radial-gradient(circle,#000 6%,transparent 66%);mask-image:radial-gradient(circle,#000 6%,transparent 66%);
+ filter:blur(3px);opacity:.75;transform:rotate(0) scaleY(.42);animation:pmGal 90s linear infinite}
+@keyframes pmGal{to{transform:rotate(360deg) scaleY(.42)}}
+#thx .pm-galaxy .pm-core{left:calc(-22% + 48vmin - 38px);top:calc(34% + 48vmin - 38px);width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#fff,#e0d4ff 22%,#a78bfa66 50%,transparent 72%);animation:pmTw 5s ease-in-out infinite alternate}
+#thx .pm-galaxy .pm-moon2{right:calc(12% + 46px);top:calc(15% + 46px);width:0;height:0;animation:pmSpin 14s linear infinite}
+#thx .pm-galaxy .pm-moon2::before{content:"";position:absolute;left:78px;top:-6px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9fb4ff 55%,#2a2a6a);box-shadow:0 0 12px #9fb4ff88}
+#thx .pm-galaxy .pm-comet.c2{top:8%;width:160px;animation-duration:13s;animation-delay:-5s}
+#thx .pm-galaxy .pm-belt{left:-10%;right:-10%;top:66%;height:40px;opacity:.6;transform:rotate(-8deg);background-image:radial-gradient(2px 2px at 10px 10px,#d8ccff,transparent),radial-gradient(1.5px 1.5px at 42px 26px,#8a7fc0,transparent),radial-gradient(3px 3px at 72px 16px,#c9c0ee,transparent);background-size:96px 40px;animation:pmBelt 50s linear infinite}
+@keyframes pmBelt{from{transform:rotate(-8deg) translateX(0)}to{transform:rotate(-8deg) translateX(-96px)}}
+#thx .pm-galaxy .pm-star4{width:var(--s);height:var(--s);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 5px #fff);animation:pmTw var(--d) ease-in-out var(--dl) infinite alternate}
+body[data-t=galaxy] #thx .h{inset:-10%;background:conic-gradient(from 200deg at 30% 70%,transparent,#a78bfa18,transparent 30%,#22d3ee12,transparent 60%);filter:blur(14px);animation:galaxyDrift 40s ease-in-out infinite alternate-reverse}
+
+/* ----------------------------- SAKURA --------------------------------- */
+#thx .pm-sakura .pm-fuji{left:50%;bottom:9%;width:125%;height:34%;transform:translateX(-50%);background:linear-gradient(180deg,#ffd0e2 0,#ffd0e2 9%,#a0436d 20%,#4a1633 62%,#2a0c1c);clip-path:polygon(0 100%,26% 46%,40% 18%,47% 9%,53% 9%,60% 18%,74% 46%,100% 100%);opacity:.7}
+#thx .pm-sakura .pm-branch.b2{left:auto;right:-4%;top:20%;width:36%;transform:scaleX(-1) rotate(16deg)}
+#thx .pm-sakura .pm-lantern{top:0;width:2px;height:var(--h,14vh);background:linear-gradient(#ffd0e255,#ffd0e2bb);transform-origin:50% 0;animation:pmSwing 5s ease-in-out infinite alternate}
+#thx .pm-sakura .pm-lantern::after{content:"";position:absolute;left:-9px;bottom:-24px;width:20px;height:26px;border-radius:8px;background:radial-gradient(circle at 50% 55%,#fff1a8,#ff8a5c 55%,#a3223e);box-shadow:0 0 22px #ff9ec4aa,0 0 50px #ff6a8a55}
+#thx .pm-sakura .pm-lantern.l1{left:16%;--h:12vh}
+#thx .pm-sakura .pm-lantern.l2{left:30%;--h:19vh;animation-delay:-2s}
+#thx .pm-sakura .pm-lantern.l3{right:22%;--h:15vh;animation-delay:-3.4s}
+#thx .pm-sakura .pm-koi{left:-12%;bottom:4%;width:38px;height:14px;border-radius:60% 80% 80% 60%;background:linear-gradient(90deg,#ff7a4d,#fff0f4 55%,#ff5a4d);box-shadow:0 0 10px #ff9ec455;opacity:.85;animation:pmKoi 30s linear infinite}
+#thx .pm-sakura .pm-koi::after{content:"";position:absolute;left:-12px;top:2px;width:14px;height:10px;background:#ff7a4d;clip-path:polygon(100% 0,0 50%,100% 100%)}
+@keyframes pmKoi{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(60vw,-5px,0)}100%{transform:translate3d(125vw,2px,0)}}
+#thx .pm-sakura .pm-ripple.r2{left:30%;right:auto;bottom:4%;width:90px;height:24px;border:2px solid #ffd0e288;border-radius:50%;background:none;filter:none;animation:pmRing2 4.2s ease-out infinite}
+@keyframes pmRing2{from{transform:scale(.3);opacity:.9}to{transform:scale(2.4);opacity:0}}
+body[data-t=sakura] #thx .f{inset:-10%;background:radial-gradient(40% 30% at 70% 10%,#ffd0e233,transparent 70%),radial-gradient(30% 24% at 20% 60%,#ff9ec41a,transparent 70%);filter:blur(10px);animation:sakuraMist 18s ease-in-out infinite alternate-reverse}
+
+/* ----------------------------- MATRIX --------------------------------- */
+#thx .pm-matrix::after{display:none}
+#thx .pm-matrix>i{left:auto;top:auto;width:auto;height:auto;background:none;box-shadow:none;animation:none}
+#thx .pm-matrix{opacity:.9}
+#thx .pm-code{position:absolute;inset:0;display:block}
+#thx .pm-code>i{position:absolute;display:block;left:var(--x);top:-40%;font:700 var(--fs,12px)/1.2 monospace;filter:drop-shadow(0 0 5px #5ef2a0);animation:pmCode2 var(--d,7s) linear var(--dl,0s) infinite}
+#thx .pm-code u{display:block;text-decoration:none;color:transparent;background:linear-gradient(180deg,transparent,#2fd884 55%,#eafff3);-webkit-background-clip:text;background-clip:text}
+@keyframes pmCode2{to{transform:translate3d(0,175vh,0)}}
+#thx .pm-matrix .pm-grid{left:-50%;right:-50%;bottom:0;width:auto;height:38%;background:linear-gradient(#5ef2a055 1px,transparent 1px),linear-gradient(90deg,#5ef2a044 1px,transparent 1px);background-size:44px 44px;transform:perspective(240px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(0deg,#000 25%,transparent);mask-image:linear-gradient(0deg,#000 25%,transparent);animation:pmGrid 2.4s linear infinite}
+@keyframes pmGrid{to{background-position:0 44px,0 0}}
+#thx .pm-matrix .pm-scan{left:0;right:0;top:-8%;width:auto;height:2px;background:#5ef2a0;box-shadow:0 0 18px #5ef2a0;opacity:.55;animation:pmScan 7s linear infinite}
+#thx .pm-matrix .pm-hud{width:44px;height:44px;border:2px solid #5ef2a0aa;box-shadow:0 0 12px #5ef2a055;animation:pmTw 3s ease-in-out infinite alternate}
+#thx .pm-matrix .pm-hud.h1{left:12px;top:calc(12px + env(safe-area-inset-top,0px));border-right:0;border-bottom:0}
+#thx .pm-matrix .pm-hud.h2{right:12px;top:calc(12px + env(safe-area-inset-top,0px));border-left:0;border-bottom:0;animation-delay:-1s}
+#thx .pm-matrix .pm-hud.h3{right:12px;bottom:92px;border-left:0;border-top:0;animation-delay:-2s}
+#thx .pm-matrix .pm-glitch{left:0;right:0;top:38%;width:auto;height:14px;background:linear-gradient(90deg,transparent,#5ef2a033,#b8ffd699,#5ef2a033,transparent);mix-blend-mode:screen;opacity:0;animation:pmGlitch 9s steps(1) infinite}
+@keyframes pmGlitch{0%,90%,100%{opacity:0}91%{opacity:1;transform:translateX(-4%)}92%{opacity:0}94%{opacity:1;transform:translate(5%,70px)}95%{opacity:0}97%{opacity:.8;transform:translate(-3%,-120px)}98%{opacity:0}}
+
+/* ----------------------------- STORM ---------------------------------- */
+#thx .pm-storm .pm-cloud.c3{left:20%;top:-6%;width:90%;height:26%;background:radial-gradient(ellipse at 50% 60%,#0b1d3acc,#050b1888 52%,transparent 74%);animation:pmCloud 30s ease-in-out -10s infinite alternate}
+#thx .pm-storm .pm-bolt.b2{left:auto;right:16%;top:10%;width:56px;height:104px;transform:scaleX(-1);animation-delay:-3.6s}
+#thx .pm-storm .pm-flash{inset:0;background:radial-gradient(60% 50% at 50% 20%,#eaf9ffcc,transparent 70%);mix-blend-mode:screen;opacity:0;animation:pmFlash 7s linear infinite}
+@keyframes pmFlash{0%,72%,100%{opacity:0}74%{opacity:.6}76%{opacity:.05}78%{opacity:.45}80%{opacity:0}}
+#thx .pm-storm .pm-rain.r2{background:repeating-linear-gradient(108deg,transparent 0 9px,#c7e9ff2a 10px 11px,transparent 12px 21px);opacity:.22;animation-duration:2.1s}
+#thx .pm-storm .pm-sea{left:0;right:0;bottom:0;height:16%;background:linear-gradient(180deg,transparent,#05122acc 58%,#030812)}
+#thx .pm-storm .pm-splash{left:0;right:0;bottom:11%;height:8px;opacity:.5;background-image:radial-gradient(3px 2px at 20px 4px,#cfeeff,transparent),radial-gradient(2px 2px at 62px 3px,#fff,transparent);background-size:90px 8px;animation:pmSplash 1.6s ease-in-out infinite alternate}
+@keyframes pmSplash{from{transform:translate3d(-14px,0,0);opacity:.25}to{transform:translate3d(14px,-3px,0);opacity:.7}}
+#thx .pm-storm .pm-lighthouse{right:8%;bottom:10%;width:26px;height:96px;background:repeating-linear-gradient(180deg,#d8ecff 0 12px,#17406d 12px 24px);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);opacity:.9}
+#thx .pm-storm .pm-beam{right:calc(8% + 13px);bottom:calc(10% + 92px);width:0;height:0;animation:pmSweep 7s ease-in-out infinite alternate}
+#thx .pm-storm .pm-beam::before{content:"";position:absolute;right:0;top:-14px;width:90vmax;height:28px;transform-origin:100% 50%;background:linear-gradient(270deg,#fff7c8cc,transparent);clip-path:polygon(100% 45%,0 0,0 100%,100% 55%)}
+#thx .pm-storm .pm-beam::after{content:"";position:absolute;right:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:radial-gradient(#fff,#ffe9a0 40%,transparent 70%)}
+@keyframes pmSweep{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+body[data-t=storm] #thx .g{height:170px}
+
+/* ---- phones that struggle drop the heaviest extras ---- */
+html.thx-lite #thx .pm-halo,html.thx-lite #thx .pm-heat,html.thx-lite #thx .pm-belt,html.thx-lite #thx .pm-glitch,html.thx-lite #thx .pm-plume,html.thx-lite #thx .pm-beam{display:none}
+html.thx-lite #thx .pm-arm{animation:none;filter:none}
+html.thx-lite #thx .pm-flash{mix-blend-mode:normal}
+html.thx-eco #thx .pm-plume{display:none}
+html.thx-eco #thx .pm-arm{animation:none;filter:none}
+
+/* ---- shop cards: a tiny landmark silhouette per theme ---- */
+#ths .th-card[data-th=aurora]::before,#ths .th-card[data-th=lava]::before,#ths .th-card[data-th=galaxy]::before,#ths .th-card[data-th=sakura]::before,#ths .th-card[data-th=matrix]::before,#ths .th-card[data-th=storm]::before{content:"";position:absolute;z-index:1;pointer-events:none}
+#ths .th-card[data-th=aurora]::before{left:0;right:0;bottom:0;height:46%;background:#021014;clip-path:polygon(0 100%,0 60%,14% 30%,26% 58%,40% 18%,54% 56%,70% 26%,84% 54%,100% 40%,100% 100%)}
+#ths .th-card[data-th=lava]::before{left:18%;right:18%;bottom:0;height:56%;background:linear-gradient(180deg,#ffc83d,#ff6a3d 14%,#1a0503 30%);clip-path:polygon(0 100%,34% 24%,42% 30%,50% 6%,58% 30%,66% 24%,100% 100%)}
+#ths .th-card[data-th=galaxy]::before{right:16%;top:16%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffe3ff,#c48bff 35%,#5a2fd0 70%);box-shadow:0 0 18px #a78bfa88,-26px 0 0 -14px #a78bfa,26px 0 0 -14px #a78bfa;animation:thArtGlow 6s ease-in-out infinite alternate}
+#ths .th-card[data-th=sakura]::before{left:50%;bottom:0;width:62px;height:50px;margin-left:-31px;background:#2a0c1c;clip-path:polygon(0 12%,100% 12%,100% 24%,64% 24%,64% 100%,54% 100%,54% 24%,46% 24%,46% 100%,36% 100%,36% 24%,0 24%)}
+#ths .th-card[data-th=matrix]::before{inset:0;background:repeating-linear-gradient(90deg,transparent 0 17px,#5ef2a055 17px 19px,transparent 19px 38px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+#ths .th-card[data-th=storm]::before{left:54%;top:10%;width:30px;height:58px;background:#eaf9ff;clip-path:polygon(40% 0,100% 0,58% 42%,82% 42%,25% 100%,38% 55%,10% 55%);filter:drop-shadow(0 0 8px #7dd3fc);animation:thArtGlow 3s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){#ths .th-card::before{animation:none!important}}
+
+
+/* ---- tuning pass ---- */
+/* Lava: slimmer, shorter rivers that read as lava, not beams */
+#thx .pm-lava .pm-flow{width:2%;height:22%;margin-left:-2%;bottom:3%}
+#thx .pm-lava .pm-flow.f2{margin-left:-9%;width:1.8%;height:17%;transform:rotate(30deg)}
+#thx .pm-lava .pm-flow.f3{margin-left:6%;width:1.8%;height:16%;transform:rotate(-30deg)}
+#thx .pm-lava .pm-plume{opacity:1;background:radial-gradient(ellipse at 50% 60%,#5a1c10dd,#2a0b07bb 50%,transparent 74%)}
+/* Sakura: Fuji sits far back, torii stands out in front */
+#thx .pm-sakura .pm-fuji{bottom:14%;height:30%;opacity:.38;filter:blur(1px)}
+#thx .pm-sakura .pm-torii{width:140px;height:108px;opacity:.95;background:#14050d}
+#thx .pm-sakura .pm-torii::before{background:#14050d}
+/* Galaxy: spiral arms read clearly */
+#thx .pm-galaxy .pm-arm{opacity:1;filter:blur(1.5px);background:repeating-conic-gradient(from 0deg,#c4b5fdcc 0 10deg,#22d3ee55 10deg 22deg,transparent 22deg 60deg);-webkit-mask-image:radial-gradient(circle,#000 4%,transparent 62%);mask-image:radial-gradient(circle,#000 4%,transparent 62%)}
+
+#thx .pm-galaxy .pm-arm{background:none;-webkit-mask-image:none;mask-image:none;filter:blur(1px);opacity:.85}
+#thx .pm-galaxy .pm-arm svg{display:block;width:100%;height:100%}
