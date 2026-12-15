@@ -119,24 +119,52 @@
   /* Foreground set-pieces for the premium themes. They sit above the colour
      wash but below the drifting particles, so each theme gets a recognisable
      silhouette as well as a palette. */
-  function premiumScene(t) {
-    var html = '';
-    if (t === 'aurora') {
-      html = '<div class="pm pm-aurora"><i class="pm-moon"></i><i class="pm-ridge"></i><i class="pm-snow"></i></div>';
-    } else if (t === 'lava') {
-      html = '<div class="pm pm-lava"><i class="pm-volcano"></i><i class="pm-crater"></i><i class="pm-ash"></i></div>';
-    } else if (t === 'galaxy') {
-      html = '<div class="pm pm-galaxy"><i class="pm-planet"></i><i class="pm-ring"></i><i class="pm-comet"></i></div>';
-    } else if (t === 'sakura') {
-      html = '<div class="pm pm-sakura"><i class="pm-moon"></i><i class="pm-torii"></i><i class="pm-branch"></i><i class="pm-ripple"></i></div>';
-    } else if (t === 'matrix') {
-      var cols = '';
-      for (var i = 0; i < 11; i++) {
-        cols += '<i style="--x:' + (4 + i * 9) + '%;--d:' + (4.5 + (i % 4) * 1.7) + 's;--dl:-' + (i * 0.8) + 's"></i>';
+  // Two logarithmic spiral arms for the Galaxy theme (viewBox -100..100).
+  function spiral() {
+    var out = '', arm, th, pts, rr, a, strokes = [[16, '#7b5cff', .16, ''], [7, '#c4b5fd', .34, ''], [1.6, '#ffffff', .9, ' stroke-dasharray="1 5"'], [1.2, '#22d3ee', .7, ' stroke-dasharray="1 9"']];
+    for (arm = 0; arm < 2; arm++) {
+      pts = '';
+      for (th = 0; th <= 12.6; th += .25) {
+        rr = 3 * Math.exp(.23 * th); a = th + arm * Math.PI;
+        pts += (pts ? ' L' : 'M') + f(rr * Math.cos(a)) + ' ' + f(rr * Math.sin(a));
       }
-      html = '<div class="pm pm-matrix">' + cols + '</div>';
+      strokes.forEach(function (s) {
+        out += '<path d="' + pts + '" fill="none" stroke="' + s[1] + '" stroke-opacity="' + s[2] + '" stroke-width="' + s[0] + '" stroke-linecap="round"' + s[3] + '/>';
+      });
+    }
+    return '<svg viewBox="-100 -100 200 200">' + out + '</svg>';
+  }
+
+  function premiumScene(t) {
+    var html = '', i, s;
+    if (t === 'aurora') {
+      // moon + reflection, three mountain ridges, a pine line, shooting star, twinkling stars, snow
+      s = '';
+      for (i = 0; i < 26; i++) s += '<b style="left:' + f(r(2, 98)) + '%;top:' + f(r(2, 46)) + '%;--s:' + f(r(1, 2.6)) + 'px;--d:' + f(r(2.5, 6)) + 's;--dl:-' + f(r(0, 6)) + 's"></b>';
+      html = '<div class="pm pm-aurora"><span class="pm-stars">' + s + '</span><i class="pm-moon"></i><i class="pm-halo"></i><i class="pm-shoot"></i>' +
+        '<i class="pm-ridge r3"></i><i class="pm-ridge r2"></i><i class="pm-ridge"></i><i class="pm-lake"></i><i class="pm-snow"></i><i class="pm-snow s2"></i></div>';
+    } else if (t === 'lava') {
+      html = '<div class="pm pm-lava"><i class="pm-volcano v2"></i><i class="pm-volcano"></i><i class="pm-plume"></i><i class="pm-plume p2"></i>' +
+        '<i class="pm-crater"></i><i class="pm-flow"></i><i class="pm-flow f2"></i><i class="pm-flow f3"></i><i class="pm-spark"></i><i class="pm-ash"></i><i class="pm-heat"></i></div>';
+    } else if (t === 'galaxy') {
+      s = '';
+      for (i = 0; i < 5; i++) s += '<i class="pm-star4" style="left:' + f(r(6, 90)) + '%;top:' + f(r(6, 60)) + '%;--s:' + f(r(10, 20)) + 'px;--d:' + f(r(3, 6)) + 's;--dl:-' + f(r(0, 5)) + 's"></i>';
+      html = '<div class="pm pm-galaxy"><i class="pm-arm">' + spiral() + '</i><i class="pm-core"></i><i class="pm-planet"></i><i class="pm-ring"></i><i class="pm-moon2"></i><i class="pm-comet"></i><i class="pm-comet c2"></i>' +
+        '<i class="pm-belt"></i>' + s + '</div>';
+    } else if (t === 'sakura') {
+      html = '<div class="pm pm-sakura"><i class="pm-moon"></i><i class="pm-fuji"></i><i class="pm-torii"></i><i class="pm-branch"></i><i class="pm-branch b2"></i>' +
+        '<i class="pm-lantern l1"></i><i class="pm-lantern l2"></i><i class="pm-lantern l3"></i><i class="pm-koi"></i><i class="pm-ripple"></i><i class="pm-ripple r2"></i></div>';
+    } else if (t === 'matrix') {
+      var cols = '', G = '01アイウエオカキクケコサシスセソ', k, tail;
+      for (i = 0; i < (lite ? 9 : 14); i++) {
+        tail = '';
+        for (k = 0; k < 7; k++) tail += G.charAt((R() * G.length) | 0) + '<br>';
+        cols += '<i style="--x:' + (3 + i * 7) + '%;--d:' + f(r(5, 10)) + 's;--dl:-' + f(r(0, 9)) + 's;--fs:' + (11 + (i % 3) * 2) + 'px"><u>' + tail + '</u></i>';
+      }
+      html = '<div class="pm pm-matrix"><span class="pm-code">' + cols + '</span><i class="pm-grid"></i><i class="pm-scan"></i><i class="pm-hud h1"></i><i class="pm-hud h2"></i><i class="pm-hud h3"></i><i class="pm-glitch"></i></div>';
     } else if (t === 'storm') {
-      html = '<div class="pm pm-storm"><i class="pm-cloud c1"></i><i class="pm-cloud c2"></i><i class="pm-bolt"></i><i class="pm-rain"></i></div>';
+      html = '<div class="pm pm-storm"><i class="pm-cloud c1"></i><i class="pm-cloud c2"></i><i class="pm-cloud c3"></i><i class="pm-bolt"></i><i class="pm-bolt b2"></i><i class="pm-flash"></i>' +
+        '<i class="pm-rain"></i><i class="pm-rain r2"></i><i class="pm-sea"></i><i class="pm-splash"></i><i class="pm-lighthouse"></i><i class="pm-beam"></i></div>';
     }
     return ['pm', html];
   }
@@ -182,6 +210,8 @@
         aurora(),
         ['f', '<div class="f"></div>'],
         ['e', '<div class="e"></div>'],
+        ['h', '<div class="h lx" style="--k:2"></div>'],
+        pines('g', 12, 90, 170, '#021214', 22, 5),
         premiumScene('aurora')
       ];
       case 'lava': return [
@@ -192,14 +222,16 @@
         premiumScene('lava')
       ];
       case 'galaxy': return [
-        ['d', '<div class="d"></div>'],
+        ['d', '<div class="d lx" style="--k:3"></div>'],
         ['e', '<div class="e"></div>'],
-        ['f', '<div class="f"></div>'],
+        ['f', '<div class="f lx" style="--k:7"></div>'],
+        ['h', '<div class="h lx" style="--k:5"></div>'],
         premiumScene('galaxy')
       ];
       case 'sakura': return [
         pines('d', 8, 85, 180, '#2a0c1c', 30, 4),
         ['e', '<div class="e"></div>'],
+        ['f', '<div class="f"></div>'],
         premiumScene('sakura')
       ];
       case 'matrix': return [
@@ -210,6 +242,7 @@
       case 'storm': return [
         ['d', '<div class="d"></div>'],
         ['e', '<div class="e"></div>'],
+        wave('g', 170, 70, 26, 200, '#0b2a4d', 12, false, .75, 5, 9),
         ['f', '<div class="f"></div>'],
         premiumScene('storm')
       ];
@@ -249,11 +282,25 @@
       d = 'M0 ' + H + ' V90'; for (x = 0; x < W; x += 60) d += ' V' + ((r(40, 120)) | 0) + ' H' + (x + 60);
       return d + ' V' + H + ' H0Z';
     }
-    if (t === 'aurora') return wavePath(W, H, 82, 26, 500);
-    if (t === 'lava') return wavePath(W, H, 95, 18, 260);
-    if (t === 'galaxy') return wavePath(W, H, 80, 24, 420);
-    if (t === 'sakura') return wavePath(W, H, 85, 16, 340);
-    if (t === 'storm') return wavePath(W, H, 75, 34, 220);
+    if (t === 'aurora') {                              // jagged polar ridge
+      d = 'M0 ' + H + ' V90'; for (x = 0; x < W; x += 80) d += ' L' + (x + 40) + ' ' + ((r(30, 70)) | 0) + ' L' + (x + 80) + ' 92';
+      return d + ' V' + H + ' H0Z';
+    }
+    if (t === 'lava') {                                // molten drips
+      d = 'M0 ' + H + ' V70'; for (x = 0; x < W; x += 100) { var dp = (r(95, 140)) | 0; d += ' C' + (x + 20) + ' 70 ' + (x + 20) + ' ' + dp + ' ' + (x + 50) + ' ' + dp + ' S' + (x + 80) + ' 70 ' + (x + 100) + ' 70'; }
+      return d + ' V' + H + ' H0Z';
+    }
+    if (t === 'galaxy') {                              // big slow orbital arc
+      return 'M0 ' + H + ' V100 Q' + (W / 2) + ' 10 ' + W + ' 100 V' + H + ' H0Z';
+    }
+    if (t === 'sakura') {                              // scalloped petals
+      d = 'M0 ' + H + ' V100'; for (x = 0; x < W; x += 80) d += ' Q' + (x + 20) + ' 40 ' + (x + 40) + ' 70 Q' + (x + 60) + ' 40 ' + (x + 80) + ' 100';
+      return d + ' V' + H + ' H0Z';
+    }
+    if (t === 'storm') {                               // crashing whitecaps
+      d = 'M0 ' + H + ' V100'; for (x = 0; x < W; x += 120) d += ' Q' + (x + 50) + ' 10 ' + (x + 80) + ' 60 Q' + (x + 70) + ' 80 ' + (x + 120) + ' 100';
+      return d + ' V' + H + ' H0Z';
+    }
     if (t === 'matrix') {
       d = 'M0 ' + H + ' V72';
       for (x = 0; x < W; x += 40) d += ' V' + ((r(48, 118)) | 0) + ' H' + (x + 40);
@@ -362,12 +409,12 @@
     forest: ['Forest', 'Swaying pines, light rays and fireflies.'],
     neon:   ['Neon',   'A synthwave skyline, laser beams and a glowing horizon.'],
     candy:  ['Candy',  'Ribbon waves, sprinkles and a spinning lollipop swirl.'],
-    aurora: ['Aurora', 'Drifting green and violet light curtains over a polar night.'],
-    lava:   ['Lava',   'A molten horizon with rising embers and a pulsing glow.'],
-    galaxy: ['Galaxy', 'Deep space clouds, twinkling stars and a slow nebula drift.'],
-    sakura: ['Sakura', 'Falling cherry petals over a soft rose twilight.'],
-    matrix: ['Matrix', 'Falling green code over a glowing digital grid.'],
-    storm:  ['Storm',  'Cold rain, dark clouds and distant lightning flashes.']
+    aurora: ['Aurora', 'Rippling light curtains, a mirror lake, snowy peaks and a shooting star.'],
+    lava:   ['Lava',   'An erupting volcano, glowing lava rivers, flying sparks and drifting ash.'],
+    galaxy: ['Galaxy', 'A spiral galaxy, a ringed planet with a moon, comets and twinkling stars.'],
+    sakura: ['Sakura', 'Fuji at twilight, a torii gate, glowing lanterns, koi and falling petals.'],
+    matrix: ['Matrix', 'Streaming code columns, a radar grid, HUD frames and glitch pulses.'],
+    storm:  ['Storm',  'Thunderheads, forked lightning, rolling sea and a lighthouse beam.']
   };
   var origSetTh = window.setTh, sheet = null, lastFocus = null;
 
