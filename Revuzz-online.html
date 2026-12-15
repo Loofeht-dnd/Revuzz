@@ -655,28 +655,29 @@ body.q-open #qpop{display:flex}
 #qpop #qtext{font-size:clamp(18px,2.6vw,26px)!important}
 
 /* dock */
-#dock{position:relative;z-index:8;flex:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#0c0a29;border-top:2px solid var(--line)}
-.dk-tabs{display:flex;gap:4px}
-.dk{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px 6px;border:2px solid #241f5c;border-radius:13px;background:#14123f;color:#cbc5f5;font:900 9px/1.1 var(--body);letter-spacing:.2px}
-.dk .di{font-size:17px;line-height:1}
+#dock{position:relative;z-index:8;flex:none;padding:6px 2px calc(6px + env(safe-area-inset-bottom));background:#0c0a29;border-top:2px solid var(--line)}
+.dk-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dk-tabs::-webkit-scrollbar{display:none}
+.dk{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 3px 7px;border:2px solid #241f5c;border-radius:13px;background:#14123f;color:#cbc5f5;font:900 9.5px/1.15 var(--body);letter-spacing:.2px}
+.dk .di{font-size:18px;line-height:1}
 .dk .dl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dk b{position:absolute;top:-5px;right:-4px;min-width:18px;padding:1px 5px;border-radius:99px;background:var(--gold);color:#241a00;font:900 10px/1.4 var(--body);text-align:center}
 .dk:disabled{opacity:.4}
 body.dk-ll #dock .dk[data-dk=ll],body.dk-hint #dock .dk[data-dk=hint],body.dk-skip #dock .dk[data-dk=skip],body.dk-pl #dock .dk[data-dk=pl],body.q-open #dock .dk[data-dk=q]{border-color:var(--gold);background:#241c60;color:#fff}
 /* a soft gold outline shows a question still waiting for an answer */
 .dk.pend{border-color:var(--gold);box-shadow:0 0 0 2px #ffc83d44 inset}
-.dk-body{display:none;height:clamp(126px,25dvh,204px);margin-top:6px;padding:8px;border:2px solid #241f5c;border-radius:16px;background:#0b0a24;overflow:auto;overscroll-behavior:contain}
+.dk-body{display:none;height:clamp(150px,27dvh,230px);margin-top:6px;padding:9px;border:2px solid #241f5c;border-radius:16px;background:#0b0a24;overflow:auto;overscroll-behavior:contain}
 body.dk-open .dk-body{display:block}
 .dk-p{display:none;height:100%}
 body.dk-ll .dk-p[data-p=ll],body.dk-hint .dk-p[data-p=hint],body.dk-skip .dk-p[data-p=skip],body.dk-pl .dk-p[data-p=pl]{display:block}
 .dk-note{margin:2px 4px 10px;color:var(--muted);font-size:13px;line-height:1.45}
 body.dk-skip .dk-p[data-p=skip] .btn{width:100%;margin:0}
-.dk-p[data-p=pl] #board{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;margin:0;padding:0;align-content:start}
-.dk-p[data-p=pl] .pl{width:auto;min-width:0;padding:4px 2px 3px;border-radius:12px;border-width:2px;text-align:center}
+.dk-p[data-p=pl] #board{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin:0;padding:0;align-content:start}
+.dk-p[data-p=pl] .pl{width:auto;min-width:0;padding:6px 3px 5px;border-radius:13px;border-width:2px;text-align:center}
 .dk-p[data-p=pl] .pl .pos{display:none}
-.dk-p[data-p=pl] .pl .av{width:24px;height:24px;margin:0 auto 1px;font-size:12px;border-width:2px}
-.dk-p[data-p=pl] .pl .n{font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk-p[data-p=pl] .pl .s{font-size:14px;line-height:1.05}
+.dk-p[data-p=pl] .pl .av{width:30px;height:30px;margin:0 auto 3px;font-size:14px;border-width:2px}
+.dk-p[data-p=pl] .pl .n{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-p[data-p=pl] .pl .s{font-size:16px;line-height:1.05}
+@media(min-width:520px){.dk-p[data-p=pl] #board{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:761px){.dk-p[data-p=pl] #board{grid-template-columns:repeat(8,minmax(0,1fr))}}
 
 /* Territory Conquest: the hex map fills the arena */
@@ -772,8 +773,8 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
   #qpop .ans{min-height:58px;font-size:14px;border-radius:16px;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:8px 10px;line-height:1.15}
   #qpop .ans .l{flex:none;width:30px;height:30px;border-radius:9px;font-size:18px}
   #qpop .chip{font-size:10px;padding:3px 8px}
-  .dk{font-size:8.5px;padding:6px 1px 5px;border-radius:11px}
-  .dk .di{font-size:15px}
+  .dk{font-size:9px;padding:7px 2px 6px;border-radius:12px}
+  .dk .di{font-size:17px}
   .dk-body{height:clamp(152px,26dvh,192px);padding:6px}
 }
 
@@ -840,22 +841,49 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 .ans.hinted{opacity:.28}
 /* Leaderboard: the cloud refresh must not replay the entry animation */
 #llist .box{animation:none}
-/* Room chat */
-#chatBtn{position:fixed;right:14px;bottom:88px;z-index:46;width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:#21185f;color:#fff;font-size:23px;box-shadow:0 6px 0 #0004;display:none;place-items:center}
+/* Room chat: a real docked chat panel, not a tiny centered modal. */
+#chatBtn{position:fixed;right:14px;bottom:88px;z-index:46;width:54px;height:54px;border-radius:50%;border:3px solid var(--gold);background:#21185f;color:#fff;font-size:23px;box-shadow:0 6px 0 #0004;display:none;place-items:center}
 #chatBtn.on{display:grid}
-#chatBtn .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:900 11px/18px var(--body);text-align:center}
-.chat-log{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:4px}
-.chat-msg{max-width:86%;padding:8px 12px;border-radius:14px;background:#21194b;border:1px solid var(--line);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
-.chat-msg.me{align-self:flex-end;background:#2a3f7a;border-color:#4f6fd0}
-.chat-msg b{display:block;font-size:11px;letter-spacing:.4px;color:var(--gold);margin-bottom:2px}
+#chatBtn .dot{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:900 11px/19px var(--body);text-align:center}
+html body.ing #chatBtn{bottom:calc(var(--dkh,116px) + 12px)}
+.chat-panel{position:fixed;right:14px;bottom:88px;z-index:9998;display:none;flex-direction:column;width:min(400px,calc(100vw - 28px));height:min(64dvh,560px);min-height:300px;background:linear-gradient(180deg,#17133d,#0b0a24);border:2px solid #3a3178;border-radius:20px;box-shadow:0 24px 70px #000b;overflow:hidden;color:#fff}
+html body.ing .chat-panel{bottom:calc(var(--dkh,116px) + 12px)}
+.chat-panel.on{display:flex;animation:chatPanelIn .22s ease-out}
+@keyframes chatPanelIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.chat-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#21185f;border-bottom:1px solid #3a3178}
+.chat-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.chat-mark{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#302574;font-size:18px}
+.chat-head h2{margin:0;font:900 16px var(--display);letter-spacing:.3px;line-height:1.1}
+.chat-head small{display:block;margin-top:3px;color:#b9b2dd;font:700 11px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-close{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#302574;color:#fff;font:900 16px var(--body);display:grid;place-items:center}
+.chat-close:hover{background:#40328f}
+.chat-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:12px;background:radial-gradient(circle at 50% 0%,#1b1650,#0d0b28 70%)}
+.chat-msg{max-width:88%;padding:8px 11px;border-radius:4px 14px 14px 14px;background:#21194b;border:1px solid var(--line);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.chat-msg.me{align-self:flex-end;border-radius:14px 4px 14px 14px;background:#2a3f7a;border-color:#4f6fd0}
+.chat-msg b{display:inline;font-size:11px;letter-spacing:.35px;color:var(--gold);margin-right:6px}
 .chat-msg.me b{color:#9fd0ff}
-.chat-msg time{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.chat-msg time{display:inline;font-size:10px;color:var(--muted)}
+.chat-msg .chat-text{display:block;margin-top:3px;white-space:pre-wrap}
+.chat-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:100%;text-align:center;color:#b9b2dd;padding:24px 12px}
+.chat-empty span{font-size:34px;line-height:1;margin-bottom:4px}
+.chat-empty b{color:#fff;font:900 14px var(--body)}
+.chat-empty small{font-size:12px;line-height:1.35}
+.chat-compose{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0c0a29;border-top:1px solid #2a2360}
 .chat-send{display:flex;gap:8px;align-items:stretch}
-.chat-send .in{flex:1;min-width:0;margin:0}
-.chat-send .btn{width:auto;padding:0 18px;margin:0}
+.chat-send .in{flex:1;min-width:0;margin:0;height:44px}
+.chat-send .btn{width:auto;min-width:76px;padding:0 16px;margin:0;height:44px}
+.chat-compose .hint{margin:7px 0 0;font-size:11px;line-height:1.3;color:#ffb3c1}
+.chat-compose .hint:empty{display:none}
 .chat-pop{position:fixed;left:50%;bottom:152px;transform:translateX(-50%);z-index:47;max-width:86vw;padding:9px 14px;border-radius:16px;background:#21185f;border:2px solid var(--gold);color:#fff;font-size:14px;line-height:1.35;box-shadow:0 10px 30px #0007;animation:chatPopIn .3s ease-out;overflow-wrap:anywhere}
 .chat-pop b{display:block;font-size:11px;letter-spacing:.4px;color:var(--gold);margin-bottom:2px}
 @keyframes chatPopIn{from{opacity:0;transform:translate(-50%,14px) scale(.9)}}
+@media(max-width:760px){
+ .chat-panel{left:8px;right:8px;width:auto;bottom:78px;height:min(52dvh,460px);min-height:280px}
+ html body.ing .chat-panel{bottom:calc(var(--dkh,116px) + 8px)}
+ .chat-head{padding:10px 12px}
+ .chat-log{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.chat-panel.on{animation:none}}
 /* Shop preview */
 .shop-prev{display:grid;place-items:center;margin:4px auto 0;width:150px;height:150px;border-radius:26px;background:radial-gradient(circle at 50% 30%,#3a2d8a,#17113b);border:2px solid var(--line)}
 .shop-prev svg{width:130px;height:130px}
@@ -1226,7 +1254,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
       <button class="dk" data-dk="ll" onclick="dkTab('ll')"><span class="di">🎁</span><span class="dl">Lifeline</span><b id="llCount">0</b></button>
       <button class="dk" data-dk="hint" onclick="dkTab('hint')"><span class="di">💡</span><span class="dl">Hint</span></button>
       <button class="dk" data-dk="skip" onclick="dkTab('skip')"><span class="di">⏭️</span><span class="dl">Skip</span></button>
-      <button class="dk" data-dk="pl" onclick="dkTab('pl')"><span class="di">👥</span><span class="dl">Players</span></button>
+      <button class="dk" data-dk="pl" onclick="dkTab('pl')"><span class="di">👥</span><span class="dl">Players</span><b id="plCount">1</b></button>
     </div>
     <div class="dk-body">
       <section class="dk-p" data-p="ll"><div id="llList"></div></section>
@@ -1304,8 +1332,18 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
 
 <div id="shopModal" class="color-modal" onclick="if(event.target===this)shopClose()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="shopT"><button class="color-close" onclick="shopClose()" aria-label="Close">✕</button><h2 id="shopT">Preview</h2><div class="shop-prev" id="shopPrev"></div><p class="hint" id="shopName" style="margin:8px 0 4px"></p><p class="shop-price" id="shopPrice"></p><div class="row" style="justify-content:center"><button class="btn" style="background:var(--panel);border:3px solid var(--soft);color:#fff;box-shadow:none;margin:0" onclick="shopClose()">Cancel</button><button class="btn yellow" id="shopBuy" style="margin:0" onclick="buyShopPick()">Buy</button></div></div></div>
 
-<button id="chatBtn" onclick="chatOpen()" aria-label="Open room chat" title="Room chat">💬<span class="dot" id="chatDot" hidden>0</span></button>
-<div id="chatBox" class="color-modal" onclick="if(event.target===this)chatClose()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="chatT"><button class="color-close" onclick="chatClose()" aria-label="Close">✕</button><h2 id="chatT">💬 Room chat</h2><div id="chatLog" class="chat-log"></div><div class="chat-send"><input class="in" id="chatInput" maxlength="140" placeholder="Say something…" autocomplete="off" onkeydown="if(event.key==='Enter')chatSend()"><button class="btn yellow" style="margin:0" onclick="chatSend()">Send</button></div><p class="hint" id="chatNote" style="margin:8px 0 0"></p></div></div>
+<button id="chatBtn" onclick="chatOpen()" aria-label="Open room chat" aria-expanded="false" title="Room chat">💬<span class="dot" id="chatDot" hidden>0</span></button>
+<div id="chatBox" class="chat-panel" role="dialog" aria-labelledby="chatT">
+  <header class="chat-head">
+    <div class="chat-heading"><span class="chat-mark">💬</span><div><h2 id="chatT">Room chat</h2><small id="chatMeta">Room chat</small></div></div>
+    <button class="chat-close" onclick="chatClose()" aria-label="Close chat">✕</button>
+  </header>
+  <div id="chatLog" class="chat-log" aria-live="polite"></div>
+  <div class="chat-compose">
+    <div class="chat-send"><input class="in" id="chatInput" maxlength="140" enterkeyhint="send" placeholder="Message the room…" autocomplete="off" onkeydown="if(event.key==='Enter')chatSend()"><button class="btn yellow" onclick="chatSend()" aria-label="Send message">Send</button></div>
+    <p class="hint" id="chatNote"></p>
+  </div>
+</div>
 <div id="pz"><div class="box"><h2>Paused</h2><button class="btn yellow" onclick="resume()">▶ Resume</button><button class="btn cyan" onclick="toggleMute()"><span class="mi">🔊</span> Sound</button><button class="btn green" id="mbtn" onclick="music()">🎵 Music: on</button><button class="btn pink" style="margin:0" onclick="askConfirm('Quit this match?','Your progress in this game will be lost.','Quit match',quitGame)">Quit match</button></div></div>
 <div id="gd"><div class="gd-hole" id="gdHole"></div><div class="box gd-card" id="gdCard"><div class="gd-top"><b id="gdStep"></b><button class="lnk" onclick="gdEnd()">Skip tour</button></div><h3 id="gdT"></h3><p id="gdX"></p><div class="gd-nav"><button class="btn ghost" id="gdBack" onclick="gdMove(-1)">‹ Back</button><button class="btn yellow" id="gdNext" onclick="gdMove(1)">Next ›</button></div></div></div>
 <div id="tu"><div class="box"><div class="tue" id="tue"></div><h2 id="tut"></h2><p id="tup"></p><div class="dots" id="tud"></div><button class="btn yellow" id="tub" style="margin:0" onclick="tuNext()">Next</button><button class="lnk" onclick="tuEnd()">Skip</button></div></div>
@@ -2112,13 +2150,21 @@ function chatSync(){
 }
 function chatStart(){
   if(!chatReady()||CHAT.timer)return;
-  CHAT.timer=setInterval(()=>chatPoll(true),4000);
+  CHAT.timer=setInterval(()=>chatPoll(true),2000);
   chatPoll(false);
 }
 function chatStop(){
   if(CHAT.timer){clearInterval(CHAT.timer);CHAT.timer=null}
-  const b=$('#chatBtn');if(b)b.classList.remove('on');
+  const b=$('#chatBtn');if(b){b.classList.remove('on');b.setAttribute('aria-expanded','false')}
+  const box=$('#chatBox');if(box)box.classList.remove('on');
   CHAT.last=0;CHAT.list=[];CHAT.unread=0;CHAT.open=false;chatBadge();
+  const note=$('#chatNote');if(note)note.textContent='';
+}
+function chatMeta(){
+  const el=$('#chatMeta');if(!el)return;
+  const room=window.RVMP&&RVMP.room;
+  const n=((window.RVMP&&RVMP.players)||[]).length;
+  el.textContent=room?('Room '+room.code+(n?' · '+n+' player'+(n===1?'':'s'):'')):'Room chat';
 }
 function chatPoll(announce){
   if(!chatReady())return Promise.resolve();
@@ -2127,9 +2173,9 @@ function chatPoll(announce){
       if(Number(m.id)<=CHAT.last)return;
       CHAT.last=Number(m.id)||CHAT.last;
       CHAT.list.push(m);
-      if(announce&&m.user_id!==RVMP.me()){
+      if(announce&&!CHAT.open&&m.user_id!==RVMP.me()){
         chatPop(m);
-        if(!CHAT.open){CHAT.unread++;chatBadge()}
+        CHAT.unread++;chatBadge();
       }
     });
     if(CHAT.list.length>80)CHAT.list=CHAT.list.slice(-80);
@@ -2142,26 +2188,35 @@ function chatPoll(announce){
 function chatBadge(){const d=$('#chatDot');if(!d)return;d.hidden=CHAT.unread<1;d.textContent=CHAT.unread>9?'9+':String(CHAT.unread)}
 function chatOpen(){
   if(!chatReady())return toast('Chat is available inside a room');
-  CHAT.open=true;CHAT.unread=0;chatBadge();
-  $('#chatBox').classList.add('on');
+  CHAT.open=true;CHAT.unread=0;chatBadge();chatMeta();chatPaint();
+  const box=$('#chatBox');if(box)box.classList.add('on');
+  const log=$('#chatLog');if(log)log.scrollTop=log.scrollHeight;
+  const b=$('#chatBtn');if(b)b.setAttribute('aria-expanded','true');
   chatPoll(false);
   setTimeout(()=>{try{$('#chatInput').focus()}catch(e){}},120);
 }
-function chatClose(){CHAT.open=false;$('#chatBox').classList.remove('on')}
+function chatClose(){
+  CHAT.open=false;
+  const box=$('#chatBox');if(box)box.classList.remove('on');
+  const b=$('#chatBtn');if(b)b.setAttribute('aria-expanded','false');
+}
 function chatPaint(){
   const log=$('#chatLog');if(!log)return;
+  chatMeta();
+  const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;
   log.innerHTML=CHAT.list.map(m=>{
     const mine=String(m.user_id)===String(RVMP.me());
     const t=new Date(m.created_at||Date.now());
     const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
-    return '<div class="chat-msg'+(mine?' me':'')+'"><b>'+soloEsc(mine?'You':m.name)+'</b>'+soloEsc(m.body)+'<time>'+hh+'</time></div>';
-  }).join('')||'<p class="hint">No messages yet. Say hello 👋</p>';
-  log.scrollTop=log.scrollHeight;
+    return '<div class="chat-msg'+(mine?' me':'')+'"><b>'+soloEsc(mine?'You':m.name)+'</b><time>'+hh+'</time><span class="chat-text">'+soloEsc(m.body)+'</span></div>';
+  }).join('')||'<div class="chat-empty"><span>💬</span><b>No messages yet</b><small>Say hello to the room.</small></div>';
+  if(atBottom)log.scrollTop=log.scrollHeight;
 }
 function chatSend(){
   if(!chatReady())return;
   const inp=$('#chatInput'),text=((inp&&inp.value)||'').trim();
   if(!text)return;
+  const note=$('#chatNote');if(note)note.textContent='';
   inp.value='';inp.disabled=true;
   RVMP.sendChat(text).then(()=>chatPoll(false)).catch(e=>{
     const note=$('#chatNote');
@@ -4227,11 +4282,12 @@ function startGame(shared,matchDiff){
     G.rm={key:String(RVMP.room.started_at||''),s:0,log:[],cb:null,stage:-1};
     try{RVMP.setPoll(1000);RVMP.postRound(G.rm.key,0,[]).catch(()=>{})}catch(e){}
   }
-  go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;document.body.classList.toggle('terr',S.mode==='Territory Conquest');qPop(false);dkClose();cqSet(false);clearGameOverlays();document.body.classList.add('dk-open','dk-pl');$('#board').innerHTML='';board();syncDock();loader(()=>countdown(G.mp?mpShowQ:(S.mode==='Codebreaker'?cbStart:showQ)))}
+  go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;document.body.classList.toggle('terr',S.mode==='Territory Conquest');qPop(false);dkClose();cqSet(false);clearGameOverlays();$('#board').innerHTML='';board();syncDock();loader(()=>countdown(G.mp?mpShowQ:(S.mode==='Codebreaker'?cbStart:showQ)))}
 /* Overlays whose .on class lives outside the screens, so go('game') never touched
    them. Left open, the fixed ones cover the board and the answer box. */
 function clearGameOverlays(){
   ['#rv','#sc','#hw','#hoAll','#pz','#tu','#gt','#chatBox','#shopModal','#acModal','#askModal','#confirmModal','#colorModal','#gd'].forEach(s=>{const e=$(s);if(e)e.classList.remove('on')});
+  try{chatClose()}catch(e){}
   if(document.body.classList.contains('cb-open'))cqSet(false);
 }
 function bossArenaHTML(){const avatars=G.P.map((p,k)=>`<div class="ba-player ${k===0?'human':''}" id="baP${k}"><span class="ba-avatar">${svg(p.a)}</span><b>${p.n}</b><small id="baAct${k}">READY</small></div>`).join('');return `<section class="boss-arena"><header class="ba-top"><span>⚔️ CLASS RAID</span><b id="baStage">STAGE 1 / 3</b><span id="baTurn">ROUND 1</span></header><div class="ba-boss-zone"><div class="ba-boss-name" id="baName">THE WARDEN</div><div class="ba-boss" id="baBoss"><span class="be">🦠</span><div class="ba-aura"></div></div><div class="ba-boss-hp"><div class="ba-hp-label"><b id="baBossLabel">BOSS HP</b><span class="bn">300 / 300</span></div><div class="hpb"><i class="bi2"></i></div></div><div class="ba-warning" id="baWarning">The boss is watching your team…</div></div><div class="ba-team-grid">${avatars}</div><div class="ba-team-hp"><div><b>❤️ SHARED TEAM HP</b><strong id="baTeamLabel">100 / 100</strong></div><div class="hpb th"><i></i></div></div><div class="boss-stats" id="bossStats"></div><div class="boss-log" id="bossLog">Answer the question to coordinate your team's action.</div></section>`}
@@ -4423,13 +4479,13 @@ if(m==='Territory Conquest'){G.P.forEach((p,k)=>p.s=hScore(G.hState,k))}
 if(m==='Codebreaker'&&got[0]&&G.rev<4){G.rev++;if(G.rev===4){G.P[0].s+=300;toast('🔓 Vault open! +300')}}
 if(m==='Boss Battle'){const a=G.bossActions||{attack:0,defend:0,heal:0},n=Math.max(1,G.P.length),active=a.attack+a.defend+a.heal,allAttack=active===n&&a.attack===n,allDefend=active===n&&a.defend===n,allHeal=active===n&&a.heal===n;let hit=a.attack*52;if(allAttack)hit=Math.round(hit*2.25);if(G.stage===3&&G.shield&&a.attack>0){G.shield=false;hit=0;G.bossLog='🛡️ The Dragon’s crystal shield shattered!';G.warning='THE SHIELD IS DOWN!';toast('🛡️ Shield broken!')}else{G.hp-=hit;G.bossLog=(allAttack?'CRITICAL STRIKE! ':'')+a.attack+' attackers dealt '+hit+' damage.'}let restore=allHeal?Math.round(G.thmax*.5):Math.round(G.thmax*.5*(a.heal/n));G.thp=Math.min(G.thmax,G.thp+restore);const patterns=[{name:'SLIME SLAM',damage:20,kind:'slam',hint:'The Warden leaps up for a ground slam!'}, {name:'CRUSHING IMPACT',damage:30,kind:'crush',hint:'The Colossus raises both fists for a crushing impact!'}, {name:'DRAGONFIRE',damage:38,kind:'fire',hint:'The Dragon inhales — incoming fire breath!'}];const pat=patterns[G.stage-1];let incoming=pat.damage;if(G.stage===1&&G.i%3===1){incoming=12;G.warning='The Warden spits a slowing glob!'}else if(G.stage===2&&G.i%3===1){incoming=40;G.warning='⚠️ UNSTABLE FLOOR — brace for the shockwave!'}else if(G.stage===3&&G.i%3===1){incoming=48;G.warning='🔥 ANCIENT INFERNO — the strongest attack is coming!'}else G.warning=pat.hint;let reduction=allDefend?incoming:Math.round(incoming*(a.defend/n)*.85);let taken=Math.max(0,incoming-reduction);if(allDefend){taken=0;G.bossLog+=' PERFECT DEFENSE! The whole team blocked the attack.'}else G.bossLog+=' Team healing +'+restore+'. Boss '+pat.name+' dealt '+taken+' after '+reduction+' defense.';G.thp=Math.max(0,G.thp-taken);if(hit>0)pulse('#mv .be','hit');if(taken>0){pulse('#mv .be','atk');shake()}if(allHeal)G.bossLog+=' TEAM RECOVERY restored half of the shared HP!';if(G.hp<=0){if(G.stage<3){G.stage++;G.mhp=G.hp=[300,500,800][G.stage-1];G.shield=G.stage===3;G.warning='A new boss enters the arena!';G.bossLog='Stage '+G.stage+' begins!';toast('⚔️ '+['','IRON COLOSSUS','ANCIENT DRAGON'][G.stage]+'!');burst(innerWidth/2,200,36)}else{G.over=1;G.win=1;G.P.forEach(p=>p.s+=300);toast('🐉 Boss defeated! +300 each');burst(innerWidth/2,200,60)}}else if(G.thp<=0){G.over=1;toast('☠️ Your team was defeated')}G.bossActions=null}
 if(m==='Tower Defense')tdStep(got)}
-function board(){const b=$('#board'),old={};$$('.pl').forEach(e=>old[e.dataset.n]=+e.dataset.s);
+function board(){const b=$('#board'),old={};$$('.pl').forEach(e=>old[e.dataset.n]=+e.dataset.s);{const pc=$('#plCount');if(pc)pc.textContent=String((G&&G.P?G.P.length:0))}
 b.innerHTML=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,c)=>c.s-a.s).map((p,k)=>`<div class="pl${p.me?' me':''}${k===0&&p.s>0?' lead':''}${p.out?' out':''}" data-n="${p.n}" data-s="${p.s}"><span class="pos">#${k+1}</span>${friendAv(p,p.c)}<div class="n">${p.n}</div><div class="s${old[p.n]!==undefined&&old[p.n]!==p.s?' bump':''}">${p.s}</div></div>`).join('');
 mv()}
 function clock(){G.left<=5&&G.left>0&&snd('tick');const tm=$('#timer');tm.style.setProperty('--p',G.left/(G.lim||15)*100);tm.style.setProperty('--rc',G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)');$('#timer').textContent=Math.floor(G.left/60)+':'+String(G.left%60).padStart(2,'0');$('#timer').classList.toggle('low',G.left<=5);const t=$('#tbar');t.style.width=G.left/(G.lim||15)*100+'%';t.style.background=G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)'}
 function showQ(keep){if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(!G.mp&&S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
 $('#qt').textContent=LB[q.t];$('#qtext').textContent=q.q;const c=$('#qcard');c.classList.remove('slide','out');void c.offsetWidth;c.classList.add('slide');
-if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="typedSubmit()">Submit</button></div>';$('#ans').oninput=()=>{G.typed=$('#ans').value};$('#ans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typedSubmit()}};
+if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false" placeholder="'+(q.t==='en'?'Answers, separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="typedSubmit()">Submit</button></div>';$('#ans').oninput=()=>{G.typed=$('#ans').value};$('#ans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typedSubmit()}};
   /* Tapping anywhere on the card puts the cursor in the box (the phone may not
      let a script open the keyboard, but a tap always will), and the dock folds
      away so the keyboard has room. */
@@ -4517,7 +4573,7 @@ function undoTyped(){
   clearInterval(G.tick);
   $('#combo').hidden=G.combo<2;
   const q=G.qs[G.i];G.left=G.lim=BASE[df()];
-  $('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Enter answers separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="typedSubmit()">Submit</button></div>';
+  $('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(q.t==='en'?'Answers, separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="typedSubmit()">Submit</button></div>';
   const inp=$('#ans');
   inp.oninput=()=>{G.typed=inp.value};
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typedSubmit()}};
