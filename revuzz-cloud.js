@@ -1342,6 +1342,7 @@
   }
 
   AI.canUse = aiSignedIn;
+  AI.userId = aiUserId; /* used by bmsh2601-test.js */
   AI.checkStatus = aiCheckStatus;
 
   AI.statusLabel = function () {
@@ -1802,9 +1803,20 @@
     if (/^(what|which|who|whom|whose|when|where|why|how|is|are|was|were|do|does|did|can|could|should|would|will|has|have|had)\b/i.test(t) && !/[.!]\s*$/.test(t)) return false;
     return true;
   }
+  /* QUESTION FORMAT  (temporary, for the BMSH2601 pre/post-test session)
+     true  = questionnaire style: scenario stems up to 300 characters and
+             full-phrase multiple-choice options up to 110 characters.
+     false = the original Revuzz limits (120 / 30 characters).
+     TO REVERT: change true to false. Keep it matching the server's
+     QUESTION_STYLE secret ('test' = true, 'classic' = false). */
+  var TEST_FORMAT = true;
+  var PROMPT_MAX = TEST_FORMAT ? 300 : 120;
+  var CHOICE_MAX = TEST_FORMAT ? 110 : 30;
+  var MC_GAP = TEST_FORMAT ? 14 : 6;
+
   function toGameQuestion(r) {
     var type = String((r && r.type) || '').toLowerCase();
-    var prompt = shortText(r && r.prompt, 120);
+    var prompt = shortText(r && r.prompt, PROMPT_MAX);
     if (prompt.length < 8) return null;
     if ((type === 'mc' || type === 'id' || type === 'en') && /^Fill in the blank:/i.test(prompt)) {
       prompt = prompt.replace(/^Fill in the blank:\s*/i, 'Which term completes this sentence? ');
@@ -1814,7 +1826,7 @@
     if (type === 'mc') {
       var seen = {};
       var choices = (Array.isArray(r.choices) ? r.choices : [])
-        .map(function (c) { return shortText(c, 30); })
+        .map(function (c) { return shortText(c, CHOICE_MAX); })
         .filter(function (c) {
           if (!c || seen[c.toLowerCase()]) return false;
           seen[c.toLowerCase()] = 1;
@@ -1823,7 +1835,7 @@
       if (choices.length !== 4) return null;
       var correct = choices[0];
       var maxOther = Math.max.apply(null, choices.slice(1).map(function (c) { return c.length; }));
-      if (correct.length > maxOther + 6) return null;
+      if (correct.length > maxOther + MC_GAP) return null;
       q.a = choices;
     } else if (type === 'tf') {
       if (!isStatement(prompt)) return null;
@@ -1858,7 +1870,7 @@
      a big quiz (13-50) is written in batches of at most 10. When the handout is
      long enough, each batch reads a different part of it, so the questions
      spread across the whole handout instead of repeating. */
-  var AI_BATCH = 10;
+  var AI_BATCH = TEST_FORMAT ? 6 : 10;
 
   function splitBody(body, n) {
     var t = String(body || '').replace(/\r\n/g, '\n').trim();
@@ -1893,7 +1905,7 @@
       return Promise.reject(aiError('no_lesson', 'Upload a handout first.'));
     }
     var want = Math.min(Math.max(Number(opts.count) || 8, 1), 50);
-    var types = opts.types && opts.types.length ? opts.types : ['mc', 'tf'];
+    var types = opts.types && opts.types.length ? opts.types : (TEST_FORMAT ? ['mc'] : ['mc', 'tf']);
     var lessonId = AI.lesson.id, title = AI.lesson.title;
     return aiCheckStatus().then(function (s) {
       if (!s.configured) {
