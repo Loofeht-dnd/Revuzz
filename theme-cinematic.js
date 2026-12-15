@@ -189,6 +189,16 @@
       d = 'M0 ' + H + ' V90'; for (x = 0; x < W; x += 60) d += ' V' + ((r(40, 120)) | 0) + ' H' + (x + 60);
       return d + ' V' + H + ' H0Z';
     }
+    if (t === 'aurora') return wavePath(W, H, 82, 26, 500);
+    if (t === 'lava') return wavePath(W, H, 95, 18, 260);
+    if (t === 'galaxy') return wavePath(W, H, 80, 24, 420);
+    if (t === 'sakura') return wavePath(W, H, 85, 16, 340);
+    if (t === 'storm') return wavePath(W, H, 75, 34, 220);
+    if (t === 'matrix') {
+      d = 'M0 ' + H + ' V72';
+      for (x = 0; x < W; x += 40) d += ' V' + ((r(48, 118)) | 0) + ' H' + (x + 40);
+      return d + ' V' + H + ' H0Z';
+    }
     // sunset: flame tongues
     d = 'M0 ' + H + ' V130'; var n = 10, w = W / n;
     for (i = 0; i < n; i++) {
@@ -223,8 +233,11 @@
     if (body.dataset.t === t && thx && thx.firstChild) { if (w) w.classList.remove('go'); return; }
     if (!body.dataset.t || calm()) { body.dataset.t = t; build(t); watchFps(); return; }
     wipe(t, function () {
-      // swap on a frame boundary so the DOM work never lands mid-paint
-      requestAnimationFrame(function () { body.dataset.t = t; build(t); watchFps(); });
+      // Swap on a frame boundary so DOM work never lands mid-paint, with a
+      // timeout fallback for throttled/background tabs where rAF can stall.
+      var done = false;
+      function swap() { if (done) return; done = true; body.dataset.t = t; build(t); watchFps(); }
+      requestAnimationFrame(swap); setTimeout(swap, 120);
     });
   }
   function apply() {
@@ -288,7 +301,13 @@
     sunset: ['Sunset', 'A burning horizon with flickering flames and embers.'],
     forest: ['Forest', 'Swaying pines, light rays and fireflies.'],
     neon:   ['Neon',   'A synthwave skyline, laser beams and a glowing horizon.'],
-    candy:  ['Candy',  'Ribbon waves, sprinkles and a spinning lollipop swirl.']
+    candy:  ['Candy',  'Ribbon waves, sprinkles and a spinning lollipop swirl.'],
+    aurora: ['Aurora', 'Drifting green and violet light curtains over a polar night.'],
+    lava:   ['Lava',   'A molten horizon with rising embers and a pulsing glow.'],
+    galaxy: ['Galaxy', 'Deep space clouds, twinkling stars and a slow nebula drift.'],
+    sakura: ['Sakura', 'Falling cherry petals over a soft rose twilight.'],
+    matrix: ['Matrix', 'Falling green code over a glowing digital grid.'],
+    storm:  ['Storm',  'Cold rain, dark clouds and distant lightning flashes.']
   };
   var origSetTh = window.setTh, sheet = null, lastFocus = null;
 
