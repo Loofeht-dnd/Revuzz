@@ -58,17 +58,16 @@ const CONFIGURED = MOCK || OPENAI
 const TYPES = ['mc', 'tf', 'id', 'en'] as const
 type QType = typeof TYPES[number]
 
-/* QUESTION STYLE  (temporary, for the BMSH2601 pre/post-test session)
-   'test'    scenario-style multiple choice like the BMSH2601 questionnaire:
-             a one- or two-sentence stem, four full-phrase options.
+/* QUESTION STYLE
+   'test' (default) formal exam / summative / long-quiz multiple choice:
+          a one- or two-sentence stem, four short parallel options.
    'classic' the original Revuzz style: 40-90 character prompts, 1-3 word options.
-   TO REVERT: set the function secret QUESTION_STYLE=classic
-              (supabase secrets set QUESTION_STYLE=classic) or change 'test'
-              to 'classic' on the next line, then redeploy revuzz-ai. */
+   Set the function secret QUESTION_STYLE=classic to revert, or change 'test'
+   to 'classic' on the next line, then redeploy revuzz-ai. */
 const QUESTION_STYLE = (Deno.env.get('QUESTION_STYLE') ?? 'test').trim().toLowerCase() === 'classic' ? 'classic' : 'test'
 const TEST_STYLE = QUESTION_STYLE === 'test'
 const PROMPT_MAX = TEST_STYLE ? 300 : 120
-const CHOICE_MAX = TEST_STYLE ? 110 : 30
+const CHOICE_MAX = TEST_STYLE ? 100 : 30
 
 function intEnv(name: string, fallback: number, min: number, max: number): number {
   const raw = Number(Deno.env.get(name) ?? '')
@@ -353,16 +352,18 @@ const SYSTEM_CLASSIC = [
 ].join(' ')
 
 const SYSTEM_TEST = [
-  'You are a careful test writer for Revuzz, a Philippine school review game.',
-  'You write multiple-choice items in the style of a college pre-test / post-test questionnaire.',
+  'You are a careful exam writer for Revuzz, a Philippine school review game.',
+  'You write formal multiple-choice items in the style of a college pre-test, post-test, summative quiz, or long quiz.',
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
   'Write in the same language as the lesson (English, Filipino or Taglish).',
-  'Most items are short real-life scenarios that ask the student to APPLY a concept from the text; the rest are direct recall items.',
-  'Each item has a one- or two-sentence stem that ends in a question or a completed lead-in, and exactly four options.',
-  'Options are full phrases (3-15 words), written in the same grammatical form and about the same length; the correct option is never the longest.',
+  'Use a balanced mix: about half direct recall items and half short application scenarios. Not every item needs a scenario.',
+  'Each item has a one- or two-sentence stem that asks one clear thing, and exactly four options.',
+  'Keep every item compact. Options are short phrases of 1-12 words (100 characters at most), in the same grammatical form and about the same length.',
+  'Do not pad or lengthen an option to make it sound more complete. The correct option must never be the longest one.',
   'Wrong options are real terms or ideas from the same lesson that a careless student could confuse with the right one.',
+  'Never mention the handout, lesson, notes, text, reading, module, or source in a question or option. Never write "According to the handout", "Based from the handout", "Based on the handout", "From the lesson", "In the text", or anything similar; ask the content directly.',
   'Never use "all of the above", "none of the above", "both A and B" or joke options.',
   'Reply with JSON only - no markdown, no commentary.',
 ].join(' ')
@@ -482,7 +483,7 @@ function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
 }
 
 function testPrompt(lesson: Lesson, count: number, types: QType[]): string {
-  return `Write ${count} multiple-choice test items from this lesson, in the style of the BMSH2601 pre-test / post-test.\n\n` +
+  return `Write ${count} formal multiple-choice items for a college pre-test, post-test, summative quiz, or long quiz.\n\n` +
     `Allowed types: ${types.join(', ')}. Use \"mc\" for every item unless only other types are allowed.\n` +
     `Return JSON exactly like this:\n` +
     `{\"questions\":[` +
@@ -491,13 +492,14 @@ function testPrompt(lesson: Lesson, count: number, types: QType[]): string {
     `{\"type\":\"id\",\"prompt\":\"...\",\"answer\":[\"accepted answer\"],\"topic\":\"...\"},` +
     `{\"type\":\"en\",\"prompt\":\"Name the two ...\",\"answer\":[\"item one\",\"item two\"],\"topic\":\"...\"}]}\n\n` +
     `Rules:\n` +
-    `- About two thirds of the items are scenarios: a short situation (a person, a business, a community) followed by a question that makes the student apply one idea from the lesson. The rest are direct recall items, for example \"Which economist described ...?\" or \"In a Fishbone Diagram, what does the head represent?\".\n` +
-    `- The stem is 1-2 sentences, 70-260 characters, never more than 300. Ask exactly one thing. Do not name the answer inside the stem.\n` +
-    `- mc: exactly 4 choices, only one correct, \"answer\" must be one of the choices (copy it exactly). Each choice is a full phrase of 3-15 words (110 characters at most), all in the same form and about the same length. The correct choice must never be the longest one. Wrong choices are real concepts from the same lesson, plausible but clearly wrong for the scenario. Do not put letters such as \"A.\" in front of choices.\n` +
+    `- Use a balanced mix: about half direct recall items and half short application scenarios. Not every item needs a scenario.\n` +
+    `- The stem is 1-2 sentences, 50-260 characters, never more than 300. Ask exactly one thing. Do not name the answer inside the stem.\n` +
+    `- mc: exactly 4 choices, only one correct, \"answer\" must be one of the choices (copy it exactly). Each choice is a short phrase of 1-12 words (100 characters at most), all in the same form and about the same length. Do not pad or lengthen an option to make it sound more complete. The correct choice must never be the longest one. Wrong choices are real concepts from the same lesson, plausible but clearly wrong for the item. Do not put letters such as \"A.\" in front of choices.\n` +
     `- tf: a single statement (not a question), answer true or false; about half must be false, each changing exactly one fact.\n` +
     `- id: one short answer (1-4 words), up to 3 accepted spellings in \"answer\".\n` +
     `- en: the question asks for 2-4 specific items; \"answer\" lists exactly those items, 1-3 words each.\n` +
     `- Cover the whole lesson, not just the first paragraph. Do not repeat a question or test the same fact twice.\n` +
+    `- Never mention the handout, lesson, notes, text, reading, module, or source in the question or choices. Never write \"According to the handout\", \"Based from the handout\", \"Based on the handout\", \"From the lesson\", \"In the text\", or anything similar. Ask the content directly.\n` +
     `- Do not use \"all of the above\", \"none of the above\", \"both A and B\" or joke options.\n\n` +
     `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
 }
@@ -593,12 +595,21 @@ function normalizeAll(raw: unknown[], types: QType[], count: number): Row[] {
   return out
 }
 
+function stripMetaReference(text: string): string {
+  let out = String(text ?? '')
+    .replace(/^\s*(?:according to|based (?:from|on)|from|in|as (?:discussed|presented|shown|stated) in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[,;:—–-]?\s*/i, '')
+    .replace(/\b(?:according to|based (?:from|on)|from|in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?\b\s*[,;:—–-]?\s*/ig, '')
+    .trim()
+  if (out && /^[a-z]/.test(out)) out = out[0].toUpperCase() + out.slice(1)
+  return out
+}
+
 function normalizeQuestion(raw: unknown, types: QType[]): Row | null {
   const o = (raw ?? {}) as Record<string, unknown>
   const type = String(o.type ?? '').toLowerCase() as QType
   if (!types.includes(type)) return null
   /* Short on purpose: a phone screen shows the prompt in a few lines. */
-  const prompt = clean(String(o.prompt ?? ''), PROMPT_MAX)
+  const prompt = clean(stripMetaReference(String(o.prompt ?? '')), PROMPT_MAX)
   if (prompt.length < 8) return null
   const topic = clean(String(o.topic ?? ''), 60)
 
@@ -621,7 +632,7 @@ function normalizeQuestion(raw: unknown, types: QType[]): Row | null {
     /* The longest option is the giveaway students learn to pick. */
     const others = uniq.filter((c) => c !== correct)
     const maxOther = Math.max(...others.map((c) => c.length))
-    if (correct.length > maxOther + (TEST_STYLE ? 14 : 6)) return null
+    if (correct.length > maxOther + (TEST_STYLE ? 10 : 6)) return null
     /* The game treats a[0] as the correct option. */
     return { type, prompt, choices: [correct, ...others], answer: null, topic }
   }
