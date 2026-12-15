@@ -166,6 +166,7 @@ small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:upperc
 .av svg{display:block;width:100%;height:auto}#pin{display:block;width:100%}
 .av.big{width:132px;height:132px;margin:0 auto 14px;border-width:6px;animation:bob 3s ease-in-out infinite}.boing{animation:boing .5s!important}@keyframes boing{40%{transform:scale(1.22) rotate(-7deg)}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;overflow:visible;padding:2px 2px 4px;margin-bottom:8px}.tabs .chip{white-space:nowrap;flex:none;padding:8px 12px;font-size:13px;border-width:2px}
+.subtabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 7px;margin:0 0 8px;scroll-snap-type:x proximity}.subtabs::-webkit-scrollbar{display:none}.subtabs .chip{flex:0 0 auto;white-space:nowrap;padding:8px 11px;font-size:12.5px;border-width:2px;scroll-snap-align:start}.subtabs .chip small{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;background:#ffffff18;color:var(--muted);font:800 10px var(--body)}.subtabs .chip.sel small{background:#ffc83d33;color:#ffe28a}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px;margin-bottom:14px}
 .tile{padding:4px;aspect-ratio:1;background:#14123f;border:3px solid var(--line);border-radius:18px;transition:transform .15s;color:#fff}.tile.sel{border-color:var(--gold);transform:scale(1.07);box-shadow:0 0 14px #ffc83d66}.tile:hover{transform:translateY(-3px)}
 .pf small{display:block;margin:14px 0 8px;text-align:left}.pf .types{display:grid;gap:10px}#pg,#py{grid-template-columns:1fr 1fr}#ps{grid-template-columns:repeat(3,1fr)}.pf .chip{padding:12px 4px;text-align:center;font-size:15px}
@@ -1285,12 +1286,12 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
 
 <section id="profile" class="screen"><div class="st">
   <header class="top"><button class="back" id="pvback" onclick="go('lead')" aria-label="Back to leaderboard">‹</button><div><h1 id="pfh">Profile</h1><p id="pfsub"></p></div></header>
-  <div class="box" style="text-align:center"><div class="av big" id="pvw"></div><div class="tabs" id="tabs"></div><div class="tiles" id="tiles"></div><div id="pvctl" style="display:flex;justify-content:center;align-items:center;gap:10px;margin:8px auto 0;flex-wrap:wrap"><button class="btn cyan" style="width:auto;height:46px;margin:0;padding:0 24px;font-size:20px" onclick="randAv()">🎲 Randomize</button><button class="color-launch" id="colorLaunch" onclick="openColorWheel()" aria-label="Open avatar color wheel" title="Choose avatar color"><span id="avSwatch"></span> 🎨</button></div></div>
+  <div class="box" style="text-align:center"><div class="av big" id="pvw"></div><div class="tabs subtabs" id="tabs" role="tablist" aria-label="Accessory categories"></div><div class="tiles" id="tiles" role="tabpanel"></div><div id="pvctl" style="display:flex;justify-content:center;align-items:center;gap:10px;margin:8px auto 0;flex-wrap:wrap"><button class="btn cyan" style="width:auto;height:46px;margin:0;padding:0 24px;font-size:20px" onclick="randAv()">🎲 Randomize</button><button class="color-launch" id="colorLaunch" onclick="openColorWheel()" aria-label="Open avatar color wheel" title="Choose avatar color"><span id="avSwatch"></span> 🎨</button></div></div>
   <div id="colorModal" class="color-modal" onclick="if(event.target===this)closeColorWheel()"><div class="color-dialog"><button class="color-close" onclick="closeColorWheel()" aria-label="Close">✕</button><h2>Choose avatar color</h2><canvas id="avWheel" width="260" height="260" aria-label="Circular avatar color wheel" role="slider" tabindex="0" onpointerdown="pickWheel(event)" onpointermove="if(event.buttons)pickWheel(event)" style="width:min(260px,70vw);height:min(260px,70vw);touch-action:none;cursor:crosshair;filter:drop-shadow(0 3px 5px #0002)"></canvas><p class="hint">Tap or drag around the wheel to select a color</p><button class="btn yellow" onclick="closeColorWheel()">Done</button></div></div>
   <div id="confirmModal" class="color-modal" onclick="if(event.target===this)closeConfirmProf()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="cfT"><button class="color-close" onclick="closeConfirmProf()" aria-label="Close">✕</button><h2 id="cfT">Save your changes?</h2><p class="hint" id="cfSum" style="margin:6px 0 18px"></p><button class="btn yellow" style="margin-bottom:0" onclick="confirmProf()">✓ Confirm changes</button></div></div>
   <div class="box" id="pvstats" style="margin-top:16px"></div>
   <div class="box pf"><h2>Edit profile</h2><small>Student number</small><div class="ro" id="pfsn"></div><small>Username</small><input class="in nm2" id="pu" maxlength="16" autocomplete="off"><small>Student name</small><input class="in nm2" id="pln" maxlength="30" placeholder="LAST NAME" autocomplete="off"><input class="in nm2" id="pfn" maxlength="30" placeholder="FIRST NAME" autocomplete="off"><input class="in nm2" id="pmn" maxlength="30" placeholder="MIDDLE NAME (OPTIONAL)" autocomplete="off"><small>Grade</small><div class="ro" id="pg">Grade 12</div><small>Strand</small><select class="in" id="ps" onchange="E.strand=this.value"></select><small>School year</small><div class="ro" id="py"></div><p class="err" id="e4"></p><button class="btn yellow" style="margin:0" onclick="saveProf()">Save changes</button></div>
-  <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="bgs" id="bgs"></div><div id="bdInfo" class="bd-info"><p class="hint">Tap a badge to see its description and unlock condition.</p></div></div><div class="box" id="friendsBox"><h2>Friends</h2><div id="friendsList" class="friend-list"></div></div>
+  <div class="box" style="margin-top:16px"><h2>Badges</h2><div class="subtabs" id="bdTabs" role="tablist" aria-label="Badge filters"></div><div class="bgs" id="bgs" role="tabpanel"></div><div id="bdInfo" class="bd-info"><p class="hint">Tap a badge to see its description and unlock condition.</p></div></div><div class="box" id="friendsBox"><h2>Friends</h2><div class="subtabs" id="friendTabs" role="tablist" aria-label="Friend filters"></div><div id="friendsList" class="friend-list" role="tabpanel"></div></div>
 </div></section>
 <section id="create" class="screen">
   <div class="st">
@@ -1307,7 +1308,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
   <header class="top"><div><h1>Shop</h1><p id="shc"></p></div></header>
   <div class="box" style="text-align:center"><h2>🎡 Daily spin</h2><div id="spinbox"></div></div>
   <div class="box" style="margin-top:16px"><h2>Lifelines</h2><div id="lls"></div></div>
-  <div class="box" style="margin-top:16px"><h2>Accessories</h2><div class="tiles" id="acc"></div></div>
+  <div class="box" style="margin-top:16px"><h2>Accessories</h2><div class="subtabs" id="accTabs" role="tablist" aria-label="Accessory categories"></div><div class="tiles" id="acc" role="tabpanel"></div></div>
   <div class="box" style="margin-top:16px"><h2>Themes</h2><div id="ths"></div></div>
 </div></section>
 <section id="master" class="screen"><div class="st">
@@ -1405,9 +1406,9 @@ function snd(k){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkit
 ({tap:()=>tn(520,0,.07,'triangle'),ok:()=>{tn(660,0,.12);tn(880,.1,.22)},no:()=>tn(170,0,.28,'sawtooth',.1),tick:()=>tn(900,0,.05,'square',.05),m:()=>tn(MN[MI++%8],0,.4,'sine',.04),siren:()=>{tn(720,0,.2,'square',.05);tn(520,.2,.2,'square',.05)},cd:()=>tn(440,0,.15,'triangle'),go:()=>[523,659,784,1047].forEach((f,i)=>tn(f,i*.09,.25)),win:()=>[523,659,784,659,784,1047].forEach((f,i)=>tn(f,i*.13,.3))})[k]()}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');b&&!b.closest('#answers')&&b.id!=='mute'&&snd('tap')});
 function countdown(cb){const o=$('#cd');o.classList.add('on');let n=3;(function step(){if(n<0){o.classList.remove('on');return cb()}o.innerHTML=`<b>${n||'GO!'}</b>`;snd(n?'cd':'go');vib(30);n--;setTimeout(step,n<0?600:800)})()}
-const TABS=[['h','Hats','🎩'],['g','Eyewear','🕶️'],['x','Extras','🎒'],['e','Eyes','👀'],['c','Color','🎨']],CNT={c:6,e:6,h:13,g:9,x:10};let T='h',E={};
+const TABS=[['h','Hats','🎩'],['g','Eyewear','🕶️'],['x','Extras','🎒'],['e','Eyes','👀'],['c','Color','🎨']],CNT={c:6,e:6,h:13,g:9,x:10};let T='h',E={},BDF='all',FRF='all',SHOP_ACC='h';
 function boing(){const p=$('#pvw');p.classList.remove('boing');void p.offsetWidth;p.classList.add('boing')}
-function avUI(){$('#pvw').innerHTML=svg(S.av);const sw=$('#avSwatch');if(sw)sw.style.background=S.av.color||FC[S.av.c]||'#7b5cff';if($('#colorModal')?.classList.contains('on'))drawColorWheel();$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="chip${k===T?' sel':''}" onclick="T='${k}';avUI()">${i} ${l}</button>`).join('');
+function avUI(){$('#pvw').innerHTML=svg(S.av);const sw=$('#avSwatch');if(sw)sw.style.background=S.av.color||FC[S.av.c]||'#7b5cff';if($('#colorModal')?.classList.contains('on'))drawColorWheel();$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="chip${k===T?' sel':''}" role="tab" aria-selected="${k===T}" onclick="T='${k}';avUI()">${i} ${l}</button>`).join('');
 $('#tiles').innerHTML=Array.from({length:CNT[T]},(_,i)=>`<button class="tile${(T==='c'?!S.av.color&&S.av.c===i:S.av[T]===i)?' sel':''}" onclick="setAv('${T}',${i})">${svg({...S.av,[T]:i,...(T==='c'?{color:FC[i]}:{})})}${PRICE[T+i]&&!S.x.own.includes(T+i)?`<span class="pr">🔒 ${PRICE[T+i]}🪙</span>`:''}</button>`).join('')}
 function openColorWheel(){$('#colorModal').classList.add('on');drawColorWheel()}function closeColorWheel(){$('#colorModal').classList.remove('on')}
 function drawColorWheel(){const c=$('#avWheel');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2,r=Math.min(cx,cy)-2,img=ctx.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy),i=(y*w+x)*4;if(d<=r){const hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360,sat=Math.min(1,d/r),rgb=hslRgb(hue,sat,.55);img.data[i]=rgb[0];img.data[i+1]=rgb[1];img.data[i+2]=rgb[2];img.data[i+3]=255}}ctx.putImageData(img,0,0);const col=S.av.color||FC[S.av.c]||'#7b5cff';if($('#avSwatch'))$('#avSwatch').style.background=col;const m=col.match(/^#([0-9a-f]{6})$/i);if(m){const [rr,gg,bb]=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16));const max=Math.max(rr,gg,bb),min=Math.min(rr,gg,bb),delta=max-min;let hue=0;if(delta){if(max===rr)hue=60*(((gg-bb)/delta)%6);else if(max===gg)hue=60*((bb-rr)/delta+2);else hue=60*((rr-gg)/delta+4)}const sat=max?delta/max:0,ang=hue*Math.PI/180,dist=sat*r;ctx.beginPath();ctx.arc(cx+Math.cos(ang)*dist,cy+Math.sin(ang)*dist,5,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(cx+Math.cos(ang)*dist,cy+Math.sin(ang)*dist,7,0,Math.PI*2);ctx.strokeStyle='#17112f';ctx.lineWidth=1.5;ctx.stroke()}}
@@ -1429,7 +1430,7 @@ function initProf(){
   er(4,'');chipsE();avUI();
   awardBadges();
   const bd=S.x.bd||[];
-  $('#bgs').innerHTML=BD.map(b=>`<div class="bd${bd.includes(b[0])?' on':''}" title="${b[2]} — ${b[4]}" onclick="bdInfo('${b[0]}')"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('');
+  renderBadges();
   $('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>';
   $('#pfsub').textContent='Level '+S.lvl+' · 🪙 '+S.coins+' · 🏅 '+bd.length+'/'+BD.length;
   const fb=$('#friendsBox');if(fb)fb.style.display='';renderFriends();
@@ -2415,7 +2416,12 @@ function tuShow(){gdStart()}
 function tuDraw(){const s=TU[ti];$('#tue').textContent=s[0];$('#tut').textContent=s[1];$('#tup').textContent=s[2];$('#tud').innerHTML=TU.map((_,i)=>`<i class="${i===ti?'on':''}"></i>`).join('');$('#tub').textContent=ti<2?'Next':'Let’s play!'}
 function tuNext(){ti<2?(ti++,tuDraw()):tuEnd()}
 function tuEnd(){$('#tu').classList.remove('on');S.x.tu=1;save()}
-function thUI(){$('#ths').innerHTML=TH.map(([id,n,c])=>{const o=S.x.th.includes(id);return `<button class="chip${S.x.t===id?' sel':''}" data-th="${id}" onclick="setTh('${id}')">${o?'':'🔒 '}${n}${o?'':' · '+c+'🪙'}</button>`}).join('')}
+function thUI(){
+  $('#ths').innerHTML=TH.map(([id,n,c])=>{
+    const active=S.x.t===id,owned=S.x.th.includes(id),label=owned?(active?'Active':'Owned'):'🪙 '+c;
+    return `<button class="th-card${active?' sel':''}${owned?' owned':' locked'}" data-th="${id}" onclick="setTh('${id}')" aria-pressed="${active}" aria-label="${n} theme, ${owned?(active?'active':'owned'):c+' coins'}"><span class="th-art" aria-hidden="true"><i></i></span><span class="th-shade" aria-hidden="true"></span><span class="th-meta"><b>${n}</b><small>${label}</small></span>${owned?'':'<span class="th-lock" aria-hidden="true">🔒</span>'}</button>`;
+  }).join('');
+}
 /* Themes are living scenes: a colour world (#bg), animated layers and drifting
    particles (#thx), and the floating study symbols (#fx). Switching fades the
    old scene out and the new one in instead of snapping. Only transform and
@@ -3771,11 +3777,26 @@ function friendOpen(name){
   const n=String(name||'').toLowerCase(),i=LBR.findIndex(p=>String(p.name||'').toLowerCase()===n);
   if(i>=0)lbOpen(i);else toast('Open the leaderboard to view '+name);
 }
+const FR_TABS=[['all','All'],['af','A–F'],['gl','G–L'],['mr','M–R'],['sz','S–Z'],['other','Other']];
+function friendBucket(n){const c=String(n||'').trim().toUpperCase().charAt(0);return c>='A'&&c<='F'?'af':c>='G'&&c<='L'?'gl':c>='M'&&c<='R'?'mr':c>='S'&&c<='Z'?'sz':'other'}
 function renderFriends(){
   const el=$('#friendsList');if(!el)return;
-  const fs=friendList();
-  el.innerHTML=fs.length?fs.map(n=>`<span class="friend-chip"><button class="friend-name" onclick="friendOpen(decodeURIComponent('${encodeURIComponent(n)}'))">👤 ${soloEsc(n)}</button><button class="friend-x" onclick="friendRemove(decodeURIComponent('${encodeURIComponent(n)}'))" aria-label="Remove friend">✕</button></span>`).join(''):'<p class="hint">No friends yet. Tap another player’s icon or open their profile to add them.</p>';
+  const fs=friendList(),tabs=$('#friendTabs');
+  if(tabs)tabs.innerHTML=FR_TABS.map(([k,l])=>`<button class="chip${FRF===k?' sel':''}" role="tab" aria-selected="${FRF===k}" onclick="friendTab('${k}')">${l}<small>${k==='all'?fs.length:fs.filter(n=>friendBucket(n)===k).length}</small></button>`).join('');
+  const list=FRF==='all'?fs:fs.filter(n=>friendBucket(n)===FRF);
+  el.innerHTML=list.length?list.map(n=>`<span class="friend-chip"><button class="friend-name" onclick="friendOpen(decodeURIComponent('${encodeURIComponent(n)}'))">👤 ${soloEsc(n)}</button><button class="friend-x" onclick="friendRemove(decodeURIComponent('${encodeURIComponent(n)}'))" aria-label="Remove friend">✕</button></span>`).join(''):fs.length?'<p class="hint">No friends in this tab.</p>':'<p class="hint">No friends yet. Tap another player’s icon or open their profile to add them.</p>';
 }
+function friendTab(k){FRF=k;renderFriends()}
+const BD_TABS=[['all','All'],['on','Unlocked'],['off','Locked'],['Easy','Easy'],['Medium','Medium'],['Hard','Hard'],['Legendary','Legendary']];
+function badgeList(){return (PV&&Array.isArray(PV.bd))?PV.bd:(S.x.bd||[])}
+function renderBadges(){
+  const own=badgeList();
+  const count=k=>k==='all'?BD.length:k==='on'?own.length:k==='off'?BD.filter(b=>!own.includes(b[0])).length:BD.filter(b=>b[5]===k).length;
+  $('#bdTabs').innerHTML=BD_TABS.map(([k,l])=>`<button class="chip${BDF===k?' sel':''}" role="tab" aria-selected="${BDF===k}" onclick="bdTab('${k}')">${l}<small>${count(k)}</small></button>`).join('');
+  const list=BD.filter(b=>BDF==='all'?true:BDF==='on'?own.includes(b[0]):BDF==='off'?!own.includes(b[0]):b[5]===BDF);
+  $('#bgs').innerHTML=list.map(b=>`<div class="bd${own.includes(b[0])?' on':''}" title="${b[2]} — ${b[4]}" onclick="bdInfo('${b[0]}')"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('')||'<p class="hint" style="grid-column:1/-1;margin:8px 0">No badges in this tab yet.</p>';
+}
+function bdTab(k){BDF=k;renderBadges()}
 function bdInfo(id){
   const b=BD.find(x=>x[0]===id);if(!b)return;
   const list=(PV&&PV.bd)?PV.bd:(S.x.bd||[]),on=list.includes(id),el=$('#bdInfo');if(!el)return;
@@ -3786,7 +3807,7 @@ function viewProf(){const p=PV,g=p.games||0,w=p.wins||0,st=(k,v)=>`<div class="l
 $('#profile').classList.add('view');$('#pfh').textContent=p.name;$('#pfsub').textContent='Level '+(p.lvl||1)+' · Rank #'+(PVI+1)+' · 🏅 '+bd.length+'/'+BD.length;$('#pvw').innerHTML=lbAv(p);
 const lv=p.lvl||1,xpn=lv*100,pct=Math.min(100,Math.round((p.xp||0)/xpn*100)),rk=['🥇','🥈','🥉'][PVI]||'#'+(PVI+1),act=Date.now()-(p.last||p.joined||p.updated||0)<864e5;
 $('#pvstats').innerHTML=`<div class="pvbn">👀 Visiting <b>${lbEsc(p.name)}</b>'s profile</div><div class="pvchips"><span class="pvchip">${rk} Rank ${PVI+1}</span><span class="pvchip${act?' on':''}">${act?'🟢 Active today':'💤 Away'}</span></div><div class="pvxp"><div><span>Lv ${lv}</span><span>${p.xp||0} / ${xpn} XP</span></div><i><b style="width:${pct}%"></b></i></div><h2>Stats</h2>${p.grade?`<p class="hint" style="margin:0 0 10px;text-align:center">Grade ${lbEsc(p.grade)} · ${lbEsc(p.strand||'')}</p>`:''}<div class="lbgrid">${st('Level','Lv '+(p.lvl||1))}${st('XP',p.xp||0)}${st('Total score',p.score||0)}${st('Games played',g)}${st('Wins',w)}${st('Win rate',(g?Math.round(w/g*100):0)+'%')}</div><p class="hint" style="margin-top:12px;text-align:center">${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.mode?' · '+lbEsc(p.mode):''}</p><div class="friend-actions"><button class="btn ${isFriend?'green':'yellow'}" onclick="friendToggle(decodeURIComponent('${encodeURIComponent(p.name)}'))">${isFriend?'✓ Friend':'➕ Add friend'}</button></div>`;
-$('#bgs').innerHTML=BD.map(b=>`<div class="bd${bd.includes(b[0])?' on':''}" title="${b[2]} — ${b[4]}" onclick="bdInfo('${b[0]}')"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('');$('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>'}
+renderBadges();$('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>'}
 const PRICE={h5:900,h6:1400,h7:1100,h8:1600,h9:2200,h10:2600,h11:3200,h12:4000,g3:800,g4:850,g5:1500,g6:2100,g7:2800,g8:3600,x3:1000,x4:1200,x5:1800,x6:2400,x7:3000,x8:3800,x9:5000,e3:900,e4:1300,e5:1800};
 const HE='<path d="M38 68C22 58 24 46 33 46C36 46 38 48 38 51C38 48 40 46 43 46C52 46 54 58 38 68Z" fill="#ff4f8b"/>',ST='<path d="M38 46l3.5 8h8.5l-7 5 2.7 8.5-7.7-5.2-7.7 5.2 2.7-8.5-7-5h8.5z" fill="#ffc83d" stroke="#c9951a" stroke-width="2"/>';
 const HOW={
@@ -4182,15 +4203,22 @@ x.fillStyle='#ffc83d';x.font='64px "Lilita One",Impact,sans-serif';x.fillText(['
 scUrl=c.toDataURL('image/png');$('#scimg').src=scUrl;$('#sc').classList.add('on')};
 img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(S.av))}
 function scShare(){fetch(scUrl).then(r=>r.blob()).then(b=>{const f=new File([b],'revuzz-result.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:'Revuzz'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='revuzz-result.png';a.click()}).catch(()=>toast('Press and hold the image to save it'))}
+const SHOP_GROUPS=[['h','🎩 Hats'],['g','🕶️ Eyewear'],['x','🎒 Extras'],['e','👀 Eyes']];
 function shopHead(){$('#shc').textContent='🪙 '+S.coins+' coins'}
 function shopUI(){shopHead();const x=S.x,can=x.spin!==td();
 $('#spinbox').innerHTML=`<div class="wp">▼</div><div class="wheel" id="wh">${['🪙10','🪙20','🪙30','🪙50','🪙100','🎁'].map((l,i)=>`<span style="transform:translate(-50%,-50%) rotate(${i*60+30}deg) translateY(-62px)">${l}</span>`).join('')}</div><button class="btn yellow" style="margin:0" ${can?'':'disabled'} onclick="spin()">${can?'Spin!':'Come back tomorrow'}</button>`;
 $('#lls').innerHTML=LL.map(([k,ic,n,c])=>`<div class="orow"><span>${ic} ${n} <small>(have ${x.inv[k]})</small></span><button class="chip sel" onclick="buyLL('${k}',${c})">${c} 🪙</button></div>`).join('');
-const SHOP_GROUPS=[['h','🎩 Hats'],['g','🕶️ Eyewear'],['x','🎒 Extras'],['e','👀 Eyes']];
-$('#acc').innerHTML=SHOP_GROUPS.map(([k,label])=>{
-  const keys=Object.keys(PRICE).filter(key=>key[0]===k).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
-  return `<div class="acc-group">${label}</div>`+keys.map(key=>{const i=+key.slice(1),own=x.own.includes(key);return `<button class="tile${own?' sel':''}" onclick="shopPreview('${key}')">${svg({...S.av,[k]:i})}<span class="pr">${own?'✓ Owned':'🪙 '+PRICE[key]}</span></button>`}).join('');
-}).join('');thUI()}
+shopAccUI();thUI()}
+function shopAccUI(){
+  const group=SHOP_GROUPS.find(g=>g[0]===SHOP_ACC)||SHOP_GROUPS[0];SHOP_ACC=group[0];
+  $('#accTabs').innerHTML=SHOP_GROUPS.map(([k,label])=>{
+    const keys=Object.keys(PRICE).filter(key=>key[0]===k),own=keys.filter(key=>S.x.own.includes(key)).length;
+    return `<button class="chip${k===SHOP_ACC?' sel':''}" role="tab" aria-selected="${k===SHOP_ACC}" onclick="shopAccPick('${k}')">${label}<small>${own}/${keys.length}</small></button>`;
+  }).join('');
+  const keys=Object.keys(PRICE).filter(key=>key[0]===SHOP_ACC).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));
+  $('#acc').innerHTML=keys.map(key=>{const i=+key.slice(1),own=S.x.own.includes(key);return `<button class="tile${own?' sel':''}" onclick="shopPreview('${key}')">${svg({...S.av,[SHOP_ACC]:i})}<span class="pr">${own?'✓ Owned':'🪙 '+PRICE[key]}</span></button>`}).join('');
+}
+function shopAccPick(k){SHOP_ACC=k;shopAccUI()}
 let shopPick='';
 function accLabel(key){const t=TABS.find(x=>x[0]===key[0]),n=+String(key).slice(1);return (t?t[1]:'Accessory')+' '+(n+1)}
 function shopPreview(key){
