@@ -242,6 +242,7 @@
             rec: p.last_result || null,
             bd: badges,
             st: p.stats || {},
+            friends: Array.isArray((p.stats || {}).friends) ? p.stats.friends : (Array.isArray(p.friends) ? p.friends : []),
             tot: p.total_correct || 0,
             th: themes.length ? themes : ['cosmic'],
             t: p.active_theme || 'cosmic',
@@ -316,7 +317,8 @@
       preferences: x.opt || {},
       tour_done: !!x.tu,
       badges: x.bd || [],
-      stats: x.st || {},
+      stats: Object.assign({}, x.st || {}, { friends: Array.isArray(x.friends) ? x.friends : [] }),
+      friends: Array.isArray(x.friends) ? x.friends : [],
       accessories: x.own || [],
       themes: (x.th && x.th.length ? x.th : ['cosmic']),
       modes: x.seen || [],
@@ -2344,7 +2346,7 @@
         started_at: d.started_at, difficulty: d.difficulty,
         questions: MP.questions || []
       });
-      MP.pollMs = d.status === 'playing' ? 1200 : 1500;
+      MP.pollMs = d.status === 'playing' ? 1200 : 2000;
       mpEmit();
       return d;
     }).catch(function (e) {
@@ -2571,7 +2573,7 @@
     MP.timer = null;
   };
 
-  MP.pollMs = 1500;
+  MP.pollMs = 2000;
   MP.setPoll = function (ms) {
     MP.pollMs = Math.max(700, Math.min(5000, Number(ms) || 2000));
   };
@@ -2680,7 +2682,7 @@
   MP.leave = function () {
     var room = MP.room, status = room && room.status;
     MP.stop();
-    MP.pollMs = 1500;
+    MP.pollMs = 2000;
     MP.room = null;
     MP.players = [];
     MP.host = false;
@@ -2712,7 +2714,7 @@
      the final score. */
   MP.detach = function () {
     MP.stop();
-    MP.pollMs = 1500;
+    MP.pollMs = 2000;
     MP.room = null;
     MP.players = [];
     MP.host = false;
