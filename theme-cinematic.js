@@ -116,6 +116,31 @@
     return ['g', '<div class="g">' + s + '</div>'];
   }
 
+  /* Foreground set-pieces for the premium themes. They sit above the colour
+     wash but below the drifting particles, so each theme gets a recognisable
+     silhouette as well as a palette. */
+  function premiumScene(t) {
+    var html = '';
+    if (t === 'aurora') {
+      html = '<div class="pm pm-aurora"><i class="pm-moon"></i><i class="pm-ridge"></i><i class="pm-snow"></i></div>';
+    } else if (t === 'lava') {
+      html = '<div class="pm pm-lava"><i class="pm-volcano"></i><i class="pm-crater"></i><i class="pm-ash"></i></div>';
+    } else if (t === 'galaxy') {
+      html = '<div class="pm pm-galaxy"><i class="pm-planet"></i><i class="pm-ring"></i><i class="pm-comet"></i></div>';
+    } else if (t === 'sakura') {
+      html = '<div class="pm pm-sakura"><i class="pm-moon"></i><i class="pm-torii"></i><i class="pm-branch"></i><i class="pm-ripple"></i></div>';
+    } else if (t === 'matrix') {
+      var cols = '';
+      for (var i = 0; i < 11; i++) {
+        cols += '<i style="--x:' + (4 + i * 9) + '%;--d:' + (4.5 + (i % 4) * 1.7) + 's;--dl:-' + (i * 0.8) + 's"></i>';
+      }
+      html = '<div class="pm pm-matrix">' + cols + '</div>';
+    } else if (t === 'storm') {
+      html = '<div class="pm pm-storm"><i class="pm-cloud c1"></i><i class="pm-cloud c2"></i><i class="pm-bolt"></i><i class="pm-rain"></i></div>';
+    }
+    return ['pm', html];
+  }
+
   /* ---------- per-theme extra layers ---------- */
   function layers(t) {
     switch (t) {
@@ -156,31 +181,37 @@
       case 'aurora': return [
         aurora(),
         ['f', '<div class="f"></div>'],
-        ['e', '<div class="e"></div>']
+        ['e', '<div class="e"></div>'],
+        premiumScene('aurora')
       ];
       case 'lava': return [
         ['d', '<div class="d"></div>'],
         flames('e', 10, 65, 155, '#ffb347', '#ff5a2d', '#7a1030', 5),
         flames('g', 7, 36, 95, '#fff0a8', '#ff9a3d', '#ff4f2d', 10),
-        ['f', '<div class="f"></div>']
+        ['f', '<div class="f"></div>'],
+        premiumScene('lava')
       ];
       case 'galaxy': return [
         ['d', '<div class="d"></div>'],
         ['e', '<div class="e"></div>'],
-        ['f', '<div class="f"></div>']
+        ['f', '<div class="f"></div>'],
+        premiumScene('galaxy')
       ];
       case 'sakura': return [
         pines('d', 8, 85, 180, '#2a0c1c', 30, 4),
-        ['e', '<div class="e"></div>']
+        ['e', '<div class="e"></div>'],
+        premiumScene('sakura')
       ];
       case 'matrix': return [
         ['d', '<div class="d"></div>'],
-        ['f', '<div class="f"></div>']
+        ['f', '<div class="f"></div>'],
+        premiumScene('matrix')
       ];
       case 'storm': return [
         ['d', '<div class="d"></div>'],
         ['e', '<div class="e"></div>'],
-        ['f', '<div class="f"></div>']
+        ['f', '<div class="f"></div>'],
+        premiumScene('storm')
       ];
     }
     return [];

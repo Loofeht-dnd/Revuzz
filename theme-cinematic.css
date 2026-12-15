@@ -284,3 +284,60 @@ body[data-t=storm] #thx .f{inset:-15%;background:repeating-linear-gradient(112de
 @keyframes stormCloud{from{transform:translate3d(-3%,1%,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.08)}}
 @keyframes premiumStormFlash{0%,84%,100%{opacity:0}86%{opacity:.65}88%{opacity:.08}90%{opacity:.45}92%{opacity:0}}
 @keyframes stormHaze{from{opacity:.18;transform:translate3d(-2%,0,0)}to{opacity:.42;transform:translate3d(2%,0,0)}}
+
+/* ======================= premium theme set-pieces =========================
+   Each premium theme now has a foreground object, not only a background wash:
+   a polar ridge, a volcano, a ringed planet, a torii gate, code columns and a
+   storm bolt. Everything is transform / opacity driven. */
+#thx .pm{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#thx .pm>i{position:absolute;display:block;pointer-events:none}
+
+/* Aurora: moon, polar ridge and slow snow */
+#thx .pm-aurora .pm-moon{right:12%;top:10%;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f8ffff,#b9f3ff 38%,#5ef2c0 70%,#0a4a4a);box-shadow:0 0 30px #5ef2c088,0 0 90px #5ef2c033;animation:pmFloat 9s ease-in-out infinite alternate}
+#thx .pm-aurora .pm-ridge{left:-8%;right:-8%;bottom:0;height:28%;background:linear-gradient(180deg,#0a4a4a,#041b1e 70%);clip-path:polygon(0 100%,0 56%,10% 44%,19% 60%,31% 36%,40% 54%,52% 28%,64% 58%,74% 40%,84% 62%,93% 48%,100% 58%,100% 100%);opacity:.92;filter:drop-shadow(0 -10px 24px #5ef2c022)}
+#thx .pm-aurora .pm-snow{inset:-10%;background-image:radial-gradient(1.5px 1.5px at 20% 20%,#fff,transparent 60%),radial-gradient(1px 1px at 68% 42%,#d8fff8,transparent 60%),radial-gradient(1.4px 1.4px at 44% 74%,#fff,transparent 60%);background-size:80px 80px,130px 130px,180px 180px;opacity:.45;animation:pmSnow 24s linear infinite}
+@keyframes pmFloat{from{transform:translate3d(0,-5px,0)}to{transform:translate3d(-8px,7px,0)}}
+@keyframes pmSnow{to{transform:translate3d(0,18%,0)}}
+
+/* Lava: volcano silhouette, crater glow and drifting ash */
+#thx .pm-lava .pm-volcano{left:50%;bottom:0;width:94%;height:40%;transform:translateX(-50%);background:linear-gradient(180deg,#2a0705,#080201);clip-path:polygon(0 100%,0 84%,18% 68%,31% 42%,39% 48%,50% 14%,57% 45%,65% 36%,78% 66%,92% 76%,100% 100%);opacity:.92}
+#thx .pm-lava .pm-crater{left:50%;bottom:33%;width:17%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse,#ffc83d,#ff6a3d 45%,transparent 72%);filter:blur(6px);animation:pmCrater 3.2s ease-in-out infinite alternate}
+#thx .pm-lava .pm-ash{inset:-10%;background-image:radial-gradient(1.6px 1.6px at 22% 18%,#ffc83d,transparent 60%),radial-gradient(1.2px 1.2px at 72% 34%,#ff8a3d,transparent 60%),radial-gradient(1.8px 1.8px at 44% 64%,#ffc83d,transparent 60%);background-size:110px 110px,160px 160px,220px 220px;opacity:.45;animation:pmAsh 15s linear infinite}
+@keyframes pmCrater{from{opacity:.65;transform:translateX(-50%) scale(.92)}to{opacity:1;transform:translateX(-50%) scale(1.12)}}
+@keyframes pmAsh{to{transform:translate3d(-24px,-18%,0)}}
+
+/* Galaxy: ringed planet and a comet */
+#thx .pm-galaxy .pm-planet{right:12%;top:15%;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffe3ff,#c48bff 32%,#5a2fd0 68%,#1b0f55 100%);box-shadow:0 0 40px #a98bff66,inset -10px -8px 22px #0b0630aa;animation:pmFloat 14s ease-in-out infinite alternate}
+#thx .pm-galaxy .pm-ring{right:4%;top:28%;width:168px;height:58px;border:2px solid #a78bfaaa;border-left-color:#a78bfa22;border-right-color:#a78bfa22;border-radius:50%;transform:rotate(-20deg);box-shadow:0 0 18px #a78bfa55;animation:pmRing 18s linear infinite}
+#thx .pm-galaxy .pm-comet{left:-25%;top:24%;width:220px;height:2px;background:linear-gradient(90deg,transparent,#fff,#22d3ee);filter:drop-shadow(0 0 7px #22d3ee);transform:rotate(16deg);animation:pmComet 9s ease-in infinite}
+@keyframes pmRing{to{transform:rotate(340deg)}}
+@keyframes pmComet{0%,18%{opacity:0;transform:translate3d(0,0,0) rotate(16deg)}22%{opacity:1}55%,100%{opacity:0;transform:translate3d(150vw,42vh,0) rotate(16deg)}}
+
+/* Sakura: moon, torii gate, branch and a rose ripple */
+#thx .pm-sakura .pm-moon{right:10%;top:9%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7fb,#ffd0e2 40%,#ff9ec4 72%,#6a2447);box-shadow:0 0 32px #ffd0e288}
+#thx .pm-sakura .pm-torii{left:50%;bottom:6%;width:112px;height:88px;transform:translateX(-50%);background:#2a0c1c;clip-path:polygon(0 12%,100% 12%,100% 22%,62% 22%,62% 100%,52% 100%,52% 22%,48% 22%,48% 100%,38% 100%,38% 22%,0 22%);opacity:.85;filter:drop-shadow(0 0 18px #ff9ec455)}
+#thx .pm-sakura .pm-torii::before{content:"";position:absolute;left:-8%;right:-8%;top:0;height:10%;background:#2a0c1c;clip-path:polygon(0 100%,5% 0,95% 0,100% 100%)}
+#thx .pm-sakura .pm-branch{left:-4%;top:12%;width:44%;height:10px;background:linear-gradient(90deg,#2a0c1c,#5a2038);border-radius:50%;transform:rotate(16deg);opacity:.8;box-shadow:0 0 18px #ff9ec422}
+#thx .pm-sakura .pm-branch::before{content:"";position:absolute;left:18%;top:-7px;width:7px;height:7px;border-radius:50%;background:#ffd0e2;box-shadow:28px 9px 0 #ff9ec4,54px -4px 0 #ffd0e2,80px 8px 0 #ff9ec4}
+#thx .pm-sakura .pm-ripple{left:-10%;right:-10%;bottom:-4%;height:24%;background:radial-gradient(ellipse at 50% 100%,#ffb7d555,transparent 70%);filter:blur(8px);animation:pmRipple 9s ease-in-out infinite alternate}
+@keyframes pmRipple{from{transform:scale(.96);opacity:.55}to{transform:scale(1.06);opacity:.9}}
+
+/* Matrix: vertical code columns and a scanning beam */
+#thx .pm-matrix{opacity:.62}
+#thx .pm-matrix>i{left:var(--x);top:-55%;width:2px;height:72%;background:linear-gradient(180deg,transparent,#5ef2a0 24%,#5ef2a0 55%,transparent);box-shadow:0 0 8px #5ef2a0;animation:pmCode var(--d,5s) linear var(--dl,0s) infinite}
+#thx .pm-matrix::after{content:"";position:absolute;left:0;right:0;top:-8%;height:2px;background:#5ef2a0;box-shadow:0 0 18px #5ef2a0;opacity:.55;animation:pmScan 7s linear infinite}
+@keyframes pmCode{to{transform:translate3d(0,180%,0)}}
+@keyframes pmScan{to{transform:translateY(115vh)}}
+
+/* Storm: cloud banks, a lightning bolt and a rain curtain */
+#thx .pm-storm .pm-cloud{width:74%;height:32%;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,#28558a99,#10264a55 48%,transparent 72%);filter:blur(10px)}
+#thx .pm-storm .pm-cloud.c1{left:-14%;top:2%;animation:pmCloud 18s ease-in-out infinite alternate}
+#thx .pm-storm .pm-cloud.c2{right:-14%;top:14%;width:60%;opacity:.7;animation:pmCloud 24s ease-in-out -6s infinite alternate-reverse}
+#thx .pm-storm .pm-bolt{left:47%;top:14%;width:78px;height:138px;background:#eaf9ff;clip-path:polygon(40% 0,100% 0,58% 42%,82% 42%,25% 100%,38% 55%,10% 55%);filter:drop-shadow(0 0 16px #7dd3fc);opacity:0;animation:pmBolt 7s linear infinite}
+#thx .pm-storm .pm-rain{inset:-20%;background:repeating-linear-gradient(112deg,transparent 0 14px,#7dd3fc22 15px 16px,transparent 17px 32px);opacity:.32;animation:pmRain 3.4s linear infinite}
+@keyframes pmCloud{from{transform:translate3d(-4%,0,0) scale(1)}to{transform:translate3d(5%,-3%,0) scale(1.08)}}
+@keyframes pmBolt{0%,72%,100%{opacity:0}74%{opacity:.95}76%{opacity:.08}78%{opacity:.8}80%{opacity:0}}
+@keyframes pmRain{to{transform:translate3d(0,18%,0)}}
+
+html.thx-lite #thx .pm-snow,html.thx-lite #thx .pm-ash,html.thx-lite #thx .pm-rain,html.thx-eco #thx .pm-comet{display:none}
+@media (prefers-reduced-motion:reduce){#thx .pm i,#thx .pm i::before,#thx .pm i::after,#thx .pm::after{animation:none!important}}
