@@ -200,3 +200,87 @@ html.thx-eco body[data-t] #soloHome .solo-card:not(:hover):not(:active){animatio
   #thbuy .thb-card,#thbuy .thb-card::before{transition:none;animation:none}
 }
 html.thx-lite body[data-t] .box::after{animation:none}
+
+/* ======================= theme gallery cards =======================
+   The old theme picker was a row of flat gradient chips. These cards give
+   each theme a small living scene, a glass caption and a slow light sweep.
+   Only transform / opacity / filter animate, so the shop stays smooth. */
+#ths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+#ths .th-card{position:relative;display:block;height:122px;min-width:0;padding:0;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#0b0a24;color:#fff;text-align:left;font:inherit;isolation:isolate;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.2,1.4,.4,1),border-color .3s,box-shadow .3s}
+#ths .th-card:hover,#ths .th-card:focus-visible{transform:translateY(-3px);border-color:var(--soft);box-shadow:0 8px 0 #0003}
+#ths .th-card:active{transform:translateY(1px) scale(.985)}
+#ths .th-card.sel{border-color:var(--gold);box-shadow:0 0 0 2px #ffc83d44,0 0 24px #ffc83d33}
+#ths .th-art{--t1:#251c78;--t2:#7b5cff;--t3:#22d3ee;position:absolute;inset:-7%;display:block;background:linear-gradient(150deg,var(--t1),var(--t2));transition:transform .8s ease,filter .45s ease;will-change:transform;z-index:0}
+#ths .th-art::before{content:"";position:absolute;inset:-30%;background:radial-gradient(70% 82% at 50% 112%,var(--t3),transparent 68%);mix-blend-mode:screen;opacity:.9;animation:thArtGlow 8s ease-in-out infinite alternate}
+#ths .th-art::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 18% 24%,#fff,transparent 60%),radial-gradient(1px 1px at 72% 36%,#fff,transparent 60%),radial-gradient(1.4px 1.4px at 42% 72%,#fff,transparent 60%),radial-gradient(1px 1px at 88% 84%,#fff,transparent 60%);background-size:92px 92px,140px 140px,120px 120px,180px 180px;opacity:.5;animation:thArtTwinkle 6s ease-in-out infinite alternate}
+#ths .th-art i{position:absolute;inset:-30%;display:block;background:linear-gradient(105deg,transparent 36%,#ffffff38 49%,transparent 62%);transform:translateX(-120%) rotate(8deg);animation:thArtSweep 7s ease-in-out infinite;pointer-events:none}
+#ths .th-card:hover .th-art{transform:scale(1.1)}
+#ths .th-card:hover .th-art i{animation-duration:3.5s}
+#ths .th-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 18%,#0b0a24aa 62%,#0b0a24f5 100%);pointer-events:none}
+#ths .th-meta{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;display:flex;flex-direction:column;gap:1px;text-shadow:0 2px 6px #0009;pointer-events:none}
+#ths .th-meta b{font:400 21px/1.1 var(--display);letter-spacing:.3px;color:#fff}
+#ths .th-meta small{font:800 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#d8d2ff}
+#ths .th-card.sel .th-meta small{color:#ffe28a}
+#ths .th-card.locked .th-art{filter:saturate(.62) brightness(.72)}
+#ths .th-card.locked:hover .th-art{filter:saturate(1) brightness(1)}
+#ths .th-lock{position:absolute;top:9px;right:9px;z-index:3;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0b0a24cc;border:1px solid #ffffff33;font-size:13px;box-shadow:0 3px 10px #0005;pointer-events:none}
+#ths .th-card.sel .th-lock{display:none}
+@keyframes thArtGlow{from{opacity:.58;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
+@keyframes thArtTwinkle{from{opacity:.28}to{opacity:.62}}
+@keyframes thArtSweep{0%,58%{transform:translateX(-120%) rotate(8deg)}78%,100%{transform:translateX(120%) rotate(8deg)}}
+
+/* each theme gets its own little scene, not just a recolour */
+#ths .th-card[data-th=cosmic] .th-art{--t1:#160d46;--t2:#6d4dff;--t3:#22d3ee;background:radial-gradient(80% 65% at 72% 28%,#22d3ee66,transparent 60%),radial-gradient(52% 70% at 28% 76%,#ff4f8b44,transparent 65%),linear-gradient(145deg,#120b3e,#3b238f 62%,#0d0829)}
+#ths .th-card[data-th=ocean] .th-art{--t1:#042b44;--t2:#0e86c7;--t3:#b9f3ff;background:radial-gradient(70% 70% at 50% 112%,#b9f3ffbb,transparent 58%),repeating-radial-gradient(ellipse at 50% 118%,#ffffff00 0 12px,#ffffff33 13px 15px,#ffffff00 16px 28px),linear-gradient(155deg,#031c33,#0879a8 60%,#062a45)}
+#ths .th-card[data-th=sunset] .th-art{--t1:#4a1228;--t2:#ff6a3d;--t3:#ffd27a;background:radial-gradient(38% 38% at 52% 62%,#ffe27acc,#ff8a3d66 48%,transparent 70%),linear-gradient(165deg,#4a1027,#b5334e 46%,#ff8a3d 78%,#ffd27a)}
+#ths .th-card[data-th=forest] .th-art{--t1:#032017;--t2:#117a4b;--t3:#b7ff8a;background:linear-gradient(112deg,transparent 42%,#e4ffb822 48%,transparent 54%),repeating-linear-gradient(112deg,transparent 0 15px,#042218 16px 28px),radial-gradient(70% 65% at 70% 100%,#b7ff8a77,transparent 60%),linear-gradient(160deg,#041b13,#0d5c3b 65%,#03150e)}
+#ths .th-card[data-th=neon] .th-art{--t1:#14092f;--t2:#8b2bd6;--t3:#22d3ee;background:linear-gradient(90deg,#22d3ee22 1px,transparent 1px),linear-gradient(#ff4f8b22 1px,transparent 1px),radial-gradient(80% 30% at 50% 76%,#ff4f8bcc,transparent 65%),linear-gradient(170deg,#15082f,#5b1b84 55%,#0a0620);background-size:18px 18px,18px 18px,auto,auto}
+#ths .th-card[data-th=candy] .th-art{--t1:#55204e;--t2:#ff8abf;--t3:#ffe27a;background:repeating-conic-gradient(from 12deg at 80% 0%,#ff8abf33 0 18deg,#ffe27a33 18deg 36deg,#9affd833 36deg 54deg),radial-gradient(70% 70% at 18% 100%,#ffe27a88,transparent 60%),linear-gradient(150deg,#4a1b48,#c74d86 62%,#ff9ec4)}
+#ths .th-card[data-th=aurora] .th-art{--t1:#02121a;--t2:#0b4a4a;--t3:#a78bfa;background:conic-gradient(from 120deg at 50% 105%,transparent,#5ef2c066,#a78bfa55,transparent 62%),linear-gradient(165deg,#03121a,#07504a 58%,#020b10)}
+#ths .th-card[data-th=lava] .th-art{--t1:#260604;--t2:#b62f14;--t3:#ffc83d;background:radial-gradient(60% 48% at 50% 112%,#ffc83ddd,#ff6a3d99 42%,transparent 70%),repeating-linear-gradient(0deg,#ffffff00 0 11px,#ffc83d22 12px 13px),linear-gradient(160deg,#1a0503,#6d1709 58%,#2a0705)}
+#ths .th-card[data-th=galaxy] .th-art{--t1:#07031f;--t2:#31207e;--t3:#a78bfa;background:radial-gradient(52% 52% at 30% 34%,#7b5cff88,transparent 65%),radial-gradient(45% 45% at 74% 68%,#22d3ee55,transparent 65%),radial-gradient(1.4px 1.4px at 22% 32%,#fff,transparent 60%),radial-gradient(1px 1px at 68% 54%,#fff,transparent 60%),linear-gradient(155deg,#06031c,#181048 62%,#040214);background-size:auto,auto,80px 80px,120px 120px,auto}
+#ths .th-card[data-th=sakura] .th-art{--t1:#2a0c1c;--t2:#b33b6c;--t3:#ffd0e2;background:radial-gradient(60% 55% at 72% 0%,#ffd0e2aa,transparent 65%),radial-gradient(1.8px 1.8px at 22% 28%,#ffd0e2,transparent 60%),radial-gradient(1.3px 1.3px at 64% 42%,#ffb7d5,transparent 60%),radial-gradient(1.5px 1.5px at 40% 72%,#fff0f7,transparent 60%),linear-gradient(160deg,#2a0c1c,#6a2447 60%,#3a1028);background-size:auto,70px 70px,110px 110px,145px 145px,auto}
+#ths .th-card[data-th=matrix] .th-art{--t1:#02120a;--t2:#075c36;--t3:#5ef2a0;background:linear-gradient(#5ef2a01a 1px,transparent 1px),linear-gradient(90deg,#5ef2a01a 1px,transparent 1px),radial-gradient(70% 55% at 50% 105%,#5ef2a088,transparent 64%),linear-gradient(160deg,#02120a,#06452a 65%,#02120a);background-size:20px 20px,20px 20px,auto,auto}
+#ths .th-card[data-th=storm] .th-art{--t1:#050b18;--t2:#17406d;--t3:#7dd3fc;background:repeating-linear-gradient(112deg,transparent 0 13px,#7dd3fc33 14px 15px,transparent 16px 28px),radial-gradient(70% 50% at 50% 105%,#7dd3fc66,transparent 65%),linear-gradient(160deg,#050b18,#10264a 58%,#071224)}
+
+@media (max-width:370px){#ths .th-card{height:112px;border-radius:16px}#ths .th-meta b{font-size:19px}#ths .th-meta{left:10px;right:10px;bottom:8px}}
+@media (prefers-reduced-motion:reduce){
+  #ths .th-card,#ths .th-art,#ths .th-art::before,#ths .th-art::after,#ths .th-art i{transition:none!important;animation:none!important}
+}
+
+/* ======================= premium scenes: extra layers =======================
+   The last six themes shipped with a palette and particles only. These layers
+   give them the same depth as Cosmic / Ocean / Sunset: a moving horizon, a
+   soft atmospheric wash and a slow foreground silhouette. */
+body[data-t=aurora] #thx .d{left:-10%;right:-10%;top:4%;height:46%;opacity:.8;animation:auroraFloat 18s ease-in-out infinite alternate}
+body[data-t=aurora] #thx .d svg{display:block;width:100%;height:100%}
+body[data-t=aurora] #thx .f{inset:-12%;background:radial-gradient(38% 30% at 28% 62%,#5ef2c022,transparent 70%),radial-gradient(34% 28% at 72% 44%,#a78bfa1f,transparent 70%);filter:blur(10px);animation:auroraMist 16s ease-in-out infinite alternate}
+body[data-t=aurora] #thx .e{left:-10%;right:-10%;bottom:-5%;height:22%;background:radial-gradient(60% 100% at 50% 100%,#5ef2c055,transparent 72%);filter:blur(6px);animation:auroraFloat 12s ease-in-out infinite alternate-reverse}
+@keyframes auroraMist{from{transform:translate3d(-4%,2%,0) scale(1);opacity:.55}to{transform:translate3d(4%,-3%,0) scale(1.12);opacity:.95}}
+
+body[data-t=lava] #thx .d{left:-12%;right:-12%;bottom:-10%;height:44%;background:radial-gradient(60% 80% at 50% 100%,#ffb34799,#ff5a2d44 45%,transparent 72%);filter:blur(12px);animation:heat 2.8s ease-in-out infinite alternate}
+body[data-t=lava] #thx .e,body[data-t=lava] #thx .g{left:0;right:0;bottom:0}
+body[data-t=lava] #thx .e{height:32%}body[data-t=lava] #thx .g{height:20%}
+body[data-t=lava] #thx .e svg,body[data-t=lava] #thx .g svg{display:block;width:100%;height:100%}
+body[data-t=lava] #thx .f{left:-15%;right:-15%;top:18%;height:52%;background:radial-gradient(20% 24% at 26% 82%,#1a050a66,transparent 70%),radial-gradient(24% 28% at 62% 92%,#1a050a55,transparent 70%);filter:blur(10px);animation:smoke 18s ease-in-out infinite alternate}
+
+body[data-t=galaxy] #thx .d{inset:-20%;background:radial-gradient(34% 26% at 28% 34%,#7b5cff77,transparent 70%),radial-gradient(30% 24% at 72% 68%,#22d3ee55,transparent 70%),radial-gradient(24% 20% at 52% 14%,#ff4f8b33,transparent 70%);filter:blur(8px);animation:galaxyDrift 34s ease-in-out infinite alternate}
+body[data-t=galaxy] #thx .e{left:50%;top:26%;width:124px;height:124px;margin-left:-62px;border-radius:50%;border:2px solid #a78bfa66;box-shadow:0 0 30px #a78bfa44,inset 0 0 24px #22d3ee22;transform:rotate(-22deg) scaleY(.36);animation:galaxyRing 18s linear infinite}
+body[data-t=galaxy] #thx .f{inset:-15%;background:radial-gradient(1.4px 1.4px at 18% 24%,#fff,transparent 60%),radial-gradient(1px 1px at 74% 32%,#fff,transparent 60%),radial-gradient(1.6px 1.6px at 42% 78%,#fff,transparent 60%);background-size:120px 120px,180px 180px,150px 150px;opacity:.5;animation:thArtTwinkle 7s ease-in-out infinite alternate}
+@keyframes galaxyRing{to{transform:rotate(338deg) scaleY(.36)}}
+
+body[data-t=sakura] #thx .tr{height:30%;opacity:.9}
+body[data-t=sakura] #thx .tr svg{display:block;width:100%;height:100%}
+body[data-t=sakura] #thx .e{left:-10%;right:-10%;bottom:-4%;height:25%;background:radial-gradient(60% 100% at 50% 100%,#ffb7d544,transparent 72%);filter:blur(8px);animation:sakuraMist 14s ease-in-out infinite alternate}
+@keyframes sakuraMist{from{transform:translate3d(-3%,1%,0);opacity:.55}to{transform:translate3d(3%,-2%,0);opacity:.95}}
+
+body[data-t=matrix] #thx .d{inset:0;background:linear-gradient(#5ef2a00d 1px,transparent 1px),linear-gradient(90deg,#5ef2a00d 1px,transparent 1px);background-size:32px 32px;opacity:.8;animation:matrixScan 12s linear infinite}
+body[data-t=matrix] #thx .f{inset:0;background:linear-gradient(180deg,#5ef2a014,transparent 55%,#5ef2a00a);animation:matrixGlow 5s ease-in-out infinite alternate}
+@keyframes matrixGlow{from{opacity:.35}to{opacity:.85}}
+
+body[data-t=storm] #thx .d{inset:-12% -8% 18%;background:radial-gradient(45% 50% at 24% 34%,#28558a66,transparent 70%),radial-gradient(52% 56% at 72% 24%,#10264a88,transparent 72%),radial-gradient(40% 45% at 48% 58%,#7dd3fc25,transparent 70%);filter:blur(9px);animation:stormCloud 20s ease-in-out infinite alternate}
+body[data-t=storm] #thx .e{inset:0;background:linear-gradient(115deg,transparent 38%,#ffffff22 47%,transparent 56%);mix-blend-mode:screen;opacity:0;animation:premiumStormFlash 8s linear infinite}
+body[data-t=storm] #thx .f{inset:-15%;background:repeating-linear-gradient(112deg,transparent 0 13px,#7dd3fc22 14px 15px,transparent 16px 28px);opacity:.3;animation:stormHaze 8s ease-in-out infinite alternate}
+@keyframes stormCloud{from{transform:translate3d(-3%,1%,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.08)}}
+@keyframes premiumStormFlash{0%,84%,100%{opacity:0}86%{opacity:.65}88%{opacity:.08}90%{opacity:.45}92%{opacity:0}}
+@keyframes stormHaze{from{opacity:.18;transform:translate3d(-2%,0,0)}to{opacity:.42;transform:translate3d(2%,0,0)}}

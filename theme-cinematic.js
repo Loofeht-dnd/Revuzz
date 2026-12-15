@@ -153,6 +153,35 @@
         wave('f', 190, 90, 26, 400, '#fff0f7', 24, true, .20, 7, 7),
         wave('g', 130, 62, 20, 200, '#ffe27a', 17, false, .22, 6, 11)
       ];
+      case 'aurora': return [
+        aurora(),
+        ['f', '<div class="f"></div>'],
+        ['e', '<div class="e"></div>']
+      ];
+      case 'lava': return [
+        ['d', '<div class="d"></div>'],
+        flames('e', 10, 65, 155, '#ffb347', '#ff5a2d', '#7a1030', 5),
+        flames('g', 7, 36, 95, '#fff0a8', '#ff9a3d', '#ff4f2d', 10),
+        ['f', '<div class="f"></div>']
+      ];
+      case 'galaxy': return [
+        ['d', '<div class="d"></div>'],
+        ['e', '<div class="e"></div>'],
+        ['f', '<div class="f"></div>']
+      ];
+      case 'sakura': return [
+        pines('d', 8, 85, 180, '#2a0c1c', 30, 4),
+        ['e', '<div class="e"></div>']
+      ];
+      case 'matrix': return [
+        ['d', '<div class="d"></div>'],
+        ['f', '<div class="f"></div>']
+      ];
+      case 'storm': return [
+        ['d', '<div class="d"></div>'],
+        ['e', '<div class="e"></div>'],
+        ['f', '<div class="f"></div>']
+      ];
     }
     return [];
   }
