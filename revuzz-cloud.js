@@ -1805,20 +1805,29 @@
     if (/^(what|which|who|whom|whose|when|where|why|how|is|are|was|were|do|does|did|can|could|should|would|will|has|have|had)\b/i.test(t) && !/[.!]\s*$/.test(t)) return false;
     return true;
   }
-  /* QUESTION FORMAT  (temporary, for the BMSH2601 pre/post-test session)
-     true  = questionnaire style: scenario stems up to 300 characters and
-             full-phrase multiple-choice options up to 110 characters.
+  /* QUESTION FORMAT
+     true  = exam / summative questionnaire style: stems up to 300 characters
+             and short multiple-choice options up to 100 characters.
      false = the original Revuzz limits (120 / 30 characters).
      TO REVERT: change true to false. Keep it matching the server's
      QUESTION_STYLE secret ('test' = true, 'classic' = false). */
   var TEST_FORMAT = true;
   var PROMPT_MAX = TEST_FORMAT ? 300 : 120;
-  var CHOICE_MAX = TEST_FORMAT ? 110 : 30;
-  var MC_GAP = TEST_FORMAT ? 14 : 6;
+  var CHOICE_MAX = TEST_FORMAT ? 100 : 30;
+  var MC_GAP = TEST_FORMAT ? 10 : 6;
+
+  function stripMetaReference(s) {
+    var out = String(s == null ? '' : s)
+      .replace(/^\s*(?:according to|based (?:from|on)|from|in|as (?:discussed|presented|shown|stated) in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[,;:—–-]?\s*/i, '')
+      .replace(/\b(?:according to|based (?:from|on)|from|in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?\b\s*[,;:—–-]?\s*/ig, '')
+      .trim();
+    if (out && /^[a-z]/.test(out)) out = out[0].toUpperCase() + out.slice(1);
+    return out;
+  }
 
   function toGameQuestion(r) {
     var type = String((r && r.type) || '').toLowerCase();
-    var prompt = shortText(r && r.prompt, PROMPT_MAX);
+    var prompt = shortText(stripMetaReference(r && r.prompt), PROMPT_MAX);
     if (prompt.length < 8) return null;
     if ((type === 'mc' || type === 'id' || type === 'en') && /^Fill in the blank:/i.test(prompt)) {
       prompt = prompt.replace(/^Fill in the blank:\s*/i, 'Which term completes this sentence? ');

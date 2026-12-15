@@ -345,10 +345,19 @@ that handout, and **📖 Read the handout** shows the saved text beside it, so a
 mistake can be checked against the notes without leaving the screen. The editor
 keeps the correct multiple-choice option first (the engine reads `a[0]`) and
 warns when the correct option is the longest by eight characters or more — the
-giveaway students learn to pick. Prompts are capped at 120 characters and
-choices at 30; the Edge Function also rejects a multiple-choice question whose
-correct option is obviously the longest. The same trimming runs in the browser,
-because a deployed function can lag behind the page.
+giveaway students learn to pick. In the default exam style prompts are capped at
+300 characters and choices at 100; the classic style keeps the older 120/30
+limits. The Edge Function also rejects a multiple-choice question whose correct
+option is obviously the longest. The same trimming runs in the browser, because
+a deployed function can lag behind the page.
+
+The default exam style writes formal pre-test, post-test, summative, or long-quiz
+items: about half direct recall and half short application scenarios, four short
+parallel options, and a correct option that is never the longest. It is told not
+to mention the handout, lesson, notes, text, reading, module, or source, and it
+strips common lead-ins such as “According to the handout” and “Based on the
+handout” if the model still returns one. Set the function secret
+`QUESTION_STYLE=classic` to return to the older short-quiz style.
 
 ## In-game help: hint and skip
 
@@ -399,7 +408,7 @@ What the AI can do, and what it is checked for:
 | Action | Request body | Validation |
 |---|---|---|
 | summary | `{action:'summary', lesson_id}` | text trimmed to the lesson cap |
-| questions | `{action:'questions', lesson_id, count, types}` | 1-25 questions (`AI_MAX_QUESTIONS`, max 40); prompts ≤120 chars, `mc` needs exactly 4 choices (≤30 chars each, correct never the longest), `tf` a boolean, `id`/`en` short answers |
+| questions | `{action:'questions', lesson_id, count, types}` | 1-25 questions (`AI_MAX_QUESTIONS`, max 40); exam style prompts ≤300 chars and choices ≤100 chars (classic 120/30), `mc` needs exactly 4 choices (correct never the longest), `tf` a boolean, `id`/`en` short answers |
 | ask | `{action:'ask', lesson_id, question}` | question length 3–300, answer cites sentences from the handout |
 
 Deploying the function (the dashboard editor is enough):
