@@ -45,6 +45,8 @@ button,input{font-family:inherit}button{cursor:pointer}
 .in::placeholder{color:#8f86d6;font:900 14px var(--body);letter-spacing:3px}
 .row .btn{width:auto;height:56px;margin:0;padding:0 22px;border-radius:16px}
 .join{margin-bottom:22px}
+.menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.menu-actions .btn{width:100%;height:58px;margin:0;padding:0 8px;font-size:clamp(18px,2.2vw,22px)}
 .prof{display:flex;align-items:center;gap:14px;padding:12px;margin-bottom:18px;background:#14123fcc;border:3px solid var(--line);border-radius:22px;backdrop-filter:blur(4px)}
 .av{position:relative;flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 26px var(--display);background:var(--c,var(--violet));border:4px solid var(--gold)}
 .prof .lv{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);padding:0 8px;font:400 12px var(--display);color:#2b1d00;background:var(--gold);border-radius:99px;white-space:nowrap}
@@ -163,7 +165,7 @@ small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:upperc
 .step .types{display:grid;gap:10px}#cg,#cy{grid-template-columns:1fr 1fr}#cs{grid-template-columns:repeat(3,1fr)}.step .chip{padding:12px 4px;text-align:center;font-size:15px}
 .av svg{display:block;width:100%;height:auto}#pin{display:block;width:100%}
 .av.big{width:132px;height:132px;margin:0 auto 14px;border-width:6px;animation:bob 3s ease-in-out infinite}.boing{animation:boing .5s!important}@keyframes boing{40%{transform:scale(1.22) rotate(-7deg)}}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px}.tabs .chip{white-space:nowrap;flex:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;overflow:visible;padding:2px 2px 4px;margin-bottom:8px}.tabs .chip{white-space:nowrap;flex:none;padding:8px 12px;font-size:13px;border-width:2px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px;margin-bottom:14px}
 .tile{padding:4px;aspect-ratio:1;background:#14123f;border:3px solid var(--line);border-radius:18px;transition:transform .15s;color:#fff}.tile.sel{border-color:var(--gold);transform:scale(1.07);box-shadow:0 0 14px #ffc83d66}.tile:hover{transform:translateY(-3px)}
 .pf small{display:block;margin:14px 0 8px;text-align:left}.pf .types{display:grid;gap:10px}#pg,#py{grid-template-columns:1fr 1fr}#ps{grid-template-columns:repeat(3,1fr)}.pf .chip{padding:12px 4px;text-align:center;font-size:15px}
@@ -740,7 +742,7 @@ body.ing #emo,body.ing #mute{display:none!important}
 /* Outside Territory Conquest the question sits inline above the board instead of popping up */
 body:not(.terr) #arena{flex-direction:column;overflow-y:auto;overflow-x:hidden;padding-bottom:10px}
 body.q-open:not(.terr) #qpop{position:static;inset:auto;display:block;flex:0 0 auto;order:-1;width:100%;overflow:visible;background:none;padding:10px 10px 0}
-body.q-open:not(.terr) #qpop .qp{width:100%;max-width:none;margin:0}
+body.q-open:not(.terr) #qpop .qp{width:100%;max-width:1000px;margin:0 auto}
 body.q-open:not(.terr) #qpop .qcard{margin:0 0 8px;padding:12px 14px;border-width:3px;border-radius:18px}
 body.q-open:not(.terr) #qpop #answers{gap:8px}
 body.q-open:not(.terr) #qpop .ans{min-height:64px;padding:9px 11px;font-size:clamp(13px,2.1vw,17px);border-radius:16px;border-width:3px}
@@ -815,10 +817,16 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 .play-choice .solo-go .si{font-size:30px}
 .play-choice .solo-go b{font-size:18px}
 /* Lobby setup */
+#lobby.screen{padding-bottom:170px}
 #lobby .lobby-code{display:none}
 #lobby.live .lobby-code{display:block}
-#lobbySetup h3{margin:14px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#lobbySetup{padding:14px}
+#lobbySetup h3{margin:10px 0 4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
 #lobbySetup h3:first-child{margin-top:0}
+#lobbySetup .pick{margin-bottom:0}
+#lobbySetup .pick-btn{min-height:44px;padding:8px 12px;font-size:14px}
+#lobby .foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#lobby .foot .btn{height:52px}
 .pick{position:relative;margin-bottom:2px}
 .pick-btn{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;text-align:left;border-radius:16px;background:#0b0a24;border:3px solid var(--line);color:#fff;font:900 15px var(--body);transition:.2s}
 .pick-btn:disabled{opacity:.72}
@@ -878,6 +886,12 @@ html body.ing .chat-panel{bottom:calc(var(--dkh,116px) + 12px)}
 .chat-pop b{display:block;font-size:11px;letter-spacing:.4px;color:var(--gold);margin-bottom:2px}
 @keyframes chatPopIn{from{opacity:0;transform:translate(-50%,14px) scale(.9)}}
 @media(max-width:760px){
+ .logo{font-size:58px}
+ .tag{margin:10px 0 18px;font-size:16px}
+ #menu .menu-actions .btn{height:54px;font-size:20px}
+ #menu .dash{margin-bottom:14px}
+ #menu .join{margin-bottom:16px}
+ #lobby .foot .btn{font-size:18px}
  .chat-panel{left:8px;right:8px;width:auto;bottom:78px;height:min(52dvh,460px);min-height:280px}
  html body.ing .chat-panel{bottom:calc(var(--dkh,116px) + 8px)}
  .chat-head{padding:10px 12px}
@@ -1197,10 +1211,12 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
   <h1 class="logo"></h1><p class="tag">Battle with your friends</p>
   <div class="dash"><div class="q"><small>🎯 Daily quest</small><b id="dq"></b><div class="xp"><i id="dqb"></i></div></div><div><small>🔥 Streak</small><b id="ds"></b></div><div><small>Last match</small><b id="dl"></b></div></div>
   <div class="box row join"><input class="in" id="jc" maxlength="6" placeholder="ROOM CODE" oninput="this.value=this.value.toUpperCase()"><button class="btn green" onclick="joinRoom()">Join</button></div>
-  <button class="btn yellow" onclick="go('create')">✏️ Create</button>
-  <button class="btn orange" onclick="go('lead')">🏆 Leaderboard</button>
-  <button class="btn green" onclick="go('opts')">⚙️ Options</button>
-  <button class="btn pink" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button>
+  <div class="menu-actions">
+    <button class="btn yellow" onclick="go('create')">✏️ Create</button>
+    <button class="btn orange" onclick="go('lead')">🏆 Leaderboard</button>
+    <button class="btn green" onclick="go('opts')">⚙️ Options</button>
+    <button class="btn pink" onclick="askConfirm('Log out?','Your progress is saved in the cloud. You can log back in any time.','Log out',()=>logoutApp())">🚪 Log out</button>
+  </div>
 </div></section>
 
 
@@ -1548,7 +1564,7 @@ function initPick(){
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
   const pb=$('#pickFriendsBtn');if(pb)pb.textContent=S.solo?'🌐 Play with friends':'✓ Friends mode — pick a game';
-  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'Three stages, one final boss','Tower Defense':'Build towers, hold the road, survive the waves'};
+  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves'};
   $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
 }
