@@ -121,6 +121,67 @@ as $$
   ) s
 $$;
 
+-- Small Levenshtein implementation so a typo in a typed answer does not
+-- turn a correct response into a wrong one. Kept local to the database so
+-- this migration does not depend on an optional extension.
+create or replace function public._mp_lev(p_a text, p_b text)
+returns integer
+language plpgsql immutable
+as $$
+declare
+  a text := coalesce(p_a, '');
+  b text := coalesce(p_b, '');
+  la int := length(a);
+  lb int := length(b);
+  prev int[];
+  cur int[];
+  i int;
+  j int;
+  cost int;
+begin
+  if la = 0 then return lb; end if;
+  if lb = 0 then return la; end if;
+
+  prev := array_fill(0, array[lb + 1]);
+  for j in 0..lb loop prev[j + 1] := j; end loop;
+
+  for i in 1..la loop
+    cur := array_fill(0, array[lb + 1]);
+    cur[1] := i;
+    for j in 1..lb loop
+      cost := case when substr(a, i, 1) = substr(b, j, 1) then 0 else 1 end;
+      cur[j + 1] := least(cur[j] + 1, prev[j + 1] + 1, prev[j] + cost);
+    end loop;
+    prev := cur;
+  end loop;
+
+  return prev[lb + 1];
+end;
+$$;
+
+create or replace function public._mp_close(p_a text, p_b text)
+returns boolean
+language plpgsql immutable
+as $$
+declare
+  na text := public._mp_norm(p_a);
+  nb text := public._mp_norm(p_b);
+  maxlen int;
+  allowed int;
+begin
+  if na = '' or nb = '' then return false; end if;
+  if na = nb then return true; end if;
+  if position(' ' || nb || ' ' in ' ' || na || ' ') > 0 then return true; end if;
+
+  maxlen := greatest(length(na), length(nb));
+  if maxlen < 4 then return false; end if;
+
+  allowed := greatest(1, floor(maxlen * 0.2)::int);
+  return abs(length(na) - length(nb)) <= allowed
+     and public._mp_lev(na, nb) <= allowed;
+end;
+$$;
+
 -- True when the room is close enough to "now" that we do not trust the
 -- client's clock. 18 s = nine missed heartbeats, so a phone that locks its
 -- screen briefly does not lose its seat.
@@ -164,7 +225,14 @@ begin
     return coalesce((
       select bool_and(
         public._en_norm(v) <> ''
-        and position(' ' || public._en_norm(v) || ' ' in ' ' || public._en_norm(a) || ' ') > 0
+        and (
+          position(' ' || public._en_norm(v) || ' ' in ' ' || public._en_norm(a) || ' ') > 0
+          or public._mp_close(a, v)
+          or exists (
+            select 1 from unnest(public._mp_split_norm(a)) x
+            where public._mp_close(x, v)
+          )
+        )
       )
       from jsonb_array_elements_text(q->'c') v
     ), false);
@@ -172,7 +240,7 @@ begin
   else
     return exists (
       select 1 from jsonb_array_elements_text(q->'c') v
-      where public._mp_norm(v) = got
+      where public._mp_close(v, got)
     );
   end if;
 end $$;
