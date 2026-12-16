@@ -612,7 +612,9 @@
   /* ---------------- leaderboard ---------------- */
 
   function fetchLeaderboard() {
-    return state.client.from('leaderboard').select('*').limit(200).then(function (res) {
+    return state.client.from('leaderboard')
+      .select('name,avatar,lvl,xp,score,games,wins,mode,joined,updated,last_played,bd')
+      .limit(200).then(function (res) {
       if (res.error) throw res.error;
       return dataOf(res).map(function (r) {
         return {
