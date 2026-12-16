@@ -481,16 +481,31 @@
   }
 
   /* ---------- scene builder (wraps the game's own) ---------- */
+  // The scene's layers are generated and parsed into a fragment *while the wipe
+  // is still sweeping up* (prewarm), so the swap itself is a single cheap insert.
+  var pre = null;
+  function frag(t) {
+    var html = '', tp = document.createElement('template');
+    layers(t).forEach(function (l) { html += l[1]; });
+    tp.innerHTML = html;
+    return tp.content;
+  }
+  function prewarm(t) {
+    pre = null;
+    setTimeout(function () { try { pre = { t: t, f: frag(t) }; } catch (e) { pre = null; } }, 60);
+  }
   function build(t) {
     if (typeof origBuild === 'function') origBuild(t);
     var el = document.getElementById('thx');
     if (!el) return;
-    var p = el.querySelector('.p'), html = '', box = document.createElement('div');
-    layers(t).forEach(function (l) { html += l[1]; });
-    box.innerHTML = html;
-    while (box.firstChild) el.insertBefore(box.firstChild, p || null);
+    var p = el.querySelector('.p');
+    var fr = (pre && pre.t === t) ? pre.f : frag(t);
+    pre = null;
+    el.insertBefore(fr, p || null);
     if ((t === 'lava' || t === 'storm' || t === 'galaxy') && p) p.innerHTML = particles(t);
-    el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+    // restart the entrance on the next frame instead of forcing a synchronous reflow
+    el.classList.remove('enter'); el.classList.add('pre');
+    requestAnimationFrame(function () { el.classList.remove('pre'); el.classList.add('enter'); });
   }
   window.thxBuild = build;
 
@@ -552,7 +567,7 @@
       (fire ? '<defs><linearGradient id="thxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".4" stop-color="#ff8a3d"/><stop offset="1" stop-color="#c23a56"/></linearGradient></defs>' : '') +
       '<path' + (fire ? ' class="fl2"' : '') + ' d="' + path + '"/></svg>';
   }
-  var wipeTimer = 0;
+  var wipeTimer = 0, xuiTimer = 0;
   function wipe(t, swap) {
     var w = ensureWipe();
     clearTimeout(wipeTimer);
@@ -560,6 +575,9 @@
     w.setAttribute('data-w', t);
     w.innerHTML = edge(t, 't') + '<div class="bd"></div>' + edge(t, 'b');
     w.classList.add('go');
+    prewarm(t);
+    doc.classList.add('xui'); clearTimeout(xuiTimer);
+    xuiTimer = setTimeout(function () { doc.classList.remove('xui'); }, 1700);
     wipeTimer = setTimeout(swap, 750);               // screen is fully covered here
     w.onanimationend = function () { w.classList.remove('go'); w.innerHTML = ''; };
   }
