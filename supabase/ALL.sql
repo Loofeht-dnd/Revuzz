@@ -3150,7 +3150,7 @@ as $$
   select coalesce(array_agg(x order by x), '{}'::text[])
   from (
     select public._mp_norm(v) as x
-    from unnest(string_to_array(coalesce(p, ''), ',')) v
+    from regexp_split_to_table(coalesce(p, ''), '[,;]+|[[:space:]]+and[[:space:]]+') v
     where btrim(v) <> ''
   ) s
 $$;
