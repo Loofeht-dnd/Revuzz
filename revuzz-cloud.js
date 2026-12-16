@@ -3037,6 +3037,8 @@
 
   function csvCell(v) {
     var s = v === null || v === undefined ? '' : String(v);
+    /* Excel treats these leading characters as formulas even inside quotes. */
+    if (/^[\s]*[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 

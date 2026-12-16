@@ -3486,7 +3486,14 @@ function qzStep(n){const N=(S.x.quiz||[]).length;if(!N)return;qzI=(qzI+n+N)%N;qz
 let eqI=-1,eqFrom='quiz',eqTF=false,editLesId='';
 function soloPanelAt(title,sub,html,backLabel,backFn){
   soloView='sub';
-  cbackBack=function(){try{(new Function(backFn||'soloHome()'))()}catch(e){soloHome()}};
+  cbackBack=function(){
+    try {
+      if (backFn === 'soloEditList(editLesId)') return soloEditList(editLesId);
+      if (backFn === 'soloQuiz()') return soloQuiz();
+      if (backFn === 'soloHandouts()') return soloHandouts();
+      return soloHome();
+    } catch (e) { soloHome(); }
+  };
   $('#soloTitle').textContent=title;$('#soloSub').textContent=sub;
   $('#soloHome').style.display='none';$('#soloHome').innerHTML='';
   $('#cback').style.display='block';
@@ -4971,11 +4978,10 @@ for(let k=0;k<14;k++){const e=document.createElement('span');e.className='fl';e.
 [['#sn',step1],['#ln',step2],['#fnm',step2],['#mn',step2],['#nm',step3],['#jc',joinRoom]].forEach(([s,f])=>$(s).addEventListener('keydown',e=>e.key==='Enter'&&f()));
 go('login');
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
 <script src="revuzz-cloud.js?v=2026-12-16f"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
-<script src="bmsh2601-test.js?v=2026-12-15a"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
    offline. It never caches API responses, only the app shell and the library. */
