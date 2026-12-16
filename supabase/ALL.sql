@@ -4485,9 +4485,6 @@ begin
   for v_k in 1..10 loop
     select * into r from public.rooms where code = v_code;
     exit when r.status <> 'playing';
-    -- Codebreaker and Tower Defense are races: each player advances locally,
-    -- and the room is only the shared scoreboard.
-    exit when r.mode in ('Codebreaker', 'Tower Defense');
 
     if r.phase = 'play' then
       exit when not public._mp_all_done(v_code);
