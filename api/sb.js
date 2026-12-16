@@ -53,6 +53,26 @@ module.exports = async function handler(req, res) {
     }
     if (!path.startsWith('/')) path = '/' + path;
 
+    /* The proxy exists for the app's own Supabase calls. Refusing anything
+       else keeps it from becoming an open relay for arbitrary paths on the
+       project. */
+    if (path.includes('..') || path.includes('\\') ||
+        !/^\/(?:auth|rest|functions|storage)\/v1(?:\/|$)/.test(path)) {
+      res.statusCode = 404;
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ error: 'not_found' }));
+      return;
+    }
+
+    const method = String(req.method || 'GET').toUpperCase();
+    if (!['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'].includes(method)) {
+      res.statusCode = 405;
+      res.setHeader('allow', 'GET, HEAD, POST, PATCH, DELETE, OPTIONS');
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ error: 'method_not_allowed' }));
+      return;
+    }
+
     const target = new URL(SUPABASE_URL + path);
     incoming.searchParams.forEach((value, key) => {
       if (key !== 'path') target.searchParams.append(key, value);
@@ -81,7 +101,7 @@ module.exports = async function handler(req, res) {
     }
 
     const upstream = await fetch(target, {
-      method: req.method,
+      method: method,
       headers,
       body,
       redirect: 'manual'

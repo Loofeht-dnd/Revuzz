@@ -2532,6 +2532,9 @@
     if (code === 'offline') return 'Rooms need internet and a login.';
     if (code === 'no_room' || /no_room/.test(msg)) return 'No room with that code. Check the six characters.';
     if (code === 'started') return 'That game has already started. Ask the host for a new code.';
+    if (code === 'not_playing' && /started/.test(msg)) return 'That game has already started. Ask the host for a new code.';
+    if (code === 'room_full' || /room_full/.test(msg)) return 'That room is full (8 players).';
+    if (code === 'not_playing') return 'That room is not accepting players right now.';
     if (code === 'code_taken') return 'That code was just taken. Try again.';
     if (code === 'not_host') return 'Only the host can start the game.';
     if (code === 'not_ready') return 'Everyone has to tap Ready before the match can start.';
@@ -2719,10 +2722,10 @@
       });
   };
 
-  MP.join = function (code) {
-    if (!mpReady()) return Promise.reject(mpError('offline'));
-    var up = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (up.length !== 6) return Promise.reject(mpError('bad_code', 'Room codes are six characters.'));
+  /* Older databases exposed the room row to every signed-in player. Keep the
+     old path only as a fallback for a project that has not run 16_room_privacy
+     yet; new projects use mp_join so the question deck never leaves the server. */
+  function mpJoinLegacy(up) {
     return state.client.from('rooms').select('*').eq('code', up).maybeSingle().then(function (res) {
       if (res.error) throw res.error;
       if (!res.data) throw mpError('no_room');
@@ -2730,8 +2733,6 @@
       MP.room = room;
       MP.host = room.host_id === MP.me();
       if (room.status !== 'lobby') {
-        /* A match is already running: only a player who still holds a seat may
-           rejoin, and they resume the shared state rather than a new game. */
         return state.client.from('room_players').select('user_id')
           .eq('room_code', room.code).eq('user_id', MP.me()).maybeSingle()
           .then(function (r) {
@@ -2741,6 +2742,27 @@
           });
       }
       return mpJoinSelf(room.code).then(function () { return room; });
+    });
+  }
+
+  MP.join = function (code) {
+    if (!mpReady()) return Promise.reject(mpError('offline'));
+    var up = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (up.length !== 6) return Promise.reject(mpError('bad_code', 'Room codes are six characters.'));
+    return mpRpc('mp_join', {
+      p_code: up,
+      p_name: String((typeof S !== 'undefined' && S.name) || 'Player').slice(0, 24),
+      p_avatar: (typeof S !== 'undefined' && S.av) || null
+    }).then(function (room) {
+      MP.room = room;
+      MP.host = room.host_id === MP.me();
+      return MP.sync(true).then(function () { return MP.room; });
+    }).catch(function (e) {
+      var msg = String((e && e.message) || '');
+      if (/function .* does not exist|could not find the function|schema cache/i.test(msg)) {
+        return mpJoinLegacy(up);
+      }
+      throw e;
     });
   };
 
