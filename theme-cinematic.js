@@ -645,14 +645,59 @@
     }, 300);
     return true;
   }
+  /* Smooth theme change: one full-screen veil in the new theme's colours. It fades in
+     (opacity only, runs on the GPU), the page changes while it is fully opaque (so no
+     half-recoloured UI is ever visible), then it fades out. Each step waits for the
+     previous animation to really finish, so a slow phone just takes a moment longer
+     instead of glitching. */
+  var veilTok = 0, veilAnims = [];
+  function veilStop() {
+    var v = document.getElementById('thxv');
+    veilAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); veilAnims = [];
+    if (v) v.style.visibility = 'hidden';
+    doc.classList.remove('thx-vt');
+  }
+  function veil(t) {
+    if (!body.animate) return false;
+    var v = document.getElementById('thxv');
+    if (!v) {
+      v = document.createElement('div'); v.id = 'thxv'; v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = 'position:fixed;inset:0;z-index:58;pointer-events:none;opacity:0;visibility:hidden;will-change:opacity;contain:strict';
+      body.appendChild(v);
+    }
+    var c = (typeof WIPE_COLORS !== 'undefined' && WIPE_COLORS[t]) || ['#7b5cff', '#22d3ee'];
+    v.style.background = 'radial-gradient(120% 90% at 50% 40%,' + c[0] + ' 0%,' + c[1] + ' 42%,#0b0a24 100%)';
+    var tok = ++veilTok;
+    veilAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); veilAnims = [];
+    pendingT = t; pre = null;
+    v.style.visibility = 'visible';
+    var a = v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    veilAnims = [a];
+    clearTimeout(prebT);
+    prebT = setTimeout(function () {                      // build the next scene while the veil fades in
+      if (tok === veilTok) { try { pre = { t: t, f: frag(t) }; } catch (e) { pre = null; } }
+    }, 40);
+    a.finished.then(function () {
+      if (tok !== veilTok) return;
+      doc.classList.add('thx-vt');                        // no colour transitions while covered
+      pendingT = null; body.dataset.t = t; build(t, true); watchFps();
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (tok !== veilTok) return;
+        var b = v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
+        veilAnims.push(b);
+        b.finished.then(function () { if (tok === veilTok) veilStop(); }, function () {});
+      }); });
+    }, function () {});
+    return true;
+  }
   function go(t) {
     var thx = document.getElementById('thx'), w = document.getElementById('thxw');
     if (pendingT === t) return;                           // already switching to it (e.g. tab change mid-reveal)
     clearTimeout(wipeTimer); clearTimeout(dipT); clearTimeout(prebT);   // a newer request cancels a pending swap
     pendingT = null;
-    if (body.dataset.t === t && thx && thx.firstChild) { body.classList.remove('thx-swap'); if (w) w.classList.remove('go'); return; }
+    if (body.dataset.t === t && thx && thx.firstChild) { veilTok++; veilStop(); body.classList.remove('thx-swap'); if (w) w.classList.remove('go'); return; }
     if (!body.dataset.t || calm()) { body.dataset.t = t; build(t); watchFps(); return; }
-    if (canReveal() && reveal(t)) return;
+    if (veil(t)) return;
     if (dip(t)) return;
     pendingT = t;
     wipe(t, function () {
