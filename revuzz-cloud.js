@@ -86,6 +86,55 @@
     return m || 'Something went wrong. Try again.';
   }
 
+  /* Purchases are optimistic in the shop, but the browser can be closed
+     before the RPC returns. Keep a small per-user queue so a purchase is
+     replayed after the next login or reconnect. revuzz_buy is idempotent:
+     a replayed item returns already_owned, which is treated as success. */
+  var BUY_QUEUE_KEY = 'rv_pending_buys_v1';
+
+  function readBuyQueue() {
+    try {
+      var list = JSON.parse(localStorage.getItem(BUY_QUEUE_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(function (x) {
+        return x && x.u && x.k && x.i;
+      }) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeBuyQueue(list) {
+    try { localStorage.setItem(BUY_QUEUE_KEY, JSON.stringify(list.slice(-50))); } catch (e) {}
+  }
+
+  function queueBuy(kind, id) {
+    if (!state.user || !state.user.id) return;
+    var list = readBuyQueue();
+    if (!list.some(function (x) { return x.u === state.user.id && x.k === kind && x.i === id; })) {
+      list.push({ u: state.user.id, k: kind, i: id, t: Date.now() });
+      writeBuyQueue(list);
+    }
+  }
+
+  function clearBuy(kind, id) {
+    if (!state.user || !state.user.id) return;
+    writeBuyQueue(readBuyQueue().filter(function (x) {
+      return !(x.u === state.user.id && x.k === kind && x.i === id);
+    }));
+  }
+
+  function buyRpc(kind, id) {
+    return state.client.rpc('revuzz_buy', { p: { kind: kind, id: id } }).then(function (res) {
+      if (res && res.error) throw res.error;
+      return res && res.data;
+    });
+  }
+
+  function isDefinitiveBuyError(e) {
+    var m = String((e && e.message) || e || '');
+    return /already_owned|not_enough_coins|unknown_item|unknown_kind/.test(m);
+  }
+
   function setError(id, text) {
     var el = $('#' + id);
     if (el) el.textContent = text || '';
@@ -120,6 +169,14 @@
       }
     });
     state.online = true;
+    window.addEventListener('online', function () {
+      if (!state.user) return;
+      state.online = true;
+      flushPendingBuys().then(function () { return pullSelf(); }).then(function (acct) {
+        if (acct) hydrate(acct);
+        try { shopHead(); shopUI(); } catch (e) {}
+      }).catch(function (e) { console.warn('[Revuzz] reconnect sync failed', e); });
+    });
 
     injectSignupPassword();
     wrapGameFunctions();
@@ -143,7 +200,9 @@
         var session = res && res.data && res.data.session;
         if (!session || !session.user) return;
         state.user = session.user;
-        return pullSelf().then(function (acct) {
+        return flushPendingBuys().then(function () {
+          return pullSelf();
+        }).then(function (acct) {
           if (!acct) return;
           hydrate(acct);
           go('menu');
@@ -343,6 +402,13 @@
       S.x.tot = b.total_correct;
       changed = true;
     }
+    if (S.x && b.inventory && typeof b.inventory === 'object') {
+      var inv = Object.assign({ f: 0, t: 0, s: 0 }, b.inventory);
+      if (JSON.stringify(inv) !== JSON.stringify(S.x.inv || {})) {
+        S.x.inv = inv;
+        changed = true;
+      }
+    }
     if (S.x && typeof b.daily_correct === 'number') {
       var q = S.x.q || (S.x.q = { d: '', n: 0, done: 0 });
       var nd = b.daily_date || q.d;
@@ -437,13 +503,29 @@
   /* ---------------- purchases and the daily spin ---------------- */
 
   function mirrorBuy(kind, id) {
-    if (!state.online || !state.user) return;
-    state.client.rpc('revuzz_buy', { p: { kind: kind, id: id } }).then(function (res) {
-      if (res && res.error) throw res.error;
-      applyBalances(res && res.data);
+    if (!state.user) return Promise.resolve();
+    /* Write the intent before the network call. If the tab closes or the
+       connection drops, the next boot replays it. */
+    queueBuy(kind, id);
+    if (!state.online) {
+      try { toast('Purchase saved - it will sync when you are back online'); } catch (e) {}
+      return Promise.resolve();
+    }
+    return buyRpc(kind, id).then(function (data) {
+      clearBuy(kind, id);
+      applyBalances(data);
     }).catch(function (e) {
       var m = String((e && e.message) || e || '');
-      if (/already_owned/.test(m)) return;
+      if (/already_owned/.test(m)) {
+        clearBuy(kind, id);
+        return;
+      }
+      if (!isDefinitiveBuyError(e)) {
+        console.warn('[Revuzz] purchase queued after network error', m);
+        try { toast('Purchase saved - it will sync when the connection returns'); } catch (err) {}
+        return;
+      }
+      clearBuy(kind, id);
       console.warn('[Revuzz] purchase rejected', m);
       try {
         toast(/not_enough_coins/.test(m)
@@ -451,13 +533,42 @@
           : 'Purchase rejected - refreshing your balance');
       } catch (err) {}
       // Roll the local change back to whatever the database really holds.
-      pullSelf().then(function (a) {
+      return pullSelf().then(function (a) {
         if (a) hydrate(a);
-        // hydrate() does not repaint the shop, so the header would keep
-        // showing the number the refused purchase "spent".
         try { shopHead(); shopUI(); } catch (err) {}
       }).catch(function () {});
     });
+  }
+
+  /* Replay queued purchases for the signed-in user. Run before the first
+     profile pull so the server rows are present when hydrate() paints. */
+  function flushPendingBuys() {
+    if (!state.online || !state.user || !state.user.id) return Promise.resolve();
+    var uid = state.user.id;
+    var pending = readBuyQueue().filter(function (x) { return x.u === uid; });
+    if (!pending.length) return Promise.resolve();
+    var chain = Promise.resolve();
+    pending.forEach(function (item) {
+      chain = chain.then(function () {
+        return buyRpc(item.k, item.i).then(function (data) {
+          clearBuy(item.k, item.i);
+          applyBalances(data);
+        }).catch(function (e) {
+          var m = String((e && e.message) || e || '');
+          if (/already_owned/.test(m)) {
+            clearBuy(item.k, item.i);
+            return;
+          }
+          if (isDefinitiveBuyError(e)) {
+            clearBuy(item.k, item.i);
+            console.warn('[Revuzz] queued purchase rejected', m);
+            return;
+          }
+          console.warn('[Revuzz] queued purchase still offline', m);
+        });
+      });
+    });
+    return chain;
   }
 
   function claimDaily(kind) {
@@ -870,6 +981,7 @@
       password: pw
     }).then(function (res) {
       if (res.error) throw res.error;
+      if (res.data && res.data.user) state.user = res.data.user;
       return afterLogin(false).then(function () { return saveHint(pw); });
     }).catch(function (e) {
       setError('verifyError', friendly(e));
@@ -909,7 +1021,9 @@
   }
 
   function afterLogin(isNew) {
-    return pullSelf().then(function (acct) {
+    return flushPendingBuys().then(function () {
+      return pullSelf();
+    }).then(function (acct) {
       if (!acct) throw new Error('profile_missing');
       /* A previous student on this device may have left an offline cache
          behind. The signed-in cloud account replaces it. */
@@ -1166,7 +1280,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-14a',
+      build: '2026-12-14b',
       loginPassword: loginPassword,
       /* No reset mail can reach a synthetic address, so the student proves the
          old password (roughly) and sets a new one. */
@@ -1176,6 +1290,7 @@
       backToResetForm: backToResetForm,
       backToLogin: showLoginBox,
       changePassword: changePassword,
+      recordPurchase: mirrorBuy,
       refresh: function () { return pullSelf().then(hydrate); },
       admin: {
         students: adminStudents,

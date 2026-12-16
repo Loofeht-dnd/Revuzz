@@ -246,37 +246,10 @@ begin
   where exists (select 1 from public.badges b where b.id = e.value)
   on conflict do nothing;
 
-  -- Purchased accessories.
-  delete from public.player_accessories pa
-  where pa.user_id = v_uid
-    and not exists (
-      select 1 from jsonb_array_elements_text(coalesce(p->'accessories', '[]'::jsonb)) e
-      where e.value = pa.accessory_key
-    );
-
-  insert into public.player_accessories (user_id, accessory_key, price_paid)
-  select v_uid, e.value, coalesce(a.price, 0)
-  from jsonb_array_elements_text(coalesce(p->'accessories', '[]'::jsonb)) e
-  join public.accessories a on a.key = e.value
-  on conflict do nothing;
-
-  -- Unlocked themes (the starter theme is always owned).
+  -- Purchased accessories and themes are written only by revuzz_buy.
+  -- A profile snapshot must never grant or delete a paid item.
   insert into public.player_themes (user_id, theme_id)
   values (v_uid, 'cosmic')
-  on conflict do nothing;
-
-  delete from public.player_themes pt
-  where pt.user_id = v_uid
-    and pt.theme_id <> 'cosmic'
-    and not exists (
-      select 1 from jsonb_array_elements_text(coalesce(p->'themes', '[]'::jsonb)) e
-      where e.value = pt.theme_id
-    );
-
-  insert into public.player_themes (user_id, theme_id)
-  select v_uid, e.value
-  from jsonb_array_elements_text(coalesce(p->'themes', '[]'::jsonb)) e
-  join public.themes t on t.id = e.value
   on conflict do nothing;
 
   -- Game modes the player has opened.
@@ -516,6 +489,7 @@ as $$
     'xp', p.xp,
     'level', p.level,
     'total_correct', p.total_correct,
+    'inventory', coalesce(p.inventory, '{}'::jsonb),
     'daily_date', public.revuzz_today(),
     'daily_correct', coalesce((
       select d.correct_count from public.daily_activity d

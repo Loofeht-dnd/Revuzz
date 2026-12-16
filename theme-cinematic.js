@@ -472,7 +472,12 @@
     buy.onclick = function () {
       if (buy.disabled) return; buy.disabled = true;
       var ok = false;
-      try { origSetTh(id); ok = owned(id); } catch (e) {}
+      try {
+        origSetTh(id); ok = owned(id);
+        // The cinematic preview captured the game's setTh before the cloud
+        // bridge wrapped it, so this purchase path must mirror explicitly.
+        if (ok && window.RVCloud && window.RVCloud.recordPurchase) window.RVCloud.recordPurchase('theme', id);
+      } catch (e) {}
       if (ok) {
         closePreview(false);                               // already showing the new theme, nothing to revert
         try { burst(innerWidth / 2, innerHeight * .55, 40); } catch (e) {}

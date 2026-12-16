@@ -543,37 +543,10 @@ begin
   where exists (select 1 from public.badges b where b.id = e.value)
   on conflict do nothing;
 
-  -- Purchased accessories.
-  delete from public.player_accessories pa
-  where pa.user_id = v_uid
-    and not exists (
-      select 1 from jsonb_array_elements_text(coalesce(p->'accessories', '[]'::jsonb)) e
-      where e.value = pa.accessory_key
-    );
-
-  insert into public.player_accessories (user_id, accessory_key, price_paid)
-  select v_uid, e.value, coalesce(a.price, 0)
-  from jsonb_array_elements_text(coalesce(p->'accessories', '[]'::jsonb)) e
-  join public.accessories a on a.key = e.value
-  on conflict do nothing;
-
-  -- Unlocked themes (the starter theme is always owned).
+  -- Purchased accessories and themes are written only by revuzz_buy.
+  -- A profile snapshot must never grant or delete a paid item.
   insert into public.player_themes (user_id, theme_id)
   values (v_uid, 'cosmic')
-  on conflict do nothing;
-
-  delete from public.player_themes pt
-  where pt.user_id = v_uid
-    and pt.theme_id <> 'cosmic'
-    and not exists (
-      select 1 from jsonb_array_elements_text(coalesce(p->'themes', '[]'::jsonb)) e
-      where e.value = pt.theme_id
-    );
-
-  insert into public.player_themes (user_id, theme_id)
-  select v_uid, e.value
-  from jsonb_array_elements_text(coalesce(p->'themes', '[]'::jsonb)) e
-  join public.themes t on t.id = e.value
   on conflict do nothing;
 
   -- Game modes the player has opened.
@@ -813,6 +786,7 @@ as $$
     'xp', p.xp,
     'level', p.level,
     'total_correct', p.total_correct,
+    'inventory', coalesce(p.inventory, '{}'::jsonb),
     'daily_date', public.revuzz_today(),
     'daily_correct', coalesce((
       select d.correct_count from public.daily_activity d
@@ -4900,4 +4874,87 @@ grant execute on function public.mp_chest_answer(text, integer, text) to authent
 
 -- Reading the room is already allowed; room_answers stays closed to clients.
 grant select on public.rooms, public.room_players to authenticated;
+
+-- ########## 13_shop_catalog.sql ##########
+-- ============================================================
+-- Revuzz online database - shop catalog alignment
+-- Run after 04_seed.sql. Safe to re-run.
+--
+-- The browser sells 24 accessories and 12 themes, but the original seed only
+-- knew 7 accessories and 6 themes. revuzz_buy prices items from this catalog,
+-- so buying anything else failed with unknown_item and the local optimistic
+-- purchase was rolled back. Keep these values in sync with PRICE and TH in
+-- Revuzz-online.html.
+-- ============================================================
+
+begin;
+
+insert into public.themes (id, name, price) values
+  ('cosmic', 'Cosmic', 0),
+  ('ocean',  'Ocean',  500),
+  ('sunset', 'Sunset', 800),
+  ('forest', 'Forest', 1100),
+  ('neon',   'Neon',   1500),
+  ('candy',  'Candy',  2000),
+  ('aurora', 'Aurora', 2600),
+  ('lava',   'Lava',   3200),
+  ('galaxy', 'Galaxy', 3800),
+  ('sakura', 'Sakura', 4500),
+  ('matrix', 'Matrix', 5200),
+  ('storm',  'Storm',  6000)
+on conflict (id) do update
+  set name = excluded.name, price = excluded.price;
+
+insert into public.accessories (key, category, slot, price) values
+  ('h5',  'h', 5,  900),
+  ('h6',  'h', 6,  1400),
+  ('h7',  'h', 7,  1100),
+  ('h8',  'h', 8,  1600),
+  ('h9',  'h', 9,  2200),
+  ('h10', 'h', 10, 2600),
+  ('h11', 'h', 11, 3200),
+  ('h12', 'h', 12, 4000),
+  ('g3',  'g', 3,  800),
+  ('g4',  'g', 4,  850),
+  ('g5',  'g', 5,  1500),
+  ('g6',  'g', 6,  2100),
+  ('g7',  'g', 7,  2800),
+  ('g8',  'g', 8,  3600),
+  ('x3',  'x', 3,  1000),
+  ('x4',  'x', 4,  1200),
+  ('x5',  'x', 5,  1800),
+  ('x6',  'x', 6,  2400),
+  ('x7',  'x', 7,  3000),
+  ('x8',  'x', 8,  3800),
+  ('x9',  'x', 9,  5000),
+  ('e3',  'e', 3,  900),
+  ('e4',  'e', 4,  1300),
+  ('e5',  'e', 5,  1800)
+on conflict (key) do update
+  set category = excluded.category,
+      slot = excluded.slot,
+      price = excluded.price;
+
+commit;
+
+-- ########## 14_shop_ownership_repair.sql ##########
+-- Restore paid ownership that an older revuzz_save_account version could
+-- delete. The coin_ledger is the durable record of every successful purchase,
+-- so a purchase whose player_accessories / player_themes row is missing can be
+-- recreated without charging the player twice.
+insert into public.player_accessories (user_id, accessory_key, price_paid)
+select distinct cl.user_id, split_part(cl.reason, ':', 3), a.price
+from public.coin_ledger cl
+join public.accessories a on a.key = split_part(cl.reason, ':', 3)
+where cl.reason like 'buy:accessory:%'
+  and cl.amount < 0
+on conflict (user_id, accessory_key) do nothing;
+
+insert into public.player_themes (user_id, theme_id)
+select distinct cl.user_id, split_part(cl.reason, ':', 3)
+from public.coin_ledger cl
+join public.themes t on t.id = split_part(cl.reason, ':', 3)
+where cl.reason like 'buy:theme:%'
+  and cl.amount < 0
+on conflict (user_id, theme_id) do nothing;
 
