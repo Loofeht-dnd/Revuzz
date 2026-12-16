@@ -876,6 +876,7 @@
         throw err;
       }
       resetPending = null;
+      markPasskeyRequired(p0.sn, false);
       paintResetDone(p0.sn);
       try { toast('Password changed — log in with the new one'); } catch (e) {}
       try { snd('ok'); } catch (e) {}
@@ -907,6 +908,17 @@
     return !!(window.PublicKeyCredential && navigator.credentials &&
       typeof navigator.credentials.create === 'function' &&
       typeof navigator.credentials.get === 'function');
+  }
+
+  function passkeyKey(sn) { return 'rv_passkey_' + String(sn || ''); }
+  function passkeyRequired(sn) {
+    try { return localStorage.getItem(passkeyKey(sn)) === '1'; } catch (e) { return false; }
+  }
+  function markPasskeyRequired(sn, on) {
+    try {
+      if (on) localStorage.setItem(passkeyKey(sn), '1');
+      else localStorage.removeItem(passkeyKey(sn));
+    } catch (e) {}
   }
 
   function passkeyMessage(e) {
@@ -942,7 +954,8 @@
     if (typeof S === 'undefined' || !S.isMaster) return toast('Passkeys are only enabled for the admin account.');
     state.client.auth.registerPasskey().then(function (res) {
       if (res.error) throw res.error;
-      toast('Passkey saved. Next time use “Sign in with a passkey”.');
+      markPasskeyRequired(S.sn, true);
+      toast('Passkey saved. Password login is replaced by passkey on this device.');
       renderPasskeyBox();
     }).catch(function (e) {
       toast('Could not set up passkey: ' + passkeyMessage(e));
@@ -961,8 +974,21 @@
       '<button class="btn" style="margin:0" onclick="RVCloud.setupPasskey()">Set up passkey on this device</button>';
   }
 
+  function showPasskeyLoginBox(sn) {
+    var box = $('#verifyBox');
+    if (!box) return;
+    box.style.display = 'block';
+    box.innerHTML =
+      '<b>🔑 Passkey required</b>' +
+      '<p class="hint">This admin account uses the passkey on this device. If the passkey is unavailable, use your recovery code.</p>' +
+      '<p class="err" id="verifyError"></p>' +
+      '<button class="btn green" onclick="RVCloud.loginPasskey()">Use passkey</button>' +
+      '<button class="lnk" onclick="RVCloud.forgot()">Passkey not working?</button>';
+  }
+
   function loginPassword() {
     var sn = state.pendingSn || ($('#sn') ? $('#sn').value.trim() : '');
+    if (passkeyRequired(sn)) return showPasskeyLoginBox(sn);
     var pass = $('#cloudPassLogin');
     var pw = pass ? pass.value : '';
     if (pw.length < 8) return setError('verifyError', 'Enter your password (8+ characters).');
@@ -1284,11 +1310,12 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17a',
+      build: '2026-12-17b',
       loginPassword: loginPassword,
       loginPasskey: loginPasskey,
       setupPasskey: setupPasskey,
       renderPasskeyBox: renderPasskeyBox,
+      passkeyRequired: passkeyRequired,
       /* No reset mail can reach a synthetic address, so the student proves the
          old password (roughly) and sets a new one. */
       forgot: openAskReset,
@@ -3741,6 +3768,7 @@
           stepTo(2);
           return;
         }
+        if (passkeyRequired(sn)) { showPasskeyLoginBox(sn); return; }
         showLoginBox();
       }).catch(function (e) {
         if (isNetworkError(e)) {
