@@ -572,7 +572,7 @@ digit and maps to nobody). `https://api.vercel.com/v13/deployments/<id>` shows
 `readyStateReason` when a deploy is blocked.
 
 `.vercelignore` keeps `supabase/`, `tools/`, `README.md`, `SCHEMA.md`,
-`PRIVACY.md`, `index.ts` and the SQL/tooling in the repository but off the public
+`PRIVACY.md` and the SQL/tooling in the repository but off the public
 site. On Netlify or GitHub Pages, delete or move those folders before publishing,
 or keep the repository private.
 
