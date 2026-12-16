@@ -584,11 +584,45 @@
 
   /* ---------- applyTheme (replaces the game's fade-swap) ---------- */
   var previewId = null;                                  // theme being previewed (not owned yet)
+
+  /* ---------- reveal: the whole page cross-fades on the GPU ----------
+     The old wipe only covered the background, so the UI (cards, buttons, text)
+     changed colour instantly = a visible blink. With the View Transitions API
+     the browser snapshots the old page, applies the new theme underneath, and
+     reveals it with a circle growing from where the player tapped. Nothing is
+     repainted per frame, so it stays smooth. Browsers without it keep the wipe. */
+  var lastPt = null, curVT = null, vtTimer = 0;
+  addEventListener('pointerdown', function (e) { lastPt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true, capture: true });
+  function reveal(t) {
+    if (typeof document.startViewTransition !== 'function') return false;
+    var W = innerWidth, H = innerHeight;
+    var p = (lastPt && Date.now() - lastPt.t < 4000) ? lastPt : { x: W / 2, y: H * .4 };
+    var rad = Math.ceil(Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)));
+    if (curVT) { try { curVT.skipTransition(); } catch (e) {} }
+    doc.style.setProperty('--vx', p.x + 'px'); doc.style.setProperty('--vy', p.y + 'px');
+    doc.classList.add('thx-vt');
+    var vt;
+    try {
+      vt = document.startViewTransition(function () { body.dataset.t = t; build(t); watchFps(); });
+    } catch (e) { doc.classList.remove('thx-vt'); return false; }
+    curVT = vt;
+    function done() { if (curVT === vt) { curVT = null; doc.classList.remove('thx-vt'); } clearTimeout(vtTimer); }
+    clearTimeout(vtTimer); vtTimer = setTimeout(function () { if (curVT === vt) done(); }, 2200);
+    vt.ready.then(function () {
+      doc.animate(
+        { clipPath: ['circle(0px at ' + p.x + 'px ' + p.y + 'px)', 'circle(' + rad + 'px at ' + p.x + 'px ' + p.y + 'px)'] },
+        { duration: 720, easing: 'cubic-bezier(.4,0,.15,1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(function () {});
+    vt.finished.then(done, done);
+    return true;
+  }
   function go(t) {
     var thx = document.getElementById('thx'), w = document.getElementById('thxw');
     clearTimeout(wipeTimer);                              // a newer request cancels a pending swap
     if (body.dataset.t === t && thx && thx.firstChild) { if (w) w.classList.remove('go'); return; }
     if (!body.dataset.t || calm()) { body.dataset.t = t; build(t); watchFps(); return; }
+    if (reveal(t)) return;
     wipe(t, function () {
       // Swap on a frame boundary so DOM work never lands mid-paint, with a
       // timeout fallback for throttled/background tabs where rAF can stall.
