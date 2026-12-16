@@ -1212,7 +1212,7 @@
       var had = !!(S.x && S.x.th && S.x.th.indexOf(id) >= 0);
       var coins = S.coins;
       var out = orig.apply(self, args);
-      if (!had && S.x && S.x.th && S.x.th.indexOf(id) >= 0 && S.coins < coins) {
+      if (!window.__rvThemePurchase && !had && S.x && S.x.th && S.x.th.indexOf(id) >= 0 && S.coins < coins) {
         mirrorBuy('theme', id);
       }
       return out;
@@ -1280,7 +1280,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-14b',
+      build: '2026-12-16d',
       loginPassword: loginPassword,
       /* No reset mail can reach a synthetic address, so the student proves the
          old password (roughly) and sets a new one. */
