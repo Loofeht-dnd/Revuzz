@@ -1,0 +1,99 @@
+/* Same-origin Supabase proxy.
+ *
+ * The browser talks to /api/sb/*. This function adds the publishable key and
+ * forwards the request to Supabase, so the project URL and key never appear in
+ * the page source or the browser network tab. Row-level security still decides
+ * what each signed-in user can read or write.
+ *
+ * Vercel environment variables (recommended):
+ *   SUPABASE_URL
+ *   SUPABASE_ANON_KEY
+ *
+ * The fallback below is only the public anon key. Never put a service_role or
+ * sb_secret_ key in this file.
+ */
+
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://qizdndshzwtklxipnsgr.supabase.co').replace(/\/+$/, '');
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ||
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpemRuZHNoend0a2x4aXBuc2dyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxODEwNzAsImV4cCI6MjExMDc1NzA3MH0.jAdy6GjuMbg_4G_HC8cloceIpZP70NAXzLtezAz9ATk';
+
+const FORWARD_HEADERS = [
+  'authorization',
+  'content-type',
+  'accept',
+  'accept-profile',
+  'content-profile',
+  'prefer',
+  'range',
+  'x-client-info',
+  'x-supabase-api-version'
+];
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+module.exports = async function handler(req, res) {
+  try {
+    const incoming = new URL(req.url, 'https://revuzz.local');
+    const prefix = '/api/sb';
+    let path = incoming.pathname.startsWith(prefix)
+      ? incoming.pathname.slice(prefix.length)
+      : incoming.pathname;
+    if (!path.startsWith('/')) path = '/' + path;
+
+    const target = new URL(SUPABASE_URL + path);
+    incoming.searchParams.forEach((value, key) => target.searchParams.append(key, value));
+
+    const headers = new Headers();
+    for (const name of FORWARD_HEADERS) {
+      if (req.headers[name]) headers.set(name, req.headers[name]);
+    }
+    /* supabase-js sends the browser placeholder as both apikey and, for
+       anonymous calls, Authorization. Drop that placeholder so the proxy's
+       real anon key is the only credential on public requests. */
+    const auth = String(req.headers.authorization || '');
+    if (/^Bearer\s+(same-origin-proxy|proxy)$/i.test(auth)) headers.delete('authorization');
+    headers.set('apikey', SUPABASE_ANON_KEY);
+
+    let body;
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      if (req.body !== undefined) {
+        body = Buffer.isBuffer(req.body) || typeof req.body === 'string'
+          ? req.body
+          : JSON.stringify(req.body);
+      } else {
+        body = await readBody(req);
+      }
+    }
+
+    const upstream = await fetch(target, {
+      method: req.method,
+      headers,
+      body,
+      redirect: 'manual'
+    });
+
+    res.statusCode = upstream.status;
+    for (const [name, value] of upstream.headers.entries()) {
+      if (/^(content-type|content-range|content-profile|vary|location|retry-after)$/i.test(name) ||
+          /^x-supabase-/i.test(name)) {
+        res.setHeader(name, value);
+      }
+    }
+    res.setHeader('cache-control', 'no-store');
+
+    const buffer = Buffer.from(await upstream.arrayBuffer());
+    res.end(buffer.length ? buffer : undefined);
+  } catch (err) {
+    console.error('[revuzz-proxy]', err);
+    res.statusCode = 502;
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ error: 'proxy_unavailable', message: 'The cloud service is temporarily unavailable.' }));
+  }
+};

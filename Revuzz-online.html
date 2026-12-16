@@ -1467,7 +1467,7 @@ if(l.length<2||f.length<2)return er(4,'Enter your last name and first name.');
 er(4,'');$('#cfSum').textContent='Username: '+u+' · '+l+', '+f+(m?' '+m:'');$('#confirmModal').classList.add('on');$('#confirmModal .btn').focus()}
 function closeConfirmProf(){$('#confirmModal').classList.remove('on')}
 function confirmProf(){closeConfirmProf();const l=$('#pln').value.trim(),f=$('#pfn').value.trim(),m=$('#pmn').value.trim(),u=$('#pu').value.trim();
-{const rows=lbGet(),e=lbFind(rows,S.sn,S.name);if(e){e.sn=S.sn;lbSave(rows)}}Object.assign(S,{name:u,last:l,first:f,middle:m,full:l+', '+f+(m?' '+m:''),grade:E.grade,strand:E.strand,yr:E.yr});save();er(4,'');toast('Profile saved ✓');snd('ok');vib(30)}
+{const rows=lbGet(),e=lbFind(rows,S.name);if(e)lbSave(rows)}Object.assign(S,{name:u,last:l,first:f,middle:m,full:l+', '+f+(m?' '+m:''),grade:E.grade,strand:E.strand,yr:E.yr});save();er(4,'');toast('Profile saved ✓');snd('ok');vib(30)}
 const GM=[['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1]];
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
@@ -3822,11 +3822,11 @@ function fsStudyPick(btn,ok){
 }
 const LBKEY='rv_leaderboard';
 function lbGet(){try{return JSON.parse(localStorage.getItem(LBKEY)||'[]')}catch(e){return[]}}
-function lbSave(rows){try{localStorage.setItem(LBKEY,JSON.stringify(rows))}catch(e){}}
+function lbSave(rows){try{if(window.RVCloud&&RVCloud.state&&RVCloud.state.online)return;localStorage.setItem(LBKEY,JSON.stringify(rows))}catch(e){}}
 function lbNm(x){return String(x==null?'':x).trim().toLowerCase()}
-function lbFind(rows,sn,name){return rows.find(x=>sn&&x.sn===sn)||rows.find(x=>!x.sn&&lbNm(x.name)===lbNm(name))}
-function lbUpsert(rows,sn,a){if(!a||!a.user||/^master$/i.test(a.user))return null;let e=lbFind(rows,sn,a.user);if(!e){e={name:a.user,sn,score:0,games:0,wins:0,mode:'',joined:Date.now(),updated:Date.now()};rows.push(e)}Object.assign(e,{sn,name:a.user,bd:(a.x&&a.x.bd)||e.bd||[],av:a.av||e.av,lvl:a.lvl||1,xp:a.xp||0,full:a.full||'',grade:a.grade,strand:a.strand});return e}
-function lbSync(){const rows=lbGet(),d=DB.get();Object.keys(d).forEach(sn=>lbUpsert(rows,sn,d[sn]));if(S.sn&&S.sn!=='demo'&&!S.isMaster)lbUpsert(rows,S.sn,{user:S.name,av:S.av,x:S.x,lvl:S.lvl,xp:S.xp,full:S.full,grade:S.grade,strand:S.strand});lbSave(rows);return rows}
+function lbFind(rows,name){return rows.find(x=>lbNm(x.name)===lbNm(name))}
+function lbUpsert(rows,a){if(!a||!a.user||/^master$/i.test(a.user))return null;let e=lbFind(rows,a.user);if(!e){e={name:a.user,score:0,games:0,wins:0,mode:'',joined:Date.now(),updated:Date.now()};rows.push(e)}Object.assign(e,{name:a.user,bd:a.bd||(a.x&&a.x.bd)||e.bd||[],av:a.av||e.av,lvl:a.lvl||1,xp:a.xp||0});return e}
+function lbSync(){const rows=lbGet(),d=DB.get();Object.keys(d).forEach(sn=>lbUpsert(rows,d[sn]));if(S.sn&&S.sn!=='demo'&&!S.isMaster){const e=lbUpsert(rows,{user:S.name,av:S.av,bd:S.x&&S.x.bd,lvl:S.lvl,xp:S.xp});if(e)e.me=1}lbSave(rows);return rows}
 function lbCleanOld(){
   try{
     const key='rv_clean_20261214_keep7';
@@ -3840,7 +3840,7 @@ function lbCleanOld(){
   }catch(e){}
 }
 lbCleanOld();
-function lbRecord(){if(S.isMaster||S.sn==='demo'||!S.name)return;const rows=lbSync(),e=lbFind(rows,S.sn,S.name);if(!e)return;e.last=Date.now();e.updated=Date.now();if(!S.prac){const me=G.P[0],top=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s)[0],won=G.P.length>1&&top===me?1:0;e.score=Math.max(e.score||0,me?.s||0);e.games=(e.games||0)+1;e.wins=(e.wins||0)+won;e.mode=S.mode}lbSave(rows)}
+function lbRecord(){if(S.isMaster||S.sn==='demo'||!S.name)return;const rows=lbSync(),e=lbFind(rows,S.name);if(!e)return;e.last=Date.now();e.updated=Date.now();if(!S.prac){const me=G.P[0],top=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s)[0],won=G.P.length>1&&top===me?1:0;e.score=Math.max(e.score||0,me?.s||0);e.games=(e.games||0)+1;e.wins=(e.wins||0)+won;e.mode=S.mode}lbSave(rows)}
 function lbEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lbAgo(t){if(!t)return 'Never';const d=Date.now()-t,m=Math.floor(d/6e4);if(m<1)return 'Just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);if(h<24)return h+' hr ago';const dy=Math.floor(h/24);if(dy<7)return dy+(dy>1?' days ago':' day ago');return new Date(t).toLocaleDateString()}
 function lbAv(p,c){try{return p.av?svg(p.av):'<span style="font-size:22px">🙂</span>'}catch(e){return '🙂'}}
@@ -3848,7 +3848,7 @@ let LBR=[];
 function leadUI(){$('#ltabs').innerHTML='';
 const all=lbSync();
 LBR=all.filter(x=>x.name&&!/^master$/i.test(x.name)).sort((a,b)=>(b.score||0)-(a.score||0)||(b.lvl||1)-(a.lvl||1)||(b.xp||0)-(a.xp||0)||(a.joined||0)-(b.joined||0));const medal=['🥇','🥈','🥉'];
-$('#llist').innerHTML=LBR.length?`<div class="box">${LBR.map((p,i)=>`<div class="orow lbrow" role="button" tabindex="0" onclick="lbOpen(${i})" onkeydown="if(event.key==='Enter')lbOpen(${i})"><div class="lbl"><span class="lbrk">${medal[i]||i+1}</span><span class="lbav">${lbAv(p)}</span><div class="lbn"><b>${lbEsc(p.name)}</b><small>${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${S.sn&&p.sn===S.sn?' · You':''}</small></div></div><span class="lbs">${p.score||0} pts<small>${p.games||0} games</small></span></div>`).join('')}</div><p class="hint">Tap a player to view their profile</p>`:'<p class="tag">No players yet. Register an account to join the leaderboard!</p>'}
+$('#llist').innerHTML=LBR.length?`<div class="box">${LBR.map((p,i)=>`<div class="orow lbrow" role="button" tabindex="0" onclick="lbOpen(${i})" onkeydown="if(event.key==='Enter')lbOpen(${i})"><div class="lbl"><span class="lbrk">${medal[i]||i+1}</span><span class="lbav">${lbAv(p)}</span><div class="lbn"><b>${lbEsc(p.name)}</b><small>${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.me?' · You':''}</small></div></div><span class="lbs">${p.score||0} pts<small>${p.games||0} games</small></span></div>`).join('')}</div><p class="hint">Tap a player to view their profile</p>`:'<p class="tag">No players yet. Register an account to join the leaderboard!</p>'}
 var PV=null,PVI=0;
 function friendList(){const fs=S&&S.x&&Array.isArray(S.x.friends)?S.x.friends:[];return fs.map(String).filter(Boolean).slice(0,100)}
 function friendHas(name){const n=String(name||'').trim().toLowerCase();return !!n&&friendList().some(x=>x.toLowerCase()===n)}
@@ -4972,8 +4972,8 @@ for(let k=0;k<14;k++){const e=document.createElement('span');e.className='fl';e.
 go('login');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=2026-11-25c"></script>
-<script src="revuzz-cloud.js?v=2026-12-16d"></script>
+<script src="config.js?v=2026-12-16e"></script>
+<script src="revuzz-cloud.js?v=2026-12-16e"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script src="bmsh2601-test.js?v=2026-12-15a"></script>
 <script>

@@ -8,7 +8,8 @@
    Usage (from the revuzz-online folder):
      node tools/live-test.mjs
 
-   It reads the url + key from config.js. Override with:
+   It reads the server-side proxy fallback (or SUPABASE_URL / SUPABASE_KEY
+   environment variables). Override with:
      SUPABASE_URL=... SUPABASE_KEY=... node tools/live-test.mjs
 
    Creates two throwaway students ("test_xxxxxx"). Delete them in
@@ -22,14 +23,14 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 
 function readConfig() {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_KEY;
+  const key = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY;
   if (url && key) return { url: url.replace(/\/+$/, ''), key };
-  const file = path.join(ROOT, 'config.js');
+  const file = path.join(ROOT, 'api', 'sb', '[...path].js');
   const src = fs.readFileSync(file, 'utf8');
   const grab = re => (src.match(re) || [])[1] || '';
   return {
-    url: grab(/url:\s*'([^']+)'/).replace(/\/+$/, ''),
-    key: grab(/anonKey:\s*'([^']+)'/)
+    url: grab(/SUPABASE_URL\s*=\s*\(?[^'\n]*'([^']+)'/).replace(/\/+$/, ''),
+    key: grab(/SUPABASE_ANON_KEY\s*=\s*[\s\S]*?'([^']+)'/)
   };
 }
 

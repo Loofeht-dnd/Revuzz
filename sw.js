@@ -10,7 +10,7 @@
  *
  * Bump CACHE when the shell list changes; old versions are deleted on activate.
  */
-const CACHE = 'revuzz-shell-2026-12-16q';
+const CACHE = 'revuzz-shell-2026-12-16r';
 const SHELL = [
   './',
   './index.html',
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
   const library = url.host === 'cdn.jsdelivr.net';
 
   if (!sameOrigin && !library) return;
-  if (sameOrigin && /^\/(auth|rest|functions)\//.test(url.pathname)) return;
+  if (sameOrigin && /^\/(api\/sb|auth|rest|functions)\//.test(url.pathname)) return;
 
   if (sameOrigin) {
     event.respondWith(
