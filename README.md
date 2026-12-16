@@ -21,7 +21,7 @@ revuzz-online/
   icon-180.png            Apple touch icon (iOS home screen)
   icon-32.png, icon-16.png  PNG favicons for browsers that prefer them
   manifest.webmanifest    web app manifest (name, colours, icons)
-  config.js               your Supabase URL + publishable key (fill this in)
+  config.js               same-origin /api/sb proxy settings (no project URL or key)
   revuzz-cloud.js         the bridge: login, sync, leaderboard, match history,
                           server-owned money, teacher mode
   supabase/
@@ -37,6 +37,7 @@ revuzz-online/
     12_room_sync.sql      lockstep rooms: everyone answers each question together
     13_shop_catalog.sql   complete theme and accessory catalog used by the shop
     14_shop_ownership_repair.sql restores paid items from the purchase ledger
+    15_privacy.sql        minimises leaderboard/public-profile fields
     ALL.sql               every numbered file above, joined (paste once)
     verify.sql            read-only health check after setup
     demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
@@ -102,7 +103,7 @@ Run `supabase/verify.sql`. Every row should show `ok = true`, the catalog
 counts should be 12 themes / 10 badges / 24 accessories, and the account list is
 empty until you sign up.
 
-Then, with the publishable key in `config.js`:
+Then run the live test (it reads the server-side proxy fallback, or `SUPABASE_URL` / `SUPABASE_KEY`):
 
 ```powershell
 node tools/live-test.mjs
@@ -126,13 +127,18 @@ avoids Supabase's small built-in email quota, which would block a class.
 
 ### 4. Connect the game
 
-**Project Settings → API**:
+The browser talks to the same-origin `/api/sb` proxy. The proxy reads:
 
-- Copy **Project URL** into `config.js` → `url`.
-- Copy the **anon / public** key into `config.js` → `anonKey`.
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY` (publishable/anon key only)
 
-Never put the `service_role` key in `config.js`; it is not needed and would
-give every visitor full control of the database.
+Set those in **Vercel → Project → Settings → Environment Variables**. The
+repository has a publishable-key fallback so an existing deployment keeps
+working, but environment variables are the intended setup and let you rotate
+the key without editing a file.
+
+Never put a `service_role` key or `sb_secret_…` key in the proxy or in
+`config.js`; either would give every visitor full control of the database.
 
 ### 5. Run it
 
@@ -161,11 +167,10 @@ Log out and back in: the 👑 Master button appears.
 
 ## Status
 
-Connected and verified against project `qizdndshzwtklxipnsgr`. The project currently
-uses the **legacy `anon` JWT** (shown under *API Keys → View legacy API keys*),
-because no `sb_publishable_` key had been created. That works, but Supabase retires
-legacy keys in early 2027 — create a publishable key before then and swap the one
-value in `config.js`; nothing else changes.
+Connected and verified against the configured Supabase project. The browser
+now calls the same-origin `/api/sb` proxy, so the project URL and publishable key
+are not in `config.js` or the browser network tab. Use a `sb_publishable_` key in
+`SUPABASE_ANON_KEY`; legacy anon keys work but Supabase retires them in early 2027.
 
 `node tools/live-test.mjs` passes **65/65** against that project, including the
 anti-cheat checks: money in a snapshot is ignored, match rewards are computed by
@@ -465,15 +470,21 @@ exam items. A teacher should skim them before a class uses them.
 
 ## Security notes (read before a real class)
 
-- The publishable key (`sb_publishable_…`, or the older `anon` JWT) is public by
-  design. All protection comes from row-level security plus the grant rules: a
-  student can read their own profile and progress and edit only cosmetics
-  through `revuzz_save_account`. Student numbers and emails are never in the
-  public views.
-- **Never put a secret key (`sb_secret_…`) or a `service_role` JWT in
-  `config.js`.** It ignores every policy and would give any visitor full control
-  of the database. As a safety net, `revuzz-cloud.js` inspects the key on start-up
-  and refuses to go online, with a console error, if it looks like one.
+- The publishable key (`sb_publishable_…`, or the older `anon` JWT) is not a
+  password. It is now kept on the server side of the `/api/sb` proxy, not in the
+  browser. All protection still comes from row-level security plus the grant
+  rules: a student can read their own profile and progress and edit only
+  cosmetics through `revuzz_save_account`. Student numbers and emails are never
+  in the public views.
+- **Never put a secret key (`sb_secret_…`) or a `service_role` JWT in the proxy
+  or `config.js`.** It ignores every policy and would give any visitor full
+  control of the database. As a safety net, `revuzz-cloud.js` inspects the key
+  on start-up and refuses to go online, with a console error, if it looks like
+  one.
+- `15_privacy.sql` removes UUIDs, grades, strands and coin balances from the
+  leaderboard/public-profile views, and limits achievement and match-history
+  reads to the owner or an admin. Run it once in the SQL editor on an existing
+  project; `ALL.sql` includes it for a fresh setup.
 - `role` and `student_number` cannot be changed by a student; a trigger restores
   them. Only SQL/dashboard changes can create an admin.
 - **Rewards are computed in the database** (see *Money is server-owned* above).
@@ -505,8 +516,8 @@ exam items. A teacher should skim them before a class uses them.
 | “The database is not set up yet” | Run the four SQL files, in order. |
 | “Account created, but Supabase still asks for email confirmation” | Turn off **Confirm email**, then log in. The account already exists. |
 | Sign-up fails with `email_address_invalid` / 400 | GoTrue checks that the domain has an MX record while **Confirm email** is on. `students.revuzz.app` has none, so turn Confirm email off — the synthetic login address then bypasses the check. |
-| “Cloud not configured - offline mode” | Fill `config.js` with the project URL and publishable key. |
-| “Wrong key type in config.js - see console” | You pasted a `sb_secret_…` or `service_role` key. Revoke it in **API Keys** and use `sb_publishable_…`. |
+| “Cloud not configured - offline mode” | Check that `/api/sb` is deployed and that `SUPABASE_URL` / `SUPABASE_ANON_KEY` are set in Vercel. |
+| “Wrong key type in config.js - see console” | The proxy has a `sb_secret_…` or `service_role` key. Revoke it and use `sb_publishable_…`. |
 | “Wrong student number or password” | Use the password chosen at sign-up, or reset it from the Supabase dashboard. |
 | Cloud saves fail but the game works | Check the browser console; usually RLS is missing because `03_policies.sql` was skipped. |
 | “Purchase rejected - refreshing your balance” | The server refused the buy (not enough coins, or the price differs). The local change is rolled back automatically. |
@@ -520,9 +531,9 @@ exam items. A teacher should skim them before a class uses them.
 
 ## Deploying
 
-The folder is static. Upload it to Vercel, Netlify or GitHub Pages as-is. The
-only secret is the publishable key, which is meant to be public; never add the
-`service_role` or `sb_secret_…` key.
+The folder is static plus one serverless proxy at `api/sb`. Upload it to Vercel
+as-is and set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the project settings.
+Never add the `service_role` or `sb_secret_…` key.
 
 `index.html` is the entry point: it opens `Revuzz-online.html`, so the site's
 root URL works instead of 404-ing.
@@ -537,9 +548,9 @@ Vercel (recommended, ~2 minutes):
 5. Open the URL on a phone and log in once to confirm the deployed copy reaches
    the same database.
 
-Netlify and GitHub Pages work the same way (drag the folder onto Netlify, or
-enable Pages on the repository root). No environment variables are needed: the
-project URL and publishable key live in `config.js`.
+Netlify and GitHub Pages can host the static files, but they do not run the
+`api/sb` proxy. Use Vercel for the full setup, or add an equivalent serverless
+proxy on the other host.
 
 Vercel only builds a commit whose author email belongs to the GitHub account.
 A push made with an unlinked address still creates a deployment, but it is
@@ -550,10 +561,10 @@ user.email` must be an address verified on that GitHub account (here
 digit and maps to nobody). `https://api.vercel.com/v13/deployments/<id>` shows
 `readyStateReason` when a deploy is blocked.
 
-`.vercelignore` keeps `supabase/`, `tools/` and `DEFENSE.md` in the repository
-but off the public site — the SQL, the seeder (it contains the demo password)
-and the defense notes are for you, not for visitors. On Netlify or GitHub Pages,
-delete or move those folders before publishing, or keep the repository private.
+`.vercelignore` keeps `supabase/`, `tools/`, `README.md`, `SCHEMA.md`,
+`PRIVACY.md`, `index.ts` and the SQL/tooling in the repository but off the public
+site. On Netlify or GitHub Pages, delete or move those folders before publishing,
+or keep the repository private.
 
 ### Before a demo or a defense
 

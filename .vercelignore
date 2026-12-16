@@ -4,5 +4,10 @@
 supabase/
 tools/
 DEFENSE.md
+README.md
+SCHEMA.md
+PRIVACY.md
+index.ts
+*.ts
 *.sql
 *.mjs

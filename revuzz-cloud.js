@@ -8,9 +8,10 @@
 
   var CFG = window.REVUZZ_CLOUD || {};
 
-  /* A publishable key is safe to ship. A secret key / service_role JWT is not:
-     it ignores row-level security, so putting it here would hand every visitor
-     full control of the database. Refuse to start rather than leak it. */
+  /* The browser uses a placeholder key; the same-origin /api/sb proxy swaps in
+     the real publishable key. A secret key / service_role JWT is never valid
+     here: it ignores row-level security and would hand every visitor full
+     control of the database. Refuse to start rather than leak it. */
   function isSecretKey(k) {
     var s = String(k || '').trim();
     if (/^sb_secret_/i.test(s)) return 'sb_secret_';
@@ -49,6 +50,25 @@
   };
 
   function $(s) { return document.querySelector(s); }
+
+  /* Remove browser caches that can identify a student or hold their personal
+     details. The cloud profile is the source of truth; these are only offline
+     conveniences and must not survive a shared-device logout. */
+  function clearPrivateCaches(includeFresh, includeQueue) {
+    try {
+      var doomed = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i) || '';
+        if (/^rv_(users|leaderboard|streak_|les_idx_|les_|lesl_|folders_|lesfolder_|src_|lesq_|lesson|bmsh2601_)/.test(key) ||
+            key === 'revuzz-auth' ||
+            (includeFresh && key === 'rv_fresh') ||
+            (includeQueue && key === 'rv_pending_buys_v1')) {
+          doomed.push(key);
+        }
+      }
+      doomed.forEach(function (key) { localStorage.removeItem(key); });
+    } catch (e) {}
+  }
   function dataOf(res) { return (res && res.data) || []; }
   function must(res) {
     if (res && res.error) throw res.error;
@@ -165,7 +185,10 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
-        storageKey: 'revuzz-auth'
+        storageKey: 'revuzz-auth',
+        /* Keep the signed-in session for this tab only. A shared computer
+           must not keep a student's token and email after the tab closes. */
+        storage: window.sessionStorage
       }
     });
     state.online = true;
@@ -191,6 +214,7 @@
        once, and fall back to the local accounts instead of blocking login. */
     cloudReachable().then(function (ok) {
       state.online = ok;
+      if (ok) clearPrivateCaches(true);
       if (!ok) {
         console.info('[Revuzz] No connection - running in offline mode.');
         try { toast('No internet - offline mode'); } catch (e) {}
@@ -590,11 +614,10 @@
   function fetchLeaderboard() {
     return state.client.from('leaderboard').select('*').limit(200).then(function (res) {
       if (res.error) throw res.error;
-      var myId = state.user && state.user.id;
       return dataOf(res).map(function (r) {
         return {
           name: r.name,
-          sn: r.id === myId ? S.sn : undefined,
+          me: !!(r.is_me || (S.name && String(r.name || '').toLowerCase() === String(S.name).toLowerCase())),
           cloud: true,
           score: r.score || 0,
           games: r.games || 0,
@@ -606,10 +629,7 @@
           bd: r.bd || [],
           av: r.avatar,
           lvl: r.lvl || 1,
-          xp: r.xp || 0,
-          full: '',
-          grade: r.grade || '',
-          strand: r.strand || ''
+          xp: r.xp || 0
         };
       });
     });
@@ -625,7 +645,7 @@
       if (!k) return;
       var old = map.get(k) || {};
       map.set(k, Object.assign({}, old, r, {
-        sn: r.sn || old.sn,
+        me: !!(r.me || old.me),
         joined: old.joined || r.joined
       }));
     });
@@ -1027,10 +1047,7 @@
       if (!acct) throw new Error('profile_missing');
       /* A previous student on this device may have left an offline cache
          behind. The signed-in cloud account replaces it. */
-      try {
-        localStorage.removeItem('rv_users');
-        localStorage.removeItem('rv_leaderboard');
-      } catch (e) {}
+      clearPrivateCaches(false);
       hydrate(acct);
       state.pendingSn = '';
       go('menu');
@@ -1175,9 +1192,11 @@
       var rows = originalLbSync.apply(this, arguments);
       if (!state.online) return rows;
       var keep = rows.filter(function (r) {
-        return r && (r.cloud || (S.sn && r.sn === S.sn));
+        return r && (r.cloud || r.me);
       });
-      try { lbSave(keep); } catch (e) {}
+      /* Keep the live ranking in memory only. A browser cache of every
+         classmate's name is not needed once the cloud answered. */
+      try { lbSave([]); } catch (e) {}
       return keep;
     };
 
@@ -1186,10 +1205,7 @@
       if (n === 'login' && state.online && state.user) {
         state.user = null;
         try { state.client.auth.signOut(); } catch (e) {}
-        try {
-          localStorage.removeItem('rv_users');
-          localStorage.removeItem('rv_leaderboard');
-        } catch (e) {}
+        clearPrivateCaches(true, true);
       }
       return originalGo.apply(this, arguments);
     };

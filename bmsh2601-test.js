@@ -629,8 +629,13 @@
   function refresh() {
     if (typeof window.soloLoadLessons === 'function') window.soloLoadLessons(true);
   }
+  function localUid(uid) {
+    var s = String(uid || ''), h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'u' + (h >>> 0).toString(36);
+  }
   function installSet(AI, uid, rows, set) {
-    var key = 'rv_bmsh2601_' + (set.id ? set.id + '_' : '') + uid;
+    var key = 'rv_bmsh2601_' + (set.id ? set.id + '_' : '') + localUid(uid);
     try { if (localStorage.getItem(key)) return Promise.resolve(false); } catch (e) {}
     var have = (rows || []).filter(function (r) { return r.title === set.title; })[0];
     var p;
