@@ -494,7 +494,7 @@
     pre = null;
     setTimeout(function () { try { pre = { t: t, f: frag(t) }; } catch (e) { pre = null; } }, 60);
   }
-  function build(t) {
+  function build(t, soft) {
     if (typeof origBuild === 'function') origBuild(t);
     var el = document.getElementById('thx');
     if (!el) return;
@@ -503,6 +503,11 @@
     pre = null;
     el.insertBefore(fr, p || null);
     if ((t === 'lava' || t === 'storm' || t === 'galaxy') && p) p.innerHTML = particles(t);
+    if (soft) {
+      // Circle reveal is already the entrance. Replaying the fade-in under it was the "blink".
+      el.classList.remove('pre'); el.classList.remove('enter');
+      return;
+    }
     // restart the entrance on the next frame instead of forcing a synchronous reflow
     el.classList.remove('enter'); el.classList.add('pre');
     requestAnimationFrame(function () { el.classList.remove('pre'); el.classList.add('enter'); });
@@ -591,7 +596,7 @@
      the browser snapshots the old page, applies the new theme underneath, and
      reveals it with a circle growing from where the player tapped. Nothing is
      repainted per frame, so it stays smooth. Browsers without it keep the wipe. */
-  var lastPt = null, curVT = null, vtTimer = 0;
+  var lastPt = null, curVT = null, vtTimer = 0, pendingT = null;
   addEventListener('pointerdown', function (e) { lastPt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true, capture: true });
   function reveal(t) {
     if (typeof document.startViewTransition !== 'function') return false;
@@ -602,16 +607,20 @@
     doc.style.setProperty('--vx', p.x + 'px'); doc.style.setProperty('--vy', p.y + 'px');
     doc.classList.add('thx-vt');
     var vt;
+    // Generate the whole scene now (before the old page is snapshotted) so the
+    // transition callback is only a cheap DOM swap and never freezes a frame.
+    try { pre = { t: t, f: frag(t) }; } catch (e) { pre = null; }
     try {
-      vt = document.startViewTransition(function () { body.dataset.t = t; build(t); watchFps(); });
+      vt = document.startViewTransition(function () { pendingT = null; body.dataset.t = t; build(t, true); watchFps(); });
     } catch (e) { doc.classList.remove('thx-vt'); return false; }
+    pendingT = t;
     curVT = vt;
-    function done() { if (curVT === vt) { curVT = null; doc.classList.remove('thx-vt'); } clearTimeout(vtTimer); }
+    function done() { if (curVT === vt) { curVT = null; pendingT = null; doc.classList.remove('thx-vt'); } clearTimeout(vtTimer); }
     clearTimeout(vtTimer); vtTimer = setTimeout(function () { if (curVT === vt) done(); }, 2200);
     vt.ready.then(function () {
       doc.animate(
         { clipPath: ['circle(0px at ' + p.x + 'px ' + p.y + 'px)', 'circle(' + rad + 'px at ' + p.x + 'px ' + p.y + 'px)'] },
-        { duration: 720, easing: 'cubic-bezier(.4,0,.15,1)', pseudoElement: '::view-transition-new(root)' }
+        { duration: 720, easing: 'cubic-bezier(.4,0,.15,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' }
       );
     }).catch(function () {});
     vt.finished.then(done, done);
@@ -619,15 +628,18 @@
   }
   function go(t) {
     var thx = document.getElementById('thx'), w = document.getElementById('thxw');
+    if (pendingT === t) return;                           // already switching to it (e.g. tab change mid-reveal)
     clearTimeout(wipeTimer);                              // a newer request cancels a pending swap
+    pendingT = null;
     if (body.dataset.t === t && thx && thx.firstChild) { if (w) w.classList.remove('go'); return; }
     if (!body.dataset.t || calm()) { body.dataset.t = t; build(t); watchFps(); return; }
     if (reveal(t)) return;
+    pendingT = t;
     wipe(t, function () {
       // Swap on a frame boundary so DOM work never lands mid-paint, with a
       // timeout fallback for throttled/background tabs where rAF can stall.
       var done = false;
-      function swap() { if (done) return; done = true; body.dataset.t = t; build(t); watchFps(); }
+      function swap() { if (done) return; done = true; pendingT = null; body.dataset.t = t; build(t); watchFps(); }
       requestAnimationFrame(swap); setTimeout(swap, 120);
     });
   }
@@ -639,23 +651,45 @@
 
   /* ---------- parallax: pointer on desktop, tilt on phones that allow it ---------- */
   var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+  var scrolling = false, scrollT = 0, lastO = 0, smilOff = false;
   function loop() {
+    if (scrolling) { raf = 0; return; }                  // restyling the whole scene mid-scroll = jank
     cx += (tx - cx) * .06; cy += (ty - cy) * .06;
     var el = document.getElementById('thx');
     if (el) { el.style.setProperty('--px', cx.toFixed(3)); el.style.setProperty('--py', cy.toFixed(3)); }
     raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) ? requestAnimationFrame(loop) : 0;
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+  function kick() { if (!raf && !scrolling) raf = requestAnimationFrame(loop); }
   if (!lite) {
     addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2; kick();
     }, { passive: true });
     addEventListener('deviceorientation', function (e) {
-      if (e.gamma == null) return;
-      tx = Math.max(-1, Math.min(1, e.gamma / 30)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 40)); kick();
+      if (e.gamma == null || scrolling) return;
+      var n = performance.now(); if (n - lastO < 40) return; lastO = n;   // sensors fire at 60Hz+
+      var nx = Math.max(-1, Math.min(1, e.gamma / 30)), ny = Math.max(-1, Math.min(1, (e.beta - 45) / 40));
+      if (Math.abs(nx - tx) < .04 && Math.abs(ny - ty) < .04) return;     // ignore sensor noise
+      tx = nx; ty = ny; kick();
     }, { passive: true });
   }
+
+  /* ---------- keep scrolling smooth ----------
+     While the page (or any inner list) scrolls, freeze the two things that cost
+     main-thread time: the parallax restyle and the SMIL aurora morph. Both
+     resume 160ms after the last scroll event. */
+  function smil(pause) {
+    var a = document.querySelectorAll('#thx svg'), i;
+    for (i = 0; i < a.length; i++) {
+      if (!a[i].pauseAnimations || !a[i].querySelector('animate')) continue;
+      try { pause ? a[i].pauseAnimations() : a[i].unpauseAnimations(); } catch (e) {}
+    }
+  }
+  addEventListener('scroll', function () {
+    if (!scrolling) { scrolling = true; if (!smilOff) smil(true); }
+    clearTimeout(scrollT);
+    scrollT = setTimeout(function () { scrolling = false; if (!smilOff) smil(false); kick(); }, 160);
+  }, { passive: true, capture: true });
 
   /* ---------- pause while hidden ---------- */
   document.addEventListener('visibilitychange', function () { doc.classList.toggle('thx-pause', document.hidden); });
@@ -678,6 +712,7 @@
       if (fps < 30) doc.classList.add('thx-eco', 'thx-lite');
       else if (fps < 48) doc.classList.add('thx-eco');
       if (doc.classList.contains('thx-eco')) {
+        smilOff = true;
         var a = document.querySelectorAll('#thx svg');
         for (var i = 0; i < a.length; i++) if (a[i].pauseAnimations && a[i].querySelector('animate')) { try { a[i].pauseAnimations(); } catch (e) {} }
       }
@@ -727,6 +762,7 @@
     lastFocus = document.activeElement;
     previewId = id; apply();                               // whole UI re-skins live behind the panel
 
+    var vtp = curVT;                                       // reveal started by the apply() above, if any
     var after = coins - price, can = after >= 0;
     sheet = document.createElement('div');
     sheet.id = 'thbuy'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Preview ' + info[0] + ' theme');
@@ -743,8 +779,17 @@
         '<button class="thb-cancel" type="button">Not now</button>' +
         '<button class="thb-peek" type="button">👁 Full view</button>' +
       '</div>';
-    document.body.appendChild(sheet);
-    void sheet.offsetWidth; sheet.classList.add('on');
+    // Adding the panel while the page is being snapshotted made it pop in half-way
+    // through the reveal. Slide it up once the reveal has finished instead.
+    var sh0 = sheet, shown = false;
+    function showSheet() {
+      if (shown) return; shown = true;
+      if (sheet !== sh0) return;
+      document.body.appendChild(sh0);
+      void sh0.offsetWidth; sh0.classList.add('on');
+      var c = sh0.querySelector('.thb-cancel'); if (c) c.focus({ preventScroll: true });
+    }
+    if (vtp) { vtp.finished.then(showSheet, showSheet); setTimeout(showSheet, 1100); } else showSheet();
 
     var card = sheet.querySelector('.thb-card');
     function toggle() { sheet.classList.toggle('peek'); }
@@ -771,7 +816,6 @@
       } else { buy.disabled = false; closePreview(true); }
     };
     document.addEventListener('keydown', onKey, true);
-    setTimeout(function () { var c = sheet && sheet.querySelector('.thb-cancel'); if (c) c.focus({ preventScroll: true }); }, 60);
   }
 
   // Owned themes switch straight away; locked ones go through preview + confirm.
