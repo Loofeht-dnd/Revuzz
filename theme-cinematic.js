@@ -626,14 +626,34 @@
     vt.finished.then(done, done);
     return true;
   }
+  /* Light path for phones: fade the scene out (opacity only, runs on the GPU), build the
+     next scene while it is invisible, then fade it in. No page snapshot, no clip-path. */
+  var dipT = 0, prebT = 0;
+  function canReveal() {
+    var fine = window.matchMedia && matchMedia('(pointer:fine)').matches;
+    return fine && !lite && !doc.classList.contains('thx-eco');
+  }
+  function dip(t) {
+    pendingT = t;
+    clearTimeout(dipT); clearTimeout(prebT);
+    body.classList.add('thx-swap');
+    pre = null;
+    prebT = setTimeout(function () { try { pre = { t: t, f: frag(t) }; } catch (e) { pre = null; } }, 60);  // heavy work happens while it fades
+    dipT = setTimeout(function () {
+      pendingT = null; body.dataset.t = t; build(t); watchFps();
+      requestAnimationFrame(function () { body.classList.remove('thx-swap'); });
+    }, 300);
+    return true;
+  }
   function go(t) {
     var thx = document.getElementById('thx'), w = document.getElementById('thxw');
     if (pendingT === t) return;                           // already switching to it (e.g. tab change mid-reveal)
-    clearTimeout(wipeTimer);                              // a newer request cancels a pending swap
+    clearTimeout(wipeTimer); clearTimeout(dipT); clearTimeout(prebT);   // a newer request cancels a pending swap
     pendingT = null;
-    if (body.dataset.t === t && thx && thx.firstChild) { if (w) w.classList.remove('go'); return; }
+    if (body.dataset.t === t && thx && thx.firstChild) { body.classList.remove('thx-swap'); if (w) w.classList.remove('go'); return; }
     if (!body.dataset.t || calm()) { body.dataset.t = t; build(t); watchFps(); return; }
-    if (reveal(t)) return;
+    if (canReveal() && reveal(t)) return;
+    if (dip(t)) return;
     pendingT = t;
     wipe(t, function () {
       // Swap on a frame boundary so DOM work never lands mid-paint, with a
@@ -686,9 +706,9 @@
     }
   }
   addEventListener('scroll', function () {
-    if (!scrolling) { scrolling = true; if (!smilOff) smil(true); }
+    if (!scrolling) { scrolling = true; doc.classList.add('thx-scroll'); if (!smilOff) smil(true); }
     clearTimeout(scrollT);
-    scrollT = setTimeout(function () { scrolling = false; if (!smilOff) smil(false); kick(); }, 160);
+    scrollT = setTimeout(function () { scrolling = false; doc.classList.remove('thx-scroll'); if (!smilOff) smil(false); kick(); }, 160);
   }, { passive: true, capture: true });
 
   /* ---------- pause while hidden ---------- */
