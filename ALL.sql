@@ -50,6 +50,8 @@ create table if not exists public.profiles (
   streak          integer not null default 0 check (streak >= 0),
   last_played_on  date,
   total_correct   integer not null default 0 check (total_correct >= 0),
+  stats           jsonb not null default '{}'::jsonb,
+  friends         jsonb not null default '[]'::jsonb,
   last_result     jsonb,
   inventory       jsonb not null default '{"f":0,"t":0,"s":0}'::jsonb,
   preferences     jsonb not null default '{"noVib":0,"ts":0,"rm":0,"hc":0}'::jsonb,
@@ -57,6 +59,9 @@ create table if not exists public.profiles (
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists stats jsonb not null default '{}'::jsonb;
+alter table public.profiles add column if not exists friends jsonb not null default '[]'::jsonb;
 
 -- Usernames are unique regardless of letter case.
 create unique index if not exists profiles_username_lower_key
@@ -268,7 +273,7 @@ create table if not exists public.rooms (
   constraint rooms_mode_check check (length(mode) between 1 and 40),
   constraint rooms_types_check check (jsonb_typeof(types) = 'array'),
   constraint rooms_questions_check check (jsonb_typeof(questions) = 'array'),
-  constraint rooms_questions_size_check check (jsonb_array_length(questions) <= 40)
+  constraint rooms_questions_size_check check (jsonb_array_length(questions) <= 50)
 );
 
 create table if not exists public.room_players (
@@ -515,6 +520,8 @@ begin
     last_result    = case when jsonb_typeof(p->'last_result') = 'object' then p->'last_result' else null end,
     inventory      = case when jsonb_typeof(p->'inventory') = 'object' then p->'inventory' else inventory end,
     preferences    = case when jsonb_typeof(p->'preferences') = 'object' then p->'preferences' else preferences end,
+    stats          = case when jsonb_typeof(p->'stats') = 'object' then p->'stats' else stats end,
+    friends        = case when jsonb_typeof(p->'friends') = 'array' then p->'friends' else friends end,
     tour_done      = coalesce((p->>'tour_done')::boolean, tour_done)
   where id = v_uid;
 
@@ -536,37 +543,10 @@ begin
   where exists (select 1 from public.badges b where b.id = e.value)
   on conflict do nothing;
 
-  -- Purchased accessories.
-  delete from public.player_accessories pa
-  where pa.user_id = v_uid
-    and not exists (
-      select 1 from jsonb_array_elements_text(coalesce(p->'accessories', '[]'::jsonb)) e
-      where e.value = pa.accessory_key
-    );
-
-  insert into public.player_accessories (user_id, accessory_key, price_paid)
-  select v_uid, e.value, coalesce(a.price, 0)
-  from jsonb_array_elements_text(coalesce(p->'accessories', '[]'::jsonb)) e
-  join public.accessories a on a.key = e.value
-  on conflict do nothing;
-
-  -- Unlocked themes (the starter theme is always owned).
+  -- Purchased accessories and themes are written only by revuzz_buy.
+  -- A profile snapshot must never grant or delete a paid item.
   insert into public.player_themes (user_id, theme_id)
   values (v_uid, 'cosmic')
-  on conflict do nothing;
-
-  delete from public.player_themes pt
-  where pt.user_id = v_uid
-    and pt.theme_id <> 'cosmic'
-    and not exists (
-      select 1 from jsonb_array_elements_text(coalesce(p->'themes', '[]'::jsonb)) e
-      where e.value = pt.theme_id
-    );
-
-  insert into public.player_themes (user_id, theme_id)
-  select v_uid, e.value
-  from jsonb_array_elements_text(coalesce(p->'themes', '[]'::jsonb)) e
-  join public.themes t on t.id = e.value
   on conflict do nothing;
 
   -- Game modes the player has opened.
@@ -669,6 +649,8 @@ declare
   v_coins    int;
   v_xp       int;
   v_quest    int := 0;
+  v_quest_xp int := 0;
+  v_answers  jsonb;
   v_today    date := public.revuzz_today();
   v_xp_now   int;
   v_lvl      int;
@@ -686,11 +668,34 @@ begin
   end if;
 
   v_pos      := greatest(1, coalesce((p->>'pos')::int, 1));
-  v_score    := greatest(0, coalesce((p->>'score')::int, 0));
-  v_correct  := greatest(0, coalesce((p->>'correct')::int, 0));
-  v_wrong    := greatest(0, coalesce((p->>'wrong')::int, 0));
-  v_attempts := greatest(0, coalesce((p->>'attempts')::int, 0));
   v_practice := coalesce((p->>'practice')::boolean, false);
+  v_answers  := case
+    when jsonb_typeof(coalesce(p->'answers', 'null'::jsonb)) = 'array' then p->'answers'
+    else '[]'::jsonb
+  end;
+
+  /* The client sends answer results, not a trusted score. Rebuild the score
+     and the correct count from those answers. */
+  if jsonb_array_length(v_answers) > 0 then
+    v_attempts := jsonb_array_length(v_answers);
+    select
+      count(*) filter (where coalesce((e->>'ok')::boolean, false))::int,
+      coalesce(sum(
+        case when coalesce((e->>'ok')::boolean, false)
+          then 100 + greatest(0, least(40, coalesce((e->>'t')::int, 0))) * 3
+          else 0
+        end
+      ), 0)::int
+    into v_correct, v_score
+    from jsonb_array_elements(v_answers) e;
+    v_wrong := greatest(0, v_attempts - v_correct);
+  else
+    /* Legacy payloads that still send score/correct fields. */
+    v_score    := greatest(0, coalesce((p->>'score')::int, 0));
+    v_correct  := greatest(0, coalesce((p->>'correct')::int, 0));
+    v_wrong    := greatest(0, coalesce((p->>'wrong')::int, 0));
+    v_attempts := greatest(0, coalesce((p->>'attempts')::int, 0));
+  end if;
 
   -- Server-side reward table: same numbers the game shows (30/20/10/5/3/2/1/1).
   if v_practice then
@@ -739,6 +744,7 @@ begin
                      where user_id = v_uid and activity_date = v_today), false)
        and coalesce(v_today_n, 0) >= 10 then
       v_quest := 50;
+      v_quest_xp := 25;
       update public.daily_activity set quest_completed = true
       where user_id = v_uid and activity_date = v_today;
     end if;
@@ -746,7 +752,7 @@ begin
     update public.profiles
        set coins         = greatest(0, coins + v_coins + v_quest),
            total_correct = total_correct + v_correct,
-           xp            = xp + v_xp
+           xp            = xp + v_xp + v_quest_xp
      where id = v_uid;
 
     -- Level-ups use the same 100-per-level curve as the game.
@@ -776,13 +782,23 @@ security definer
 set search_path = public
 as $$
   select jsonb_build_object(
-    'coins', coins,
-    'xp', xp,
-    'level', level,
-    'total_correct', total_correct
+    'coins', p.coins,
+    'xp', p.xp,
+    'level', p.level,
+    'total_correct', p.total_correct,
+    'inventory', coalesce(p.inventory, '{}'::jsonb),
+    'daily_date', public.revuzz_today(),
+    'daily_correct', coalesce((
+      select d.correct_count from public.daily_activity d
+      where d.user_id = p.id and d.activity_date = public.revuzz_today()
+    ), 0),
+    'daily_done', coalesce((
+      select d.quest_completed from public.daily_activity d
+      where d.user_id = p.id and d.activity_date = public.revuzz_today()
+    ), false)
   )
-  from public.profiles
-  where id = auth.uid();
+  from public.profiles p
+  where p.id = auth.uid();
 $$;
 
 -- ---------- Shop purchase ----------
@@ -1519,11 +1535,17 @@ grant select, insert, update, delete on public.rooms, public.room_players
 
 insert into public.themes (id, name, price) values
   ('cosmic', 'Cosmic', 0),
-  ('ocean',  'Ocean',  50),
-  ('sunset', 'Sunset', 100),
-  ('forest', 'Forest', 150),
-  ('neon',   'Neon',   200),
-  ('candy',  'Candy',  250)
+  ('ocean',  'Ocean',  500),
+  ('sunset', 'Sunset', 800),
+  ('forest', 'Forest', 1100),
+  ('neon',   'Neon',   1500),
+  ('candy',  'Candy',  2000),
+  ('aurora', 'Aurora', 2600),
+  ('lava',   'Crystal', 3200),
+  ('galaxy', 'Arcane',  3800),
+  ('sakura', 'Sakura', 4500),
+  ('matrix', 'Matrix', 5200),
+  ('storm',  'Clockwork', 6000)
 on conflict (id) do update
   set name = excluded.name, price = excluded.price;
 
@@ -1545,13 +1567,30 @@ on conflict (id) do update
       sort_order = excluded.sort_order;
 
 insert into public.accessories (key, category, slot, price) values
-  ('h5', 'h', 5, 80),
-  ('h6', 'h', 6, 120),
-  ('h7', 'h', 7, 100),
-  ('g3', 'g', 3, 60),
-  ('g4', 'g', 4, 60),
-  ('x3', 'x', 3, 70),
-  ('x4', 'x', 4, 90)
+  ('h5',  'h', 5,  900),
+  ('h6',  'h', 6,  1400),
+  ('h7',  'h', 7,  1100),
+  ('h8',  'h', 8,  1600),
+  ('h9',  'h', 9,  2200),
+  ('h10', 'h', 10, 2600),
+  ('h11', 'h', 11, 3200),
+  ('h12', 'h', 12, 4000),
+  ('g3',  'g', 3,  800),
+  ('g4',  'g', 4,  850),
+  ('g5',  'g', 5,  1500),
+  ('g6',  'g', 6,  2100),
+  ('g7',  'g', 7,  2800),
+  ('g8',  'g', 8,  3600),
+  ('x3',  'x', 3,  1000),
+  ('x4',  'x', 4,  1200),
+  ('x5',  'x', 5,  1800),
+  ('x6',  'x', 6,  2400),
+  ('x7',  'x', 7,  3000),
+  ('x8',  'x', 8,  3800),
+  ('x9',  'x', 9,  5000),
+  ('e3',  'e', 3,  900),
+  ('e4',  'e', 4,  1300),
+  ('e5',  'e', 5,  1800)
 on conflict (key) do update
   set category = excluded.category,
       slot = excluded.slot,
@@ -1674,6 +1713,8 @@ begin
                           then public.revuzz_min_inventory(inventory, p->'inventory')
                           else inventory end,
     preferences    = case when jsonb_typeof(p->'preferences') = 'object' then p->'preferences' else preferences end,
+    stats          = case when jsonb_typeof(p->'stats') = 'object' then p->'stats' else stats end,
+    friends        = case when jsonb_typeof(p->'friends') = 'array' then p->'friends' else friends end,
     tour_done      = coalesce((p->>'tour_done')::boolean, tour_done)
   where id = v_uid;
 
@@ -1771,7 +1812,8 @@ begin
     'coins', coins,
     'xp', xp,
     'level', level,
-    'total_correct', total_correct
+    'total_correct', total_correct,
+    'inventory', coalesce(inventory, '{}'::jsonb)
   ) into v_out
   from public.profiles
   where id = v_uid;
@@ -1985,7 +2027,7 @@ create trigger lessons_cap
   before insert on public.lessons
   for each row execute function public.revuzz_cap_handouts();
 
--- ---------- 5. Rooms: tidy up, cap the sprawl, trust the profile ----------
+-- ---------- 5. Rooms: tidy up old rows, trust the profile ----------
 -- Every signed-in player can read every room row (that is how joining by code
 -- works), so the table should not accumulate finished rooms forever.
 create or replace function public.revuzz_rooms_guard()
@@ -2003,10 +2045,6 @@ begin
    where (r.status = 'ended' and r.updated_at < now() - interval '2 days')
       or (r.status = 'lobby' and r.updated_at < now() - interval '24 hours');
 
-  if (select count(*) from public.rooms
-       where host_id = new.host_id and status <> 'ended') >= 3 then
-    raise exception 'too_many_rooms' using hint = 'Finish an open room first.';
-  end if;
   return new;
 end;
 $$;
@@ -2445,6 +2483,7 @@ declare
   v_coins      int;
   v_xp         int;
   v_quest      int := 0;
+  v_quest_xp   int := 0;
   v_today      date := public.revuzz_today();
   v_xp_now     int;
   v_lvl        int;
@@ -2595,6 +2634,7 @@ begin
                      where user_id = v_uid and activity_date = v_today), false)
        and coalesce(v_today_n, 0) >= 10 then
       v_quest := 50;
+      v_quest_xp := 25;
       update public.daily_activity set quest_completed = true
       where user_id = v_uid and activity_date = v_today;
     end if;
@@ -2602,7 +2642,7 @@ begin
     update public.profiles
        set coins         = greatest(0, coins + v_coins + v_quest),
            total_correct = total_correct + v_correct,
-           xp            = xp + v_xp
+           xp            = xp + v_xp + v_quest_xp
      where id = v_uid;
 
     -- Level-ups use the same 100-per-level curve as the game.
@@ -3028,6 +3068,10 @@ alter table public.rooms
 -- client starts on the same server timestamp instead of whenever it loaded.
 alter table public.room_players
   add column if not exists ready boolean not null default false;
+-- A player who leaves a live match keeps the row and score; the result board
+-- counts them as done instead of waiting for them.
+alter table public.room_players
+  add column if not exists quit boolean not null default false;
 
 do $$
 begin
@@ -3038,13 +3082,17 @@ begin
     alter table public.rooms add constraint rooms_phase_check
       check (phase in ('lobby', 'play', 'reveal', 'action', 'done'));
   end if;
-  if not exists (
+  if exists (
     select 1 from pg_constraint
     where conrelid = 'public.rooms'::regclass and conname = 'rooms_q_index_check'
   ) then
-    alter table public.rooms add constraint rooms_q_index_check
-      check (q_index between 0 and 40);
+    alter table public.rooms drop constraint rooms_q_index_check;
   end if;
+  alter table public.rooms add constraint rooms_q_index_check
+    check (q_index between 0 and 60);
+  alter table public.rooms drop constraint if exists rooms_questions_size_check;
+  alter table public.rooms add constraint rooms_questions_size_check
+    check (jsonb_array_length(questions) <= 50);
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'public.rooms'::regclass and conname = 'rooms_q_limit_check'
@@ -3119,6 +3167,13 @@ $$;
 
 -- Correctness is decided here from the stored question, never from the
 -- device. mc/tf send the option text, id/en send what the player typed.
+create or replace function public._en_norm(t text)
+returns text
+language sql immutable
+as $$
+  select btrim(regexp_replace(lower(coalesce(t, '')), '[^a-z0-9]+', ' ', 'g'));
+$$;
+
 create or replace function public._mp_correct(q jsonb, a text)
 returns boolean
 language plpgsql immutable
@@ -3127,7 +3182,6 @@ declare
   t text := coalesce(q->>'t', 'mc');
   got text := public._mp_norm(a);
   want boolean;
-  arr text[];
 begin
   if got is null or got = '' then return false; end if;
 
@@ -3141,12 +3195,13 @@ begin
     return false;
 
   elsif t = 'en' then
-    arr := coalesce(array(
-      select public._mp_norm(v) from jsonb_array_elements_text(q->'c') v
-    ), '{}'::text[]);
-    if coalesce(array_length(arr, 1), 0) = 0 then return false; end if;
-    return public._mp_split_norm(a) =
-           (select coalesce(array_agg(x order by x), '{}'::text[]) from unnest(arr) x);
+    return coalesce((
+      select bool_and(
+        public._en_norm(v) <> ''
+        and position(' ' || public._en_norm(v) || ' ' in ' ' || public._en_norm(a) || ' ') > 0
+      )
+      from jsonb_array_elements_text(q->'c') v
+    ), false);
 
   else
     return exists (
@@ -3216,7 +3271,7 @@ declare
 begin
   if jsonb_typeof(p) <> 'array' then return out_arr; end if;
   for q in select value from jsonb_array_elements(p) with ordinality as x(value, i)
-           where i <= 40
+           where i <= 50
   loop
     if jsonb_typeof(q) <> 'object' then continue; end if;
     t := q->>'t';
@@ -3700,7 +3755,6 @@ begin
   select * into r from public.rooms where code = p_code;
   if not found then return false; end if;
   if r.status <> 'playing' or r.phase <> 'play' then return false; end if;
-  if r.deadline is not null and now() > r.deadline then return true; end if;
 
   select count(*) into v_missing
     from public.room_players p
@@ -3712,7 +3766,12 @@ begin
        select 1 from public.room_answers a
         where a.room_code = p_code and a.q_index = r.q_index and a.user_id = p.user_id);
 
-  if v_missing > 0 then return false; end if;
+  if v_missing > 0 then
+    -- The question timer only closes a round while answers are still missing.
+    -- Once everyone has answered, Boss actions are untimed.
+    if r.deadline is not null and now() > r.deadline then return true; end if;
+    return false;
+  end if;
 
   -- Boss Battle: a correct answer still owes a team action before the round
   -- can resolve. Wrong answers do not owe one.
@@ -4096,8 +4155,9 @@ begin
     st := jsonb_set(st, '{terr,phase}', to_jsonb('action'::text));
     st := jsonb_set(st, '{terr,order}', v_order);
     st := jsonb_set(st, '{terr,turn}', '0'::jsonb);
-    st := jsonb_set(st, '{terr,turn_at}', to_jsonb(now() + interval '25 seconds'));
-    st := jsonb_set(st, '{terr,end_at}', to_jsonb(now() + make_interval(secs => least(120, 30 * jsonb_array_length(v_seats)))));
+    st := jsonb_set(st, '{terr,done}', '{}'::jsonb);
+    st := jsonb_set(st, '{terr,turn_at}', 'null'::jsonb);
+    st := jsonb_set(st, '{terr,end_at}', 'null'::jsonb);
     st := jsonb_set(st, '{terr,log}', public._mp_push_log(st->'terr'->'log',
       '🎯 Round ' || (v_idx + 1) || ' — spend your Action Points.'));
 
@@ -4128,7 +4188,27 @@ create or replace function public._mp_finish(p_code text)
 returns void
 language plpgsql security definer set search_path = public, pg_temp
 as $$
+declare
+  r public.rooms;
+  v_sid uuid;
 begin
+  select * into r from public.rooms where code = p_code for update;
+  if not found or r.status <> 'playing' then return; end if;
+  insert into public.game_sessions(code, mode, question_types, host_id, started_at, ended_at)
+  values (
+    r.code,
+    r.mode,
+    coalesce(array(select jsonb_array_elements_text(r.types)), '{}'::text[]),
+    r.host_id,
+    coalesce(r.started_at, r.created_at),
+    now()
+  ) returning id into v_sid;
+  insert into public.game_players(session_id, user_id, name, avatar, score, rank, won, correct, wrong, attempts, xp_gained, coins_gained, is_bot)
+  select v_sid, rp.user_id, rp.name, rp.avatar, rp.score, rp.rk::int, rp.rk = 1, 0, 0, 0, 0, 0, false
+  from (
+    select rp.*, row_number() over (order by rp.score desc, rp.joined_at asc) as rk
+    from public.room_players rp where rp.room_code = r.code
+  ) rp;
   update public.rooms
      set status = 'ended',
          phase = 'done',
@@ -4139,6 +4219,44 @@ begin
    where code = p_code and status = 'playing';
   update public.room_players set finished = true where room_code = p_code;
 end $$;
+
+create or replace function public.record_game_result(
+  p_mode text,
+  p_score int,
+  p_correct int,
+  p_total int,
+  p_won boolean,
+  p_types text[] default '{}'
+)
+returns void
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_name text;
+  v_avatar jsonb;
+  v_sid uuid;
+begin
+  if v_uid is null then raise exception 'not_authenticated'; end if;
+  select username, avatar into v_name, v_avatar from public.profiles where id = v_uid;
+  if v_name is null then return; end if;
+  insert into public.game_sessions(code, mode, question_types, host_id, started_at, ended_at)
+  values ('', left(coalesce(nullif(p_mode, ''), 'Solo'), 60), coalesce(p_types, '{}'::text[]), v_uid, now(), now())
+  returning id into v_sid;
+  insert into public.game_players(session_id, user_id, name, avatar, score, rank, won, correct, wrong, attempts, xp_gained, coins_gained, is_bot)
+  values (
+    v_sid, v_uid, v_name, v_avatar,
+    greatest(coalesce(p_score, 0), 0),
+    1,
+    coalesce(p_won, false),
+    greatest(coalesce(p_correct, 0), 0),
+    greatest(coalesce(p_total, 0) - coalesce(p_correct, 0), 0),
+    greatest(coalesce(p_total, 0), 0),
+    0, 0, false
+  );
+end $$;
+
+grant execute on function public.record_game_result(text, int, int, int, boolean, text[]) to authenticated;
 
 create or replace function public._mp_next(p_code text)
 returns void
@@ -4184,21 +4302,18 @@ language plpgsql security definer set search_path = public, pg_temp
 as $$
 declare
   r public.rooms;
-  v_turn int;
-  v_n int;
-  v_at timestamptz;
 begin
   select * into r from public.rooms where code = p_code;
   if not found or r.phase <> 'action' then return 'run'; end if;
-  v_n := jsonb_array_length(coalesce(r.state->'terr'->'order', '[]'::jsonb));
-  if v_n = 0 then return 'end'; end if;
-  v_turn := coalesce((r.state->'terr'->>'turn')::int, 0);
-  if v_turn >= v_n then return 'end'; end if;
-  v_at := (r.state->'terr'->>'end_at')::timestamptz;
-  if v_at is not null and now() > v_at then return 'end'; end if;
-  v_at := (r.state->'terr'->>'turn_at')::timestamptz;
-  if v_at is not null and now() > v_at then return 'next'; end if;
-  return 'run';
+  if exists (
+    select 1 from public.room_players p
+     where p.room_code = p_code
+       and public._mp_fresh(p.seen_at)
+       and (coalesce((r.state->'terr'->'bank'->>(p.user_id::text))::int, 0) > 0
+            or (coalesce(r.state->'terr'->'chest', '{}'::jsonb) ? (p.user_id::text)))
+       and not coalesce((r.state->'terr'->'done'->>(p.user_id::text))::boolean, false)
+  ) then return 'run'; end if;
+  return 'end';
 end $$;
 
 create or replace function public._mp_terr_next_turn(p_code text)
@@ -4207,27 +4322,12 @@ language plpgsql security definer set search_path = public, pg_temp
 as $$
 declare
   r public.rooms;
-  st jsonb;
-  v_turn int;
-  v_n int;
-  v_uid uuid;
 begin
   select * into r from public.rooms where code = p_code for update;
   if not found or r.phase <> 'action' then return; end if;
-  st := r.state;
-  v_n := jsonb_array_length(coalesce(st->'terr'->'order', '[]'::jsonb));
-  v_turn := coalesce((st->'terr'->>'turn')::int, 0) + 1;
-  if v_turn >= v_n then
+  if public._mp_action_state(p_code) = 'end' then
     perform public._mp_terr_end_round(p_code);
-    return;
   end if;
-  v_uid := (st->'seats'->>((st->'terr'->'order'->>v_turn)::int))::uuid;
-  st := jsonb_set(st, '{terr,turn}', to_jsonb(v_turn));
-  st := jsonb_set(st, '{terr,turn_at}', to_jsonb(now() + interval '25 seconds'));
-  st := jsonb_set(st, '{terr,log}', public._mp_push_log(st->'terr'->'log',
-    '👉 ' || (select name from public.room_players where room_code = p_code and user_id = v_uid) || '''s turn'));
-  update public.rooms set state = st, revision = revision + 1, updated_at = now()
-   where code = p_code;
 end $$;
 
 create or replace function public._mp_terr_end_round(p_code text)
@@ -4295,7 +4395,7 @@ begin
     raise exception 'not_member' using errcode = 'P0003';
   end if;
 
-  update public.room_players set seen_at = now()
+  update public.room_players set seen_at = now(), quit = false
    where room_code = v_code and user_id = v_me;
 
   -- A closed host tab must not wedge the lobby: the first player still polling
@@ -4317,6 +4417,9 @@ begin
   for v_k in 1..10 loop
     select * into r from public.rooms where code = v_code;
     exit when r.status <> 'playing';
+    -- Codebreaker and Tower Defense are races: each player advances locally,
+    -- and the room is only the shared scoreboard.
+    exit when r.mode in ('Codebreaker', 'Tower Defense');
 
     if r.phase = 'play' then
       exit when not public._mp_all_done(v_code);
@@ -4350,6 +4453,7 @@ begin
       'score', p.score,
       'finished', p.finished,
       'ready', coalesce(p.ready, false),
+      'quit', coalesce(p.quit, false),
       'active', public._mp_fresh(p.seen_at),
       'answered', exists (
         select 1 from public.room_answers a
@@ -4439,8 +4543,9 @@ begin
                       else coalesce((select ready from public.room_players
                                       where room_code = v_code and user_id = v_me), false) end,
     'state', case when r.state ? 'terr'
-                  then jsonb_set(r.state, '{terr}', (r.state->'terr') - 'topo')
+                  then jsonb_set(r.state, '{terr}', (r.state->'terr') - 'topo' - 'chest')
                   else r.state end,
+    'chest', coalesce(r.state->'terr'->'chest'->(v_me::text), 'null'::jsonb),
     'players', v_players,
     'answers', v_answers,
     'mine', v_mine,
@@ -4583,6 +4688,7 @@ declare
   v_msg text;
   v_nb jsonb;
   v_claimed int;
+  v_bonus_idx int;
 begin
   if v_me is null then raise exception 'not_logged_in' using errcode = '28000'; end if;
   if p_action is null or jsonb_typeof(p_action) <> 'object' then
@@ -4612,17 +4718,19 @@ begin
   end if;
 
   st := r.state;
-  v_order := coalesce(st->'terr'->'order', '[]'::jsonb);
-  v_n := jsonb_array_length(v_order);
-  v_turn := coalesce((st->'terr'->>'turn')::int, 0);
   v_seat := public._mp_terr_seat(st, v_me);
   if v_seat < 0 then raise exception 'not_seated' using errcode = 'P0003'; end if;
-  if v_n = 0 or v_turn >= v_n then raise exception 'round_over'; end if;
-  if (v_order->>v_turn)::int <> v_seat then
-    raise exception 'not_your_turn' using errcode = 'P0008';
+  if st->'terr'->'chest'->(v_me::text) is not null then
+    return jsonb_build_object('ok', true, 'need_chest', st->'terr'->'chest'->(v_me::text));
+  end if;
+  if coalesce((st->'terr'->'done'->>(v_me::text))::boolean, false) then
+    return jsonb_build_object('ok', true, 'ended', true, 'already', true);
   end if;
 
   if coalesce((p_action->>'end')::boolean, false) then
+    st := jsonb_set(st, array['terr','done',v_me::text], 'true'::jsonb);
+    update public.rooms set state = st, revision = revision + 1, updated_at = now()
+     where code = v_code;
     perform public._mp_terr_next_turn(v_code);
     return jsonb_build_object('ok', true, 'ended', true);
   end if;
@@ -4674,8 +4782,15 @@ begin
       end loop;
       v_msg := v_msg || ' · ➕ ' || v_claimed || ' bonus tiles';
     elsif v_kind = 'chest' then
-      v_bank := least(10, v_bank + 3);
-      v_msg := v_msg || ' · 🎁 +3 AP';
+      select (t.ord - 1) into v_bonus_idx
+        from jsonb_array_elements(r.questions) with ordinality t(x, ord)
+       where x->>'t' = 'mc' and (t.ord - 1) <> r.q_index
+       order by random() limit 1;
+      if v_bonus_idx is null then v_bonus_idx := r.q_index; end if;
+      st := jsonb_set(st, '{terr,chest}', coalesce(st->'terr'->'chest', '{}'::jsonb));
+      st := jsonb_set(st, array['terr','chest',v_me::text],
+        jsonb_build_object('tile', v_tile, 'idx', v_bonus_idx));
+      v_msg := v_msg || ' · 🎁 chest question';
     elsif v_kind = 'shield' then
       st := jsonb_set(st, '{terr,def}',
         jsonb_set(st->'terr'->'def', array[v_tile::text],
@@ -4694,13 +4809,60 @@ begin
     v_msg || ' · ' || v_bank || ' AP left · '
     || (select name from public.room_players where room_code = v_code and user_id = v_me)));
 
+  if v_bank <= 0 and not (st->'terr'->'chest' ? v_me::text) then
+    st := jsonb_set(st, array['terr','done',v_me::text], 'true'::jsonb);
+  end if;
+
   update public.rooms set state = st, revision = revision + 1, updated_at = now()
    where code = v_code;
   perform public._mp_terr_scores(v_code);
+  perform public._mp_terr_next_turn(v_code);
 
-  if v_bank <= 0 then perform public._mp_terr_next_turn(v_code); end if;
+  return jsonb_build_object('ok', true, 'bank', v_bank, 'done', v_bank <= 0,
+    'need_chest', st->'terr'->'chest'->(v_me::text));
+end $$;
 
-  return jsonb_build_object('ok', true, 'bank', v_bank);
+create or replace function public.mp_chest_answer(p_code text, p_tile integer, p_answer text)
+returns jsonb
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_code text := public._mp_room_code(p_code);
+  v_me uuid := auth.uid();
+  r public.rooms;
+  st jsonb;
+  v_pend jsonb;
+  v_idx int;
+  v_q jsonb;
+  v_ok boolean;
+  v_bank int;
+begin
+  if v_me is null then raise exception 'not_logged_in' using errcode = '28000'; end if;
+  select * into r from public.rooms where code = v_code for update;
+  if not found then raise exception 'no_room' using errcode = 'P0002'; end if;
+  if r.status <> 'playing' or r.mode <> 'Territory Conquest' or r.phase <> 'action' then
+    raise exception 'wrong_phase' using errcode = 'P0007';
+  end if;
+  st := r.state;
+  v_pend := st->'terr'->'chest'->(v_me::text);
+  if v_pend is null then raise exception 'no_chest' using errcode = 'P0002'; end if;
+  if (v_pend->>'tile')::int <> p_tile then raise exception 'wrong_chest'; end if;
+  v_idx := (v_pend->>'idx')::int;
+  v_q := r.questions->v_idx;
+  v_ok := public._mp_correct(v_q, p_answer);
+  v_bank := coalesce((st->'terr'->'bank'->>(v_me::text))::int, 0);
+  if v_ok then v_bank := least(10, v_bank + 3); end if;
+  st := jsonb_set(st, array['terr','bank',v_me::text], to_jsonb(v_bank));
+  st := jsonb_set(st, '{terr,chest}', (st->'terr'->'chest') - v_me::text);
+  st := jsonb_set(st, array['terr','done',v_me::text], to_jsonb(v_bank <= 0));
+  st := jsonb_set(st, '{terr,log}', public._mp_push_log(st->'terr'->'log',
+    case when v_ok then '🎁 Chest solved: +3 AP' else '🎁 Chest failed: no reward' end
+    || ' · ' || (select name from public.room_players where room_code = v_code and user_id = v_me)));
+  update public.rooms set state = st, revision = revision + 1, updated_at = now()
+   where code = v_code;
+  perform public._mp_terr_scores(v_code);
+  perform public._mp_terr_next_turn(v_code);
+  return jsonb_build_object('ok', true, 'correct', v_ok, 'bank', v_bank);
 end $$;
 
 revoke all on function public.mp_ready(text, boolean) from public;
@@ -4709,7 +4871,91 @@ grant execute on function public.mp_start(text, jsonb, jsonb) to authenticated;
 grant execute on function public.mp_sync(text, boolean) to authenticated;
 grant execute on function public.mp_answer(text, integer, text, text) to authenticated;
 grant execute on function public.mp_action(text, jsonb) to authenticated;
+grant execute on function public.mp_chest_answer(text, integer, text) to authenticated;
 
 -- Reading the room is already allowed; room_answers stays closed to clients.
 grant select on public.rooms, public.room_players to authenticated;
+
+-- ########## 13_shop_catalog.sql ##########
+-- ============================================================
+-- Revuzz online database - shop catalog alignment
+-- Run after 04_seed.sql. Safe to re-run.
+--
+-- The browser sells 24 accessories and 12 themes, but the original seed only
+-- knew 7 accessories and 6 themes. revuzz_buy prices items from this catalog,
+-- so buying anything else failed with unknown_item and the local optimistic
+-- purchase was rolled back. Keep these values in sync with PRICE and TH in
+-- Revuzz-online.html.
+-- ============================================================
+
+begin;
+
+insert into public.themes (id, name, price) values
+  ('cosmic', 'Cosmic', 0),
+  ('ocean',  'Ocean',  500),
+  ('sunset', 'Sunset', 800),
+  ('forest', 'Forest', 1100),
+  ('neon',   'Neon',   1500),
+  ('candy',  'Candy',  2000),
+  ('aurora', 'Aurora', 2600),
+  ('lava',   'Crystal', 3200),
+  ('galaxy', 'Arcane',  3800),
+  ('sakura', 'Sakura', 4500),
+  ('matrix', 'Matrix', 5200),
+  ('storm',  'Clockwork', 6000)
+on conflict (id) do update
+  set name = excluded.name, price = excluded.price;
+
+insert into public.accessories (key, category, slot, price) values
+  ('h5',  'h', 5,  900),
+  ('h6',  'h', 6,  1400),
+  ('h7',  'h', 7,  1100),
+  ('h8',  'h', 8,  1600),
+  ('h9',  'h', 9,  2200),
+  ('h10', 'h', 10, 2600),
+  ('h11', 'h', 11, 3200),
+  ('h12', 'h', 12, 4000),
+  ('g3',  'g', 3,  800),
+  ('g4',  'g', 4,  850),
+  ('g5',  'g', 5,  1500),
+  ('g6',  'g', 6,  2100),
+  ('g7',  'g', 7,  2800),
+  ('g8',  'g', 8,  3600),
+  ('x3',  'x', 3,  1000),
+  ('x4',  'x', 4,  1200),
+  ('x5',  'x', 5,  1800),
+  ('x6',  'x', 6,  2400),
+  ('x7',  'x', 7,  3000),
+  ('x8',  'x', 8,  3800),
+  ('x9',  'x', 9,  5000),
+  ('e3',  'e', 3,  900),
+  ('e4',  'e', 4,  1300),
+  ('e5',  'e', 5,  1800)
+on conflict (key) do update
+  set category = excluded.category,
+      slot = excluded.slot,
+      price = excluded.price;
+
+commit;
+
+-- ########## 14_shop_ownership_repair.sql ##########
+-- Restore paid ownership that an older revuzz_save_account version could
+-- delete. The coin_ledger is the durable record of every successful purchase,
+-- so a purchase whose player_accessories / player_themes row is missing can be
+-- recreated without charging the player twice.
+insert into public.player_accessories (user_id, accessory_key, price_paid)
+select distinct cl.user_id, split_part(cl.reason, ':', 3), a.price
+from public.coin_ledger cl
+join public.accessories a on a.key = split_part(cl.reason, ':', 3)
+where cl.reason like 'buy:accessory:%'
+  and cl.amount < 0
+on conflict (user_id, accessory_key) do nothing;
+
+insert into public.player_themes (user_id, theme_id)
+select distinct cl.user_id, split_part(cl.reason, ':', 3)
+from public.coin_ledger cl
+join public.themes t on t.id = split_part(cl.reason, ':', 3)
+where cl.reason like 'buy:theme:%'
+  and cl.amount < 0
+on conflict (user_id, theme_id) do nothing;
 

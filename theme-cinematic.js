@@ -704,7 +704,15 @@
     buy.onclick = function () {
       if (buy.disabled) return; buy.disabled = true;
       var ok = false;
+      // The cloud bridge may finish wrapping setTh after this file loads, so
+      // capture the original function above and mirror the purchase here.
+      var canRecord = !!(window.RVCloud && typeof RVCloud.recordPurchase === 'function');
+      if (canRecord) window.__rvThemePurchase = true;
       try { origSetTh(id); ok = owned(id); } catch (e) {}
+      finally { if (canRecord) window.__rvThemePurchase = false; }
+      if (ok && canRecord) {
+        try { RVCloud.recordPurchase('theme', id); } catch (e) {}
+      }
       if (ok) {
         closePreview(false);                               // already showing the new theme, nothing to revert
         try { burst(innerWidth / 2, innerHeight * .55, 40); } catch (e) {}

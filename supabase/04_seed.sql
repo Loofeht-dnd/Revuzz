@@ -12,11 +12,11 @@ insert into public.themes (id, name, price) values
   ('neon',   'Neon',   1500),
   ('candy',  'Candy',  2000),
   ('aurora', 'Aurora', 2600),
-  ('lava',   'Lava',   3200),
-  ('galaxy', 'Galaxy', 3800),
+  ('lava',   'Crystal', 3200),
+  ('galaxy', 'Arcane',  3800),
   ('sakura', 'Sakura', 4500),
   ('matrix', 'Matrix', 5200),
-  ('storm',  'Storm',  6000)
+  ('storm',  'Clockwork', 6000)
 on conflict (id) do update
   set name = excluded.name, price = excluded.price;
 
