@@ -701,13 +701,22 @@ html.xui body[data-t] .box::after,
 html.xui .btn::after,
 html.xui .glow,
 html.xui body[data-t] #soloHome .solo-card{animation-play-state:paused!important}
-html.xit #thx *,
 html.xit body[data-t] .box::after,
 html.xit .btn::after,
 html.xit .glow,
 html.xit body[data-t] #soloHome .solo-card,
 html.xit body:not([data-t]) #bg::before{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){body:not([data-t]) #bg::before{animation:none}}
+
+/* ---- scroll smoothness (Dec 2026, pass 2) ----
+   The scene itself is transform/opacity only, so it is left running during a tab change
+   (pausing ~hundreds of nodes at the start and end of every wipe was itself the stutter).
+   The loops below repaint on the main thread (the border ring animates an @property angle,
+   the card glow animates box-shadow), so they rest while the page is being scrolled. */
+html.thx-scroll body[data-t] .box::after,
+html.thx-scroll body[data-t] #soloHome .solo-card,
+html.thx-scroll .btn::after,
+html.thx-scroll .glow{animation-play-state:paused!important}
 
 /* ---- theme reveal (View Transitions): old page stays put, new page is revealed by a growing circle ---- */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}

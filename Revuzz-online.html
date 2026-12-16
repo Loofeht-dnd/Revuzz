@@ -213,7 +213,7 @@ body[data-t=forest]{--bg:#05170f;--panel:#0b2a1b;--card:#0f3d26;--line:#1f6a44;-
 body[data-t=forest] #bg{background:radial-gradient(700px 520px at 15% 8%,#1c7a4acc,transparent 62%),radial-gradient(650px 500px at 88% 90%,#0d5c3a99,transparent 60%),linear-gradient(180deg,#0a3a26 0%,#07271a 45%,#03110b 100%);filter:none}
 body[data-t=forest] #bg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 22%,#31e08a14 0 3px,transparent 4px),radial-gradient(circle at 78% 64%,#31e08a10 0 4px,transparent 5px),repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 30px);background-size:120px 120px,160px 160px,auto}
 body[data-t=forest] #bg::after{background:radial-gradient(circle at 50% 25%,#31e08a14,#03110be0 78%)}
-#wipe{position:fixed;inset:0;z-index:52;pointer-events:none;overflow:hidden;background:linear-gradient(100deg,var(--wc,#7b5cff) 0%,var(--wc2,#22d3ee) 58%,#fff 100%);transform:translateX(-120%) skewX(-4deg);opacity:0;visibility:hidden;will-change:transform,opacity;contain:strict;backface-visibility:hidden}#wipe::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 30% 40%,#fff5,transparent 35%),radial-gradient(circle at 70% 65%,#0003,transparent 40%);opacity:.65;animation:wipeShine .74s ease-out}#wipe::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff0d 0 2px,transparent 2px 22px);opacity:.5}#wipe.on{visibility:visible;opacity:1;animation:wipe .74s cubic-bezier(.65,0,.35,1)}@keyframes wipe{0%{transform:translateX(-120%) skewX(-4deg);opacity:0}5%{opacity:1}42%{transform:translateX(-3%) skewX(0)}56%{transform:translateX(0)}100%{transform:translateX(105%) skewX(3deg);opacity:1}}@keyframes wipeShine{0%{transform:translateX(-18%) scale(1.05)}100%{transform:translateX(18%) scale(1.05)}}
+#wipe{position:fixed;inset:0;z-index:52;pointer-events:none;overflow:hidden;background:linear-gradient(100deg,var(--wc,#7b5cff) 0%,var(--wc2,#22d3ee) 58%,#fff 100%);transform:translate3d(-120%,0,0) skewX(-4deg);visibility:hidden;will-change:transform;contain:strict;backface-visibility:hidden}#wipe::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 30% 40%,#fff5,transparent 35%),radial-gradient(circle at 70% 65%,#0003,transparent 40%);opacity:.65}#wipe::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff0d 0 2px,transparent 2px 22px);opacity:.5}#wipe.on{visibility:visible}@keyframes wipe{0%{transform:translateX(-120%) skewX(-4deg);opacity:0}5%{opacity:1}42%{transform:translateX(-3%) skewX(0)}56%{transform:translateX(0)}100%{transform:translateX(105%) skewX(3deg);opacity:1}}@keyframes wipeShine{0%{transform:translateX(-18%) scale(1.05)}100%{transform:translateX(18%) scale(1.05)}}
 #ld,#pz,#tu{position:fixed;inset:0;display:none;place-items:center;padding:24px;background:#0b0a24ee}#ld{z-index:54}#pz{z-index:54}#tu{z-index:58}#ld.on,#pz.on,#tu.on{display:grid}#ld .box,#pz .box,#tu .box{width:100%;max-width:360px;text-align:center}
 .shim{height:16px;margin:14px 0;border-radius:99px;background:linear-gradient(90deg,#251c78 25%,#7b5cff 50%,#251c78 75%) 0 0/200% 100%;animation:shim 1.1s linear infinite}@keyframes shim{to{background-position:-200% 0}}
 #tip,#tup{margin:0 0 14px;color:var(--muted)}#pz .btn{margin-bottom:12px}.tue{font-size:64px;animation:bob 2s infinite}
@@ -1190,6 +1190,31 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
 @media (prefers-reduced-motion:reduce){#thx *,#thx *::before{animation:none!important}#bg,#thx{transition:none}}
 </style>
 <link rel="stylesheet" href="theme-cinematic.css?v=2026-12-16g">
+<style id="smoothFix">
+/* ===== smoothness fixes ===== */
+/* 1. Scroll flicker: on phones the address bar slides away while scrolling, which resizes
+      every position:fixed layer (100vh changes) and forces the whole animated scene to
+      re-rasterise. Pin the scene layers to the LARGE viewport and give them their own
+      compositor layer so scrolling never repaints them. */
+#bg,#thx,#fx{top:0;left:0;right:0;bottom:auto;height:100vh;height:100lvh}
+#bg,#thx,#nav{transform:translateZ(0);backface-visibility:hidden}
+/* 2. Screens swapped under the tab wipe appear fully formed (the wipe is the transition). */
+.screen.q,.screen.q .st>*{animation:none!important}
+/* 3. Gentler entrance for screens that are NOT swapped under the wipe. */
+@keyframes in{from{opacity:0;transform:translate3d(0,8px,0)}}
+.screen.on{animation-duration:.26s}
+/* 4. Emoji bob on the Create cards: drop-shadow() on an animated element repaints every frame. */
+#soloHome .solo-card .si{filter:none!important;text-shadow:0 3px 0 #0003}
+/* 5. Theme reveal: the page is a live snapshot, so nothing else may fade or transition
+      while the circle grows, and no default cross-fade may fight the clip. */
+html.thx-vt::view-transition-old(root),html.thx-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.thx-vt::view-transition-old(root){z-index:1}
+html.thx-vt::view-transition-new(root){z-index:2;clip-path:circle(0px at var(--vx,50%) var(--vy,40%))}
+html.thx-vt *,html.thx-vt *::before,html.thx-vt *::after{transition:none!important}
+/* 6. Phones that struggle (detected by the FPS watcher) drop the per-button shine. */
+html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
+@media (prefers-reduced-motion:reduce){.screen.on,.screen.on .st>*{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="bg"></div><div id="thx" aria-hidden="true"></div><div id="fx"></div><div id="toast"></div>
@@ -1468,8 +1493,36 @@ let wipeTimer=0;
 const WIPE_COLORS={cosmic:['#7b5cff','#22d3ee'],ocean:['#0ea5e9','#22d3ee'],sunset:['#ff8a3d','#ff4f8b'],forest:['#31e08a','#0f766e'],neon:['#ff4f8b','#22d3ee'],candy:['#ff8ab3','#ffc83d'],aurora:['#5ef2c0','#a78bfa'],lava:['#c084fc','#67e8f9'],galaxy:['#f5c46b','#8b5cf6'],sakura:['#ff9ec4','#ffd0e2'],matrix:['#5ef2a0','#0b7a4a'],storm:['#f5b942','#2dd4bf']};
 function wipePair(n){const t=(S&&S.x&&S.x.t)||'cosmic',p=WIPE_COLORS[t]||WIPE_COLORS.cosmic;return n==='game'&&MC[S.mode]?[p[0],MC[S.mode]]:p}
 let xitTimer=0;
-function go(n){if(n==='master'&&!S.isMaster){toast('Master Control is only available to a signed-in teacher account.');return}const w=$('#wipe'),c=wipePair(n);document.documentElement.classList.add('xit');clearTimeout(xitTimer);xitTimer=setTimeout(()=>document.documentElement.classList.remove('xit'),900);w.style.setProperty('--wc',c[0]);w.style.setProperty('--wc2',c[1]);w.classList.remove('on');void w.offsetWidth;requestAnimationFrame(()=>w.classList.add('on'));clearTimeout(wipeTimer);wipeTimer=setTimeout(()=>goNow(n),300)}
-function goNow(n){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>s.classList.toggle('on',s.id===n));scrollTo(0,0);applyTheme();const nv=['menu','pick','profile','create','shop','master'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
+let navTok=0,wipeAnims=[];
+function calmMotion(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.body.classList.contains('rm')}
+function wipeStop(w){wipeAnims.forEach(a=>{try{a.cancel()}catch(e){}});wipeAnims=[];if(w)w.classList.remove('on')}
+/* Tab change: the wipe slides in and fully covers the page, THEN the screens swap
+   (the swap only starts when the cover animation has really finished), and the
+   wipe slides out once the new screen has been laid out. Nothing animates under it. */
+function go(n){
+  if(n==='master'&&!S.isMaster){toast('Master Control is only available to a signed-in teacher account.');return}
+  const w=$('#wipe'),root=document.documentElement,tgt=document.getElementById(n);
+  if(!w||!w.animate||calmMotion()){goNow(n);return}
+  if(tgt&&tgt.classList.contains('on')&&!wipeAnims.length){goNow(n,true);return}  // same screen: refresh in place
+  const tok=++navTok,c=wipePair(n);
+  wipeStop(w);
+  w.style.setProperty('--wc',c[0]);w.style.setProperty('--wc2',c[1]);
+  root.classList.add('xit');clearTimeout(xitTimer);clearTimeout(wipeTimer);
+  w.classList.add('on');
+  const cover=w.animate([{transform:'translate3d(-115%,0,0) skewX(-4deg)'},{transform:'translate3d(0,0,0) skewX(0deg)'}],{duration:240,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+  wipeAnims=[cover];
+  cover.finished.then(()=>{
+    if(tok!==navTok)return;
+    goNow(n,true);                                   // page is 100% covered here
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(tok!==navTok)return;
+      const out=w.animate([{transform:'translate3d(0,0,0) skewX(0deg)'},{transform:'translate3d(115%,0,0) skewX(4deg)'}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+      wipeAnims.push(out);
+      out.finished.then(()=>{if(tok!==navTok)return;wipeStop(w);xitTimer=setTimeout(()=>root.classList.remove('xit'),60)},()=>{});
+    }));
+  },()=>{});
+}
+function goNow(n,quiet){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===n);s.classList.toggle('q',!!quiet&&s.id===n)});scrollTo(0,0);applyTheme();const nv=['menu','pick','profile','create','shop','master'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
 const DB={get:()=>{try{return JSON.parse(localStorage.getItem('rv_users')||'{}')}catch(e){return{}}},set:o=>{try{localStorage.setItem('rv_users',JSON.stringify(o))}catch(e){}}};
 function save(){if(S.sn==='demo')return;
   /* Online, the cloud is the only account store. Writing names and progress to
@@ -4864,7 +4917,7 @@ go('login');
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
 <script src="revuzz-cloud.js?v=2026-12-16d"></script>
-<script src="theme-cinematic.js?v=2026-12-16g"></script>
+<script src="theme-cinematic.js?v=2026-12-16h"></script>
 <script src="bmsh2601-test.js?v=2026-12-15a"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
