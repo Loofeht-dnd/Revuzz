@@ -5681,8 +5681,14 @@ begin
     'counts', jsonb_build_object(
       'students',       (select count(*) from public.profiles where role = 'student'),
       'teachers',       (select count(*) from public.profiles where role = 'admin'),
-      'active_today',   (select count(*) from public.profiles where last_played_on = v_today),
-      'active_7d',      (select count(*) from public.profiles where last_played_on >= v_today - 6),
+      'active_today',   (select count(*) from public.profiles p
+                          where p.last_played_on = v_today
+                             or exists (select 1 from public.daily_activity da
+                                         where da.user_id = p.id and da.activity_date = v_today)),
+      'active_7d',      (select count(*) from public.profiles p
+                          where p.last_played_on >= v_today - 6
+                             or exists (select 1 from public.daily_activity da
+                                         where da.user_id = p.id and da.activity_date >= v_today - 6)),
       'total_coins',    (select coalesce(sum(coins), 0) from public.profiles),
       'total_xp',       (select coalesce(sum(xp), 0) from public.profiles),
       'total_correct',  (select coalesce(sum(total_correct), 0) from public.profiles),
@@ -5690,7 +5696,7 @@ begin
       'questions',      (select count(*) from public.custom_questions),
       'sessions',       (select count(*) from public.game_sessions),
       'sessions_today', (select count(*) from public.game_sessions where started_at >= v_today),
-      'live_rooms',     (select count(*) from public.rooms where status in ('lobby', 'playing')),
+      'live_rooms',     (select count(*) from public.rooms where status in ('lobby', 'playing') and updated_at > now() - interval '30 minutes'),
       'players_live',   (select count(*) from public.room_players rp
                           join public.rooms r on r.code = rp.room_code
                          where r.status = 'playing'

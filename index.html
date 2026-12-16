@@ -433,6 +433,145 @@ select.in{text-align:left;text-align-last:left;font:900 16px var(--body);letter-
 .master-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.master-note{font-size:12px;color:var(--muted);line-height:1.5}
 #nav button[data-s="master"]{color:#ffc83d}#nav button[data-s="master"] i{font-size:21px}
 
+/* ============================================================
+   Admin control room
+   Full-width dashboard shell: sidebar, KPI cards, charts, tables.
+   ============================================================ */
+body.admin-wide{max-width:none;background:#070a13}
+body.admin-wide #bg{opacity:.22}
+body.admin-wide #nav,body.admin-wide #mute{display:none!important}
+#master.screen{max-width:none;min-height:100vh;padding:0;background:radial-gradient(1200px 700px at 72% -10%,#16233f 0%,transparent 60%),linear-gradient(145deg,#080b14,#0b101d 55%,#070a13)}
+.admin-shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.admin-side{position:sticky;top:0;height:100vh;padding:24px 14px 18px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(180deg,#0e1525,#0b111d);border-right:1px solid #ffffff12;z-index:2}
+.admin-brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.admin-logo{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#ffc83d,#ff8a3d);color:#17102e;font:400 25px var(--display);box-shadow:0 8px 20px #ffc83d2e}
+.admin-brand b{display:block;font:400 24px var(--display);letter-spacing:.3px;line-height:1}
+.admin-brand small{display:block;margin-top:4px;color:#7f8aa8;font:900 9px var(--body);letter-spacing:2px}
+.admin-me{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #ffffff14;border-radius:15px;background:#ffffff06}
+.admin-avatar{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;background:#1b2a48;color:#ffc83d;font-size:22px;border:2px solid #ffc83d55;overflow:hidden}
+.admin-avatar svg{width:100%;height:100%}
+.admin-me-copy{min-width:0}.admin-me-copy b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admin-me-copy small{display:block;margin-top:3px;color:#8f9ab8;font-size:10px;letter-spacing:.6px}
+.admin-nav{display:flex;flex-direction:column;gap:4px}
+.admin-nav button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#8f9ab8;font:800 13px var(--body);text-align:left;transition:background .18s,color .18s}
+.admin-nav button span{width:22px;text-align:center;font-size:15px;color:#63708d}
+.admin-nav button:hover{background:#ffffff08;color:#e8ecf7}
+.admin-nav button.on{background:#17233b;color:#fff;box-shadow:inset 3px 0 0 #ffc83d}
+.admin-nav button.on span{color:#ffc83d}
+.admin-side-foot{margin-top:auto;display:grid;gap:10px;padding:0 4px}
+.admin-back{padding:11px 12px;border:1px solid #ffffff18;border-radius:11px;background:#ffffff06;color:#cfd6e8;font:800 12px var(--body);text-align:left}
+.admin-back:hover{background:#ffffff0d}
+#maSync{color:#6f7b99;font-size:10px;line-height:1.45}
+.admin-main{min-width:0;padding:26px clamp(16px,3vw,40px) 52px;max-width:1580px;width:100%}
+.admin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 24px}
+.admin-kicker{margin:0 0 5px;color:#7583a5;font:900 9px var(--body);letter-spacing:2.2px}
+.admin-top h1{margin:0;font:400 clamp(27px,3vw,38px) var(--display);letter-spacing:.2px}
+.admin-top-actions{display:flex;align-items:center;gap:9px;flex:none;padding-top:7px}
+.admin-live{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #2fe08a33;border-radius:999px;background:#2fe08a0d;color:#9ef3c7;font:900 10px var(--body);letter-spacing:.5px}
+.admin-live i{width:6px;height:6px;border-radius:50%;background:#2fe08a;box-shadow:0 0 0 4px #2fe08a1c;animation:admpulse 1.8s infinite}
+@keyframes admpulse{50%{opacity:.35}}
+.admin-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff18;border-radius:10px;background:#ffffff07;color:#cbd4e8;font-size:18px}
+.admin-icon:hover{background:#ffffff12;color:#fff}
+.admin-empty{padding:34px 20px;text-align:center;border:1px dashed #ffffff20;border-radius:16px;color:#8793b1;font-size:13px;line-height:1.6}
+.admin-empty b{display:block;margin-bottom:5px;color:#dfe6f5;font-size:16px}
+.adm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.adm-kpi{position:relative;overflow:hidden;padding:16px 17px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#111a2d,#0d1423);min-height:112px}
+.adm-kpi::after{content:"";position:absolute;right:-22px;bottom:-30px;width:92px;height:92px;border-radius:50%;background:var(--accent,#ffc83d);opacity:.08}
+.adm-kpi small{display:block;color:#8e9ab7;font:900 9px var(--body);letter-spacing:1.2px;text-transform:uppercase}
+.adm-kpi b{display:block;margin:10px 0 4px;font:400 30px/1 var(--display);color:#fff}
+.adm-kpi em{font-style:normal;color:#7f8ba8;font-size:10px}
+.adm-kpi.gold{--accent:#ffc83d}.adm-kpi.cyan{--accent:#22d3ee}.adm-kpi.green{--accent:#2fe08a}.adm-kpi.pink{--accent:#ff4f8b}
+.adm-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:14px;margin:0 0 14px}
+.adm-grid.two{grid-template-columns:1fr 1fr}
+.adm-card{padding:18px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#101827,#0c1321);min-width:0}
+.adm-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 16px}
+.adm-card-head h2{margin:0;font:400 18px var(--display);letter-spacing:.2px}
+.adm-card-head small{display:block;margin-top:4px;color:#7f8ba8;font-size:10px;line-height:1.4}
+.adm-tag{padding:5px 8px;border:1px solid #ffffff14;border-radius:7px;color:#8e9ab7;font:900 9px var(--body);letter-spacing:.7px;text-transform:uppercase;white-space:nowrap}
+.adm-bars{display:flex;align-items:flex-end;gap:9px;height:178px;padding:8px 0 0;border-bottom:1px solid #ffffff10}
+.adm-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.adm-bar i{display:block;width:100%;max-width:38px;height:var(--h,4%);min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#ffc83d,#ff8a3d);box-shadow:0 0 18px #ffc83d22;transition:height .45s ease}
+.adm-bar i.alt{background:linear-gradient(180deg,#22d3ee,#3d7bff);box-shadow:0 0 18px #22d3ee22}
+.adm-bar b{font-size:9px;color:#7f8ba8;font-weight:900}
+.adm-bar small{font-size:8px;color:#596581;font-weight:900;text-transform:uppercase}
+.adm-legend{display:flex;gap:14px;margin-top:12px;color:#7f8ba8;font-size:10px}
+.adm-legend span{display:flex;align-items:center;gap:5px}.adm-legend i{width:7px;height:7px;border-radius:2px;background:#ffc83d}.adm-legend i.alt{background:#22d3ee}
+.adm-mode{display:grid;gap:12px}
+.adm-mode-row{display:grid;grid-template-columns:112px 1fr 34px;gap:9px;align-items:center;font-size:11px;color:#aab5cf}
+.adm-mode-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-mode-row i{display:block;height:7px;border-radius:999px;background:#ffffff0a;overflow:hidden}
+.adm-mode-row i b{display:block;height:100%;width:var(--w,0%);border-radius:inherit;background:linear-gradient(90deg,#7b5cff,#22d3ee)}
+.adm-mode-row em{font-style:normal;text-align:right;color:#dfe6f5;font-weight:900}
+.adm-list{display:grid;gap:2px}
+.adm-list-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff0b;min-width:0}
+.adm-list-row:last-child{border-bottom:0;padding-bottom:0}
+.adm-list-ic{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;background:#ffffff08;font-size:14px}
+.adm-list-main{min-width:0;flex:1}.adm-list-main b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adm-list-main small{display:block;margin-top:3px;color:#7f8ba8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-list-meta{flex:none;text-align:right;font-size:10px;color:#8e9ab7}.adm-list-meta b{display:block;color:#ffc83d;font-size:12px}
+.master-user-hidden{display:none!important}
+.adm-room-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff0b}
+.adm-room-row:last-child{border-bottom:0;padding-bottom:0}
+.adm-room-main{min-width:0}.adm-room-main>b{display:block;font:400 15px var(--display);letter-spacing:.4px}.adm-room-main>b small{font:800 10px var(--body);color:#8e9ab7;letter-spacing:0}
+.adm-room-main>small{display:block;margin-top:3px;color:#7f8ba8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-roster{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.adm-roster>span{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:5px;background:#ffffff08;color:#aab5cf;font-size:9px;white-space:nowrap}
+.adm-kick{width:15px;height:15px;display:inline-grid;place-items:center;border:0;border-radius:50%;background:#ff4f6b22;color:#ff9db2;font:900 10px var(--body);padding:0;line-height:1}
+.adm-kick:hover{background:#ff4f6b44;color:#fff}
+@media(max-width:560px){.adm-room-row{grid-template-columns:1fr auto}.adm-room-row .adm-btn{grid-column:1/-1;justify-self:start}}
+
+.adm-table-wrap{overflow:auto;border:1px solid #ffffff10;border-radius:12px;background:#0b111d}
+.adm-table{width:100%;border-collapse:collapse;min-width:760px}.adm-table.compact{min-width:0}
+.adm-table th{padding:10px 12px;background:#ffffff05;color:#7784a2;font:900 9px var(--body);letter-spacing:.9px;text-transform:uppercase;text-align:left;white-space:nowrap}
+.adm-table td{padding:11px 12px;border-top:1px solid #ffffff0b;font-size:11px;color:#b7c1d8;white-space:nowrap}
+.adm-table tr[onclick]{cursor:pointer}.adm-table tr[onclick]:hover td{background:#ffffff05}
+.adm-person{display:flex;align-items:center;gap:9px;min-width:150px}.adm-person .adm-av{width:29px;height:29px;flex:none;display:grid;place-items:center;border-radius:50%;background:#1c2b4a;color:#ffc83d;font:900 11px var(--body)}
+.adm-person b{display:block;color:#eef2fb;font-size:11px}.adm-person small{display:block;margin-top:2px;color:#6f7b99;font-size:9px}
+.adm-pill{display:inline-block;padding:4px 7px;border-radius:999px;font:900 9px var(--body);letter-spacing:.4px;background:#ffffff0b;color:#aab5cf}
+.adm-pill.teacher{background:#ffc83d16;color:#ffd66b}.adm-pill.playing{background:#2fe08a16;color:#8cf0bc}.adm-pill.lobby{background:#22d3ee16;color:#8ceaf7}.adm-pill.stale{background:#ff8a3d16;color:#ffb27a}.adm-pill.ended{background:#ff4f8b16;color:#ff9fba}
+.adm-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.adm-search{flex:1 1 220px;min-width:0;height:38px;padding:0 12px;border:1px solid #ffffff18;border-radius:9px;background:#0b111d;color:#e8ecf7;font:800 12px var(--body);outline:none}
+.adm-search:focus{border-color:#ffc83d88}
+.adm-filter{height:38px;padding:0 10px;border:1px solid #ffffff18;border-radius:9px;background:#0b111d;color:#cbd4e8;font:800 11px var(--body)}
+.adm-btn{min-height:36px;padding:8px 11px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff07;color:#dbe3f2;font:900 10px var(--body);white-space:nowrap}
+.adm-btn:hover{background:#ffffff10;color:#fff}.adm-btn.gold{background:#ffc83d;border-color:#ffc83d;color:#17102e}.adm-btn.gold:hover{background:#ffd76b}.adm-btn.danger{border-color:#ff4f6b44;color:#ff9db2;background:#ff4f6b0d}.adm-btn.danger:hover{background:#ff4f6b1a}
+.adm-btn:disabled{opacity:.45;cursor:not-allowed}
+.adm-note{padding:12px 14px;border:1px solid #ffffff10;border-radius:10px;background:#ffffff04;color:#7f8ba8;font-size:10px;line-height:1.55}
+.adm-note b{color:#cfd6e8}
+.adm-drawer{position:fixed;inset:0;z-index:10000;display:none;justify-content:flex-end;background:#02040acc;backdrop-filter:blur(4px)}
+.adm-drawer.on{display:flex}
+.admin-drawer-card{width:min(520px,100%);height:100%;overflow:auto;background:#0d1423;border-left:1px solid #ffffff18;box-shadow:-20px 0 60px #0008;padding:24px}
+.admin-drawer-card::-webkit-scrollbar{width:7px}.admin-drawer-card::-webkit-scrollbar-thumb{background:#2a3752;border-radius:999px}
+.adm-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.adm-drawer-head h2{margin:0;font:400 24px var(--display)}.adm-drawer-head small{display:block;margin-top:4px;color:#7f8ba8;font-size:10px}
+.adm-drawer-section{margin:0 0 16px;padding:14px;border:1px solid #ffffff10;border-radius:13px;background:#ffffff04}
+.adm-drawer-section h3{margin:0 0 10px;font:900 9px var(--body);letter-spacing:1.2px;color:#8e9ab7;text-transform:uppercase}
+.adm-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adm-detail-grid div{padding:9px 10px;border-radius:8px;background:#ffffff06;min-width:0}.adm-detail-grid small{display:block;color:#7f8ba8;font-size:9px}.adm-detail-grid b{display:block;margin-top:4px;font-size:12px;overflow-wrap:anywhere;word-break:break-word}
+.adm-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.adm-field{display:flex;gap:7px;margin:7px 0}.adm-field input{min-width:0;flex:1;height:36px;padding:0 10px;border:1px solid #ffffff18;border-radius:8px;background:#080d18;color:#fff;font:800 12px var(--body)}
+.adm-field .adm-btn{min-height:36px}
+.adm-user-list{display:grid;gap:7px}.adm-user-row{display:flex;align-items:center;gap:9px;padding:8px;border-radius:8px;background:#ffffff05}.adm-user-row b{display:block;font-size:11px}.adm-user-row small{display:block;color:#7f8ba8;font-size:9px}
+.adm-content-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.adm-content-card{padding:16px;border:1px solid #ffffff10;border-radius:13px;background:#ffffff04}.adm-content-card b{display:block;font:400 27px var(--display);color:#ffc83d}.adm-content-card small{display:block;margin-top:4px;color:#7f8ba8;font-size:10px}
+@media(max-width:1100px){.adm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.adm-grid,.adm-grid.two{grid-template-columns:1fr}.adm-content-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+ body.admin-wide{max-width:none}
+ .admin-shell{display:block}
+ .admin-side{position:relative;height:auto;padding:14px;gap:13px;border-right:0;border-bottom:1px solid #ffffff12}
+ .admin-brand{padding:0 4px}.admin-brand b{font-size:21px}.admin-logo{width:34px;height:34px;font-size:21px}
+ .admin-me{display:none}
+ .admin-nav{flex-direction:row;overflow:auto;gap:4px;padding-bottom:2px}
+ .admin-nav button{width:auto;flex:none;padding:9px 10px;font-size:11px;white-space:nowrap}
+ .admin-nav button span{width:auto}
+ .admin-side-foot{display:flex;align-items:center;justify-content:space-between;margin:0;gap:8px}
+ .admin-back{padding:8px 10px;font-size:10px}
+ .admin-main{padding:18px 12px 40px}
+ .admin-top{margin-bottom:16px}.admin-top h1{font-size:28px}.admin-kicker{font-size:8px}
+ .adm-kpi{min-height:96px;padding:13px}.adm-kpi b{font-size:25px}
+ .admin-drawer-card{padding:18px 14px}
+}
+@media(max-width:560px){.adm-kpis{grid-template-columns:1fr 1fr;gap:8px}.adm-content-grid{grid-template-columns:1fr 1fr}.adm-card{padding:13px}.adm-card-head h2{font-size:16px}.adm-bar small{display:none}.adm-table{min-width:650px}.admin-top-actions .admin-live{display:none}}
+
+
 .boss-stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;color:var(--gold);font-size:12px}.boss-stats span{color:var(--muted)}.boss-log{margin-top:8px;padding:9px 11px;background:#14123f;border:2px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.4}.boss-pick,.boss-result{padding:14px;background:#14123f;border:3px solid var(--line);border-radius:18px;text-align:center}.boss-pick> b,.boss-result>b{font:400 20px var(--display);color:var(--gold)}.boss-pick p,.boss-result p{margin:7px 0;color:var(--muted)}.boss-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.boss-actions .btn{padding:12px 5px;font-size:13px}.boss-actions .red{background:#a92f48}.boss-actions .blue{background:#245ca6}.boss-actions .green{background:#237b50}.boss-result small{display:block;color:var(--muted);line-height:1.5}
 
 /* Territory Conquest: full 8-player hex strategy map */
@@ -1331,28 +1470,28 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
   <div class="box" style="margin-top:16px"><h2>Accessories</h2><div class="subtabs" id="accTabs" role="tablist" aria-label="Accessory categories"></div><div class="tiles" id="acc" role="tabpanel"></div></div>
   <div class="box" style="margin-top:16px"><h2>Themes</h2><div id="ths"></div></div>
 </div></section>
-<section id="master" class="screen"><div class="st">
-  <header class="top"><button class="back" onclick="go('menu')" aria-label="Back">‹</button><div><h1>👑 Master Control</h1><p id="masterSub">Live admin · writes to the database</p></div></header>
-  <div class="box"><h2>🧭 Quick navigation</h2><p class="master-note">Jump directly to any part of Revuzz without going through the normal menu.</p><div class="master-grid">
-    <button class="master-nav" onclick="go('menu')"><span>🏠</span>Home</button><button class="master-nav" onclick="go('pick')"><span>🎮</span>Game modes</button>
-    <button class="master-nav" onclick="go('create')"><span>✏️</span>Create quiz</button><button class="master-nav" onclick="PV=null;go('profile')"><span>👤</span>Player profile</button>
-    <button class="master-nav" onclick="go('shop')"><span>🛍️</span>Shop</button><button class="master-nav" onclick="go('lead')"><span>🏆</span>Leaderboard</button>
-    <button class="master-nav" onclick="go('opts')"><span>⚙️</span>Options</button><button class="master-nav" onclick="go('login')"><span>🔐</span>Login screen</button>
-  </div><h2 style="margin-top:16px">🚀 Launch a game directly</h2><div class="master-grid">
-    <button class="master-nav" onclick="masterLaunch('Codebreaker')"><span>🔐</span>Codebreaker</button>
-    <button class="master-nav" onclick="masterLaunch('Territory Conquest')"><span>🗺️</span>Territory Conquest</button><button class="master-nav" onclick="masterLaunch('Sky Climb')"><span>🧗</span>Sky Climb</button><button class="master-nav" onclick="masterLaunch('Quiz Royale')"><span>👑</span>Quiz Royale</button>
-    <button class="master-nav" onclick="masterLaunch('Boss Battle')"><span>👾</span>Boss Battle</button><button class="master-nav" onclick="masterLaunch('Tower Defense')"><span>🏰</span>Tower Defense</button>
-  </div></div>
-  <div class="box" style="margin-top:14px"><h2>💰 Player economy controls</h2><p class="master-note" id="masterNote">Pick a student, then grant or remove coins and XP. Changes are written to the database and appear on every device.</p>
-    <div class="master-field"><select class="in" id="masterUser" onchange="masterSelect()"><option value="">Select student account</option></select></div>
-    <div id="masterStats" class="dash" style="margin:10px 0"><div><small>Coins</small><b>—</b></div><div><small>Level</small><b>—</b></div><div><small>XP</small><b>—</b></div></div>
-    <small>Coin amount</small><div class="master-field"><input class="in" id="masterCoins" type="number" min="1" max="999999" value="500"><button class="btn green" style="margin:0;white-space:nowrap" onclick="masterMoney(1)">+ Add</button><button class="btn pink" style="margin:0;white-space:nowrap" onclick="masterMoney(-1)">− Remove</button></div>
-    <small>XP amount</small><div class="master-field"><input class="in" id="masterXp" type="number" min="1" max="999999" value="100"><button class="btn cyan" style="margin:0" onclick="masterXP()">Grant XP</button></div>
-    <div class="master-actions"><button class="chip sel" onclick="masterLevel(1)">Level +1</button><button class="chip sel" onclick="masterLevel(10)">Level +10</button><button class="chip" onclick="masterUnlock()">Unlock all accessories</button><button class="chip" onclick="masterResetSpin()">Reset daily spin</button></div>
-    <p class="err" id="masterError"></p>
-  </div>
-  <div class="box" style="margin-top:14px"><h2>🧰 Account tools</h2><div class="master-actions"><button class="chip" onclick="masterIssueReset()">🔑 Issue reset code</button><button class="chip" onclick="masterToggleRole()">🎓 Toggle teacher role</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="masterAllUsers()">Refresh student list</button></div><p class="master-note">Role changes and exports go through the server and require a signed-in administrator. Students never see this screen.</p></div>
-</div></section>
+<section id="master" class="screen admin-screen"><div class="admin-shell">
+  <aside class="admin-side">
+    <div class="admin-brand"><span class="admin-logo">R</span><div><b>Revuzz</b><small>CONTROL ROOM</small></div></div>
+    <div class="admin-me"><div class="admin-avatar" id="maAvatar">👑</div><div class="admin-me-copy"><b id="maName">Administrator</b><small id="maRole">Signed in</small></div></div>
+    <nav class="admin-nav" id="maNav" aria-label="Admin sections">
+      <button data-tab="overview" class="on" onclick="maTab('overview')"><span>▦</span>Overview</button>
+      <button data-tab="students" onclick="maTab('students')"><span>◍</span>Students</button>
+      <button data-tab="rooms" onclick="maTab('rooms')"><span>◉</span>Rooms</button>
+      <button data-tab="content" onclick="maTab('content')"><span>▥</span>Content</button>
+      <button data-tab="activity" onclick="maTab('activity')"><span>∿</span>Activity</button>
+      <button data-tab="tools" onclick="maTab('tools')"><span>⚙</span>Tools</button>
+    </nav>
+    <div class="admin-side-foot"><button class="admin-back" onclick="go('menu')">← Back to game</button><small id="maSync">Loading live data…</small></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-top"><div><p class="admin-kicker">REVUZZ OPERATIONS</p><h1 id="maTitle">Overview</h1></div><div class="admin-top-actions"><span class="admin-live" id="maLive"><i></i> Live</span><button class="admin-icon" onclick="maRefresh()" title="Refresh data" aria-label="Refresh data">↻</button><button class="admin-icon" onclick="go('menu')" title="Back to game" aria-label="Back to game">✕</button></div></header>
+    <div id="maBody"></div>
+  </main>
+</div>
+<div id="maDrawer" class="adm-drawer" onclick="if(event.target===this)maCloseStudent()"><div class="admin-drawer-card" id="maDrawerCard"></div></div>
+<select id="masterUser" class="master-user-hidden" aria-hidden="true" tabindex="-1"><option value="">Select student</option></select>
+</section>
 <section id="victory" class="screen"></section>
 <nav id="nav"><button data-s="menu" onclick="go('menu')"><i>🏠</i>Home</button><button data-s="pick" onclick="S.solo=true;go('pick')"><i>🎮</i>Play</button><button data-s="create" onclick="go('create')"><i>✏️</i>Create</button><button data-s="profile" onclick="PV=null;go('profile')"><i>👤</i>Profile</button><button data-s="shop" onclick="go('shop')"><i>🛍️</i>Shop</button><button data-s="master" style="display:none" onclick="go('master')"><i>👑</i>Master</button></nav>
 <button id="mute" class="mi" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
@@ -1523,7 +1662,7 @@ function go(n){
     }));
   },()=>{});
 }
-function goNow(n,quiet){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===n);s.classList.toggle('q',!!quiet&&s.id===n)});scrollTo(0,0);applyTheme();const nv=['menu','pick','profile','create','shop','master'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
+function goNow(n,quiet){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===n);s.classList.toggle('q',!!quiet&&s.id===n)});scrollTo(0,0);applyTheme();document.body.classList.toggle('admin-wide',n==='master');const nv=['menu','pick','profile','create','shop'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
 const DB={get:()=>{try{return JSON.parse(localStorage.getItem('rv_users')||'{}')}catch(e){return{}}},set:o=>{try{localStorage.setItem('rv_users',JSON.stringify(o))}catch(e){}}};
 function save(){if(S.sn==='demo')return;
   /* Online, the cloud is the only account store. Writing names and progress to
@@ -4142,7 +4281,7 @@ function newRecoveryCode(){
   }).catch(function(e){toast('Could not create a code: '+String((e&&(e.message||e))||'try again'))});
 }
 function masterIssueReset(){
-  const sel=$('#masterUser'),sn=sel?sel.value:'';
+  const sel=$('#masterUser'),sn=(window.MA&&MA.selected)||(sel?sel.value:'');
   if(!sn)return toast('Select a student account first');
   if(!window.RVCloud||!RVCloud.admin||!RVCloud.admin.issueReset)return toast('Admin tools need internet and a teacher login');
   RVCloud.admin.issueReset(sn).then(function(d){

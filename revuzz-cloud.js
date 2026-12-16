@@ -2927,6 +2927,400 @@
 
   var adminRows = null;
 
+  /* ---------------- admin console state ---------------- */
+
+  var MA = {
+    tab: 'overview',
+    data: null,
+    students: [],
+    detail: null,
+    selected: null,
+    query: '',
+    role: 'all',
+    grade: 'all',
+    loading: false,
+    error: ''
+  };
+  window.MA = MA;
+
+  function maEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function maNum(v) {
+    var n = Number(v || 0);
+    return Number.isFinite(n) ? n.toLocaleString('en-US') : '0';
+  }
+
+  function maDate(v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function maWhen(v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '—';
+    var s = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+    return maDate(v);
+  }
+
+  function maInitial(name) {
+    var s = String(name || '?').replace(/[^A-Za-z0-9]/g, '');
+    return (s.charAt(0) || '?').toUpperCase();
+  }
+
+  function maRoleLabel(role) {
+    return role === 'admin' ? 'Teacher' : 'Student';
+  }
+
+  function maStatusLabel(status) {
+    return status === 'playing' ? 'Playing' : status === 'lobby' ? 'Lobby' : status === 'stale' ? 'Stale' : 'Ended';
+  }
+
+  function maRoomStatus(r) {
+    if (r.status === 'ended') return 'ended';
+    var t = Date.parse(r.updated_at || r.created_at || '');
+    if (Number.isFinite(t) && Date.now() - t > 30 * 60 * 1000) return 'stale';
+    return r.status;
+  }
+
+  function maSelectedStudent() {
+    var sn = MA.selected;
+    if (!sn) {
+      var sel = document.getElementById('masterUser');
+      sn = sel ? sel.value : '';
+    }
+    return sn;
+  }
+  window.selectedStudent = maSelectedStudent;
+
+  function maSetSync(text) {
+    var el = document.getElementById('maSync');
+    if (el) el.textContent = text;
+  }
+
+  function maSetLive(on) {
+    var el = document.getElementById('maLive');
+    if (!el) return;
+    el.style.opacity = on ? '1' : '.45';
+    el.innerHTML = '<i></i> ' + (on ? 'Live' : 'Offline');
+  }
+
+  function maPaintShell() {
+    var name = document.getElementById('maName');
+    var role = document.getElementById('maRole');
+    var av = document.getElementById('maAvatar');
+    if (name) name.textContent = (typeof S !== 'undefined' && S.name) || 'Administrator';
+    if (role) role.textContent = (typeof S !== 'undefined' && S.sn ? 'Administrator · ' + S.sn : 'Administrator');
+    if (av && typeof svg === 'function' && typeof S !== 'undefined' && S.av) {
+      try { av.innerHTML = svg(S.av); } catch (e) {}
+    }
+    var tabs = document.querySelectorAll('#maNav button');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === MA.tab);
+    var title = document.getElementById('maTitle');
+    if (title) title.textContent = ({
+      overview: 'Overview', students: 'Students', rooms: 'Rooms',
+      content: 'Content', activity: 'Activity', tools: 'Tools'
+    })[MA.tab] || 'Overview';
+  }
+
+  function maLoading() {
+    var body = document.getElementById('maBody');
+    if (body) body.innerHTML = '<div class="adm-card"><div class="admin-empty"><b>Loading live data…</b>Reading accounts, rooms and activity from Supabase.</div></div>';
+  }
+
+  function maErrorBox(message) {
+    var body = document.getElementById('maBody');
+    if (body) body.innerHTML = '<div class="adm-card"><div class="admin-empty"><b>Could not load the console</b>' + maEsc(message || 'Try refreshing.') + '</div></div>';
+  }
+
+  function maKpi(label, value, foot, tone) {
+    return '<div class="adm-kpi ' + (tone || '') + '"><small>' + maEsc(label) + '</small><b>' + maEsc(value) + '</b><em>' + maEsc(foot || '') + '</em></div>';
+  }
+
+  function maCardHead(title, sub, tag) {
+    return '<div class="adm-card-head"><div><h2>' + maEsc(title) + '</h2>' + (sub ? '<small>' + maEsc(sub) + '</small>' : '') + '</div>' + (tag ? '<span class="adm-tag">' + maEsc(tag) + '</span>' : '') + '</div>';
+  }
+
+  function maEmpty(title, text) {
+    return '<div class="admin-empty"><b>' + maEsc(title) + '</b>' + maEsc(text || '') + '</div>';
+  }
+
+  function maStatusPill(status) {
+    return '<span class="adm-pill ' + maEsc(status) + '">' + maEsc(maStatusLabel(status)) + '</span>';
+  }
+
+  function maOverview() {
+    var d = MA.data || {};
+    var c = d.counts || {};
+    var daily = Array.isArray(d.daily) ? d.daily : [];
+    var modes = Array.isArray(d.modes) ? d.modes : [];
+    var maxDay = Math.max.apply(null, daily.map(function (x) { return x.active || 0; }).concat([1]));
+    var maxMode = Math.max.apply(null, modes.map(function (x) { return x.games || 0; }).concat([1]));
+
+    var bars = daily.map(function (x) {
+      var h = Math.max(4, Math.round(((x.active || 0) / maxDay) * 100));
+      var day = new Date(x.day + 'T12:00:00');
+      return '<div class="adm-bar" title="' + maEsc(maDate(x.day)) + ' · ' + maEsc(x.active || 0) + ' active · ' + maEsc(x.correct || 0) + ' correct"><i style="--h:' + h + '%"></i><b>' + maEsc(x.active || 0) + '</b><small>' + maEsc(day.toLocaleDateString('en-US', { weekday: 'short' })) + '</small></div>';
+    }).join('');
+
+    var modeRows = modes.map(function (m) {
+      var w = Math.max(3, Math.round(((m.games || 0) / maxMode) * 100));
+      return '<div class="adm-mode-row"><span>' + maEsc(m.mode) + '</span><i><b style="--w:' + w + '%"></b></i><em>' + maEsc(m.games || 0) + '</em></div>';
+    }).join('');
+
+    var rooms = (d.rooms || []).slice(0, 5).map(function (r) { return maRoomLine(r); }).join('');
+    var sessions = (d.recent_sessions || []).slice(0, 5).map(function (s) {
+      return '<div class="adm-list-row"><span class="adm-list-ic">▶</span><div class="adm-list-main"><b>' + maEsc(s.mode || 'Match') + '</b><small>' + maEsc(s.host || 'Unknown host') + ' · ' + maEsc(s.players || 0) + ' players</small></div><div class="adm-list-meta"><b>' + maEsc(maNum(s.top_score)) + '</b>' + maEsc(maWhen(s.ended_at)) + '</div></div>';
+    }).join('');
+
+    var ledger = (d.recent_ledger || []).slice(0, 6).map(function (l) {
+      var n = Number(l.amount || 0);
+      return '<div class="adm-list-row"><span class="adm-list-ic">' + (n >= 0 ? '+' : '-') + '</span><div class="adm-list-main"><b>' + maEsc(l.username || 'Unknown') + '</b><small>' + maEsc(l.reason || 'Coins') + ' · ' + maEsc(l.student_number || '') + '</small></div><div class="adm-list-meta"><b style="color:' + (n >= 0 ? '#2fe08a' : '#ff8ba1') + '">' + (n >= 0 ? '+' : '') + maNum(n) + '</b>' + maEsc(maWhen(l.created_at)) + '</div></div>';
+    }).join('');
+
+    return '<div class="adm-kpis">' +
+      maKpi('Students', maNum(c.students), maNum(c.active_today) + ' active today', 'gold') +
+      maKpi('Active 7 days', maNum(c.active_7d), maNum(c.teachers) + ' teacher accounts', 'cyan') +
+      maKpi('Coins in play', maNum(c.total_coins), maNum(c.total_correct) + ' correct answers', 'green') +
+      maKpi('Live rooms', maNum(c.live_rooms), maNum(c.players_live) + ' players connected', 'pink') +
+      '</div>' +
+      '<div class="adm-grid"><div class="adm-card">' + maCardHead('Seven-day activity', 'Active accounts and answers recorded each day', 'Daily') +
+      '<div class="adm-bars">' + (bars || '<div class="admin-empty">No activity yet.</div>') + '</div><div class="adm-legend"><span><i></i>Active accounts</span><span><i class="alt"></i>Correct answers in tooltip</span></div></div>' +
+      '<div class="adm-card">' + maCardHead('Mode mix', 'Matches played in the last 30 days', '30 days') +
+      '<div class="adm-mode">' + (modeRows || '<div class="admin-empty">No matches yet.</div>') + '</div></div></div>' +
+      '<div class="adm-grid two"><div class="adm-card">' + maCardHead('Live rooms', 'Rooms active in the last 30 minutes', maNum(c.live_rooms) + ' live') +
+      '<div class="adm-list">' + (rooms || maEmpty('No open rooms', 'Rooms appear here when a host creates one.')) + '</div></div>' +
+      '<div class="adm-card">' + maCardHead('Recent matches', 'Latest results written to the server', 'History') +
+      '<div class="adm-list">' + (sessions || maEmpty('No matches yet', 'Finished games will appear here.')) + '</div></div></div>' +
+      '<div class="adm-card">' + maCardHead('Recent coin activity', 'Audit trail from the coin ledger', 'Ledger') +
+      '<div class="adm-list">' + (ledger || maEmpty('No coin activity', 'Rewards, purchases and grants will appear here.')) + '</div></div>';
+  }
+
+  function maRoomLine(r, withActions) {
+    var roster = (r.roster || []).map(function (p) {
+      return '<span title="' + maEsc(p.student_number || '') + '">' + maEsc(p.name || 'Player') + (p.quit ? ' · left' : '') + (withActions && p.student_number ? ' <button class="adm-kick" onclick="event.stopPropagation();maKickPlayer(\'' + maEsc(r.code) + '\',\'' + maEsc(p.student_number) + '\')" title="Remove player">×</button>' : '') + '</span>';
+    }).join('');
+    return '<div class="adm-room-row"><div class="adm-room-main"><b>' + maEsc(r.code || '—') + ' <small>' + maEsc(r.mode || 'Room') + '</small></b><small>' + maEsc(r.host || 'Unknown host') + ' · ' + maEsc(r.players || 0) + ' players · ' + maEsc(maWhen(r.updated_at)) + '</small><div class="adm-roster">' + (roster || '<span>No players yet</span>') + '</div></div>' + maStatusPill(maRoomStatus(r)) + (withActions ? '<button class="adm-btn danger" onclick="maEndRoom(\'' + maEsc(r.code) + '\')">End room</button>' : '') + '</div>';
+  }
+
+  function maFilteredStudents() {
+    var q = MA.query.trim().toLowerCase();
+    return (MA.students || []).filter(function (r) {
+      if (MA.role !== 'all' && r.role !== MA.role) return false;
+      if (MA.grade !== 'all' && r.grade !== MA.grade) return false;
+      if (!q) return true;
+      return [r.username, r.student_number, r.first_name, r.middle_name, r.last_name, r.grade, r.strand].some(function (v) {
+        return String(v || '').toLowerCase().indexOf(q) >= 0;
+      });
+    });
+  }
+
+  function maStudentRow(r) {
+    var last = r.last_played_on ? maDate(r.last_played_on) : 'Never';
+    return '<tr onclick="maOpenStudent(\'' + maEsc(r.student_number) + '\')"><td><div class="adm-person"><span class="adm-av">' + maEsc(maInitial(r.username)) + '</span><div><b>' + maEsc(r.username || 'Student') + '</b><small>' + maEsc(r.student_number) + '</small></div></div></td>' +
+      '<td>' + maEsc(r.grade || '—') + ' <small>· ' + maEsc(r.strand || '—') + '</small></td>' +
+      '<td><span class="adm-pill ' + (r.role === 'admin' ? 'teacher' : '') + '">' + maEsc(maRoleLabel(r.role)) + '</span></td>' +
+      '<td><b>' + maEsc(maNum(r.level)) + '</b> <small>· ' + maEsc(maNum(r.xp)) + ' XP</small></td>' +
+      '<td>' + maEsc(maNum(r.coins)) + '</td>' +
+      '<td>' + maEsc(maNum(r.streak)) + ' days</td>' +
+      '<td>' + maEsc(last) + '</td></tr>';
+  }
+
+  function maRenderStudentRows() {
+    var body = document.getElementById('maStudentRows');
+    if (!body) return;
+    var rows = maFilteredStudents();
+    body.innerHTML = rows.length ? rows.map(maStudentRow).join('') : '<tr><td colspan="7"><div class="admin-empty">No students match that filter.</div></td></tr>';
+    var tag = document.querySelector('#maBody .adm-card-head .adm-tag');
+    if (tag) tag.textContent = rows.length + ' accounts';
+  }
+
+  function maStudents() {
+    var grades = [];
+    (MA.students || []).forEach(function (r) { if (r.grade && grades.indexOf(r.grade) < 0) grades.push(r.grade); });
+    grades.sort();
+    return '<div class="adm-card">' + maCardHead('Student directory', 'Search, inspect and manage every account', (MA.students || []).length + ' accounts') +
+      '<div class="adm-toolbar"><input class="adm-search" id="maSearch" value="' + maEsc(MA.query) + '" placeholder="Search username, student number, name…" oninput="maSearch(this.value)">' +
+      '<select class="adm-filter" onchange="maFilterRole(this.value)"><option value="all">All roles</option><option value="student"' + (MA.role === 'student' ? ' selected' : '') + '>Students</option><option value="admin"' + (MA.role === 'admin' ? ' selected' : '') + '>Teachers</option></select>' +
+      '<select class="adm-filter" onchange="maFilterGrade(this.value)"><option value="all">All grades</option>' + grades.map(function (g) { return '<option value="' + maEsc(g) + '"' + (MA.grade === g ? ' selected' : '') + '>Grade ' + maEsc(g) + '</option>'; }).join('') + '</select>' +
+      '<button class="adm-btn" onclick="maRefresh()">↻ Refresh</button></div>' +
+      '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Student</th><th>Grade / strand</th><th>Role</th><th>Level / XP</th><th>Coins</th><th>Streak</th><th>Last played</th></tr></thead><tbody id="maStudentRows"></tbody></table></div>' +
+      '<div class="adm-note" style="margin-top:12px"><b>Privacy:</b> the directory shows account and progress data. Handouts and question banks remain owner-only; counts are shown without their contents.</div></div>';
+  }
+
+  function maRooms() {
+    var rooms = (MA.data && MA.data.rooms) || [];
+    return '<div class="adm-card">' + maCardHead('Room monitor', 'Live and recent rooms across the class', rooms.length + ' tracked') +
+      '<div class="adm-list">' + (rooms.length ? rooms.map(function (r) { return maRoomLine(r, true); }).join('') : maEmpty('No open rooms', 'Create a room from the game to see it here.')) + '</div>' +
+      '<div class="adm-note" style="margin-top:12px"><b>Moderation:</b> ending a room stops the server-owned match. Removing a player takes their seat out of the roster immediately.</div></div>';
+  }
+
+  function maContent() {
+    var c = (MA.data && MA.data.counts) || {};
+    return '<div class="adm-card">' + maCardHead('Content inventory', 'How much material the class has created', 'Private by design') +
+      '<div class="adm-content-grid">' +
+      '<div class="adm-content-card"><b>' + maNum(c.lessons) + '</b><small>Uploaded handouts</small></div>' +
+      '<div class="adm-content-card"><b>' + maNum(c.questions) + '</b><small>Custom questions</small></div>' +
+      '<div class="adm-content-card"><b>' + maNum(c.sessions) + '</b><small>Recorded matches</small></div>' +
+      '<div class="adm-content-card"><b>' + maNum(c.ai_calls_today) + '</b><small>AI calls today</small></div></div>' +
+      '<div class="adm-note" style="margin-top:14px"><b>Why counts only?</b> Student handouts and question banks are owner-only in the database. The console shows the class totals without exposing another student\'s notes or answers.</div></div>';
+  }
+
+  function maActivity() {
+    var d = MA.data || {};
+    var sessions = (d.recent_sessions || []).map(function (s) {
+      return '<tr><td><b>' + maEsc(s.mode || 'Match') + '</b></td><td>' + maEsc(s.host || '—') + '</td><td>' + maEsc(s.players || 0) + '</td><td>' + maEsc(maNum(s.top_score)) + '</td><td>' + maEsc(maWhen(s.ended_at)) + '</td></tr>';
+    }).join('');
+    var ledger = (d.recent_ledger || []).map(function (l) {
+      var n = Number(l.amount || 0);
+      return '<div class="adm-list-row"><span class="adm-list-ic">' + (n >= 0 ? '+' : '-') + '</span><div class="adm-list-main"><b>' + maEsc(l.username || 'Unknown') + '</b><small>' + maEsc(l.reason || 'Coins') + ' · ' + maEsc(l.student_number || '') + '</small></div><div class="adm-list-meta"><b style="color:' + (n >= 0 ? '#2fe08a' : '#ff8ba1') + '">' + (n >= 0 ? '+' : '') + maNum(n) + '</b>' + maEsc(maWhen(l.created_at)) + '</div></div>';
+    }).join('');
+    return '<div class="adm-grid two"><div class="adm-card">' + maCardHead('Recent matches', 'Latest server-recorded sessions', 'History') +
+      '<div class="adm-table-wrap"><table class="adm-table compact"><thead><tr><th>Mode</th><th>Host</th><th>Players</th><th>Top score</th><th>When</th></tr></thead><tbody>' + (sessions || '<tr><td colspan="5"><div class="admin-empty">No matches yet.</div></td></tr>') + '</tbody></table></div></div>' +
+      '<div class="adm-card">' + maCardHead('Coin ledger', 'Most recent balance changes', 'Audit') +
+      '<div class="adm-list">' + (ledger || maEmpty('No coin activity', 'Rewards and purchases will appear here.')) + '</div></div></div>';
+  }
+
+  function maTools() {
+    return '<div class="adm-grid two"><div class="adm-card">' + maCardHead('Data tools', 'Exports and refreshes', 'Admin') +
+      '<div class="adm-actions"><button class="adm-btn gold" onclick="masterExportCsv()">⬇ Export results CSV</button><button class="adm-btn" onclick="maRefresh()">↻ Refresh console</button><button class="adm-btn" onclick="maTab(\'students\')">👥 Open directory</button></div>' +
+      '<div class="adm-note" style="margin-top:14px"><b>Export scope:</b> account, grade, role, level, XP, coins, correct answers and streak. Handouts and private notes are not included.</div></div>' +
+      '<div class="adm-card">' + maCardHead('Console status', 'Signed-in administrator', 'Secure') +
+      '<div class="adm-detail-grid"><div><small>Account</small><b>' + maEsc((typeof S !== 'undefined' && S.name) || 'Administrator') + '</b></div><div><small>Student number</small><b>' + maEsc((typeof S !== 'undefined' && S.sn) || '—') + '</b></div><div><small>Role</small><b>Administrator</b></div><div><small>Last sync</small><b>' + maEsc(MA.data && MA.data.generated_at ? maWhen(MA.data.generated_at) : '—') + '</b></div></div>' +
+      '<div class="adm-note" style="margin-top:14px"><b>Server-owned actions:</b> coin grants, XP, roles, reset codes and room moderation all run through database functions. The browser cannot bypass the admin check.</div></div></div>';
+  }
+
+  function maStudentDrawer(d) {
+    var p = d.profile || {};
+    var a = d.auth || {};
+    var c = d.counts || {};
+    var games = (d.recent_games || []).map(function (g) {
+      return '<div class="adm-list-row"><span class="adm-list-ic">' + (g.won ? '✓' : '▶') + '</span><div class="adm-list-main"><b>' + maEsc(g.mode || 'Match') + '</b><small>' + maEsc(g.correct || 0) + ' correct · ' + maEsc(g.wrong || 0) + ' wrong · rank ' + maEsc(g.rank || '—') + '</small></div><div class="adm-list-meta"><b>' + maEsc(maNum(g.score)) + '</b>' + maEsc(maWhen(g.ended_at)) + '</div></div>';
+    }).join('');
+    var ledger = (d.recent_ledger || []).map(function (l) {
+      var n = Number(l.amount || 0);
+      return '<div class="adm-list-row"><span class="adm-list-ic">' + (n >= 0 ? '+' : '-') + '</span><div class="adm-list-main"><b>' + maEsc(l.reason || 'Coins') + '</b><small>' + maEsc(maWhen(l.created_at)) + '</small></div><div class="adm-list-meta"><b style="color:' + (n >= 0 ? '#2fe08a' : '#ff8ba1') + '">' + (n >= 0 ? '+' : '') + maNum(n) + '</b></div></div>';
+    }).join('');
+    var badges = (d.badges || []).map(function (b) { return '<span class="adm-pill teacher">' + maEsc(b.icon || '🎖') + ' ' + maEsc(b.name || b.id) + '</span>'; }).join(' ');
+    return '<div class="adm-drawer-head"><div><h2>' + maEsc(p.username || 'Student') + '</h2><small>' + maEsc(p.student_number || '') + ' · ' + maEsc(maRoleLabel(p.role)) + ' · joined ' + maEsc(maDate(p.created_at)) + '</small></div><button class="admin-icon" onclick="maCloseStudent()" aria-label="Close">✕</button></div>' +
+      '<div class="adm-drawer-section"><h3>Account</h3><div class="adm-detail-grid"><div><small>Full name</small><b>' + maEsc([p.first_name, p.middle_name, p.last_name].filter(Boolean).join(' ') || '—') + '</b></div><div><small>Email</small><b>' + maEsc(a.email || p.email || '—') + '</b></div><div><small>Grade / strand</small><b>' + maEsc((p.grade || '—') + ' · ' + (p.strand || '—')) + '</b></div><div><small>School year</small><b>' + maEsc(p.school_year || '—') + '</b></div><div><small>Level / XP</small><b>' + maEsc(maNum(p.level)) + ' · ' + maEsc(maNum(p.xp)) + ' XP</b></div><div><small>Coins</small><b>' + maEsc(maNum(p.coins)) + '</b></div><div><small>Streak</small><b>' + maEsc(maNum(p.streak)) + ' days</b></div><div><small>Last played</small><b>' + maEsc(p.last_played_on ? maDate(p.last_played_on) : 'Never') + '</b></div></div><div class="adm-actions"><button class="adm-btn" onclick="maCopy(\'' + maEsc(p.student_number || '') + '\')">Copy student number</button></div></div>' +
+      '<div class="adm-drawer-section"><h3>Progress</h3><div class="adm-detail-grid"><div><small>Matches</small><b>' + maEsc(maNum(c.games)) + '</b></div><div><small>Wins</small><b>' + maEsc(maNum(c.wins)) + '</b></div><div><small>Correct</small><b>' + maEsc(maNum(c.correct)) + '</b></div><div><small>Badges</small><b>' + maEsc(maNum(c.badges)) + '</b></div><div><small>Handouts</small><b>' + maEsc(maNum(c.lessons)) + '</b></div><div><small>Questions</small><b>' + maEsc(maNum(c.questions)) + '</b></div><div><small>Rooms hosted</small><b>' + maEsc(maNum(c.rooms_hosted)) + '</b></div><div><small>Last sign-in</small><b>' + maEsc(maWhen(a.last_sign_in_at)) + '</b></div></div></div>' +
+      '<div class="adm-drawer-section"><h3>Manage</h3><div class="adm-field"><input id="masterCoins" type="number" min="1" max="999999" value="500" aria-label="Coin amount"><button class="adm-btn" onclick="masterMoney(1)">+ Coins</button><button class="adm-btn danger" onclick="masterMoney(-1)">− Coins</button></div><div class="adm-field"><input id="masterXp" type="number" min="1" max="999999" value="100" aria-label="XP amount"><button class="adm-btn" onclick="masterXP()">+ XP</button><button class="adm-btn" onclick="masterLevel(1)">+1 level</button><button class="adm-btn" onclick="masterLevel(10)">+10</button></div><div class="adm-actions"><button class="adm-btn" onclick="masterUnlock()">Unlock all cosmetics</button><button class="adm-btn" onclick="masterResetSpin()">Reset daily spin</button><button class="adm-btn" onclick="masterIssueReset()">Issue reset code</button><button class="adm-btn danger" onclick="masterToggleRole()">Toggle teacher role</button></div></div>' +
+      '<div class="adm-drawer-section"><h3>Recent matches</h3><div class="adm-list">' + (games || maEmpty('No matches', 'This account has not finished a recorded match.')) + '</div></div>' +
+      '<div class="adm-drawer-section"><h3>Coin history</h3><div class="adm-list">' + (ledger || maEmpty('No coin history', 'No ledger entries yet.')) + '</div></div>' +
+      '<div class="adm-drawer-section"><h3>Badges</h3><div class="adm-actions">' + (badges || '<span class="adm-pill">No badges yet</span>') + '</div></div>';
+  }
+
+  function maRenderDrawer() {
+    var card = document.getElementById('maDrawerCard');
+    if (!card || !MA.selected) return;
+    if (MA.detail) card.innerHTML = maStudentDrawer(MA.detail);
+  }
+
+  function maRender() {
+    maPaintShell();
+    var body = document.getElementById('maBody');
+    if (!body) return;
+    if (MA.error && !MA.data) return maErrorBox(MA.error);
+    if (MA.loading && !MA.data) return maLoading();
+    if (!MA.data) return maLoading();
+    if (MA.tab === 'students') body.innerHTML = maStudents();
+    else if (MA.tab === 'rooms') body.innerHTML = maRooms();
+    else if (MA.tab === 'content') body.innerHTML = maContent();
+    else if (MA.tab === 'activity') body.innerHTML = maActivity();
+    else if (MA.tab === 'tools') body.innerHTML = maTools();
+    else body.innerHTML = maOverview();
+    if (MA.tab === 'students') maRenderStudentRows();
+    maRenderDrawer();
+  }
+
+  function maTab(tab) {
+    if (['overview', 'students', 'rooms', 'content', 'activity', 'tools'].indexOf(tab) < 0) return;
+    MA.tab = tab;
+    if (tab !== 'students') maCloseStudent();
+    maRender();
+  }
+
+  function maSearch(value) {
+    MA.query = String(value || '');
+    maRenderStudentRows();
+  }
+
+  function maFilterRole(value) {
+    MA.role = value || 'all';
+    maRenderStudentRows();
+  }
+
+  function maFilterGrade(value) {
+    MA.grade = value || 'all';
+    maRenderStudentRows();
+  }
+
+  function maOpenStudent(sn) {
+    if (!sn) return;
+    MA.selected = String(sn);
+    var sel = document.getElementById('masterUser');
+    if (sel) sel.value = MA.selected;
+    MA.detail = null;
+    var drawer = document.getElementById('maDrawer');
+    var card = document.getElementById('maDrawerCard');
+    if (drawer) drawer.classList.add('on');
+    if (card) card.innerHTML = '<div class="admin-empty"><b>Loading account…</b></div>';
+    adminStudent(MA.selected).then(function (d) {
+      if (!d) throw new Error('student_not_found');
+      MA.detail = d;
+      maRenderDrawer();
+    }).catch(function (e) {
+      if (card) card.innerHTML = '<div class="admin-empty"><b>Could not load this account</b>' + maEsc(String((e && e.message) || e)) + '</div>';
+    });
+  }
+
+  function maCloseStudent() {
+    MA.selected = null;
+    MA.detail = null;
+    var drawer = document.getElementById('maDrawer');
+    if (drawer) drawer.classList.remove('on');
+    var sel = document.getElementById('masterUser');
+    if (sel) sel.value = '';
+  }
+
+  function maEndRoom(code) {
+    if (!code) return;
+    if (!window.confirm('End room ' + code + ' for everyone?')) return;
+    adminEndRoom(code).then(function () {
+      toast('Room ' + code + ' ended');
+      return loadAdminData();
+    }).catch(rvcAdminError);
+  }
+
+  function maKickPlayer(code, sn) {
+    if (!code || !sn) return;
+    if (!window.confirm('Remove this player from room ' + code + '?')) return;
+    adminKickPlayer(code, sn).then(function () {
+      toast('Player removed from ' + code);
+      return loadAdminData();
+    }).catch(rvcAdminError);
+  }
+
+  function maCopy(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Copied'); }, function () { toast('Select and copy manually'); });
+    } else {
+      toast('Copy unavailable');
+    }
+  }
+
   function isServerAdmin() {
     return !!(state.online && state.user && typeof S !== 'undefined' && S.isMaster);
   }
@@ -2935,12 +3329,42 @@
     if (!state.online || !state.user) return Promise.reject(new Error('offline'));
     return state.client
       .from('profiles')
-      .select('student_number,username,first_name,last_name,grade,strand,level,xp,coins,total_correct,streak,last_played_on,role')
+      .select('student_number,username,first_name,middle_name,last_name,grade,strand,school_year,level,xp,coins,total_correct,streak,last_played_on,role,created_at,avatar,active_theme')
       .order('username')
       .then(function (res) {
         if (res.error) throw res.error;
         return res.data || [];
       });
+  }
+
+  function adminOverview() {
+    if (!state.online || !state.user) return Promise.reject(new Error('offline'));
+    return state.client.rpc('revuzz_admin_overview', {}).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data || {};
+    });
+  }
+
+  function adminStudent(sn) {
+    if (!state.online || !state.user) return Promise.reject(new Error('offline'));
+    return state.client.rpc('revuzz_admin_student', { p_student_number: String(sn) }).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data || null;
+    });
+  }
+
+  function adminEndRoom(code) {
+    return state.client.rpc('revuzz_admin_end_room', { p_code: String(code) }).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data;
+    });
+  }
+
+  function adminKickPlayer(code, sn) {
+    return state.client.rpc('revuzz_admin_kick_player', { p_code: String(code), p_student_number: String(sn) }).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data;
+    });
   }
 
   function adminGrant(sn, coins, xp) {
@@ -3058,104 +3482,125 @@
       });
   }
 
-  function wrapMasterControl() {
-    function refresh() {
-      return adminStudents().then(function (rows) {
-        adminRows = rows;
-        rvcMasterPaint();
-        var sub = document.getElementById('masterSub');
-        if (sub) sub.textContent = 'Live admin · writes to the database (' + rows.length + ' accounts)';
-        var note = document.getElementById('masterNote');
-        if (note) note.textContent = 'Pick any student in the class. Coins and XP are written to the server, so the change appears on their device too.';
-      }).catch(function (e) {
-        console.warn('[Revuzz] admin list failed', e);
-        rvcAdminError(e);
-      });
-    }
+  function loadAdminData() {
+    if (!requireServerAdmin()) return Promise.reject(new Error('not_admin'));
+    MA.loading = true;
+    MA.error = '';
+    maSetSync('Syncing live data…');
+    maSetLive(true);
+    return Promise.all([adminStudents(), adminOverview()]).then(function (res) {
+      adminRows = res[0] || [];
+      MA.students = adminRows;
+      MA.data = res[1] || {};
+      if (MA.selected) {
+        return adminStudent(MA.selected).then(function (d) { MA.detail = d; }).catch(function () { MA.detail = null; });
+      }
+    }).then(function () {
+      MA.loading = false;
+      maSetSync('Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+      maRender();
+    }).catch(function (e) {
+      MA.loading = false;
+      MA.error = String((e && e.message) || e || 'Could not load the console');
+      maSetSync('Sync failed');
+      maSetLive(false);
+      maRender();
+      throw e;
+    });
+  }
 
+  function wrapMasterControl() {
     window.masterUI = function () {
       if (!requireServerAdmin()) {
         try { go('menu'); } catch (e) {}
         return;
       }
-      var sel = document.getElementById('masterUser');
-      if (sel) sel.innerHTML = '<option value="">Loading students…</option>';
-      refresh();
+      MA.tab = 'overview';
+      MA.selected = null;
+      MA.detail = null;
+      MA.query = '';
+      MA.role = 'all';
+      MA.grade = 'all';
+      maCloseStudent();
+      maPaintShell();
+      maLoading();
+      loadAdminData().catch(rvcAdminError);
     };
 
-    window.masterSelect = function () {
-      if (!requireServerAdmin()) return;
-      rvcMasterStats();
-    };
+    window.masterSelect = function () {};
 
     window.masterMoney = function (sign) {
       if (!requireServerAdmin()) return;
-      var sn = selectedStudent();
-      if (!sn) return;
-      var n = Math.floor(Number(document.getElementById('masterCoins').value));
+      var sn = maSelectedStudent();
+      if (!sn) return toast('Open a student account first');
+      var el = document.getElementById('masterCoins');
+      if (!el) return;
+      var n = Math.floor(Number(el.value));
       if (!Number.isFinite(n) || n < 1) return toast('Enter a valid coin amount');
       adminGrant(sn, sign * n, 0).then(function (b) {
         toast((sign > 0 ? '+' : '−') + n + ' coins → ' + (b && b.username) + ' (' + (b && b.coins) + ')');
-        return refresh();
+        return loadAdminData();
       }).catch(rvcAdminError);
     };
 
     window.masterXP = function () {
       if (!requireServerAdmin()) return;
-      var sn = selectedStudent();
-      if (!sn) return;
-      var n = Math.floor(Number(document.getElementById('masterXp').value));
+      var sn = maSelectedStudent();
+      if (!sn) return toast('Open a student account first');
+      var el = document.getElementById('masterXp');
+      if (!el) return;
+      var n = Math.floor(Number(el.value));
       if (!Number.isFinite(n) || n < 1) return toast('Enter a valid XP amount');
       adminGrant(sn, 0, n).then(function (b) {
         toast('+' + n + ' XP → ' + (b && b.username) + ' (Lv ' + (b && b.level) + ')');
-        return refresh();
+        return loadAdminData();
       }).catch(rvcAdminError);
     };
 
     window.masterLevel = function (n) {
       if (!requireServerAdmin()) return;
-      var sn = selectedStudent();
-      if (!sn) return;
+      var sn = maSelectedStudent();
+      if (!sn) return toast('Open a student account first');
       var row = (adminRows || []).filter(function (r) { return r.student_number === sn; })[0];
       if (!row) return toast('Refresh the list first');
       adminGrant(sn, 0, xpForLevels(row, n)).then(function (b) {
         toast('Advanced ' + n + (n === 1 ? ' level' : ' levels') + ' → ' + (b && b.username) + ' is now Lv ' + (b && b.level));
-        return refresh();
+        return loadAdminData();
       }).catch(rvcAdminError);
     };
 
     window.masterUnlock = function () {
       if (!requireServerAdmin()) return;
-      var sn = selectedStudent();
-      if (!sn) return;
+      var sn = maSelectedStudent();
+      if (!sn) return toast('Open a student account first');
       adminUnlock(sn).then(function (r) {
         toast('Unlocked ' + ((r && r.accessories_added) || 0) + ' accessories and ' +
           ((r && r.themes_added) || 0) + ' themes');
-        return refresh();
+        return loadAdminData();
       }).catch(rvcAdminError);
     };
 
     window.masterResetSpin = function () {
       if (!requireServerAdmin()) return;
-      var sn = selectedStudent();
-      if (!sn) return;
+      var sn = maSelectedStudent();
+      if (!sn) return toast('Open a student account first');
       adminResetDay(sn).then(function (r) {
         toast('Daily spin and quest reset for ' + sn + ' (' + (r && r.rows_cleared) + ' row)');
-        return refresh();
+        return loadAdminData();
       }).catch(rvcAdminError);
     };
 
     window.masterToggleRole = function () {
       if (!requireServerAdmin()) return;
-      var sn = selectedStudent();
-      if (!sn) return;
+      var sn = maSelectedStudent();
+      if (!sn) return toast('Open a student account first');
       var row = (adminRows || []).filter(function (r) { return r.student_number === sn; })[0];
       if (!row) return toast('Refresh the list first');
       var next = row.role === 'admin' ? 'student' : 'admin';
       if (!window.confirm('Make ' + (row.username || sn) + ' a ' + (next === 'admin' ? 'teacher (admin)' : 'student') + '?')) return;
       adminSetRole(sn, next).then(function () {
         toast((row.username || sn) + ' is now a ' + next);
-        return refresh();
+        return loadAdminData();
       }).catch(function (e) {
         var m = String((e && e.message) || e || '');
         if (/last_admin/.test(m)) toast('That is the last admin account - promote someone else first');
@@ -3165,7 +3610,7 @@
 
     window.masterAllUsers = function () {
       if (!requireServerAdmin()) return;
-      refresh().then(function () { toast('Student list refreshed'); }).catch(function () {});
+      loadAdminData().then(function () { toast('Console refreshed'); }).catch(function () {});
     };
 
     window.masterExportCsv = function () {
@@ -3175,6 +3620,20 @@
         toast('CSV downloaded');
       }).catch(rvcAdminError);
     };
+
+    window.maTab = maTab;
+    window.maRefresh = function () {
+      if (!requireServerAdmin()) return;
+      loadAdminData().then(function () { toast('Console refreshed'); }).catch(rvcAdminError);
+    };
+    window.maSearch = maSearch;
+    window.maFilterRole = maFilterRole;
+    window.maFilterGrade = maFilterGrade;
+    window.maOpenStudent = maOpenStudent;
+    window.maCloseStudent = maCloseStudent;
+    window.maEndRoom = maEndRoom;
+    window.maKickPlayer = maKickPlayer;
+    window.maCopy = maCopy;
 
     function download(name, text) {
       try {
