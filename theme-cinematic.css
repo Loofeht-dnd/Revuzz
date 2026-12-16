@@ -20,8 +20,9 @@ body[data-t=matrix]{--a1:#5ef2a0;--a2:#b8ffd6}
 body:not([data-t]){--a1:#7b5cff;--a2:#22d3ee}
 
 /* ---- scene base: slow cinematic entrance + parallax ---- */
-#thx.enter{animation:thxEnter 1.8s cubic-bezier(.2,.7,.2,1) both}
-@keyframes thxEnter{from{opacity:0;transform:scale(1.07)}to{opacity:1;transform:scale(1)}}
+#thx.enter{animation:thxEnter 1.3s cubic-bezier(.2,.7,.2,1) both}
+#thx.pre{opacity:0;transition:none}
+@keyframes thxEnter{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
 #thx>div.lx{translate:calc(var(--px,0)*var(--k,0)*1px) calc(var(--py,0)*var(--k,0)*.45px)}
 
 /* the dark vignette breathes a little, like a lens */
@@ -696,6 +697,10 @@ html.thx-eco #thx .rc-spin,html.thx-eco #thx .rc-spin2{animation:none}
       are paused so the wipe + screen entrance get the whole frame budget. They
       resume exactly where they stopped (play-state, not restart).
    3. Reduced-motion also stops the default (no-theme) background drift.        */
+html.xui body[data-t] .box::after,
+html.xui .btn::after,
+html.xui .glow,
+html.xui body[data-t] #soloHome .solo-card{animation-play-state:paused!important}
 html.xit #thx *,
 html.xit body[data-t] .box::after,
 html.xit .btn::after,

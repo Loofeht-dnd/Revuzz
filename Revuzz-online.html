@@ -1189,7 +1189,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
 
 @media (prefers-reduced-motion:reduce){#thx *,#thx *::before{animation:none!important}#bg,#thx{transition:none}}
 </style>
-<link rel="stylesheet" href="theme-cinematic.css?v=2026-12-16e">
+<link rel="stylesheet" href="theme-cinematic.css?v=2026-12-16f">
 </head>
 <body>
 <div id="bg"></div><div id="thx" aria-hidden="true"></div><div id="fx"></div><div id="toast"></div>
@@ -1401,7 +1401,7 @@ function snd(k){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkit
 ({tap:()=>tn(520,0,.07,'triangle'),ok:()=>{tn(660,0,.12);tn(880,.1,.22)},no:()=>tn(170,0,.28,'sawtooth',.1),tick:()=>tn(900,0,.05,'square',.05),m:()=>tn(MN[MI++%8],0,.4,'sine',.04),siren:()=>{tn(720,0,.2,'square',.05);tn(520,.2,.2,'square',.05)},cd:()=>tn(440,0,.15,'triangle'),go:()=>[523,659,784,1047].forEach((f,i)=>tn(f,i*.09,.25)),win:()=>[523,659,784,659,784,1047].forEach((f,i)=>tn(f,i*.13,.3))})[k]()}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');b&&!b.closest('#answers')&&b.id!=='mute'&&snd('tap')});
 function countdown(cb){const o=$('#cd');o.classList.add('on');let n=3;(function step(){if(n<0){o.classList.remove('on');return cb()}o.innerHTML=`<b>${n||'GO!'}</b>`;snd(n?'cd':'go');vib(30);n--;setTimeout(step,n<0?600:800)})()}
-const TABS=[['h','Hats','🎩'],['g','Eyewear','🕶️'],['x','Extras','🎒'],['e','Eyes','👀'],['c','Color','🎨']],CNT={c:6,e:6,h:13,g:9,x:10};let T='h',E={},BDF='all',FRF='all',SHOP_ACC='h';
+const TABS=[['h','Hats','🎩'],['g','Eyewear','🕶️'],['x','Extras','🎒'],['e','Eyes','👀'],['c','Color','🎨']],CNT={c:6,e:6,h:13,g:9,x:10};let T='h',E={},BDF='on',FRF='all',SHOP_ACC='h';
 function boing(){const p=$('#pvw');p.classList.remove('boing');void p.offsetWidth;p.classList.add('boing')}
 function avUI(){$('#pvw').innerHTML=svg(S.av);const sw=$('#avSwatch');if(sw)sw.style.background=S.av.color||FC[S.av.c]||'#7b5cff';if($('#colorModal')?.classList.contains('on'))drawColorWheel();$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="chip${k===T?' sel':''}" role="tab" aria-selected="${k===T}" onclick="T='${k}';avUI()">${i} ${l}</button>`).join('');
 const owned=Array.from({length:CNT[T]},(_,i)=>i).filter(i=>!PRICE[T+i]||S.x.own.includes(T+i));
@@ -1426,7 +1426,7 @@ function initProf(){
   er(4,'');chipsE();avUI();
   awardBadges();
   const bd=S.x.bd||[];
-  renderBadges();
+  BDF='on';renderBadges();
   $('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>';
   $('#pfsub').textContent='Level '+S.lvl+' · 🪙 '+S.coins+' · 🏅 '+bd.length+'/'+BD.length;
   const fb=$('#friendsBox');if(fb)fb.style.display='';renderFriends();
@@ -3786,14 +3786,14 @@ function renderFriends(){
   el.innerHTML=list.length?list.map(n=>`<span class="friend-chip"><button class="friend-name" onclick="friendOpen(decodeURIComponent('${encodeURIComponent(n)}'))">👤 ${soloEsc(n)}</button><button class="friend-x" onclick="friendRemove(decodeURIComponent('${encodeURIComponent(n)}'))" aria-label="Remove friend">✕</button></span>`).join(''):fs.length?'<p class="hint">No friends in this tab.</p>':'<p class="hint">No friends yet. Tap another player’s icon or open their profile to add them.</p>';
 }
 function friendTab(k){FRF=k;renderFriends()}
-const BD_TABS=[['all','All'],['on','Unlocked'],['off','Locked'],['Easy','Easy'],['Medium','Medium'],['Hard','Hard'],['Legendary','Legendary']];
+const BD_TABS=[['on','Unlocked'],['off','Locked'],['all','All'],['Easy','Easy'],['Medium','Medium'],['Hard','Hard'],['Legendary','Legendary']];
 function badgeList(){return (PV&&Array.isArray(PV.bd))?PV.bd:(S.x.bd||[])}
 function renderBadges(){
   const own=badgeList();
   const count=k=>k==='all'?BD.length:k==='on'?own.length:k==='off'?BD.filter(b=>!own.includes(b[0])).length:BD.filter(b=>b[5]===k).length;
   $('#bdTabs').innerHTML=BD_TABS.map(([k,l])=>`<button class="chip${BDF===k?' sel':''}" role="tab" aria-selected="${BDF===k}" onclick="bdTab('${k}')">${l}<small>${count(k)}</small></button>`).join('');
   const list=BD.filter(b=>BDF==='all'?true:BDF==='on'?own.includes(b[0]):BDF==='off'?!own.includes(b[0]):b[5]===BDF);
-  $('#bgs').innerHTML=list.map(b=>`<div class="bd${own.includes(b[0])?' on':''}" title="${b[2]} — ${b[4]}" onclick="bdInfo('${b[0]}')"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('')||'<p class="hint" style="grid-column:1/-1;margin:8px 0">No badges in this tab yet.</p>';
+  $('#bgs').innerHTML=list.map(b=>`<div class="bd${own.includes(b[0])?' on':''}" title="${b[2]} — ${b[4]}" onclick="bdInfo('${b[0]}')"><span>${b[1]}</span><small>${b[2]}</small></div>`).join('')||'<p class="hint" style="grid-column:1/-1;margin:8px 0">'+(BDF==='on'?(PV?'No badges unlocked yet.':'No badges unlocked yet. Open the Locked tab to see how to earn them.'):'No badges in this tab yet.')+'</p>';
 }
 function bdTab(k){BDF=k;renderBadges()}
 function bdInfo(id){
@@ -3806,7 +3806,7 @@ function viewProf(){const p=PV,g=p.games||0,w=p.wins||0,st=(k,v)=>`<div class="l
 $('#profile').classList.add('view');$('#pfh').textContent=p.name;$('#pfsub').textContent='Level '+(p.lvl||1)+' · Rank #'+(PVI+1)+' · 🏅 '+bd.length+'/'+BD.length;$('#pvw').innerHTML=lbAv(p);
 const lv=p.lvl||1,xpn=lv*100,pct=Math.min(100,Math.round((p.xp||0)/xpn*100)),rk=['🥇','🥈','🥉'][PVI]||'#'+(PVI+1),act=Date.now()-(p.last||p.joined||p.updated||0)<864e5;
 $('#pvstats').innerHTML=`<div class="pvbn">👀 Visiting <b>${lbEsc(p.name)}</b>'s profile</div><div class="pvchips"><span class="pvchip">${rk} Rank ${PVI+1}</span><span class="pvchip${act?' on':''}">${act?'🟢 Active today':'💤 Away'}</span></div><div class="pvxp"><div><span>Lv ${lv}</span><span>${p.xp||0} / ${xpn} XP</span></div><i><b style="width:${pct}%"></b></i></div><h2>Stats</h2>${p.grade?`<p class="hint" style="margin:0 0 10px;text-align:center">Grade ${lbEsc(p.grade)} · ${lbEsc(p.strand||'')}</p>`:''}<div class="lbgrid">${st('Level','Lv '+(p.lvl||1))}${st('XP',p.xp||0)}${st('Total score',p.score||0)}${st('Games played',g)}${st('Wins',w)}${st('Win rate',(g?Math.round(w/g*100):0)+'%')}</div><p class="hint" style="margin-top:12px;text-align:center">${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.mode?' · '+lbEsc(p.mode):''}</p><div class="friend-actions"><button class="btn ${isFriend?'green':'yellow'}" onclick="friendToggle(decodeURIComponent('${encodeURIComponent(p.name)}'))">${isFriend?'✓ Friend':'➕ Add friend'}</button></div>`;
-renderBadges();$('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>'}
+BDF='on';renderBadges();$('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>'}
 const PRICE={h5:900,h6:1400,h7:1100,h8:1600,h9:2200,h10:2600,h11:3200,h12:4000,g3:800,g4:850,g5:1500,g6:2100,g7:2800,g8:3600,x3:1000,x4:1200,x5:1800,x6:2400,x7:3000,x8:3800,x9:5000,e3:900,e4:1300,e5:1800};
 const HE='<path d="M38 68C22 58 24 46 33 46C36 46 38 48 38 51C38 48 40 46 43 46C52 46 54 58 38 68Z" fill="#ff4f8b"/>',ST='<path d="M38 46l3.5 8h8.5l-7 5 2.7 8.5-7.7-5.2-7.7 5.2 2.7-8.5-7-5h8.5z" fill="#ffc83d" stroke="#c9951a" stroke-width="2"/>';
 const HOW={
@@ -4864,7 +4864,7 @@ go('login');
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
 <script src="revuzz-cloud.js?v=2026-12-16d"></script>
-<script src="theme-cinematic.js?v=2026-12-16d"></script>
+<script src="theme-cinematic.js?v=2026-12-16f"></script>
 <script src="bmsh2601-test.js?v=2026-12-15a"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
