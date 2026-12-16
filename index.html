@@ -4220,6 +4220,11 @@ function syncDock(){
   const d=$('#dock');if(!d)return;
   document.documentElement.style.setProperty('--dkh',d.offsetHeight+'px');
   hexSoon();
+  /* The shared room queue cannot be skipped or undone: the server owns the
+     order, so hide the controls that only make sense for a solo deck. */
+  const sk=d.querySelector('.dk[data-dk="skip"]');
+  if(sk)sk.style.display=(G&&G.mp)?'none':'';
+  if(G&&G.mp&&dkCurrent()==='skip')dkClose();
   const qb=d.querySelector('.dk[data-dk="q"]');
   if(qb)qb.classList.toggle('pend',!!(G&&G.qs&&G.qs.length&&!G.done&&!G.over&&!G.finished)&&!document.body.classList.contains('q-open'));
 }
@@ -5027,7 +5032,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-16i"></script>
+<script src="revuzz-cloud.js?v=2026-12-16j"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
