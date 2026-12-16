@@ -35,6 +35,8 @@ revuzz-online/
     08_economy.sql        score recomputed from the answer list; grants
     09_password_reset.sql teacher-issued temporary passwords
     12_room_sync.sql      lockstep rooms: everyone answers each question together
+    13_shop_catalog.sql   complete theme and accessory catalog used by the shop
+    14_shop_ownership_repair.sql restores paid items from the purchase ledger
     ALL.sql               every numbered file above, joined (paste once)
     verify.sql            read-only health check after setup
     demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
@@ -91,7 +93,7 @@ Passing all nine to Supabase in one go is easiest: run `supabase/ALL.sql`.
 ### 2b. Check it worked
 
 Run `supabase/verify.sql`. Every row should show `ok = true`, the catalog
-counts should be 6 themes / 10 badges / 7 accessories, and the account list is
+counts should be 12 themes / 10 badges / 24 accessories, and the account list is
 empty until you sign up.
 
 Then, with the publishable key in `config.js`:
@@ -173,9 +175,11 @@ cache and mirrors it:
   `rv_users` / `rv_leaderboard`, then fills the game state.
 - **Every `save()`** (avatar change, purchase, spin, quest, level up, game end)
   debounces for 700 ms and calls `revuzz_save_account`, which writes the whole
-  account snapshot in one transaction. Money is not part of that snapshot: the
-  RPC returns the real balances and the client overwrites its local copy with
-  them.
+  account snapshot in one transaction. Money and paid ownership are not part of
+  that snapshot: `revuzz_buy` charges the catalog price and inserts the item,
+  and the RPC returns the real balances and inventory. The client also keeps a
+  small purchase queue and replays it after login or reconnect if the browser
+  closed before the RPC returned.
 - **Every finished match** calls `revuzz_record_game` with the answer list
   (prompt, correct, seconds left) and the rank. The database recomputes the
   correct count and the score, then pays coins, XP, the level-up and the daily
