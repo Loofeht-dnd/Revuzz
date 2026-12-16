@@ -1351,13 +1351,14 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
     <div class="master-actions"><button class="chip sel" onclick="masterLevel(1)">Level +1</button><button class="chip sel" onclick="masterLevel(10)">Level +10</button><button class="chip" onclick="masterUnlock()">Unlock all accessories</button><button class="chip" onclick="masterResetSpin()">Reset daily spin</button></div>
     <p class="err" id="masterError"></p>
   </div>
-  <div class="box" style="margin-top:14px"><h2>🧰 Account tools</h2><div class="master-actions"><button class="chip" onclick="masterToggleRole()">🎓 Toggle teacher role</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="masterAllUsers()">Refresh student list</button></div><p class="master-note">Role changes and exports go through the server and require a signed-in administrator. Students never see this screen.</p></div>
+  <div class="box" style="margin-top:14px"><h2>🧰 Account tools</h2><div class="master-actions"><button class="chip" onclick="masterIssueReset()">🔑 Issue reset code</button><button class="chip" onclick="masterToggleRole()">🎓 Toggle teacher role</button><button class="chip" onclick="masterExportCsv()">⬇ Export results (CSV)</button><button class="chip" onclick="masterAllUsers()">Refresh student list</button></div><p class="master-note">Role changes and exports go through the server and require a signed-in administrator. Students never see this screen.</p></div>
 </div></section>
 <section id="victory" class="screen"></section>
 <nav id="nav"><button data-s="menu" onclick="go('menu')"><i>🏠</i>Home</button><button data-s="pick" onclick="S.solo=true;go('pick')"><i>🎮</i>Play</button><button data-s="create" onclick="go('create')"><i>✏️</i>Create</button><button data-s="profile" onclick="PV=null;go('profile')"><i>👤</i>Profile</button><button data-s="shop" onclick="go('shop')"><i>🛍️</i>Shop</button><button data-s="master" style="display:none" onclick="go('master')"><i>👑</i>Master</button></nav>
 <button id="mute" class="mi" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
 <div id="gt"><div class="box"><div class="gt-top"><b id="gtName"></b><span class="gt-step" id="gtStep"></span></div><div class="gtd" id="gtDemo"></div><h3 id="gtTitle"></h3><p class="gtp" id="gtText"></p><div class="gtdots" id="gtDots"></div><div class="gt-nav"><button class="btn ghost" id="gtBack" onclick="gtMove(-1)">‹ Back</button><button class="btn yellow" id="gtNext" onclick="gtMove(1)">Next</button></div><button class="lnk" onclick="gtClose()">Skip tutorial</button></div></div>
 <div id="acModal" class="color-modal"><div class="color-dialog" role="alertdialog" aria-modal="true" aria-labelledby="acT"><div style="font-size:64px;line-height:1;margin-bottom:8px">✅</div><h2 id="acT" style="margin-bottom:8px">Account created successfully!</h2><p class="hint" style="margin:0 0 14px">Your Revuzz account is ready. Log in with your student number to start playing.</p><div id="acSum" style="margin:0 0 16px;padding:12px;border-radius:12px;background:#251c78;font-size:14px;line-height:1.7"></div><button class="btn yellow" id="acBtn" style="margin:0" onclick="acContinue()">Continue to log in</button></div></div>
+<div id="codeModal" class="color-modal"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="codeTitle"><h2 id="codeTitle" style="margin-bottom:8px">Recovery code</h2><p class="hint" id="codeMeta" style="margin:0 0 12px"></p><div id="codeValue" tabindex="0" style="margin:0 0 16px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:#0b0a24;color:var(--gold);font:900 15px var(--body);line-height:1.5;letter-spacing:1px;word-break:break-all;text-align:center"></div><button class="btn yellow" style="margin:0 0 8px" onclick="copyRecoveryCode()">Copy code</button><button class="btn" style="margin:0" onclick="closeCodeModal()">Done</button></div></div>
 <div id="hw"><div class="box"><div class="tue" id="hwe"></div><h2 id="hwt"></h2><ul id="hwl"></ul><button class="btn yellow" style="margin:0" onclick="hwOk()">Got it</button></div></div>
 <div id="hoAll" onclick="if(event.target===this)hoAllClose()"><div class="box"><div class="ho-head"><h2>📚 All handouts</h2><button class="lnk" onclick="hoAllClose()">Close</button></div><div id="hoAllList" class="ho-list"></div><p class="hint">Tap the circle to include a handout in this match — pick more than one and the game mixes their questions.</p><button class="btn yellow" style="margin:0" onclick="hoAllClose()">Done</button></div></div>
 <div id="rv" onclick="if(event.target===this)rvClose()"><div class="box"><h2 id="rvTitle">Answer review</h2><div id="rvl"></div><div class="row" id="rvNav" style="margin:12px 0 0"><button class="chip" style="flex:1" onclick="rvStep(-1)">‹ Prev</button><span id="rvPos" style="align-self:center;flex:1;text-align:center"></span><button class="chip" style="flex:1" onclick="rvStep(1)">Next ›</button></div><button class="btn yellow" id="rvBack" style="margin:14px 0 0" onclick="rvClose()">Close</button></div></div>
@@ -4104,7 +4105,42 @@ function applyO(){const o=S.x.opt;document.body.classList.toggle('rm',!!o.rm);do
 function setO(k,i){if(k==='snd'){if(!!i!==mute)toggleMute()}else S.x.opt[k]=i;applyO();save();optsUI()}
 function optsUI(){const o=S.x.opt,row=(l,k,a,b,cur)=>`<div class="orow"><span>${l}</span><div class="types">${[a,b].map((v,i)=>`<button class="chip${cur===i?' sel':''}" onclick="setO('${k}',${i})">${v}</button>`).join('')}</div></div>`;
 $('#olist').innerHTML='<div class="box">'+row('Sound','snd','On','Off',mute?1:0)+row('Vibration','noVib','On','Off',o.noVib)+row('Text size','ts','Normal','Large',o.ts)+row('Reduce motion','rm','Off','On',o.rm)+row('High contrast','hc','Off','On',o.hc)+'</div>'+
-'<div class="box" style="margin-top:16px"><h2>Account</h2><p class="hint" style="margin:0 0 10px">Forgot your password? On the login screen tap <b>Forgot password?</b> and type your old password as close as you remember, then choose a new one.</p><button class="btn cyan" style="margin:0" onclick="changePw()">Change my password</button></div>'}
+'<div class="box" style="margin-top:16px"><h2>Account</h2><p class="hint" style="margin:0 0 10px">Save a recovery code so you can reset your password yourself. If you lose it, ask your teacher for a one-time reset code.</p><button class="btn cyan" style="margin:0 0 8px" onclick="newRecoveryCode()">Generate recovery code</button><button class="btn" style="margin:0" onclick="changePw()">Change my password</button></div>'}
+function showRecoveryCode(title,code,meta){
+  const t=$('#codeTitle'),m=$('#codeMeta'),v=$('#codeValue'),box=$('#codeModal');
+  if(!t||!v||!box)return;
+  t.textContent=title||'Recovery code';
+  if(m)m.textContent=meta||'';
+  v.textContent=code||'';
+  box.classList.add('on');
+  try{v.focus()}catch(e){}
+}
+function closeCodeModal(){const box=$('#codeModal');if(box)box.classList.remove('on')}
+function copyRecoveryCode(){
+  const v=$('#codeValue'),text=v?v.textContent:'';
+  if(!text)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast('Recovery code copied'),()=>toast('Select the code and copy it'));
+    return;
+  }
+  try{const r=document.createRange();r.selectNodeContents(v);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);document.execCommand('copy');toast('Recovery code copied')}catch(e){toast('Select the code and copy it')}
+}
+function newRecoveryCode(){
+  if(!window.RVCloud||!RVCloud.newRecoveryCode)return toast('Recovery codes need internet and a login');
+  RVCloud.newRecoveryCode().then(function(d){
+    showRecoveryCode('Your recovery code',d.code,'Save this somewhere safe. It is shown once and replaces any older code.');
+  }).catch(function(e){toast('Could not create a code: '+String((e&&(e.message||e))||'try again'))});
+}
+function masterIssueReset(){
+  const sel=$('#masterUser'),sn=sel?sel.value:'';
+  if(!sn)return toast('Select a student account first');
+  if(!window.RVCloud||!RVCloud.admin||!RVCloud.admin.issueReset)return toast('Admin tools need internet and a teacher login');
+  RVCloud.admin.issueReset(sn).then(function(d){
+    let when='';
+    if(d&&d.expires_at){try{when=' Expires '+new Date(d.expires_at).toLocaleTimeString()+'.'}catch(e){}}
+    showRecoveryCode('Reset code for '+(d&&d.username?d.username:sn),d&&d.code,'Give this to the student in person.'+when+' It works once.');
+  }).catch(function(e){toast('Could not issue a reset code: '+String((e&&(e.message||e))||'try again'))});
+}
 function changePw(){if(window.RVCloud&&RVCloud.changePassword)return RVCloud.changePassword();toast('Password changes need an internet connection and a login')}
 function demo(){if(!window.REVUZZ_DEMO)return toast('Demo mode is disabled in this build');Object.assign(S,{sn:'demo',name:'Demo',full:'Demo, Student',last:'Demo',first:'Student',middle:'',grade:'12',strand:'ICT',yr:'2026–2027',xp:40,lvl:3,coins:500,av:rnd(),x:Object.assign(X0(),{tu:1})});go('menu')}
 if(window.REVUZZ_DEMO){const db=$('#demoBtn');if(db)db.style.display=''}
@@ -4980,7 +5016,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-16f"></script>
+<script src="revuzz-cloud.js?v=2026-12-16g"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
