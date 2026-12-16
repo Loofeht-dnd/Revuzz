@@ -116,7 +116,7 @@ union all select 'room_messages_body_check (<= 140)',
                    from pg_constraint where conname = 'room_messages_body_check'), false)
 order by 1;
 
--- Seed data: expect 6 themes, 10 badges, 7 accessories.
+-- Seed data: expect 12 themes, 10 badges, 24 accessories.
 select 'themes'      as catalog, count(*) as rows from public.themes
 union all
 select 'badges',      count(*) from public.badges
