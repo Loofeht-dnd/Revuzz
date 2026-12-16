@@ -708,3 +708,11 @@ html.xit .glow,
 html.xit body[data-t] #soloHome .solo-card,
 html.xit body:not([data-t]) #bg::before{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){body:not([data-t]) #bg::before{animation:none}}
+
+/* ---- theme reveal (View Transitions): old page stays put, new page is revealed by a growing circle ---- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+html.thx-vt::view-transition-new(root){clip-path:circle(0px at var(--vx,50%) var(--vy,40%))}
+/* the live (new) page must not animate colours from the old theme while it is being revealed */
+html.thx-vt *,html.thx-vt *::before,html.thx-vt *::after{transition:none!important}
