@@ -725,3 +725,25 @@ html.thx-scroll .glow{animation-play-state:paused!important}
 html.thx-vt::view-transition-new(root){clip-path:circle(0px at var(--vx,50%) var(--vy,40%))}
 /* the live (new) page must not animate colours from the old theme while it is being revealed */
 html.thx-vt *,html.thx-vt *::before,html.thx-vt *::after{transition:none!important}
+
+
+/* themed theme-change curtain (JS adds #thxv) */
+#thxv .ed{position:absolute;left:0;width:100%;height:var(--e);display:block}
+#thxv .ed.t{top:0}
+#thxv .ed.b{bottom:0;transform:scaleY(-1)}
+#thxv .bd{position:absolute;left:0;right:0;top:calc(var(--e) - 1px);bottom:calc(var(--e) - 1px);background:var(--wb)}
+#thxv .ed path{fill:var(--w1)}
+#thxv .ed path.fl2{fill:url(#thxg)}
+#thxv[data-w=ocean] {--w1:#1f86c9;--wb:linear-gradient(180deg,#1f86c9,#0a4d78 30%,#063a5e 70%,#1f86c9)}
+#thxv[data-w=sunset]{--w1:#c23a56;--wb:linear-gradient(180deg,#c23a56,#7a1f35 30%,#4a1224 70%,#c23a56)}
+#thxv[data-w=forest]{--w1:#1c7a4a;--wb:linear-gradient(180deg,#1c7a4a,#0d4a2e 30%,#07271a 70%,#1c7a4a)}
+#thxv[data-w=neon]  {--w1:#7b1fff;--wb:linear-gradient(180deg,#ff4f8b,#7b1fff 12%,#1b0b3a 50%,#7b1fff 88%,#22d3ee)}
+#thxv[data-w=cosmic]{--w1:#5a3fd8;--wb:radial-gradient(60% 40% at 50% 50%,#7b5cff,#251c78 70%),#251c78}
+#thxv[data-w=candy] {--w1:#ff8abf;--wb:linear-gradient(180deg,#ff8abf,#c94a86 35%,#6a2a5a 70%,#ff8abf)}
+#thxv[data-w=aurora]{--w1:#0e6b62;--wb:linear-gradient(180deg,#5ef2c0,#0e6b62 14%,#03242a 55%,#a78bfa)}
+#thxv[data-w=galaxy]{--w1:#4a2fb8;--wb:radial-gradient(50% 35% at 30% 40%,#7b5cff,transparent 70%),radial-gradient(40% 30% at 75% 65%,#22d3ee88,transparent 70%),#140c47}
+#thxv[data-w=sakura]{--w1:#ff9ec4;--wb:linear-gradient(180deg,#ffd0e2,#ff9ec4 18%,#8a2d58 55%,#3a1028)}
+#thxv[data-w=matrix]{--w1:#0a6a3c;--wb:repeating-linear-gradient(90deg,#5ef2a022 0 2px,transparent 2px 24px),linear-gradient(180deg,#5ef2a0,#0a6a3c 14%,#02120a 60%,#0a6a3c)}
+#thxv[data-w=lava]  {--w1:#7c3aed;--wb:linear-gradient(180deg,#f0abfc,#7c3aed 14%,#1a0f3d 55%,#7c3aed 88%,#67e8f9)}
+#thxv[data-w=storm] {--w1:#c8902f;--wb:linear-gradient(180deg,#ffe2a0,#c8902f 12%,#3a2410 55%,#140d06 85%,#f5b942)}
+#thxv[data-w=galaxy]{--w1:#8b5cf6;--wb:linear-gradient(180deg,#f5d58a,#8b5cf6 14%,#1b1230 55%,#8b5cf6 88%,#f5d58a)}
