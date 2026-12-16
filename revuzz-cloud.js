@@ -779,7 +779,7 @@
         '<b class="reset-title">🔑 Forgot password</b>' +
         '<p class="reset-note">Enter your student number and the recovery code you saved. If you lost the code, ask your teacher for a one-time reset code.</p>' +
         resetField('cloudResetSn', 'Student number', 'text', 'STUDENT NUMBER') +
-        resetField('cloudResetCode', 'Recovery code', 'text', 'RVZ-XXXX-XXXX-XXXX-XXXX') +
+        resetField('cloudResetCode', 'Recovery code', 'text', 'PASTE RECOVERY CODE') +
         '<p class="reset-sec">Choose a new password</p>' +
         resetField('cloudResetNew', 'New password', 'password', 'NEW PASSWORD') +
         '<p class="hint" style="margin:6px 0 0">At least 8 characters.</p>' +
@@ -1222,7 +1222,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-16e',
+      build: '2026-12-16f',
       loginPassword: loginPassword,
       /* No reset mail can reach a synthetic address, so the student proves the
          old password (roughly) and sets a new one. */
