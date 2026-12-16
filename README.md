@@ -54,6 +54,28 @@ revuzz-online/
   DEFENSE.md              defense pack: demo script, Q&A, limitations
 ```
 
+## Database backups
+
+The SQL migrations are the schema source, not a data backup. Export the live
+data with:
+
+```bash
+SUPABASE_ACCESS_TOKEN=sbp_... node tools/backup.mjs
+```
+
+The script writes a gzipped JSON file to `backups/`, which is ignored by git
+because it contains student records and auth password hashes. Keep those files
+private and copy them somewhere outside the repository. A manual export is a
+logical backup; for point-in-time recovery use Supabase database backups or
+`pg_dump` against a read-only database role.
+
+The `Database backup` GitHub Actions workflow runs daily at 03:17 UTC and keeps
+each export as a private repository artifact for 30 days. To enable it, add a
+repository secret named `SUPABASE_ACCESS_TOKEN` under **Settings -> Secrets and
+variables -> Actions**. Without that secret the workflow skips the export and
+records a warning instead of failing. Backups contain student data and auth
+password hashes, so treat the artifacts as sensitive.
+
 ## Setup (about 10 minutes)
 
 ### 1. Create the project
