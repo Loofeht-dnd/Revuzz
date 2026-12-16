@@ -13,6 +13,8 @@
  * sb_secret_ key in this file.
  */
 
+const crypto = require('crypto');
+
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://qizdndshzwtklxipnsgr.supabase.co').replace(/\/+$/, '');
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpemRuZHNoend0a2x4aXBuc2dyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxODEwNzAsImV4cCI6MjExMDc1NzA3MH0.jAdy6GjuMbg_4G_HC8cloceIpZP70NAXzLtezAz9ATk';
@@ -32,7 +34,7 @@ const FORWARD_HEADERS = [
 /* Best-effort in-process rate limiting. Vercel may run several instances, so
  * this is a floor, not a replacement for edge/WAF or Supabase auth limits. */
 const RATE_LIMITS = {
-  auth: { max: 20, windowMs: 60_000 },
+  auth: { max: 60, windowMs: 60_000 },
   write: { max: 120, windowMs: 60_000 },
   general: { max: 600, windowMs: 60_000 }
 };
@@ -51,7 +53,11 @@ function rateLimit(req, path, method) {
     ? 'auth'
     : (['POST', 'PATCH', 'PUT', 'DELETE'].includes(method) ? 'write' : 'general');
   const cfg = RATE_LIMITS[scope];
-  const key = scope + ':' + clientIp(req);
+  const auth = String(req.headers.authorization || '');
+  const identity = scope === 'auth' || !auth || /^Bearer\s+(same-origin-proxy|proxy)$/i.test(auth)
+    ? 'ip'
+    : crypto.createHash('sha256').update(auth).digest('base64url').slice(0, 24);
+  const key = scope + ':' + clientIp(req) + ':' + identity;
   const now = Date.now();
   let bucket = rateBuckets.get(key);
   if (!bucket || bucket.reset <= now) {
