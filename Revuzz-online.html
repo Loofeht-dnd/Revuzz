@@ -1701,7 +1701,8 @@ function setLobbyCount(n){
   lobbyCfg().count=Math.max(1,Math.min(50,Number.isFinite(v)&&v>0?v:1));
   lobbyCountUI();
 }
-function selectedCodes(types){return ((types&&types.length)?types:(S.types&&S.types.length?S.types:[S.type])).flatMap(t=>TY[t]||[])}
+function selectedCodes(types){return ((types&&types.length)?types:(S.lobby&&S.lobby.types&&S.lobby.types.length?S.lobby.types:(S.types&&S.types.length?S.types:[S.type]))).flatMap(t=>TY[t]||[])}
+function noTypeMsg(){const t=(S.lobby&&S.lobby.types&&S.lobby.types.length)?S.lobby.types:(S.types&&S.types.length?S.types:[S.type]);return 'No '+t.join(' / ')+' questions could be made. Pick another question type, or use a longer handout.'}
 function pickFriends(){
   if(!(window.RVMP&&RVMP.canUse()))return toast('Multiplayer needs internet and a login');
   S.solo=false;S.mp='';S.code=rc();initPick();
@@ -2111,33 +2112,36 @@ function copyCode(){
    the upload happened offline) gets them written now: the AI first, then the
    offline writer. Either way the match is built from the handout's own text,
    and the result is saved on the handout so it only happens once. */
-function makeQuestionsFor(id,want,existing){
+function makeQuestionsFor(id,want,existing,codes){
+  codes=(codes&&codes.length)?codes:['mc','tf','id','en'];
   const r=(soloLessons||[]).find(x=>String(x.id)===String(id));
   if(!r||!window.RVAI)return Promise.resolve(0);
   const need=Math.max(1,Math.min(50,Number(want)||15));
   const have=Array.isArray(existing)?existing:lesQs(id);
-  if(have.length>=need)return Promise.resolve(have.length);
+  const haveT=have.filter(q=>codes.includes(q.t));
+  if(haveT.length>=need)return Promise.resolve(haveT.length);
   const keep=qs=>{
     const all=[...(have||[]),...(qs||[])],seen=new Set(),out=[];
     all.forEach(q=>{const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);out.push(q)}});
     if(!out.length)return 0;
     stashLessonQuestions(id,out);lesIndexAdd(id,out);return out.length;
   };
-  const offline=()=>RVAI.lessonBody(id).then(body=>keep(RVAI.localQuestions(body,{count:need,types:['mc','tf','id','en']}).rows));
+  const offline=()=>RVAI.lessonBody(id).then(body=>keep(RVAI.localQuestions(body,{count:need,types:codes}).rows));
   if(!soloHasAI())return offline().catch(()=>0);
   RVAI.useLesson(r);
   return RVAI.checkStatus(true).then(s=>{
     if(!s.configured)throw new Error('ai_not_configured');
-    return RVAI.questions({count:need,types:['mc','tf','id','en']});
+    return RVAI.questions({count:need,types:codes});
   }).then(res=>keep(res.rows||[])).then(n=>n||offline(),()=>offline()).catch(()=>0);
 }
 function ensureHandoutQuestions(want){
   const out={made:0,failed:[]};
   const need=Math.max(1,Math.min(50,Number(want)||15));
+  const codes=selectedCodes();
   return gameLesIds().reduce((p,id)=>{
     const have=lesQs(id);
-    if(have.length>=need)return p;
-    return p.then(()=>makeQuestionsFor(id,need,have).then(n=>{if(n)out.made+=n;else out.failed.push(id)}));
+    if(have.filter(q=>codes.includes(q.t)).length>=need)return p;
+    return p.then(()=>makeQuestionsFor(id,need,have,codes).then(n=>{if(n)out.made+=n;else out.failed.push(id)}));
   },Promise.resolve()).then(()=>out);
 }
 /* The picked handouts supply the match's questions, so Start waits (at most
@@ -2188,6 +2192,7 @@ function lobbyStart(ready){
   syncRoomMeta();
   if(S.mode==='Territory Conquest')hexSetSeats((RVMP.players||[]).length);
   const qs=mkMatchQs(),btn=$('#lobbyStartBtn');
+  if(!qs.length){prepHide();return toast(noTypeMsg())}
   if(btn){btn.disabled=true;btn.textContent='Starting…'}
   prepShow('Starting match…','Saving the questions and syncing every player.');
   RVMP.start(qs,mpTopo()).then(room=>{
@@ -2308,6 +2313,7 @@ function rematch(){
       /* A server match restarts through mp_start so every device resets. */
       if(!RVMP.host)return toast('Waiting for the host to start a rematch');
       const qs=mkQs(lobbyCfg());
+      if(!qs.length)return toast(noTypeMsg());
       if(S.mode==='Territory Conquest')hexSetSeats((RVMP.players||[]).length);
       return RVMP.start(qs,mpTopo()).then(()=>{mpRunKey='';startGame(qs)}).catch(e=>toast(RVMP.friendly(e)));
     }
@@ -2561,9 +2567,9 @@ function mkQs(cfg){
   const c=cfg||null;
   const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8);
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
-  const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t)&&qValid(q));if(!p.length)p=b.filter(qValid);if(!p.length)p=Q;
+  const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t)&&qValid(q));
   const seenP=new Set();p=p.filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seenP.has(k))return false;seenP.add(k);return true});
-  if(p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(p,n-p.length,codes);if(more.length)p=p.concat(more)}
+  if(p.length&&p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(p,n-p.length,codes).filter(q=>codes.includes(q.t));if(more.length)p=p.concat(more)}
   const r=[],seen=new Set();
   for(const q of sh(p)){const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}
   const tf=r.filter(q=>q.t==='tf');
@@ -2575,7 +2581,7 @@ function mkQs(cfg){
 }
 function mkMatchQs(){
   const want=lobbyCfg().count,qs=mkQs(lobbyCfg());
-  if(qs.length<want)toast('Only '+qs.length+' unique questions could be made from this handout.');
+  if(qs.length&&qs.length<want)toast('Only '+qs.length+' unique questions of the chosen type could be made.');
   return qs;
 }
 /* Handouts replace the old "built-in / my quiz" source switch. Ticking one or
@@ -2970,7 +2976,7 @@ function rvSrcWrite(v){try{localStorage.setItem(rvSrcKey(),v)}catch(e){}}
 /* A deck from a handout usually mixes formats. Ticking only the formats it
    actually contains stops the game from quietly discarding most of it (and
    repeating the same three questions for a whole match). */
-function syncTypesToDeck(){const codes=new Set((S.x.quiz||[]).map(q=>q.t));const labels=QTYPE_NAMES.filter(l=>(TY[l]||[]).some(c=>codes.has(c)));if(labels.length)S.types=labels}
+function syncTypesToDeck(){if(S.types&&S.types.length)return;const codes=new Set((S.x.quiz||[]).map(q=>q.t));const labels=QTYPE_NAMES.filter(l=>(TY[l]||[]).some(c=>codes.has(c)));if(labels.length)S.types=labels}
 
 /* Upload -> questions in one step: the handout is saved, then the AI writes a
    match-sized set of questions and that deck becomes the game source. If the
@@ -4329,7 +4335,7 @@ setTimeout(()=>{let msg;if(i<5){const c=[10,20,30,50,100][i];S.coins+=c;msg='�
 document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
 if(i>=0&&k.length===1){const b=$$('.ans')[i];b&&!b.disabled&&b.click()}else if(k===' '||k==='escape'){e.preventDefault();$('#pz').classList.contains('on')?resume():pauseGame()}});
 const VC=['#ff4f8b','#22d3ee','#ffc83d','#2fe08a'],fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function cbBuild(){const base=deckPool();let pool=base.filter(q=>selectedCodes().includes(q.t));if(pool.length<6)pool=base;
+function cbBuild(){const base=deckPool();let pool=base.filter(q=>selectedCodes().includes(q.t));
 const gp={};pool.forEach(q=>{const k=q.topic||'Notes';(gp[k]=gp[k]||[]).push(q)});let gs=Object.entries(gp);
 if(gs.length===1&&gs[0][1].length>5){const a=sh(gs[0][1]);gs=[];for(let i=0;i<a.length;i+=4)gs.push(['Notes '+(gs.length+1),a.slice(i,i+4)])}
 const big=gs.filter(g=>g[1].length>=3),small=gs.filter(g=>g[1].length<3).flatMap(g=>g[1]);
@@ -4406,6 +4412,7 @@ function startGame(shared,matchDiff){
   if(srv){const ss=mpSeats();if(ss.length)seats=ss}
   if(S.mode==='Territory Conquest')hexSetSeats(seats.length);
   const qs=(Array.isArray(shared)&&shared.length?shared:mkQs());
+  if(!qs.length){toast(noTypeMsg());return}
   G={qs,i:0,gen:0,combo:0,right:0,missed:[],mp:srv?1:0,P:seats.map((p,k)=>({n:p.n,a:p.a,u:p.u||'',s:0,me:!!p.me,c:S.mode==='Territory Conquest'?HEX_COLORS[k%HEX_COLORS.length]:PC[k%PC.length]}))};
   G.rm=null;rmBarHide();
   if(srv){G.hSeat=(RVMP.snap.seat|0)}
