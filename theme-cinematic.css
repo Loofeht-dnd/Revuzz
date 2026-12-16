@@ -14,11 +14,9 @@ body[data-t=forest]{--a1:#31e08a;--a2:#e4ffb8}
 body[data-t=neon]  {--a1:#ff4f8b;--a2:#22d3ee}
 body[data-t=candy] {--a1:#ff8a9b;--a2:#ffe27a}
 body[data-t=aurora]{--a1:#5ef2c0;--a2:#a78bfa}
-body[data-t=lava]  {--a1:#ff6a3d;--a2:#ffc83d}
 body[data-t=galaxy]{--a1:#a78bfa;--a2:#22d3ee}
 body[data-t=sakura]{--a1:#ff9ec4;--a2:#ffd0e2}
 body[data-t=matrix]{--a1:#5ef2a0;--a2:#b8ffd6}
-body[data-t=storm] {--a1:#7dd3fc;--a2:#eaf9ff}
 body:not([data-t]){--a1:#7b5cff;--a2:#22d3ee}
 
 /* ---- scene base: slow cinematic entrance + parallax ---- */
@@ -141,11 +139,9 @@ body[data-t=candy] #thx .e{right:-70px;top:-60px;width:260px;height:260px;border
 #thxw[data-w=cosmic]{--w1:#5a3fd8;--wb:radial-gradient(60% 40% at 50% 50%,#7b5cff,#251c78 70%),#251c78}
 #thxw[data-w=candy] {--w1:#ff8abf;--wb:linear-gradient(180deg,#ff8abf,#c94a86 35%,#6a2a5a 70%,#ff8abf)}
 #thxw[data-w=aurora]{--w1:#0e6b62;--wb:linear-gradient(180deg,#5ef2c0,#0e6b62 14%,#03242a 55%,#a78bfa)}
-#thxw[data-w=lava]  {--w1:#d8441a;--wb:linear-gradient(180deg,#ffc83d,#d8441a 16%,#5a1208 55%,#1a0504 85%,#ff6a3d)}
 #thxw[data-w=galaxy]{--w1:#4a2fb8;--wb:radial-gradient(50% 35% at 30% 40%,#7b5cff,transparent 70%),radial-gradient(40% 30% at 75% 65%,#22d3ee88,transparent 70%),#140c47}
 #thxw[data-w=sakura]{--w1:#ff9ec4;--wb:linear-gradient(180deg,#ffd0e2,#ff9ec4 18%,#8a2d58 55%,#3a1028)}
 #thxw[data-w=matrix]{--w1:#0a6a3c;--wb:repeating-linear-gradient(90deg,#5ef2a022 0 2px,transparent 2px 24px),linear-gradient(180deg,#5ef2a0,#0a6a3c 14%,#02120a 60%,#0a6a3c)}
-#thxw[data-w=storm] {--w1:#2a5f99;--wb:linear-gradient(180deg,#eaf9ff,#2a5f99 12%,#0b1d3a 55%,#050b18)}
 
 /* ======================= CARDS: a light that travels the border =========== */
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
@@ -249,11 +245,9 @@ html.thx-lite body[data-t] .box::after{animation:none}
 #ths .th-card[data-th=neon] .th-art{--t1:#14092f;--t2:#8b2bd6;--t3:#22d3ee;background:linear-gradient(90deg,#22d3ee22 1px,transparent 1px),linear-gradient(#ff4f8b22 1px,transparent 1px),radial-gradient(80% 30% at 50% 76%,#ff4f8bcc,transparent 65%),linear-gradient(170deg,#15082f,#5b1b84 55%,#0a0620);background-size:18px 18px,18px 18px,auto,auto}
 #ths .th-card[data-th=candy] .th-art{--t1:#55204e;--t2:#ff8abf;--t3:#ffe27a;background:repeating-conic-gradient(from 12deg at 80% 0%,#ff8abf33 0 18deg,#ffe27a33 18deg 36deg,#9affd833 36deg 54deg),radial-gradient(70% 70% at 18% 100%,#ffe27a88,transparent 60%),linear-gradient(150deg,#4a1b48,#c74d86 62%,#ff9ec4)}
 #ths .th-card[data-th=aurora] .th-art{--t1:#02121a;--t2:#0b4a4a;--t3:#a78bfa;background:conic-gradient(from 120deg at 50% 105%,transparent,#5ef2c066,#a78bfa55,transparent 62%),linear-gradient(165deg,#03121a,#07504a 58%,#020b10)}
-#ths .th-card[data-th=lava] .th-art{--t1:#260604;--t2:#b62f14;--t3:#ffc83d;background:radial-gradient(60% 48% at 50% 112%,#ffc83ddd,#ff6a3d99 42%,transparent 70%),repeating-linear-gradient(0deg,#ffffff00 0 11px,#ffc83d22 12px 13px),linear-gradient(160deg,#1a0503,#6d1709 58%,#2a0705)}
 #ths .th-card[data-th=galaxy] .th-art{--t1:#07031f;--t2:#31207e;--t3:#a78bfa;background:radial-gradient(52% 52% at 30% 34%,#7b5cff88,transparent 65%),radial-gradient(45% 45% at 74% 68%,#22d3ee55,transparent 65%),radial-gradient(1.4px 1.4px at 22% 32%,#fff,transparent 60%),radial-gradient(1px 1px at 68% 54%,#fff,transparent 60%),linear-gradient(155deg,#06031c,#181048 62%,#040214);background-size:auto,auto,80px 80px,120px 120px,auto}
 #ths .th-card[data-th=sakura] .th-art{--t1:#2a0c1c;--t2:#b33b6c;--t3:#ffd0e2;background:radial-gradient(60% 55% at 72% 0%,#ffd0e2aa,transparent 65%),radial-gradient(1.8px 1.8px at 22% 28%,#ffd0e2,transparent 60%),radial-gradient(1.3px 1.3px at 64% 42%,#ffb7d5,transparent 60%),radial-gradient(1.5px 1.5px at 40% 72%,#fff0f7,transparent 60%),linear-gradient(160deg,#2a0c1c,#6a2447 60%,#3a1028);background-size:auto,70px 70px,110px 110px,145px 145px,auto}
 #ths .th-card[data-th=matrix] .th-art{--t1:#02120a;--t2:#075c36;--t3:#5ef2a0;background:linear-gradient(#5ef2a01a 1px,transparent 1px),linear-gradient(90deg,#5ef2a01a 1px,transparent 1px),radial-gradient(70% 55% at 50% 105%,#5ef2a088,transparent 64%),linear-gradient(160deg,#02120a,#06452a 65%,#02120a);background-size:20px 20px,20px 20px,auto,auto}
-#ths .th-card[data-th=storm] .th-art{--t1:#050b18;--t2:#17406d;--t3:#7dd3fc;background:repeating-linear-gradient(112deg,transparent 0 13px,#7dd3fc33 14px 15px,transparent 16px 28px),radial-gradient(70% 50% at 50% 105%,#7dd3fc66,transparent 65%),linear-gradient(160deg,#050b18,#10264a 58%,#071224)}
 
 @media (max-width:370px){#ths .th-card{height:112px;border-radius:16px}#ths .th-meta b{font-size:19px}#ths .th-meta{left:10px;right:10px;bottom:8px}}
 @media (prefers-reduced-motion:reduce){
@@ -270,11 +264,6 @@ body[data-t=aurora] #thx .f{inset:-12%;background:radial-gradient(38% 30% at 28%
 body[data-t=aurora] #thx .e{left:-10%;right:-10%;bottom:-5%;height:22%;background:radial-gradient(60% 100% at 50% 100%,#5ef2c055,transparent 72%);filter:blur(6px);animation:auroraFloat 12s ease-in-out infinite alternate-reverse}
 @keyframes auroraMist{from{transform:translate3d(-4%,2%,0) scale(1);opacity:.55}to{transform:translate3d(4%,-3%,0) scale(1.12);opacity:.95}}
 
-body[data-t=lava] #thx .d{left:-12%;right:-12%;bottom:-10%;height:44%;background:radial-gradient(60% 80% at 50% 100%,#ffb34799,#ff5a2d44 45%,transparent 72%);filter:blur(12px);animation:heat 2.8s ease-in-out infinite alternate}
-body[data-t=lava] #thx .e,body[data-t=lava] #thx .g{left:0;right:0;bottom:0}
-body[data-t=lava] #thx .e{height:32%}body[data-t=lava] #thx .g{height:20%}
-body[data-t=lava] #thx .e svg,body[data-t=lava] #thx .g svg{display:block;width:100%;height:100%}
-body[data-t=lava] #thx .f{left:-15%;right:-15%;top:18%;height:52%;background:radial-gradient(20% 24% at 26% 82%,#1a050a66,transparent 70%),radial-gradient(24% 28% at 62% 92%,#1a050a55,transparent 70%);filter:blur(10px);animation:smoke 18s ease-in-out infinite alternate}
 
 body[data-t=galaxy] #thx .d{inset:-20%;background:radial-gradient(34% 26% at 28% 34%,#7b5cff77,transparent 70%),radial-gradient(30% 24% at 72% 68%,#22d3ee55,transparent 70%),radial-gradient(24% 20% at 52% 14%,#ff4f8b33,transparent 70%);filter:blur(8px);animation:galaxyDrift 34s ease-in-out infinite alternate}
 body[data-t=galaxy] #thx .e{left:50%;top:26%;width:124px;height:124px;margin-left:-62px;border-radius:50%;border:2px solid #a78bfa66;box-shadow:0 0 30px #a78bfa44,inset 0 0 24px #22d3ee22;transform:rotate(-22deg) scaleY(.36);animation:galaxyRing 18s linear infinite}
@@ -290,12 +279,6 @@ body[data-t=matrix] #thx .d{inset:0;background:linear-gradient(#5ef2a00d 1px,tra
 body[data-t=matrix] #thx .f{inset:0;background:linear-gradient(180deg,#5ef2a014,transparent 55%,#5ef2a00a);animation:matrixGlow 5s ease-in-out infinite alternate}
 @keyframes matrixGlow{from{opacity:.35}to{opacity:.85}}
 
-body[data-t=storm] #thx .d{inset:-12% -8% 18%;background:radial-gradient(45% 50% at 24% 34%,#28558a66,transparent 70%),radial-gradient(52% 56% at 72% 24%,#10264a88,transparent 72%),radial-gradient(40% 45% at 48% 58%,#7dd3fc25,transparent 70%);filter:blur(9px);animation:stormCloud 20s ease-in-out infinite alternate}
-body[data-t=storm] #thx .e{inset:0;background:linear-gradient(115deg,transparent 38%,#ffffff22 47%,transparent 56%);mix-blend-mode:screen;opacity:0;animation:premiumStormFlash 8s linear infinite}
-body[data-t=storm] #thx .f{inset:-15%;background:repeating-linear-gradient(112deg,transparent 0 13px,#7dd3fc22 14px 15px,transparent 16px 28px);opacity:.3;animation:stormHaze 8s ease-in-out infinite alternate}
-@keyframes stormCloud{from{transform:translate3d(-3%,1%,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.08)}}
-@keyframes premiumStormFlash{0%,84%,100%{opacity:0}86%{opacity:.65}88%{opacity:.08}90%{opacity:.45}92%{opacity:0}}
-@keyframes stormHaze{from{opacity:.18;transform:translate3d(-2%,0,0)}to{opacity:.42;transform:translate3d(2%,0,0)}}
 
 /* ======================= premium theme set-pieces =========================
    Each premium theme now has a foreground object, not only a background wash:
@@ -312,11 +295,6 @@ body[data-t=storm] #thx .f{inset:-15%;background:repeating-linear-gradient(112de
 @keyframes pmSnow{to{transform:translate3d(0,18%,0)}}
 
 /* Lava: volcano silhouette, crater glow and drifting ash */
-#thx .pm-lava .pm-volcano{left:50%;bottom:0;width:94%;height:40%;transform:translateX(-50%);background:linear-gradient(180deg,#2a0705,#080201);clip-path:polygon(0 100%,0 84%,18% 68%,31% 42%,39% 48%,50% 14%,57% 45%,65% 36%,78% 66%,92% 76%,100% 100%);opacity:.92}
-#thx .pm-lava .pm-crater{left:50%;bottom:33%;width:17%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse,#ffc83d,#ff6a3d 45%,transparent 72%);filter:blur(6px);animation:pmCrater 3.2s ease-in-out infinite alternate}
-#thx .pm-lava .pm-ash{inset:-10%;background-image:radial-gradient(1.6px 1.6px at 22% 18%,#ffc83d,transparent 60%),radial-gradient(1.2px 1.2px at 72% 34%,#ff8a3d,transparent 60%),radial-gradient(1.8px 1.8px at 44% 64%,#ffc83d,transparent 60%);background-size:110px 110px,160px 160px,220px 220px;opacity:.45;animation:pmAsh 15s linear infinite}
-@keyframes pmCrater{from{opacity:.65;transform:translateX(-50%) scale(.92)}to{opacity:1;transform:translateX(-50%) scale(1.12)}}
-@keyframes pmAsh{to{transform:translate3d(-24px,-18%,0)}}
 
 /* Galaxy: ringed planet and a comet */
 #thx .pm-galaxy .pm-planet{right:12%;top:15%;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffe3ff,#c48bff 32%,#5a2fd0 68%,#1b0f55 100%);box-shadow:0 0 40px #a98bff66,inset -10px -8px 22px #0b0630aa;animation:pmFloat 14s ease-in-out infinite alternate}
@@ -342,16 +320,8 @@ body[data-t=storm] #thx .f{inset:-15%;background:repeating-linear-gradient(112de
 @keyframes pmScan{to{transform:translateY(115vh)}}
 
 /* Storm: cloud banks, a lightning bolt and a rain curtain */
-#thx .pm-storm .pm-cloud{width:74%;height:32%;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,#28558a99,#10264a55 48%,transparent 72%);filter:blur(10px)}
-#thx .pm-storm .pm-cloud.c1{left:-14%;top:2%;animation:pmCloud 18s ease-in-out infinite alternate}
-#thx .pm-storm .pm-cloud.c2{right:-14%;top:14%;width:60%;opacity:.7;animation:pmCloud 24s ease-in-out -6s infinite alternate-reverse}
-#thx .pm-storm .pm-bolt{left:47%;top:14%;width:78px;height:138px;background:#eaf9ff;clip-path:polygon(40% 0,100% 0,58% 42%,82% 42%,25% 100%,38% 55%,10% 55%);filter:drop-shadow(0 0 16px #7dd3fc);opacity:0;animation:pmBolt 7s linear infinite}
-#thx .pm-storm .pm-rain{inset:-20%;background:repeating-linear-gradient(112deg,transparent 0 14px,#7dd3fc22 15px 16px,transparent 17px 32px);opacity:.32;animation:pmRain 3.4s linear infinite}
-@keyframes pmCloud{from{transform:translate3d(-4%,0,0) scale(1)}to{transform:translate3d(5%,-3%,0) scale(1.08)}}
-@keyframes pmBolt{0%,72%,100%{opacity:0}74%{opacity:.95}76%{opacity:.08}78%{opacity:.8}80%{opacity:0}}
-@keyframes pmRain{to{transform:translate3d(0,18%,0)}}
 
-html.thx-lite #thx .pm-snow,html.thx-lite #thx .pm-ash,html.thx-lite #thx .pm-rain,html.thx-eco #thx .pm-comet{display:none}
+html.thx-lite #thx .pm-snow,html.thx-eco #thx .pm-comet{display:none}
 @media (prefers-reduced-motion:reduce){#thx .pm i,#thx .pm i::before,#thx .pm i::after,#thx .pm::after{animation:none!important}}
 
 
@@ -379,19 +349,7 @@ html.thx-lite #thx .pm-snow,html.thx-lite #thx .pm-ash,html.thx-lite #thx .pm-ra
 body[data-t=aurora] #thx .h{inset:0;background:repeating-linear-gradient(90deg,transparent 0 54px,#5ef2c010 54px 62px,transparent 62px 130px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 62%);mask-image:linear-gradient(180deg,#000,transparent 62%);animation:auroraMist 14s ease-in-out infinite alternate}
 
 /* ----------------------------- LAVA ----------------------------------- */
-#thx .pm-lava .pm-volcano.v2{left:18%;width:62%;height:28%;transform:translateX(-50%);background:linear-gradient(180deg,#3a0c07,#0d0302);clip-path:polygon(0 100%,0 80%,30% 52%,48% 20%,70% 54%,100% 84%,100% 100%);opacity:.7}
-#thx .pm-lava .pm-plume{left:50%;bottom:36%;width:34%;height:30%;margin-left:-17%;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,#3a1209cc,#1a0705aa 50%,transparent 74%);filter:blur(12px);animation:pmPlume 9s ease-out infinite}
-#thx .pm-lava .pm-plume.p2{animation-delay:-4.5s;width:26%;margin-left:-6%}
-@keyframes pmPlume{0%{transform:translate3d(0,0,0) scale(.5);opacity:0}15%{opacity:.9}100%{transform:translate3d(10%,-70%,0) scale(1.7);opacity:0}}
-#thx .pm-lava .pm-flow{left:50%;bottom:1%;width:3.6%;height:34%;margin-left:-4%;transform-origin:50% 0;background:linear-gradient(180deg,#fff0a8,#ffc83d 22%,#ff6a3d 62%,#b62f14);clip-path:polygon(34% 0,66% 0,86% 38%,100% 100%,0 100%,14% 42%);filter:drop-shadow(0 0 7px #ff6a3d);animation:pmFlow 2.8s ease-in-out infinite alternate}
-#thx .pm-lava .pm-flow.f2{margin-left:-14%;width:3%;height:26%;bottom:3%;transform:rotate(26deg);animation-delay:-1s}
-#thx .pm-lava .pm-flow.f3{margin-left:7%;width:3%;height:25%;bottom:3%;transform:rotate(-24deg);animation-delay:-1.9s}
-@keyframes pmFlow{from{opacity:.55}to{opacity:1}}
-#thx .pm-lava .pm-spark{left:50%;bottom:36%;width:3px;height:3px;border-radius:50%;background:#ffd27a;
  box-shadow:-26px -22px 0 #ffc83d,18px -46px 0 #ff8a3d,-8px -70px 0 #ffd27a,34px -88px 0 #ff6a3d,-40px -104px 0 #ffc83d,6px -128px 0 #ff8a3d,26px -150px 0 #ffd27a,-22px -168px 0 #ff6a3d;animation:pmSpark 2.6s ease-out infinite}
-@keyframes pmSpark{0%{opacity:0;transform:translate3d(0,24px,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate3d(0,-60px,0) scale(1.1)}}
-#thx .pm-lava .pm-heat{left:-5%;right:-5%;bottom:0;height:36%;background:repeating-linear-gradient(180deg,transparent 0 6px,#ffb34714 6px 8px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);animation:pmHeat 3s ease-in-out infinite alternate}
-@keyframes pmHeat{from{transform:translate3d(-1.5%,0,0) scaleY(1)}to{transform:translate3d(1.5%,-4px,0) scaleY(1.06)}}
 
 /* ----------------------------- GALAXY --------------------------------- */
 #thx .pm-galaxy .pm-arm{left:-22%;top:34%;width:96vmin;height:96vmin;border-radius:50%;
@@ -441,45 +399,22 @@ body[data-t=sakura] #thx .f{inset:-10%;background:radial-gradient(40% 30% at 70%
 @keyframes pmGlitch{0%,90%,100%{opacity:0}91%{opacity:1;transform:translateX(-4%)}92%{opacity:0}94%{opacity:1;transform:translate(5%,70px)}95%{opacity:0}97%{opacity:.8;transform:translate(-3%,-120px)}98%{opacity:0}}
 
 /* ----------------------------- STORM ---------------------------------- */
-#thx .pm-storm .pm-cloud.c3{left:20%;top:-6%;width:90%;height:26%;background:radial-gradient(ellipse at 50% 60%,#0b1d3acc,#050b1888 52%,transparent 74%);animation:pmCloud 30s ease-in-out -10s infinite alternate}
-#thx .pm-storm .pm-bolt.b2{left:auto;right:16%;top:10%;width:56px;height:104px;transform:scaleX(-1);animation-delay:-3.6s}
-#thx .pm-storm .pm-flash{inset:0;background:radial-gradient(60% 50% at 50% 20%,#eaf9ffcc,transparent 70%);mix-blend-mode:screen;opacity:0;animation:pmFlash 7s linear infinite}
-@keyframes pmFlash{0%,72%,100%{opacity:0}74%{opacity:.6}76%{opacity:.05}78%{opacity:.45}80%{opacity:0}}
-#thx .pm-storm .pm-rain.r2{background:repeating-linear-gradient(108deg,transparent 0 9px,#c7e9ff2a 10px 11px,transparent 12px 21px);opacity:.22;animation-duration:2.1s}
-#thx .pm-storm .pm-sea{left:0;right:0;bottom:0;height:16%;background:linear-gradient(180deg,transparent,#05122acc 58%,#030812)}
-#thx .pm-storm .pm-splash{left:0;right:0;bottom:11%;height:8px;opacity:.5;background-image:radial-gradient(3px 2px at 20px 4px,#cfeeff,transparent),radial-gradient(2px 2px at 62px 3px,#fff,transparent);background-size:90px 8px;animation:pmSplash 1.6s ease-in-out infinite alternate}
-@keyframes pmSplash{from{transform:translate3d(-14px,0,0);opacity:.25}to{transform:translate3d(14px,-3px,0);opacity:.7}}
-#thx .pm-storm .pm-lighthouse{right:8%;bottom:10%;width:26px;height:96px;background:repeating-linear-gradient(180deg,#d8ecff 0 12px,#17406d 12px 24px);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);opacity:.9}
-#thx .pm-storm .pm-beam{right:calc(8% + 13px);bottom:calc(10% + 92px);width:0;height:0;animation:pmSweep 7s ease-in-out infinite alternate}
-#thx .pm-storm .pm-beam::before{content:"";position:absolute;right:0;top:-14px;width:90vmax;height:28px;transform-origin:100% 50%;background:linear-gradient(270deg,#fff7c8cc,transparent);clip-path:polygon(100% 45%,0 0,0 100%,100% 55%)}
-#thx .pm-storm .pm-beam::after{content:"";position:absolute;right:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:radial-gradient(#fff,#ffe9a0 40%,transparent 70%)}
-@keyframes pmSweep{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
-body[data-t=storm] #thx .g{height:170px}
 
 /* ---- phones that struggle drop the heaviest extras ---- */
-html.thx-lite #thx .pm-halo,html.thx-lite #thx .pm-heat,html.thx-lite #thx .pm-belt,html.thx-lite #thx .pm-glitch,html.thx-lite #thx .pm-plume,html.thx-lite #thx .pm-beam{display:none}
-html.thx-lite #thx .pm-arm{animation:none;filter:none}
-html.thx-lite #thx .pm-flash{mix-blend-mode:normal}
-html.thx-eco #thx .pm-plume{display:none}
+html.thx-lite #thx .pm-halo,html.thx-lite #thx .pm-heat,html.thx-lite #thx .pm-belt,html.thx-lite #thx .pm-glitch,html.thx-lite #thx .pm-arm{animation:none;filter:none}
 html.thx-eco #thx .pm-arm{animation:none;filter:none}
 
 /* ---- shop cards: a tiny landmark silhouette per theme ---- */
-#ths .th-card[data-th=aurora]::before,#ths .th-card[data-th=lava]::before,#ths .th-card[data-th=galaxy]::before,#ths .th-card[data-th=sakura]::before,#ths .th-card[data-th=matrix]::before,#ths .th-card[data-th=storm]::before{content:"";position:absolute;z-index:1;pointer-events:none}
+#ths .th-card[data-th=aurora]::before,#ths .th-card[data-th=galaxy]::before,#ths .th-card[data-th=sakura]::before,#ths .th-card[data-th=matrix]::before{content:"";position:absolute;z-index:1;pointer-events:none}
 #ths .th-card[data-th=aurora]::before{left:0;right:0;bottom:0;height:46%;background:#021014;clip-path:polygon(0 100%,0 60%,14% 30%,26% 58%,40% 18%,54% 56%,70% 26%,84% 54%,100% 40%,100% 100%)}
-#ths .th-card[data-th=lava]::before{left:18%;right:18%;bottom:0;height:56%;background:linear-gradient(180deg,#ffc83d,#ff6a3d 14%,#1a0503 30%);clip-path:polygon(0 100%,34% 24%,42% 30%,50% 6%,58% 30%,66% 24%,100% 100%)}
 #ths .th-card[data-th=galaxy]::before{right:16%;top:16%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffe3ff,#c48bff 35%,#5a2fd0 70%);box-shadow:0 0 18px #a78bfa88,-26px 0 0 -14px #a78bfa,26px 0 0 -14px #a78bfa;animation:thArtGlow 6s ease-in-out infinite alternate}
 #ths .th-card[data-th=sakura]::before{left:50%;bottom:0;width:62px;height:50px;margin-left:-31px;background:#2a0c1c;clip-path:polygon(0 12%,100% 12%,100% 24%,64% 24%,64% 100%,54% 100%,54% 24%,46% 24%,46% 100%,36% 100%,36% 24%,0 24%)}
 #ths .th-card[data-th=matrix]::before{inset:0;background:repeating-linear-gradient(90deg,transparent 0 17px,#5ef2a055 17px 19px,transparent 19px 38px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
-#ths .th-card[data-th=storm]::before{left:54%;top:10%;width:30px;height:58px;background:#eaf9ff;clip-path:polygon(40% 0,100% 0,58% 42%,82% 42%,25% 100%,38% 55%,10% 55%);filter:drop-shadow(0 0 8px #7dd3fc);animation:thArtGlow 3s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){#ths .th-card::before{animation:none!important}}
 
 
 /* ---- tuning pass ---- */
 /* Lava: slimmer, shorter rivers that read as lava, not beams */
-#thx .pm-lava .pm-flow{width:2%;height:22%;margin-left:-2%;bottom:3%}
-#thx .pm-lava .pm-flow.f2{margin-left:-9%;width:1.8%;height:17%;transform:rotate(30deg)}
-#thx .pm-lava .pm-flow.f3{margin-left:6%;width:1.8%;height:16%;transform:rotate(-30deg)}
-#thx .pm-lava .pm-plume{opacity:1;background:radial-gradient(ellipse at 50% 60%,#5a1c10dd,#2a0b07bb 50%,transparent 74%)}
 /* Sakura: Fuji sits far back, torii stands out in front */
 #thx .pm-sakura .pm-fuji{bottom:14%;height:30%;opacity:.38;filter:blur(1px)}
 #thx .pm-sakura .pm-torii{width:140px;height:108px;opacity:.95;background:#14050d}
@@ -489,3 +424,266 @@ html.thx-eco #thx .pm-arm{animation:none;filter:none}
 
 #thx .pm-galaxy .pm-arm{background:none;-webkit-mask-image:none;mask-image:none;filter:blur(1px);opacity:.85}
 #thx .pm-galaxy .pm-arm svg{display:block;width:100%;height:100%}
+
+
+/* ==========================================================================
+   CRYSTAL (id: lava) and CLOCKWORK (id: storm)
+   Two fully custom premium worlds. Only transform / opacity animate; the
+   heavy SVG art (crystals, gears) is static or rotated as a whole layer.
+   ========================================================================== */
+body[data-t=lava] {--a1:#c084fc;--a2:#67e8f9}
+body[data-t=storm]{--a1:#f5b942;--a2:#2dd4bf}
+
+/* ------------------------------ CRYSTAL -------------------------------- */
+body[data-t=lava]{--bg:#0b0620;--panel:#1a0f3d;--card:#251556;--line:#5b3aa8;--cline:#c084fc;--soft:#e9d5ff;--muted:#d9c9f5;--glow:#c084fc55;--surface:#1f1249;--navbg:#0b0620f2}
+body[data-t=lava] #bg{background:radial-gradient(600px 420px at 18% 12%,#c026d355,transparent 62%),radial-gradient(560px 460px at 88% 70%,#22d3ee33,transparent 62%),linear-gradient(180deg,#160b3a,#0b0620 60%,#05030f);filter:none}
+body[data-t=lava] #bg::before{content:"";position:absolute;inset:0;background:conic-gradient(from 200deg at 50% -4%,transparent,#c084fc12 6%,transparent 14%,#67e8f90e 24%,transparent 34%)}
+body[data-t=lava] #bg::after{background:radial-gradient(circle at 50% 30%,#0000 0%,#05030fd0 82%)}
+body[data-t=lava] #thx .a{inset:-20%;background:radial-gradient(40% 30% at 30% 35%,#c026d344,transparent 70%),radial-gradient(36% 30% at 72% 62%,#22d3ee30,transparent 70%);animation:galaxyDrift 32s ease-in-out infinite alternate}
+#thx .cr{left:0;right:0;bottom:0;animation:crBreath 6s ease-in-out infinite alternate}
+#thx .cr svg{display:block;width:100%;height:100%}
+body[data-t=lava] #thx .d{height:34%;opacity:.55}
+body[data-t=lava] #thx .e{height:30%;animation-delay:-3s}
+@keyframes crBreath{from{opacity:.78}to{opacity:1}}
+body[data-t=lava] #thx .d.cr{animation-name:crBreathDim}
+@keyframes crBreathDim{from{opacity:.42}to{opacity:.62}}
+body[data-t=lava] #thx .f{inset:-5% -10% 30% -10%;background:conic-gradient(from 160deg at 50% -6%,transparent 0 4deg,#c084fc2e 8deg,transparent 14deg,transparent 22deg,#67e8f922 27deg,transparent 33deg,transparent 42deg,#f0abfc26 47deg,transparent 54deg);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%);transform-origin:50% 0;animation:godray 15s ease-in-out infinite alternate}
+body[data-t=lava] #thx .h{left:-10%;right:-10%;bottom:-6%;height:34%;background:radial-gradient(60% 100% at 50% 100%,#c084fc66,#67e8f922 55%,transparent 75%);animation:crBreath 5s ease-in-out infinite alternate}
+#thx .pm-crystal .pm-ceil{left:0;right:0;top:0;height:15%;background:linear-gradient(180deg,#05030f,#1a0f3d);clip-path:polygon(0 0,100% 0,100% 40%,94% 100%,88% 44%,80% 78%,71% 36%,62% 92%,54% 40%,46% 70%,38% 34%,29% 88%,21% 42%,13% 74%,6% 38%,0 62%);opacity:.9;filter:drop-shadow(0 6px 14px #c084fc55)}
+#thx .pm-crystal .pm-hero{left:50%;bottom:22%;width:74px;height:124px;margin-left:-37px;animation:crFloat 6s ease-in-out infinite alternate}
+#thx .pm-crystal .pm-hero u{position:absolute;display:block;text-decoration:none}
+#thx .pm-crystal .pm-hero .hg{left:-60%;right:-60%;top:-20%;bottom:-20%;border-radius:50%;background:radial-gradient(circle,#c084fc77,#67e8f922 50%,transparent 70%);animation:crBreath 3.2s ease-in-out infinite alternate}
+#thx .pm-crystal .pm-hero .hl,#thx .pm-crystal .pm-hero .hr{inset:0;transform-origin:50% 50%;animation:crTurn 9s ease-in-out infinite}
+#thx .pm-crystal .pm-hero .hl{background:linear-gradient(180deg,#fdf4ff,#e879f9 45%,#a21caf);clip-path:polygon(50% 0,0 38%,50% 100%)}
+#thx .pm-crystal .pm-hero .hr{background:linear-gradient(180deg,#a5f3fc,#7c3aed 50%,#3b0764);clip-path:polygon(50% 0,100% 38%,50% 100%)}
+@keyframes crFloat{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(0,12px,0)}}
+@keyframes crTurn{0%{transform:scaleX(1)}25%{transform:scaleX(.06)}50%{transform:scaleX(-1)}75%{transform:scaleX(.06)}100%{transform:scaleX(1)}}
+#thx .pm-crystal .pm-orbit{left:50%;bottom:calc(22% + 62px);width:0;height:0;animation:pmSpin 14s linear infinite}
+#thx .pm-crystal .pm-orbit b{position:absolute;display:block;width:12px;height:17px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#fff,#67e8f9 55%,#0891b2)}
+#thx .pm-crystal .pm-orbit b:nth-child(1){left:68px;top:-8px}
+#thx .pm-crystal .pm-orbit b:nth-child(2){left:-80px;top:-22px;background:linear-gradient(135deg,#fff,#f0abfc 55%,#a21caf)}
+#thx .pm-crystal .pm-orbit b:nth-child(3){left:-6px;top:56px;width:9px;height:13px}
+#thx .pm-crystal .pm-pulse{left:50%;bottom:calc(22% + 62px);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid #c084fc;opacity:0;animation:crPulse 5.4s ease-out infinite}
+#thx .pm-crystal .pm-pulse.p2{animation-delay:-2.7s;border-color:#67e8f9}
+@keyframes crPulse{from{transform:scale(.4);opacity:.75}to{transform:scale(3.6);opacity:0}}
+body[data-t=lava] #thx .p i{left:var(--x);width:var(--s)}
+body[data-t=lava] #thx .p i.gem{top:auto;bottom:-24px;height:calc(var(--s)*1.45);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#fff,hsl(calc(180 + var(--h)*.4) 90% 72%) 55%,hsl(calc(180 + var(--h)*.4) 80% 46%));opacity:0;animation:crGem var(--d) linear var(--dl) infinite}
+@keyframes crGem{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.95}88%{opacity:.8}100%{transform:translate3d(28px,-112vh,0) rotate(360deg);opacity:0}}
+body[data-t=lava] #thx .p i.spk{top:var(--t);height:var(--s);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 5px #e9d5ff);opacity:0;animation:pmTw 3.6s ease-in-out var(--dl) infinite alternate}
+
+/* ----------------------------- CLOCKWORK ------------------------------- */
+body[data-t=storm]{--bg:#140d06;--panel:#2a1a0c;--card:#3a2410;--line:#8a5a2a;--cline:#f5b942;--soft:#ffe2a0;--muted:#ecd5a8;--glow:#f5b94255;--surface:#33200e;--navbg:#140d06f2}
+body[data-t=storm] #bg{background:radial-gradient(520px 420px at 12% 6%,#f5b94266,transparent 62%),radial-gradient(600px 500px at 90% 95%,#2dd4bf1f,transparent 60%),linear-gradient(180deg,#2e1c0b,#1a1008 55%,#0c0703);filter:none}
+body[data-t=storm] #bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 12px 12px,#ffe2a022 0 2px,transparent 3px),repeating-linear-gradient(90deg,#0000002e 0 2px,transparent 2px 130px),repeating-linear-gradient(0deg,#0000002e 0 2px,transparent 2px 130px);background-size:130px 130px,auto,auto}
+body[data-t=storm] #bg::after{background:radial-gradient(circle at 50% 30%,#0000 0%,#0c0703d9 82%)}
+#thx .cw-cl{width:0;height:0}
+#thx .cw-tl{left:0;top:0}#thx .cw-tr{right:0;top:0}#thx .cw-bl{left:0;bottom:0}#thx .cw-br{right:0;bottom:0}
+#thx .cw-g{position:absolute;animation:cwSpin var(--p,30s) linear infinite var(--dir,normal);will-change:transform;backface-visibility:hidden}
+#thx .cw-g svg{display:block;width:100%;height:100%}
+@keyframes cwSpin{to{transform:rotate(360deg)}}
+#thx .cw-clk{right:-30vmin;top:4%;width:88vmin;height:88vmin}
+#thx .cw-clk svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#thx .cw-clk .cw-ring{position:absolute;inset:-5%;border-radius:50%;border:2px dashed #f5b94277;animation:cwSpin 160s linear infinite}
+#thx .cw-clk i{position:absolute;display:block}
+#thx .cw-clk .hh,#thx .cw-clk .hm,#thx .cw-clk .hs{left:50%;bottom:50%;transform-origin:50% 100%;border-radius:3px;background:linear-gradient(180deg,#ffe2a0,#c8902f)}
+#thx .cw-clk .hh{width:5px;height:24%;margin-left:-2.5px;animation:cwSpin 480s linear infinite}
+#thx .cw-clk .hm{width:4px;height:36%;margin-left:-2px;animation:cwSpin 40s linear infinite}
+#thx .cw-clk .hs{width:2px;height:41%;margin-left:-1px;background:linear-gradient(180deg,#5eead4,#0d9488);animation:cwSpin 12s steps(60) infinite}
+#thx .cw-clk .hc{left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#c8902f 60%,#5a3a10)}
+body[data-t=storm] #thx .f{inset:-5% -10% 30% -10%;background:conic-gradient(from 110deg at 10% -6%,transparent 0 3deg,#ffd27a2e 7deg,transparent 13deg,transparent 22deg,#ffd27a22 28deg,transparent 36deg);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%);transform-origin:10% 0;animation:godray 13s ease-in-out infinite alternate}
+body[data-t=storm] #thx .h{left:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#ffe2a0aa,#f5b94255 40%,transparent 70%);animation:cwFlicker 6s steps(1) infinite}
+@keyframes cwFlicker{0%,100%{opacity:.95}40%{opacity:.7}43%{opacity:1}70%{opacity:.8}72%{opacity:.95}}
+#thx .pm-cw .pm-pend{left:20%;top:0;width:0;height:0;--L:21vh;transform-origin:50% 0;animation:cwPend 3.4s ease-in-out infinite alternate}
+#thx .pm-cw .pm-pend.p2{left:86%;--L:13vh;animation-duration:2.5s;animation-delay:-1.2s}
+#thx .pm-cw .pm-pend::before{content:"";position:absolute;left:-1px;top:0;width:2px;height:var(--L);background:linear-gradient(#ffe2a0,#a8741f)}
+#thx .pm-cw .pm-pend::after{content:"";position:absolute;left:-17px;top:calc(var(--L) - 6px);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f5b942 40%,#9a6414 78%);box-shadow:0 0 22px #f5b94288}
+@keyframes cwPend{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+#thx .pm-cw .pm-pipe{left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,#d8a54a,#8a5a1c 28%,#3a220c 70%,#1d1005);border-top:1px solid #ffe2a0aa;box-shadow:0 -10px 30px #f5b94222}
+#thx .pm-cw .pm-pipe::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12px 16px,#ffe2a0 0 2px,transparent 3px);background-size:46px 30px}
+#thx .pm-cw .pm-steam{bottom:24px;width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,#fff3dcaa,#ffe2a044 45%,transparent 70%);opacity:0;animation:cwSteam var(--d) ease-out var(--dl) infinite}
+@keyframes cwSteam{0%{transform:translate3d(0,0,0) scale(.5);opacity:0}15%{opacity:.55}100%{transform:translate3d(14px,-38vh,0) scale(2.8);opacity:0}}
+#thx .pm-cw .pm-gauge{right:14px;bottom:44px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#2a1808 54%,#c8902f 56% 70%,#ffe2a0 72%);box-shadow:0 0 16px #f5b94255}
+#thx .pm-cw .pm-gauge::before{content:"";position:absolute;left:50%;top:12%;width:2px;height:38%;margin-left:-1px;background:#ff6a4d;transform-origin:50% 100%;animation:cwNeedle 4.2s cubic-bezier(.5,-.4,.5,1.4) infinite alternate}
+@keyframes cwNeedle{from{transform:rotate(-52deg)}to{transform:rotate(58deg)}}
+body[data-t=storm] #thx .p i{left:var(--x);width:var(--s);height:var(--s);border-radius:50%}
+body[data-t=storm] #thx .p i.mote{top:auto;bottom:-10px;background:radial-gradient(circle,#fff3c4,#f5b942 55%,transparent 72%);box-shadow:0 0 8px #f5b942;opacity:0;animation:cwMote var(--d) linear var(--dl) infinite}
+body[data-t=storm] #thx .p i.tsp{top:var(--t);background:#2dd4bf;box-shadow:0 0 10px #2dd4bf;opacity:0;animation:pmTw 3s ease-in-out var(--dl) infinite alternate}
+@keyframes cwMote{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.9}100%{transform:translate3d(30px,-108vh,0);opacity:0}}
+
+/* ---- wipes ---- */
+#thxw[data-w=lava]  {--w1:#7c3aed;--wb:linear-gradient(180deg,#f0abfc,#7c3aed 14%,#1a0f3d 55%,#7c3aed 88%,#67e8f9)}
+#thxw[data-w=storm] {--w1:#c8902f;--wb:linear-gradient(180deg,#ffe2a0,#c8902f 12%,#3a2410 55%,#140d06 85%,#f5b942)}
+
+/* ---- shop cards ---- */
+#ths .th-card[data-th=lava] .th-art{--t1:#160b3a;--t2:#7c3aed;--t3:#67e8f9;background:radial-gradient(60% 55% at 30% 30%,#e879f955,transparent 65%),radial-gradient(60% 60% at 80% 85%,#67e8f966,transparent 65%),linear-gradient(160deg,#160b3a,#3b1d8f 60%,#0b0620)}
+#ths .th-card[data-th=lava]::before{content:"";position:absolute;z-index:1;pointer-events:none;left:6%;right:6%;bottom:0;height:62%;background:linear-gradient(160deg,#fdf4ff,#e879f9 40%,#7c3aed 75%,#3b0764);clip-path:polygon(0 100%,8% 62%,13% 100%,22% 30%,30% 100%,42% 0,52% 100%,62% 38%,70% 100%,82% 54%,90% 100%);filter:drop-shadow(0 0 10px #c084fcaa)}
+#ths .th-card[data-th=storm] .th-art{--t1:#1a1008;--t2:#a8741f;--t3:#f5b942;background:radial-gradient(50% 50% at 24% 20%,#ffe2a099,transparent 62%),radial-gradient(60% 60% at 90% 100%,#2dd4bf33,transparent 62%),repeating-linear-gradient(90deg,#00000030 0 2px,transparent 2px 22px),linear-gradient(160deg,#2e1c0b,#7a4f14 60%,#1a1008)}
+#ths .th-card[data-th=storm]::before,#ths .th-card[data-th=storm]::after{content:"";position:absolute;z-index:1;pointer-events:none;right:14px;top:12px;width:62px;height:62px;border-radius:50%;animation:spin 14s linear infinite}
+#ths .th-card[data-th=storm]::before{background:repeating-conic-gradient(#f5b942 0 11deg,transparent 11deg 22.5deg);-webkit-mask-image:radial-gradient(circle,transparent 66%,#000 67%);mask-image:radial-gradient(circle,transparent 66%,#000 67%)}
+#ths .th-card[data-th=storm]::after{background:radial-gradient(circle,transparent 30%,#ffe2a0 32% 38%,transparent 40%),radial-gradient(circle,transparent 62%,#c8902f 64% 68%,transparent 70%)}
+
+/* ---- performance tiers ---- */
+html.thx-lite #thx .cl-back,html.thx-lite #thx .cw-ring,html.thx-lite #thx .pm-pulse{display:none}
+html.thx-eco #thx .cl-back,html.thx-eco #thx .pm-pulse{display:none}
+@media (prefers-reduced-motion:reduce){#ths .th-card[data-th=storm]::before,#ths .th-card[data-th=storm]::after{animation:none!important}}
+
+#thx .cw-clk svg{opacity:.7}
+
+
+/* ==========================================================================
+   v3: ARCANE (internal id: galaxy) + a second wave of detail for
+   Aurora, Sakura and Matrix. Transform / opacity animation only.
+   ========================================================================== */
+@keyframes pmWin{from{opacity:.6}to{opacity:1}}
+@keyframes pmBlink{50%{opacity:0}}
+
+/* ------------------------------ ARCANE -------------------------------- */
+body[data-t=galaxy]{--a1:#f5c46b;--a2:#8b5cf6;--bg:#0c0717;--panel:#1b1230;--card:#271a44;--line:#5d4290;--cline:#f5c46b;--soft:#f6e9cc;--muted:#d6c8ae;--glow:#f5c46b44;--surface:#1c1233;--navbg:#0c0717f2}
+body[data-t=galaxy] #bg{background:radial-gradient(520px 420px at 50% 6%,#4b5fd855,transparent 62%),radial-gradient(640px 420px at 50% 104%,#f5a14a30,transparent 62%),linear-gradient(180deg,#150d2e,#0c0717 60%,#07040f);filter:none}
+body[data-t=galaxy] #bg::before{content:"";position:absolute;inset:0;background:radial-gradient(1.2px 1.2px at 16% 18%,#fff,transparent 60%),radial-gradient(1px 1px at 78% 12%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 52% 34%,#ffe9a8,transparent 60%);background-size:210px 240px,160px 190px,260px 200px;opacity:.35}
+body[data-t=galaxy] #bg::after{background:radial-gradient(circle at 50% 40%,#0000 0%,#07040fd0 84%)}
+body[data-t=galaxy] #thx .a{inset:-20%;background:radial-gradient(40% 30% at 50% 25%,#6d8dff30,transparent 70%),radial-gradient(40% 30% at 50% 90%,#f5a14a2e,transparent 70%);animation:galaxyDrift 32s ease-in-out infinite alternate;filter:blur(8px)}
+
+/* bookcases on both sides, owl on the right one */
+#thx .ar-sh{--w:min(27vw,150px);bottom:0;width:var(--w);height:min(calc(var(--w)*4.8),70%)}
+#thx .ar-l{left:0}
+#thx .ar-r{right:0}
+#thx .ar-sh>svg{display:block;width:100%;height:100%;opacity:.78}
+#thx .ar-l>svg{-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent);mask-image:linear-gradient(90deg,#000 62%,transparent)}
+#thx .ar-r>svg{-webkit-mask-image:linear-gradient(270deg,#000 62%,transparent);mask-image:linear-gradient(270deg,#000 62%,transparent)}
+#thx .ar-sh .ow{position:absolute;right:18%;bottom:100%;width:54px;height:65px;margin-bottom:-3px;display:block}
+#thx .ar-sh .ow svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 8px #f5c46b44)}
+#thx .ow-head{transform-box:fill-box;transform-origin:50% 100%;animation:arTilt 8s ease-in-out infinite}
+#thx .ow-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:arBlink 5.5s ease-in-out infinite}
+@keyframes arTilt{0%,38%{transform:rotate(0)}46%,68%{transform:rotate(-13deg)}78%,100%{transform:rotate(0)}}
+@keyframes arBlink{0%,91%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+
+/* moonlit arched window with mullions and a light shaft */
+#thx .pm-arcane .pm-warm{inset:0;background:radial-gradient(60% 40% at 50% 100%,#ffb24724,transparent 70%),radial-gradient(40% 30% at 15% 25%,#ff9a4d16,transparent 70%),radial-gradient(40% 30% at 85% 30%,#ff9a4d16,transparent 70%);animation:arGlow 3.2s ease-in-out infinite alternate}
+#thx .pm-arcane .pm-arch{left:0;right:0;margin:0 auto;top:5%;width:min(40vw,190px);height:min(58vw,270px);border-radius:999px 999px 6px 6px;
+ background:radial-gradient(circle at 62% 26%,#fffbe6 0 6%,#ffe9a8 7%,#f5c46b44 15%,transparent 30%),radial-gradient(1.4px 1.4px at 20% 40%,#fff,transparent 60%),radial-gradient(1px 1px at 70% 62%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 36% 16%,#fff,transparent 60%),linear-gradient(180deg,#1b2a6b,#0d1240 60%,#080a24);
+ box-shadow:0 0 0 4px #6b4a1f,0 0 0 6px #f5c46b99,0 0 60px #6d8dff44,inset 0 0 30px #00000088}
+#thx .pm-arcane .pm-arch::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent calc(50% - 2px),#6b4a1f calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(0deg,transparent calc(34% - 2px),#6b4a1f calc(34% - 2px) calc(34% + 2px),transparent calc(34% + 2px)),linear-gradient(0deg,transparent calc(66% - 2px),#6b4a1f calc(66% - 2px) calc(66% + 2px),transparent calc(66% + 2px))}
+#thx .pm-arcane .pm-arch::after{content:"";position:absolute;left:-8px;right:-8px;bottom:-9px;height:9px;border-radius:2px;background:linear-gradient(#8a6128,#4a3014)}
+#thx .pm-arcane .pm-beam{left:0;right:0;margin:0 auto;top:calc(5% + min(58vw,270px));width:min(76vw,380px);height:48%;background:linear-gradient(180deg,#9db4ff3a,#f5c46b12 60%,transparent);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);animation:arGlow 7s ease-in-out infinite alternate}
+
+/* glowing rune circle lying on the floor */
+#thx .pm-arcane .pm-circle{left:6%;right:6%;max-width:520px;margin:0 auto;aspect-ratio:1;top:calc(82% - min(44vw,260px));transform:perspective(700px) rotateX(72deg);opacity:.9}
+#thx .pm-arcane .pm-circle b{position:absolute;display:block;inset:0}
+#thx .pm-arcane .pm-circle svg{display:block;width:100%;height:100%}
+#thx .pm-arcane .rc-glow{border-radius:50%;background:radial-gradient(circle,#f5c46b55,#8b5cf633 55%,transparent 72%);animation:arGlow 3.4s ease-in-out infinite alternate}
+#thx .pm-arcane .rc-spin{animation:pmSpin 80s linear infinite}
+#thx .pm-arcane .rc-spin2{animation:pmSpin 55s linear infinite reverse}
+
+/* floating candles */
+#thx .pm-arcane .pm-candle{width:7px;height:var(--h,26px);border-radius:2px;background:linear-gradient(90deg,#d9c9a0,#fff6dc 45%,#cdb98a);animation:arBob var(--d,6s) ease-in-out var(--dl,0s) infinite alternate}
+#thx .pm-arcane .pm-candle::before{content:"";position:absolute;left:50%;bottom:100%;width:9px;height:15px;margin:0 0 1px -4.5px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff8d0,#ffc247 45%,#ff7a1a 80%);box-shadow:0 0 12px #ffb24799,0 0 34px #ff8a3d55;transform-origin:50% 100%;animation:arFlame var(--fd,.5s) ease-in-out infinite alternate}
+#thx .pm-arcane .pm-candle::after{content:"";position:absolute;left:50%;bottom:calc(100% - 40px);width:96px;height:96px;margin-left:-48px;background:radial-gradient(circle,#ffb24744,transparent 65%);animation:arGlow .9s ease-in-out infinite alternate}
+@keyframes arFlame{from{transform:scale(1,1) skewX(-2deg)}to{transform:scale(.88,1.12) skewX(3deg)}}
+@keyframes arGlow{from{opacity:.62}to{opacity:1}}
+@keyframes arBob{from{transform:translate3d(0,-6px,0)}to{transform:translate3d(0,7px,0)}}
+
+/* floating books: closed ones bob and tilt, the open one turns a page */
+#thx .pm-arcane .pm-book{width:36px;height:46px;border-radius:2px 5px 5px 2px;border-left:5px solid #2b1244;background:linear-gradient(135deg,var(--bk,#7a1f3d),var(--bk2,#a83252));box-shadow:2px 2px 0 #efe3c2,0 0 18px #8b5cf655;animation:arBook var(--d,7s) ease-in-out var(--dl,0s) infinite alternate}
+#thx .pm-arcane .pm-book:not(.open)::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-6px 0 0 -4px;border-radius:50%;border:1.5px solid #f5c46b;box-shadow:0 0 6px #f5c46b88}
+#thx .pm-arcane .pm-book.open{width:70px;height:40px;border:0;border-radius:0;background:none;box-shadow:none;perspective:260px}
+#thx .pm-arcane .pm-book.open::before{content:"";position:absolute;inset:-3px -4px;border-radius:5px;background:#5a2a14;box-shadow:0 0 18px #5eead455}
+#thx .pm-arcane .pm-book.open::after{content:"";position:absolute;left:50%;bottom:60%;width:64px;height:76px;margin-left:-32px;background:radial-gradient(ellipse at 50% 100%,#5eead49a,transparent 70%);animation:arGlow 2.4s ease-in-out infinite alternate}
+#thx .pm-arcane .pm-book u{position:absolute;display:block;top:0;width:50%;height:100%;text-decoration:none;background:linear-gradient(90deg,#e6d8b2,#fbf3da)}
+#thx .pm-arcane .pm-book .l{left:0;border-radius:4px 0 0 4px;transform-origin:100% 50%;transform:rotateY(14deg)}
+#thx .pm-arcane .pm-book .r{right:0;border-radius:0 4px 4px 0;background:linear-gradient(270deg,#e6d8b2,#fbf3da);transform-origin:0 50%;transform:rotateY(-14deg)}
+#thx .pm-arcane .pm-book .fl{left:50%;border-radius:0 4px 4px 0;transform-origin:0 50%;background:linear-gradient(90deg,#d9cba2,#fff7de);animation:arFlip 4s ease-in-out infinite}
+@keyframes arFlip{0%,10%{transform:rotateY(-14deg)}40%,60%{transform:rotateY(-166deg)}90%,100%{transform:rotateY(-14deg)}}
+@keyframes arBook{from{transform:translate3d(0,-8px,0) rotate(var(--r0,-8deg))}to{transform:translate3d(4px,8px,0) rotate(var(--r1,10deg))}}
+
+/* arcane particles */
+body[data-t=galaxy] #thx .p i{left:var(--x);width:var(--s);height:var(--s)}
+body[data-t=galaxy] #thx .p i.dust{top:auto;bottom:-10px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#f5c46b 55%,transparent 72%);box-shadow:0 0 8px #f5c46b;opacity:0;animation:arRise var(--d) linear var(--dl) infinite}
+body[data-t=galaxy] #thx .p i.pgf{top:-24px;height:calc(var(--s)*1.3);border-radius:1px;background:linear-gradient(135deg,#fbf3da,#d9c9a0);box-shadow:0 0 8px #f5c46b44;opacity:0;animation:arFall var(--d) linear var(--dl) infinite}
+body[data-t=galaxy] #thx .p i.spk{top:var(--t);background:#ffe9a8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 5px #ffe9a8);opacity:0;animation:pmTw 3.4s ease-in-out var(--dl) infinite alternate}
+@keyframes arRise{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:.95}90%{opacity:.6}100%{transform:translate3d(var(--dx,30px),-108vh,0);opacity:0}}
+@keyframes arFall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}8%{opacity:.85}92%{opacity:.7}100%{transform:translate3d(var(--dx,30px),112vh,0) rotate(540deg);opacity:0}}
+
+/* ------------------------------ AURORA+ ------------------------------- */
+#thx .pm-aurora .pm-curtain{left:-10%;right:-10%;top:0;height:68%;background:linear-gradient(100deg,transparent 4%,#5ef2c040 16%,#5ef2c000 28%,#7b5cff30 44%,transparent 58%,#22d3ee2c 74%,transparent 90%);-webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 85%);mask-image:linear-gradient(180deg,#000 10%,transparent 85%);transform-origin:50% 0;animation:pmCurtain 17s ease-in-out infinite alternate}
+@keyframes pmCurtain{from{transform:skewX(-6deg) translate3d(-3%,0,0);opacity:.55}to{transform:skewX(7deg) translate3d(4%,0,0);opacity:1}}
+#thx .pm-aurora .pm-const{left:6%;top:6%;width:min(34vw,170px)}
+#thx .pm-aurora .pm-const svg{display:block;width:100%;overflow:visible}
+#thx .pm-aurora .pm-const path{stroke-dasharray:1;animation:pmDraw 9s ease-in-out infinite alternate}
+#thx .pm-aurora .pm-const circle{filter:drop-shadow(0 0 3px #b9fff0);animation:pmWin 2.6s ease-in-out var(--dl) infinite alternate}
+@keyframes pmDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#thx .pm-aurora .pm-shoot.s2{left:46%;top:5%;width:90px;animation-duration:15s;animation-delay:-8s}
+#thx .pm-aurora .pm-cabin{left:7%;bottom:6.5%;width:132px;height:88px}
+#thx .pm-aurora .pm-cabin svg{display:block;width:100%;height:100%}
+#thx .pm-aurora .pm-cabin .cb-win{animation:pmWin 2.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #ffb347)}
+#thx .pm-aurora .pm-cabin .cb-win.w2{animation-duration:3.1s;animation-delay:-1s}
+#thx .pm-aurora .pm-cabin::before{content:"";position:absolute;left:4%;bottom:0;width:68%;height:42%;background:radial-gradient(ellipse at 50% 60%,#ffb34755,transparent 70%);animation:pmWin 2.8s ease-in-out infinite alternate}
+#thx .pm-aurora .pm-cabin u{position:absolute;display:block;left:54%;bottom:84%;width:9px;height:9px;border-radius:50%;background:#d8fff8;opacity:0;filter:blur(2px);animation:arSmoke 5.2s ease-out var(--dl) infinite}
+@keyframes arSmoke{0%{transform:translate3d(0,0,0) scale(.5);opacity:0}15%{opacity:.55}100%{transform:translate3d(16px,-46px,0) scale(2.6);opacity:0}}
+#thx .pm-aurora .pm-lake::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#5ef2c066 25%,#7b5cff55 55%,#22d3ee55 80%,transparent);-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent);opacity:.6;animation:pmLake 8s ease-in-out infinite alternate-reverse}
+#thx .pm-aurora .pm-dust{inset:0;background-image:radial-gradient(1.6px 1.6px at 12% 22%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 58% 12%,#e6fffa,transparent 60%),radial-gradient(1.6px 1.6px at 82% 48%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 36% 66%,#d9fff6,transparent 60%);background-size:210px 190px;opacity:.5;animation:pmDust 4.5s ease-in-out infinite alternate}
+#thx .pm-aurora .pm-dust::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 28% 40%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 74% 28%,#e6fffa,transparent 60%),radial-gradient(1.4px 1.4px at 46% 84%,#fff,transparent 60%);background-size:260px 230px;animation:pmDust 5.5s ease-in-out -2s infinite alternate}
+@keyframes pmDust{from{opacity:.15}to{opacity:.75}}
+
+/* ------------------------------ SAKURA+ ------------------------------- */
+#thx .pm-sakura .pm-cloud{left:-30%;top:12%;width:46%;height:20px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#ffd0e266,#ffb7d522 60%,transparent 72%);filter:blur(5px);animation:pmCloud 70s linear infinite}
+#thx .pm-sakura .pm-cloud.c2{top:19%;width:60%;height:26px;opacity:.7;animation-duration:105s;animation-delay:-50s}
+@keyframes pmCloud{to{transform:translate3d(165vw,0,0)}}
+#thx .pm-sakura .pm-flock{position:absolute;inset:0;display:block}
+#thx .pm-sakura .pm-flock b{position:absolute;display:block;left:-6%;top:var(--y);width:var(--s);height:calc(var(--s)*.45);background:#ffe3ee;clip-path:polygon(0 20%,25% 0,50% 45%,75% 0,100% 20%,78% 38%,50% 90%,22% 38%);opacity:.75;animation:pmFly var(--d) linear var(--dl) infinite,pmFlap .7s ease-in-out infinite alternate}
+@keyframes pmFly{from{translate:0 0}to{translate:112vw -6vh}}
+@keyframes pmFlap{from{transform:scaleY(1)}to{transform:scaleY(.5)}}
+#thx .pm-sakura .pm-pagoda{left:10%;bottom:15%;width:74px;height:130px;opacity:.6}
+#thx .pm-sakura .pm-pagoda svg,#thx .pm-sakura .pm-bridge svg,#thx .pm-sakura .pm-toro svg{display:block;width:100%;height:100%}
+#thx .pm-sakura .pg-w{animation:pmWin 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px #ffb36b)}
+#thx .pm-sakura .pm-bridge{right:6%;bottom:4.5%;width:128px;height:48px;opacity:.95}
+#thx .pm-sakura .pm-toro{left:6%;bottom:4%;width:30px;height:46px;opacity:.95}
+#thx .pm-sakura .pm-skyl{position:absolute;inset:0;display:block}
+#thx .pm-sakura .pm-skyl b{position:absolute;display:block;left:var(--x);bottom:-30px;width:var(--s);height:calc(var(--s)*1.3);border-radius:35% 35% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff3b0,#ff9a5c 60%,#c2410c);box-shadow:0 0 14px #ff9a5caa;opacity:0;animation:pmSkyl var(--d) linear var(--dl) infinite}
+@keyframes pmSkyl{0%{transform:translate3d(0,0,0);opacity:0}8%{opacity:1}90%{opacity:.8}100%{transform:translate3d(var(--dx,0),-112vh,0);opacity:0}}
+#thx .pm-sakura .pm-gust{inset:-340px -300px;background-image:radial-gradient(7px 4px at 15% 20%,#ffc2da,transparent 70%),radial-gradient(9px 5px at 62% 45%,#ffb0cf,transparent 70%),radial-gradient(6px 3.5px at 38% 78%,#ffd6e6,transparent 70%),radial-gradient(8px 4px at 86% 12%,#ffc2da,transparent 70%);background-size:300px 340px;opacity:.7;animation:pmGust 20s linear infinite}
+@keyframes pmGust{to{transform:translate3d(300px,340px,0)}}
+
+/* ------------------------------ MATRIX+ ------------------------------- */
+#thx .pm-code.bk{opacity:.42}
+#thx .pm-code.bk>i{filter:none}
+#thx .pm-matrix .pm-radar{left:14px;bottom:104px;width:84px;height:84px;border-radius:50%;border:1px solid #5ef2a0aa;background:radial-gradient(circle,transparent 0 30%,#5ef2a033 31% 32%,transparent 33% 63%,#5ef2a033 64% 65%,transparent 66%),linear-gradient(#5ef2a033,#5ef2a033) 50% 0/1px 100% no-repeat,linear-gradient(#5ef2a033,#5ef2a033) 0 50%/100% 1px no-repeat,#03120a99;box-shadow:0 0 14px #5ef2a044;overflow:hidden}
+#thx .pm-matrix .pm-radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,#5ef2a000 300deg,#5ef2a088 358deg,#b8ffd6 360deg);animation:pmSpin 3.6s linear infinite}
+#thx .pm-matrix .pm-radar::after{content:"";position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:#eafff3;box-shadow:52px 18px 0 0 #b8ffd6,24px 56px 0 0 #b8ffd6,62px 60px 0 0 #b8ffd6;animation:pmTw 1.8s ease-in-out infinite alternate}
+#thx .pm-matrix .pm-ret{left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:1px dashed #5ef2a066;opacity:.55;animation:pmSpin 40s linear infinite}
+#thx .pm-matrix .pm-ret::before{content:"";position:absolute;inset:22px;border-radius:50%;border:1px solid #5ef2a044;border-top-color:transparent;border-bottom-color:transparent;animation:pmSpin 14s linear infinite reverse}
+#thx .pm-matrix .pm-ret::after{content:"";position:absolute;inset:-14px;background:linear-gradient(#5ef2a088,#5ef2a088) 50% 0/1px 12px no-repeat,linear-gradient(#5ef2a088,#5ef2a088) 50% 100%/1px 12px no-repeat,linear-gradient(#5ef2a088,#5ef2a088) 0 50%/12px 1px no-repeat,linear-gradient(#5ef2a088,#5ef2a088) 100% 50%/12px 1px no-repeat}
+#thx .pm-matrix .pm-cube{right:16%;top:20%;width:50px;height:50px;transform-style:preserve-3d;animation:pmCube 16s linear infinite}
+#thx .pm-matrix .pm-cube u{position:absolute;display:block;inset:0;text-decoration:none;border:1px solid #5ef2a0;background:#5ef2a00d;box-shadow:inset 0 0 8px #5ef2a033,0 0 6px #5ef2a044}
+#thx .pm-matrix .pm-cube .c1{transform:translateZ(25px)}
+#thx .pm-matrix .pm-cube .c2{transform:rotateY(180deg) translateZ(25px)}
+#thx .pm-matrix .pm-cube .c3{transform:rotateY(90deg) translateZ(25px)}
+#thx .pm-matrix .pm-cube .c4{transform:rotateY(-90deg) translateZ(25px)}
+#thx .pm-matrix .pm-cube .c5{transform:rotateX(90deg) translateZ(25px)}
+#thx .pm-matrix .pm-cube .c6{transform:rotateX(-90deg) translateZ(25px)}
+@keyframes pmCube{from{transform:perspective(420px) rotateX(-24deg) rotateY(0)}to{transform:perspective(420px) rotateX(-24deg) rotateY(360deg)}}
+#thx .pm-matrix .pm-term{left:12px;top:calc(68px + env(safe-area-inset-top,0px));width:150px;font:700 9px/1.6 monospace;color:#5ef2a0;text-shadow:0 0 6px #5ef2a088;opacity:.85}
+#thx .pm-matrix .pm-term u{display:block;overflow:hidden;white-space:nowrap;text-decoration:none;width:0;animation:pmType 12s steps(var(--n),end) var(--dl) infinite}
+#thx .pm-matrix .pm-term s{display:block;position:relative;width:100%;height:3px;margin:3px 0;background:#5ef2a022;text-decoration:none}
+#thx .pm-matrix .pm-term s::after{content:"";position:absolute;inset:0;background:#5ef2a0;transform-origin:0 50%;animation:pmBar 12s linear infinite}
+#thx .pm-matrix .pm-term::after{content:"\2588";animation:pmBlink 1s steps(1) infinite}
+@keyframes pmType{0%{width:0;opacity:1}10%,86%{width:var(--w);opacity:1}94%{width:var(--w);opacity:0}100%{width:0;opacity:0}}
+@keyframes pmBar{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
+
+/* ---- phones that struggle drop the heaviest extras ---- */
+html.thx-lite #thx .pm-cube,html.thx-lite #thx .pm-term,html.thx-lite #thx .pm-curtain,html.thx-lite #thx .pm-dust,html.thx-lite #thx .pm-gust,html.thx-lite #thx .pm-flock,html.thx-lite #thx .pm-beam,html.thx-lite #thx .pm-warm,html.thx-lite #thx .pm-cloud,html.thx-lite #thx .pm-candle::after{display:none}
+html.thx-eco #thx .pm-cube,html.thx-eco #thx .pm-gust,html.thx-eco #thx .pm-cloud{display:none}
+html.thx-eco #thx .rc-spin,html.thx-eco #thx .rc-spin2{animation:none}
+@media (prefers-reduced-motion:reduce){#thx .pm b,#thx .pm u,#thx .pm s,#thx .ow-head,#thx .ow-lid,#thx .pm svg *{animation:none!important}#thx .pm-matrix .pm-term u{width:var(--w)}}
+
+/* ---- shop cards ---- */
+#ths .th-card[data-th=galaxy] .th-art{--t1:#0c0717;--t2:#3b2a6e;--t3:#f5c46b;background:radial-gradient(50% 45% at 50% 100%,#f5a14a55,transparent 65%),radial-gradient(40% 40% at 50% 20%,#6d8dff44,transparent 65%),linear-gradient(160deg,#150d2e,#2a1d52 62%,#0c0717);background-size:auto}
+#ths .th-card[data-th=galaxy]::before{left:50%;right:auto;top:14%;width:36px;height:56px;margin-left:-18px;border-radius:18px 18px 2px 2px;background:linear-gradient(180deg,#2c4a9a,#0d1240);box-shadow:0 0 0 3px #f5c46b,0 0 22px #f5c46b66,inset 0 -18px 0 -16px #6b4a1f;animation:thArtGlow 6s ease-in-out infinite alternate}
+#ths .th-card[data-th=galaxy]::after{content:"";position:absolute;z-index:1;pointer-events:none;left:50%;bottom:40px;width:96px;height:26px;margin-left:-48px;border-radius:50%;border:2px dashed #f5c46b;box-shadow:0 0 14px #f5c46b66,inset 0 0 12px #8b5cf655;animation:thArtGlow 4s ease-in-out infinite alternate}
+#ths .th-card[data-th=aurora]::after{content:"";position:absolute;z-index:1;pointer-events:none;right:28%;top:16%;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f8ffff,#b9f3ff 45%,#5ef2c0);box-shadow:0 0 14px #5ef2c088}
+#ths .th-card[data-th=sakura]::after{content:"";position:absolute;z-index:1;pointer-events:none;right:28%;top:16%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7fb,#ffd0e2 50%,#ff9ec4);box-shadow:0 0 14px #ffd0e288}
+#ths .th-card[data-th=matrix]::after{content:"";position:absolute;z-index:1;pointer-events:none;right:28%;top:16%;width:26px;height:26px;border-radius:50%;border:1px solid #5ef2a0;box-shadow:0 0 10px #5ef2a077,inset 0 0 8px #5ef2a044;background:conic-gradient(from 0deg,transparent 280deg,#5ef2a099);animation:spin 4s linear infinite}
+@media (prefers-reduced-motion:reduce){#ths .th-card[data-th=matrix]::after,#ths .th-card[data-th=galaxy]::before,#ths .th-card[data-th=galaxy]::after{animation:none!important}}
+
+/* ---- Arcane wipe: gold and violet curtain ---- */
+#thxw[data-w=galaxy]{--w1:#8b5cf6;--wb:linear-gradient(180deg,#f5d58a,#8b5cf6 14%,#1b1230 55%,#8b5cf6 88%,#f5d58a)}
