@@ -2051,6 +2051,7 @@
     ta.forEach(function (x) { set[x] = 1; });
     tb.forEach(function (x) { if (set[x]) inter++; });
     var j = inter / (ta.length + tb.length - inter);
+    if (a.t !== b.t) return j >= 0.85;
     if (j >= 0.72) return true;
     var x1 = dupAnswer(a), x2 = dupAnswer(b);
     return !!(x1 && x1 === x2 && j >= 0.4);
@@ -2078,62 +2079,88 @@
     return { mode: last && last.mode, note: (last && last.note) || '', quota: last && last.quota, rows: dedupeQs(rows) };
   }
 
+  var QTYPES = ['mc', 'tf', 'id', 'en'];
+  /* Share `want` questions out among the chosen types: 12 over 3 types is 4/4/4,
+     10 over 4 is 3/3/2/2. */
+  function typeQuota(want, types) {
+    var q = {}, base = Math.floor(want / types.length), extra = want % types.length;
+    types.forEach(function (t, i) { q[t] = base + (i < extra ? 1 : 0); });
+    return q;
+  }
+
+  /* One chosen type: ask for just that type, one request per slice of the
+     handout (see splitBody). Asking per type is what makes the AI actually
+     write true/false, identification and enumeration instead of defaulting to
+     multiple choice. */
+  function genOneType(t, count, body, lessonId, title) {
+    var len = body.trim().length;
+    var n = Math.min(6, Math.max(Math.ceil(count / AI_BATCH), Math.ceil(len / 13000)));
+    if (len < n * 500) n = Math.max(1, Math.floor(len / 500));
+    var parts = n > 1 ? splitBody(body, n) : null;
+    if (!parts) {
+      return aiPost({ action: 'questions', lesson_id: lessonId, count: Math.min(count + 2, 12), types: [t] })
+        .then(function (d) { return [d]; });
+    }
+    var per = Math.min(12, Math.ceil(count / parts.length) + 2);
+    return Promise.all(parts.map(function (part) {
+      return aiPost({ action: 'questions', text: part, title: title, count: per, types: [t] })
+        .then(function (d) { return { ok: d }; }, function (e) { return { err: e }; });
+    })).then(function (res) {
+      var good = res.filter(function (r) { return r.ok; }).map(function (r) { return r.ok; });
+      if (!good.length) throw res[0].err;
+      return good;
+    });
+  }
+
   AI.questions = function (opts) {
     opts = opts || {};
     if (!AI.lesson || !AI.lesson.id) {
       return Promise.reject(aiError('no_lesson', 'Upload a handout first.'));
     }
     var want = Math.min(Math.max(Number(opts.count) || 8, 1), 50);
-    var types = opts.types && opts.types.length ? opts.types : (TEST_FORMAT ? ['mc'] : ['mc', 'tf']);
-    var lessonId = AI.lesson.id, title = AI.lesson.title;
+    var types = (opts.types && opts.types.length ? opts.types : (TEST_FORMAT ? ['mc'] : ['mc', 'tf']))
+      .filter(function (t, i, a) { return QTYPES.indexOf(t) >= 0 && a.indexOf(t) === i; });
+    if (!types.length) types = ['mc'];
+    var lessonId = AI.lesson.id, title = AI.lesson.title, quota = typeQuota(want, types);
+    var firstErr = null, lastDoc = null;
     return aiCheckStatus().then(function (s) {
       if (!s.configured) {
         throw aiError('ai_not_configured', 'AI is not configured yet.');
       }
       return AI.loadBody().then(function (b) { return String(b || ''); }, function () { return ''; });
     }).then(function (body) {
-      /* The model reads at most ~14,000 characters per request and writes about a
-         dozen questions per reply, so: one request per slice of the handout,
-         enough slices to cover every character AND to reach the count. A slice
-         is only made when the notes are long enough to give it something new. */
-      var len = body.trim().length;
-      var n = Math.min(8, Math.max(Math.ceil(want / AI_BATCH), Math.ceil(len / 13000)));
-      if (len < n * 500) n = Math.max(1, Math.floor(len / 500));
-      var parts = n > 1 ? splitBody(body, n) : null;
-      if (!parts) {
-        /* Short notes: ask once. Asking again on the same text only returns the
-           same questions in new words, so the rest is reworded (same answers)
-           below instead. */
-        return aiPost({ action: 'questions', lesson_id: lessonId, count: Math.min(want, 12), types: types })
-          .then(function (d) { return [d]; });
-      }
-      var per = Math.min(12, Math.ceil(want / parts.length) + 2);
-      return Promise.all(parts.map(function (part) {
-        return aiPost({ action: 'questions', text: part, title: title, count: per, types: types })
-          .then(function (d) { return { ok: d }; }, function (e) { return { err: e }; });
-      })).then(function (res) {
-        var good = res.filter(function (r) { return r.ok; }).map(function (r) { return r.ok; });
-        if (!good.length) throw res[0].err;
-        return good;
-      });
-    }).then(function (list) {
-      var r = questionsResult(list);
-      r.rows = r.rows.filter(function (q) { return types.indexOf(q.t) >= 0; });
-      /* Spread over the whole handout: batches are in handout order, so take
-         evenly rather than just the first `want`. */
-      if (r.rows.length > want) {
-        var step = r.rows.length / want, pick = [];
-        for (var i = 0; i < want; i++) pick.push(r.rows[Math.floor(i * step)]);
-        r.rows = pick;
-      }
-      if (r.rows.length < want) {
-        var more = AI.rephrase(r.rows, want - r.rows.length, types);
-        if (more.length) {
-          r.rows = r.rows.concat(more);
-          r.reworded = (r.reworded || 0) + more.length;
+      return Promise.all(types.map(function (t) {
+        return genOneType(t, quota[t], body, lessonId, title)
+          .then(function (docs) { return { t: t, docs: docs }; }, function (e) { firstErr = firstErr || e; return { t: t, docs: [] }; });
+      }));
+    }).then(function (res) {
+      var all = [], reworded = 0;
+      res.forEach(function (r) {
+        r.docs.forEach(function (d) { lastDoc = d; });
+        var rows = questionsResult(r.docs).rows.filter(function (q) { return q.t === r.t; });
+        /* take evenly across the handout, never more than this type's share */
+        if (rows.length > quota[r.t]) {
+          var step = rows.length / quota[r.t], pick = [];
+          for (var i = 0; i < quota[r.t]; i++) pick.push(rows[Math.floor(i * step)]);
+          rows = pick;
         }
-      }
-      return r;
+        all.push({ t: r.t, rows: rows });
+      });
+      if (!all.some(function (x) { return x.rows.length; })) throw firstErr || aiError('no_questions', 'The AI returned no usable questions.');
+      var out = [];
+      all.forEach(function (x) { out = out.concat(x.rows); });
+      out = dedupeQs(out);
+      /* A type that came up short is topped up with reworded copies of its OWN
+         questions (same answers), never with another type. */
+      types.forEach(function (t) {
+        var have = out.filter(function (q) { return q.t === t; });
+        var need = quota[t] - have.length;
+        if (need > 0 && have.length) {
+          var more = AI.rephrase(have, need, [t]);
+          out = out.concat(more); reworded += more.length;
+        }
+      });
+      return { mode: lastDoc && lastDoc.mode, note: (lastDoc && lastDoc.note) || '', quota: lastDoc && lastDoc.quota, rows: out, reworded: reworded };
     });
   };
 
@@ -2283,7 +2310,7 @@
   AI.localQuestions = function (text, opts) {
     opts = opts || {};
     var want = Math.min(Math.max(Number(opts.count) || 12, 1), 50);
-    var kinds = (opts.types || ['mc', 'tf', 'id']).filter(function (t) { return /^(mc|tf|id)$/.test(t); });
+    var kinds = (opts.types || ['mc', 'tf', 'id']).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
     if (!kinds.length) kinds = ['mc', 'tf', 'id'];
 
     var sents = splitSentences(text).filter(function (s) {
@@ -2365,6 +2392,15 @@
             q = { t: 'mc', q: 'Which term completes this sentence? ' + blank(it) + '.', a: [cap].concat(d.map(function (x) {
               return /^[A-Z]/.test(it.term) ? x.charAt(0).toUpperCase() + x.slice(1) : x;
             })), src: it.s };
+          }
+        }
+      } else if (type === 'en') {
+        var W = "[A-Za-z][A-Za-z'-]*(?: [A-Za-z'-]+){0,2}";
+        var lm = it.s.match(new RegExp('(?:includes?|included|including|such as|consists? of|composed of|made up of|are|is|:)\\s+(' + W + '(?:,\\s*' + W + '){1,3},?\\s+(?:and|or)\\s+' + W + ')', 'i'));
+        if (lm) {
+          var its = lm[1].split(/,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+          if (its.length >= 2 && its.length <= 4) {
+            q = { t: 'en', q: 'Name the missing items: ' + it.s.replace(lm[1], '_____').replace(/[.!?]$/, '') + '.', c: its, src: it.s };
           }
         }
       } else if (type === 'tf') {
