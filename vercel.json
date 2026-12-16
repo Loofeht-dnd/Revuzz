@@ -45,5 +45,22 @@
       "source": "/api/sb/(.*)",
       "destination": "/api/sb?path=$1"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/Revuzz-online.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Revuzz-online",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Revuzz",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }

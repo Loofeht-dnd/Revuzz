@@ -10,11 +10,10 @@
  *
  * Bump CACHE when the shell list changes; old versions are deleted on activate.
  */
-const CACHE = 'revuzz-shell-2026-12-16s';
+const CACHE = 'revuzz-shell-2026-12-17a';
 const SHELL = [
   './',
   './index.html',
-  './Revuzz-online.html',
   './config.js',
   './revuzz-cloud.js',
   './bmsh2601-test.js',
@@ -67,7 +66,7 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => {
         return caches.match(req, { ignoreSearch: true }).then((hit) => {
           if (hit) return hit;
-          if (req.mode === 'navigate') return caches.match('./Revuzz-online.html');
+          if (req.mode === 'navigate') return caches.match('./');
           return Response.error();
         });
       })

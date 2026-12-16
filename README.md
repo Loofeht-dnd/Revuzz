@@ -12,8 +12,7 @@ The game still runs if the cloud is missing: it falls back to the old
 
 ```
 revuzz-online/
-  index.html              entry point for a static host (redirects to the game)
-  Revuzz-online.html      the game, with three extra <script> tags at the end
+  index.html              the game, served at the site root
   favicon.ico             multi-size tab icon (16/32/48)
   favicon.png             single 32px PNG icon
   icon-512.png            512px app icon (manifest + install prompt)
@@ -149,7 +148,7 @@ cd C:\Users\Administrator\Downloads\revuzz-online
 python -m http.server 8123
 ```
 
-Open <http://127.0.0.1:8123/Revuzz-online.html>.
+Open <http://127.0.0.1:8123/>.
 
 Create the first account with **any** student number and an 8+ character
 password. Sign-up finishes by returning to the login screen with the student
@@ -527,7 +526,7 @@ exam items. A teacher should skim them before a class uses them.
 | Cloud saves fail but the game works | Check the browser console; usually RLS is missing because `03_policies.sql` was skipped. |
 | “Purchase rejected - refreshing your balance” | The server refused the buy (not enough coins, or the price differs). The local change is rolled back automatically. |
 | Coins do not change after an offline match | By design - money only moves through the RPCs, so it needs a connection. |
-| You edited `revuzz-cloud.js` (or `config.js`) and the old behaviour is still there | The browser cached the file. Bump the `?v=` date on those two `<script src>` tags in `Revuzz-online.html`. |
+| You edited `revuzz-cloud.js` (or `config.js`) and the old behaviour is still there | The browser cached the file. Bump the `?v=` date on those two `<script src>` tags in `index.html`. |
 | A `PATCH` to `profiles` returns 403 | Correct. The browser has no write grant on `profiles`; use `revuzz_save_account` / `revuzz_buy`. |
 | Solo says “AI is not set up yet” | Add `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` in **Edge Functions → Secrets**, or leave it: uploads, summaries and practice questions still work offline. |
 | Solo says “The AI service is not deployed yet” | Deploy the `revuzz-ai` function (Dashboard → Edge Functions). |
@@ -540,8 +539,8 @@ The folder is static plus one serverless proxy at `api/sb`. Upload it to Vercel
 as-is and set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the project settings.
 Never add the `service_role` or `sb_secret_…` key.
 
-`index.html` is the entry point: it opens `Revuzz-online.html`, so the site's
-root URL works instead of 404-ing.
+`index.html` is the game itself, so the site's root URL is the clean entry
+point. Old `/Revuzz-online.html` links redirect to `/`.
 
 Vercel (recommended, ~2 minutes):
 

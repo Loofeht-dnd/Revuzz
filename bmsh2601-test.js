@@ -8,7 +8,7 @@
 
    TO REVERT after the session:
      1. Set ENABLED to false below (or delete this file and its <script>
-        tag at the end of Revuzz-online.html). Nothing is added or resized.
+        tag at the end of index.html). Nothing is added or resized.
      2. Handouts already added stay in each account until deleted there
         (Create -> Handouts -> trash icon).
    ============================================================ */

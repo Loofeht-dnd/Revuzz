@@ -1,5 +1,5 @@
 # Files kept in the repository but not served by Vercel.
-# The site only needs: index.html, Revuzz-online.html, config.js,
+# The site only needs: index.html, config.js,
 # revuzz-cloud.js, theme-cinematic.js/.css, sw.js and the vendor readers.
 supabase/
 tools/
