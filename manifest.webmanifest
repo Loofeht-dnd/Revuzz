@@ -3,7 +3,7 @@
   "short_name": "Revuzz",
   "description": "Study games: play quizzes solo against bots or with friends, and review handouts with flashcards.",
   "id": "/",
-  "start_url": "./Revuzz-online.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
