@@ -492,9 +492,10 @@ exam items. A teacher should skim them before a class uses them.
   frozen question deck and chat inside the room; joining goes through
   `mp_join`. Run both once in the SQL editor on an existing project; `ALL.sql`
   includes them for a fresh setup.
-- SQL migrations and generated `ALL.sql` are intentionally kept out of the
-  GitHub repository. They remain in the local `supabase/` folder and are
-  ignored by git; the deployed site does not need them at runtime.
+- SQL migrations and generated `supabase/ALL.sql` are published in the
+  repository for setup and review. Demo-only reset helpers and demo credentials
+  stay local and are ignored by git; the deployed site does not need SQL at
+  runtime.
 - `role` and `student_number` cannot be changed by a student; a trigger restores
   them. Only SQL/dashboard changes can create an admin.
 - **Rewards are computed in the database** (see *Money is server-owned* above).

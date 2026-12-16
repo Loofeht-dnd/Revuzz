@@ -1,16 +1,11 @@
 # Kept local on purpose
 #   DEFENSE.md          defense notes, includes the demo-class password
 #   tools/seed-demo.mjs creates the demo class, includes the same password
-#   supabase/*.sql      database schema and migrations (not published)
+#   demo-reset.sql      demo-day reset helpers
 DEFENSE.md
 tools/seed-demo.mjs
-
-# Database schema and generated SQL stay on this machine. The site does not
-# need them at runtime; apply them from the local copy in the Supabase editor.
-ALL.sql
 demo-reset.sql
-verify.sql
-supabase/*.sql
+supabase/demo-reset.sql
 
 # OS / editor noise
 Thumbs.db
