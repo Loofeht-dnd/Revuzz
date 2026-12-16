@@ -239,12 +239,6 @@ body[data-t=aurora] #bg::before{content:"";position:absolute;inset:-30%;backgrou
 body[data-t=aurora] #bg::after{background:radial-gradient(circle at 50% 20%,#5ef2c022,#020b10e0 75%)}
 body[data-t=aurora] #thx .a{inset:-20%;background:linear-gradient(110deg,transparent 30%,#5ef2c022 45%,#a78bfa22 55%,transparent 70%);animation:auroraWave 12s ease-in-out infinite alternate;filter:blur(14px)}
 body[data-t=aurora] #thx .p i.orb{left:var(--x);top:var(--t);width:var(--s);height:var(--s);border-radius:50%;background:#5ef2c0;box-shadow:0 0 14px #5ef2c0;opacity:0;animation:orbFloat var(--d) ease-in-out var(--dl) infinite}
-body[data-t=lava]{--bg:#1a0805;--panel:#3a1008;--card:#4d160b;--line:#8a2f12;--cline:#ff6a3d;--soft:#ffb38f;--muted:#ffc4ae;--glow:#ff6a3d55;--surface:#451309;--navbg:#1a0805f2}
-body[data-t=lava] #bg{background:radial-gradient(700px 420px at 50% 108%,#ff6a3dbb,transparent 64%),linear-gradient(180deg,#2a0a06,#160604 70%);filter:none}
-body[data-t=lava] #bg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 22% 82%,#ffc83d44 0 2px,transparent 3px),radial-gradient(circle at 68% 68%,#ff6a3d33 0 3px,transparent 4px);background-size:120px 120px,180px 180px;animation:lavaGlow 6s ease-in-out infinite alternate}
-body[data-t=lava] #bg::after{background:linear-gradient(180deg,#1a0805aa 0%,#1a080522 35%,#1a0805f0 100%)}
-body[data-t=lava] #thx .a{inset:-10%;background:radial-gradient(50% 34% at 50% 100%,#ff6a3d55,transparent 70%);animation:lavaGlow 7s ease-in-out infinite alternate;filter:blur(10px)}
-body[data-t=lava] #thx .p i.ember{left:var(--x);top:var(--t);width:var(--s);height:var(--s);border-radius:50%;background:#ff8a3d;box-shadow:0 0 10px #ff6a3d;opacity:0;animation:emberRise var(--d) linear var(--dl) infinite}
 body[data-t=galaxy]{--bg:#050318;--panel:#0d0a2c;--card:#15103f;--line:#3b2a7a;--cline:#a78bfa;--soft:#d8ccff;--muted:#c9c0ee;--glow:#a78bfa55;--surface:#110c36;--navbg:#050318f2}
 body[data-t=galaxy] #bg{background:radial-gradient(600px 500px at 18% 18%,#7b5cff66,transparent 62%),radial-gradient(520px 420px at 82% 72%,#22d3ee44,transparent 60%),linear-gradient(180deg,#0a0730,#040214);filter:none}
 body[data-t=galaxy] #bg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px);background-size:90px 90px,140px 140px;opacity:.35}
@@ -261,11 +255,6 @@ body[data-t=matrix] #bg{background:linear-gradient(#5ef2a00e 1px,transparent 1px
 body[data-t=matrix] #bg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#5ef2a018,transparent 60%);animation:matrixScan 8s linear infinite}
 body[data-t=matrix] #bg::after{background:radial-gradient(circle at 50% 30%,#0000 0%,#02120ae0 80%)}
 body[data-t=matrix] #thx .p i.glyph{left:var(--x);top:var(--t);width:auto;height:auto;color:#5ef2a0;font:700 var(--s)/1 monospace;text-shadow:0 0 8px #5ef2a0;opacity:0;animation:matrixFall var(--d) linear var(--dl) infinite}
-body[data-t=storm]{--bg:#050b18;--panel:#0b1830;--card:#10264a;--line:#28558a;--cline:#7dd3fc;--soft:#c7e9ff;--muted:#c0d8ee;--glow:#7dd3fc55;--surface:#0c1f3d;--navbg:#050b18f2}
-body[data-t=storm] #bg{background:radial-gradient(700px 420px at 50% -10%,#28558acc,transparent 62%),linear-gradient(180deg,#10264a,#071224 55%,#030712);filter:none}
-body[data-t=storm] #bg::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#ffffff22 50%,transparent 58%);animation:stormFlash 7s linear infinite}
-body[data-t=storm] #bg::after{background:linear-gradient(180deg,#050b18aa 0%,#050b1822 40%,#050b18f0 100%)}
-body[data-t=storm] #thx .p i.rain{left:var(--x);top:var(--t);width:1px;height:calc(var(--s)*8);background:linear-gradient(180deg,#7dd3fc00,#7dd3fcaa);opacity:0;animation:rainFall var(--d) linear var(--dl) infinite}
 @keyframes auroraSpin{to{transform:rotate(360deg)}}
 @keyframes auroraWave{to{transform:translateX(4%) scale(1.08)}}
 @keyframes orbFloat{0%,100%{opacity:0;transform:translate3d(0,10px,0)}30%,70%{opacity:.8;transform:translate3d(var(--dx),-20px,0)}}
@@ -1194,7 +1183,7 @@ body[data-t=candy] #thx .p i{left:var(--x);bottom:-50px;width:var(--s);height:va
 
 @media (prefers-reduced-motion:reduce){#thx *,#thx *::before{animation:none!important}#bg,#thx{transition:none}}
 </style>
-<link rel="stylesheet" href="theme-cinematic.css?v=2026-12-16a">
+<link rel="stylesheet" href="theme-cinematic.css?v=2026-12-16c">
 </head>
 <body>
 <div id="bg"></div><div id="thx" aria-hidden="true"></div><div id="fx"></div><div id="toast"></div>
@@ -1470,7 +1459,7 @@ function masterLaunch(mode){S.mode=mode;S.solo=true;if(!S.x.seen.includes(mode))
 let lt=[];
 const MC={Codebreaker:'#ffc83d','Territory Conquest':'#31e08a','Boss Battle':'#7b5cff','Tower Defense':'#22d3ee','Sky Climb':'#ff4f8b','Quiz Royale':'#ff8a3d'};
 let wipeTimer=0;
-const WIPE_COLORS={cosmic:['#7b5cff','#22d3ee'],ocean:['#0ea5e9','#22d3ee'],sunset:['#ff8a3d','#ff4f8b'],forest:['#31e08a','#0f766e'],neon:['#ff4f8b','#22d3ee'],candy:['#ff8ab3','#ffc83d'],aurora:['#5ef2c0','#a78bfa'],lava:['#ff6a3d','#ffc83d'],galaxy:['#a78bfa','#22d3ee'],sakura:['#ff9ec4','#ffd0e2'],matrix:['#5ef2a0','#0b7a4a'],storm:['#7dd3fc','#28558a']};
+const WIPE_COLORS={cosmic:['#7b5cff','#22d3ee'],ocean:['#0ea5e9','#22d3ee'],sunset:['#ff8a3d','#ff4f8b'],forest:['#31e08a','#0f766e'],neon:['#ff4f8b','#22d3ee'],candy:['#ff8ab3','#ffc83d'],aurora:['#5ef2c0','#a78bfa'],lava:['#c084fc','#67e8f9'],galaxy:['#f5c46b','#8b5cf6'],sakura:['#ff9ec4','#ffd0e2'],matrix:['#5ef2a0','#0b7a4a'],storm:['#f5b942','#2dd4bf']};
 function wipePair(n){const t=(S&&S.x&&S.x.t)||'cosmic',p=WIPE_COLORS[t]||WIPE_COLORS.cosmic;return n==='game'&&MC[S.mode]?[p[0],MC[S.mode]]:p}
 function go(n){if(n==='master'&&!S.isMaster){toast('Master Control is only available to a signed-in teacher account.');return}const w=$('#wipe'),c=wipePair(n);w.style.setProperty('--wc',c[0]);w.style.setProperty('--wc2',c[1]);w.classList.remove('on');void w.offsetWidth;requestAnimationFrame(()=>w.classList.add('on'));clearTimeout(wipeTimer);wipeTimer=setTimeout(()=>goNow(n),300)}
 function goNow(n){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>s.classList.toggle('on',s.id===n));scrollTo(0,0);applyTheme();const nv=['menu','pick','profile','create','shop','master'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
@@ -2394,7 +2383,7 @@ const BD=[
  ['level50','🌌','Legend','Reach level 50.','Earn enough XP to reach level 50.','Legendary',(x,c)=>S.lvl>=50],
  ['quest30','🗓️','Quest Master','Complete 30 daily quests.','Complete the daily quest on 30 different days.','Legendary',(x,c)=>bdN(x,'quests')>=30],
  ['badge40','🏆','Completionist','Unlock 40 badges.','Collect 40 badges.','Legendary',(x,c)=>(x.bd||[]).length>=40]
-],TH=[['cosmic','Cosmic',0],['ocean','Ocean',500],['sunset','Sunset',800],['forest','Forest',1100],['neon','Neon',1500],['candy','Candy',2000],['aurora','Aurora',2600],['lava','Lava',3200],['galaxy','Galaxy',3800],['sakura','Sakura',4500],['matrix','Matrix',5200],['storm','Storm',6000]];
+],TH=[['cosmic','Cosmic',0],['ocean','Ocean',500],['sunset','Sunset',800],['forest','Forest',1100],['neon','Neon',1500],['candy','Candy',2000],['aurora','Aurora',2600],['lava','Crystal',3200],['galaxy','Arcane',3800],['sakura','Sakura',4500],['matrix','Matrix',5200],['storm','Clockwork',6000]];
 const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.'];let ti=0;
 function xst(){const x=S&&S.x;if(!x)return{};x.st=x.st||{};if(x.st.correct==null&&x.tot)x.st.correct=x.tot;if(!x.st.modes&&Array.isArray(x.seen)&&x.seen.length){x.st.modes={};x.seen.forEach(m=>x.st.modes[m]=1)}return x.st}
 function qToday(){const x=S&&S.x;if(!x)return{d:td(),n:0,done:0};if(!x.q||typeof x.q!=='object')x.q={d:'',n:0,done:0};if(x.q.d!==td())x.q={d:td(),n:0,done:0};return x.q}
@@ -4865,8 +4854,8 @@ go('login');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=2026-11-25c"></script>
-<script src="revuzz-cloud.js?v=2026-12-15b"></script>
-<script src="theme-cinematic.js?v=2026-12-16b"></script>
+<script src="revuzz-cloud.js?v=2026-12-15a"></script>
+<script src="theme-cinematic.js?v=2026-12-16c"></script>
 <script src="bmsh2601-test.js?v=2026-12-15a"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open

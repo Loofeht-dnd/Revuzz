@@ -116,6 +116,105 @@
     return ['g', '<div class="g">' + s + '</div>'];
   }
 
+
+  /* ---------- Crystal Cavern pieces ---------- */
+  var CR_TONES = [['#f5d0fe', '#c026d3', '#7e22ce'], ['#a5f3fc', '#0891b2', '#155e75'], ['#ddd6fe', '#7c3aed', '#4c1d95'], ['#fbcfe8', '#db2777', '#831843']];
+  // Faceted crystal clusters (viewBox 1000 x 300, anchored bottom). Static SVG: only the layer breathes.
+  function crystals(cls, n, hMin, hMax, k) {
+    var defs = '', body = '', list = [], i;
+    CR_TONES.forEach(function (t, j) {
+      defs += '<linearGradient id="' + cls + 'cl' + j + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t[0] + '"/><stop offset="1" stop-color="' + t[1] + '"/></linearGradient>' +
+        '<linearGradient id="' + cls + 'cd' + j + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t[1] + '"/><stop offset="1" stop-color="' + t[2] + '"/></linearGradient>';
+    });
+    for (i = 0; i < n; i++) {
+      var h = r(hMin, hMax) * (i % 4 === 0 ? 1.3 : 1), w = h * r(.2, .3) + 14;
+      list.push([(i + .5) * (1000 / n) + r(-30, 30), h, w, r(-w * .3, w * .3), (R() * 4) | 0]);
+    }
+    list.sort(function (a, b) { return b[1] - a[1]; });
+    list.forEach(function (c) {
+      var x = c[0], h = c[1], w = c[2], ln = c[3], j = c[4], s = 300 - h * .7, tx = x + ln, ty = 300 - h, cx = x + ln * .3, cy = s + h * .05, bx = x + ln * .1;
+      body += '<path d="M' + f(x - w / 2) + ' 300 L' + f(x - w / 2) + ' ' + f(s) + ' L' + f(tx) + ' ' + f(ty) + ' L' + f(cx) + ' ' + f(cy) + ' L' + f(bx) + ' 300Z" fill="url(#' + cls + 'cl' + j + ')"/>' +
+        '<path d="M' + f(bx) + ' 300 L' + f(cx) + ' ' + f(cy) + ' L' + f(tx) + ' ' + f(ty) + ' L' + f(x + w / 2) + ' ' + f(s) + ' L' + f(x + w / 2) + ' 300Z" fill="url(#' + cls + 'cd' + j + ')"/>' +
+        '<path d="M' + f(x - w / 2) + ' ' + f(s) + ' L' + f(tx) + ' ' + f(ty) + ' L' + f(cx) + ' ' + f(cy) + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" vector-effect="non-scaling-stroke"/>';
+    });
+    return [cls, '<div class="' + cls + ' cr lx" style="--k:' + k + '"><svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice"><defs>' + defs + '</defs>' + body + '</svg></div>'];
+  }
+
+  /* ---------- Clockwork pieces ---------- */
+  var gid = 0;
+  function gearPath(T, Ro) {
+    var step = 2 * Math.PI / T, rr = Ro * .84, pts = [], i, hole = Ro * .56;
+    for (i = 0; i < T; i++) {
+      [[-.30, rr], [-.17, Ro], [.17, Ro], [.30, rr]].forEach(function (p) {
+        var a = i * step + p[0] * step; pts.push(f(p[1] * Math.cos(a)) + ' ' + f(p[1] * Math.sin(a)));
+      });
+    }
+    return 'M' + pts.join(' L') + 'Z M' + f(hole) + ' 0 A' + f(hole) + ' ' + f(hole) + ' 0 1 0 ' + f(-hole) + ' 0 A' + f(hole) + ' ' + f(hole) + ' 0 1 0 ' + f(hole) + ' 0Z';
+  }
+  function gearSvg(T, Ro, back) {
+    var id = 'gg' + (gid++), hub = Ro * .2, sp = '', i, a;
+    var c0 = back ? '#5e3d1a' : '#ffe2a0', c1 = back ? '#3a220c' : '#c8902f', c2 = back ? '#1f1206' : '#7a4f14';
+    for (i = 0; i < 5; i++) {
+      a = i * Math.PI * 2 / 5 + .3;
+      sp += '<line x1="0" y1="0" x2="' + f(Ro * .6 * Math.cos(a)) + '" y2="' + f(Ro * .6 * Math.sin(a)) + '" stroke="url(#' + id + ')" stroke-width="' + f(Ro * .1) + '" stroke-linecap="round"/>';
+    }
+    return '<svg viewBox="' + f(-Ro - 2) + ' ' + f(-Ro - 2) + ' ' + f(2 * Ro + 4) + ' ' + f(2 * Ro + 4) + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c0 +
+      '"/><stop offset=".55" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><path d="' + gearPath(T, Ro) + '" fill="url(#' + id + ')" fill-rule="evenodd" stroke="' +
+      (back ? '#6b4420' : '#fff0c4') + '" stroke-opacity=".5"/>' + sp + '<circle r="' + f(hub) + '" fill="url(#' + id + ')" stroke="#3a220c" stroke-opacity=".6"/><circle r="' + f(hub * .4) + '" fill="#2a1808"/></svg>';
+  }
+  // A chain of meshing gears hanging off one screen corner. start=[x,y,R,teeth]; chain=[[R,teeth,angleDeg],...]
+  function gearCluster(cls, corner, start, chain, back, k) {
+    var gs = [start], prev = start, out = '';
+    chain.forEach(function (c) {
+      var d = (prev[2] + c[0]) * .93, a = c[2] * Math.PI / 180, g = [prev[0] + d * Math.cos(a), prev[1] + d * Math.sin(a), c[0], c[1]];
+      gs.push(g); prev = g;
+    });
+    gs.forEach(function (g, i) {
+      var Ro = g[2];
+      out += '<div class="cw-g" style="left:' + f(g[0] - Ro) + 'px;top:' + f(g[1] - Ro) + 'px;width:' + f(2 * Ro) + 'px;height:' + f(2 * Ro) + 'px;--p:' + f((back ? 2.8 : 2) * g[3]) + 's;--dir:' + (i % 2 ? 'reverse' : 'normal') + '">' + gearSvg(g[3], Ro, back) + '</div>';
+    });
+    return [cls, '<div class="' + cls + ' cw-cl cw-' + corner + (back ? ' cl-back' : '') + ' lx" style="--k:' + k + '">' + out + '</div>'];
+  }
+  function clockFace() {
+    var t = '', i;
+    for (i = 0; i < 60; i++) {
+      var a = i * Math.PI / 30, big = i % 5 === 0, r1 = big ? 72 : 80;
+      t += '<line x1="' + f(100 + 86 * Math.sin(a)) + '" y1="' + f(100 - 86 * Math.cos(a)) + '" x2="' + f(100 + r1 * Math.sin(a)) + '" y2="' + f(100 - r1 * Math.cos(a)) +
+        '" stroke="#ffe2a0" stroke-width="' + (big ? 2.4 : .8) + '" stroke-linecap="round"/>';
+    }
+    for (i = 0; i < 12; i++) {
+      var b = i * Math.PI / 6;
+      t += '<circle cx="' + f(100 + 62 * Math.sin(b)) + '" cy="' + f(100 - 62 * Math.cos(b)) + '" r="2.6" fill="#f5b942" fill-opacity=".7"/>';
+    }
+    return '<div class="cw-clk lx" style="--k:3"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="#2a1808" fill-opacity=".38" stroke="#f5b942" stroke-width="3"/><circle cx="100" cy="100" r="90" fill="none" stroke="#c8902f" stroke-width="1"/>' +
+      t + '<circle cx="100" cy="100" r="44" fill="none" stroke="#c8902f" stroke-width=".8" stroke-dasharray="2 4"/></svg><i class="cw-ring"></i><i class="hh"></i><i class="hm"></i><i class="hs"></i><i class="hc"></i></div>';
+  }
+  function steam() {
+    var s = '', i, v = [18, 50, 82], n = lite ? 4 : 8;
+    for (i = 0; i < n; i++) s += '<i class="pm-steam" style="left:' + f(v[i % 3] + r(-3, 3)) + '%;--s:' + f(r(46, 84)) + 'px;--d:' + f(r(6, 9)) + 's;--dl:-' + f(r(0, 9)) + 's"></i>';
+    return s;
+  }
+  // Custom particles for Crystal and Clockwork (the game's own ember / rain are replaced).
+  function particles(t) {
+    var n = lite ? 9 : 20, s = '', i;
+    if (t === 'galaxy') {                              // Arcane: rising gold dust, drifting pages, twinkling sparks
+      n = lite ? 10 : 22;
+      for (i = 0; i < n; i++) {
+        var gd = r(14, 28), gs = '--x:' + f(r(0, 96)) + '%;--t:' + f(r(4, 90)) + '%;--d:' + f(gd) + 's;--dl:-' + f(r(0, gd)) + 's;--dx:' + f(r(-70, 70)) + 'px;--s:';
+        if (i % 6 === 0) s += '<i class="pgf" style="' + gs + f(r(9, 15)) + 'px"></i>';
+        else if (i % 4 === 0) s += '<i class="spk" style="' + gs + f(r(8, 15)) + 'px"></i>';
+        else s += '<i class="dust" style="' + gs + f(r(2, 5)) + 'px"></i>';
+      }
+      return s;
+    }
+    for (i = 0; i < n; i++) {
+      var d = r(12, 24), st = '--x:' + f(r(0, 96)) + '%;--t:' + f(r(0, 90)) + '%;--d:' + f(d) + 's;--dl:-' + f(r(0, d)) + 's;--h:' + ((R() * 360) | 0) + ';--s:';
+      if (t === 'lava') s += i % 3 === 0 ? '<i class="spk" style="' + st + f(r(9, 17)) + 'px"></i>' : '<i class="gem" style="' + st + f(r(5, 12)) + 'px"></i>';
+      else s += i % 4 === 0 ? '<i class="tsp" style="' + st + f(r(2, 4)) + 'px"></i>' : '<i class="mote" style="' + st + f(r(2, 6)) + 'px"></i>';
+    }
+    return s;
+  }
+
   /* Foreground set-pieces for the premium themes. They sit above the colour
      wash but below the drifting particles, so each theme gets a recognisable
      silhouette as well as a palette. */
@@ -135,36 +234,165 @@
     return '<svg viewBox="-100 -100 200 200">' + out + '</svg>';
   }
 
+
+  /* ---------- Arcane Library (id: galaxy) ---------- */
+  var BK = ['#5b2a86', '#7a1f3d', '#1f4e5f', '#2d3a8c', '#8a5a1b', '#3b6b3a', '#6b2d5c', '#a8741f', '#243b6b', '#8c2f2f'];
+  // Tall bookcase, viewBox 100 x 480, anchored bottom. Static art, drawn once.
+  function bookshelf() {
+    var rows = lite ? 5 : 7, rh = 480 / rows, out = '<rect width="100" height="480" fill="#1a0f08"/>', ro, x, y, w, h, c, lean;
+    for (ro = 0; ro < rows; ro++) {
+      y = (ro + 1) * rh - 7; x = 5 + r(0, 3);
+      while (x < 90) {
+        w = r(6, 11.5); h = r(rh * .48, rh - 16); c = BK[(R() * BK.length) | 0];
+        if (x + w > 94) break;
+        if (R() < .07) { x += r(8, 14); continue; }
+        lean = R() < .08 ? r(8, 16) : 0;
+        out += '<g' + (lean ? ' transform="rotate(' + f(lean) + ' ' + f(x + w) + ' ' + f(y) + ')"' : '') + '><rect x="' + f(x) + '" y="' + f(y - h) + '" width="' + f(w) + '" height="' + f(h) + '" rx="1" fill="' + c + '"/>' +
+          (R() < .65 ? '<rect x="' + f(x) + '" y="' + f(y - h * r(.55, .8)) + '" width="' + f(w) + '" height="2" fill="#f5c46b" fill-opacity=".75"/>' : '') +
+          '<rect x="' + f(x + 1) + '" y="' + f(y - h + 2) + '" width="1.3" height="' + f(h - 4) + '" fill="#fff" fill-opacity=".14"/></g>';
+        x += w + (lean ? 6 : .6);
+      }
+      out += '<rect y="' + f(y) + '" width="100" height="7" fill="#2e1c0e"/><rect y="' + f(y) + '" width="100" height="1.4" fill="#f5c46b" fill-opacity=".35"/>';
+    }
+    out += '<rect width="4" height="480" fill="#24150a"/><rect x="96" width="4" height="480" fill="#24150a"/><rect width="100" height="5" fill="#33200f"/>';
+    return '<svg viewBox="0 0 100 480" preserveAspectRatio="xMidYMax slice">' + out + '</svg>';
+  }
+  // Invented rune: a stem with one to three strokes (no font needed, so no tofu boxes on phones).
+  function runeGlyph() {
+    var d = 'M0 -6L0 6', n = 1 + ((R() * 3) | 0), i, y, dr;
+    for (i = 0; i < n; i++) { y = r(-5, 3); dr = R() < .5 ? -1 : 1; d += 'M0 ' + f(y) + 'L' + f(dr * r(3, 5)) + ' ' + f(y + r(-3, 4)); }
+    return d;
+  }
+  function runeRing() {
+    var s = '<circle r="97" fill="none" stroke="#f5c46b" stroke-width="2.4"/><circle r="91" fill="none" stroke="#f5c46b" stroke-opacity=".7" stroke-width=".8"/>' +
+      '<circle r="66" fill="none" stroke="#f5c46b" stroke-width="1.4"/><circle r="63" fill="none" stroke="#5eead4" stroke-opacity=".8" stroke-width=".8" stroke-dasharray="2 5"/>', i, n = 30;
+    for (i = 0; i < n; i++) s += '<path transform="rotate(' + f(i * 360 / n) + ') translate(0 -78.5)" d="' + runeGlyph() + '" fill="none" stroke="#ffe7a8" stroke-width="1.7" stroke-linecap="round"/>';
+    for (i = 0; i < 12; i++) s += '<line y1="-91" y2="-97" stroke="#f5c46b" stroke-width="1.6" transform="rotate(' + (i * 30) + ')"/>';
+    return '<svg viewBox="-100 -100 200 200">' + s + '</svg>';
+  }
+  function runeStar() {
+    var s = '', i, a, pts;
+    [-90, 90].forEach(function (o, k) {
+      pts = '';
+      for (i = 0; i < 3; i++) { a = (o + i * 120) * Math.PI / 180; pts += f(58 * Math.cos(a)) + ',' + f(58 * Math.sin(a)) + ' '; }
+      s += '<polygon points="' + pts + '" fill="' + (k ? '#5eead418' : '#f5c46b14') + '" stroke="' + (k ? '#5eead4' : '#f5c46b') + '" stroke-width="1.6" stroke-linejoin="round"/>';
+    });
+    for (i = 0; i < 6; i++) { a = (i * 60 + 30) * Math.PI / 180; s += '<circle cx="' + f(58 * Math.cos(a)) + '" cy="' + f(58 * Math.sin(a)) + '" r="3.2" fill="#ffe7a8"/>'; }
+    s += '<circle r="29" fill="none" stroke="#f5c46b" stroke-width="1.4"/><circle r="15" fill="none" stroke="#5eead4" stroke-width="1"/><circle r="9" fill="#ffe7a8" fill-opacity=".85"/>';
+    return '<svg viewBox="-100 -100 200 200">' + s + '</svg>';
+  }
+  function owl() {
+    return '<svg viewBox="0 0 80 96"><defs><linearGradient id="owb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5f3a"/><stop offset="1" stop-color="#4a2f1b"/></linearGradient>' +
+      '<radialGradient id="owe"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#f5a623"/></radialGradient></defs>' +
+      '<g class="ow-body"><ellipse cx="40" cy="62" rx="26" ry="30" fill="url(#owb)"/><ellipse cx="40" cy="68" rx="15" ry="21" fill="#e7cfa3"/>' +
+      '<path d="M33 58q7 5 14 0M32 66q8 5 16 0M33 74q7 5 14 0" fill="none" stroke="#b88d57" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M15 52Q8 74 22 90Q26 70 24 54Z" fill="#3a2414"/><path d="M65 52Q72 74 58 90Q54 70 56 54Z" fill="#3a2414"/>' +
+      '<path d="M30 90h6v5h-6zM44 90h6v5h-6z" fill="#f59e0b"/></g>' +
+      '<g class="ow-head"><path d="M16 34L20 11L33 24ZM64 34L60 11L47 24Z" fill="#5a3a22"/><ellipse cx="40" cy="36" rx="25" ry="22" fill="url(#owb)"/>' +
+      '<circle cx="29" cy="35" r="11" fill="#f1dfb8"/><circle cx="51" cy="35" r="11" fill="#f1dfb8"/>' +
+      '<circle cx="29" cy="35" r="7.5" fill="url(#owe)"/><circle cx="51" cy="35" r="7.5" fill="url(#owe)"/>' +
+      '<circle cx="29" cy="35" r="3.4" fill="#1a0f05"/><circle cx="51" cy="35" r="3.4" fill="#1a0f05"/>' +
+      '<circle cx="30.4" cy="33.6" r="1.1" fill="#fff"/><circle cx="52.4" cy="33.6" r="1.1" fill="#fff"/>' +
+      '<ellipse class="ow-lid" cx="29" cy="35" rx="8.4" ry="8.4" fill="#5a3a22"/><ellipse class="ow-lid" cx="51" cy="35" rx="8.4" ry="8.4" fill="#5a3a22"/>' +
+      '<path d="M37 40L43 40L40 48Z" fill="#f59e0b"/></g></svg>';
+  }
+  function arcaneScene() {
+    var cs = [[12, 20, 26], [25, 11, 20], [79, 15, 24], [71, 33, 20], [89, 41, 26], [38, 58, 18], [61, 62, 22]],
+        bs = [[8, 35, '#7a1f3d', '#b83a5e', -12, 8, 0, 7], [22, 53, '#1f4e5f', '#2fa3b8', 10, -10, 0, 9], [70, 26, '', '', -6, 6, 1, 8], [82, 50, '#5b2a86', '#9a5fe0', -8, 12, 0, 6.5]],
+        out = '<i class="pm-warm"></i><i class="pm-arch"></i><i class="pm-beam"></i><i class="pm-circle"><b class="rc-glow"></b><b class="rc-spin">' + runeRing() + '</b><b class="rc-spin2">' + runeStar() + '</b></i>';
+    bs.forEach(function (b) {
+      var st = 'left:' + b[0] + '%;top:' + b[1] + '%;--bk:' + b[2] + ';--bk2:' + b[3] + ';--r0:' + b[4] + 'deg;--r1:' + b[5] + 'deg;--d:' + b[7] + 's;--dl:-' + f(r(0, 5)) + 's';
+      out += b[6] ? '<i class="pm-book open" style="' + st + '"><u class="l"></u><u class="r"></u><u class="fl"></u></i>' : '<i class="pm-book" style="' + st + '"></i>';
+    });
+    cs.slice(0, lite ? 4 : 7).forEach(function (p) {
+      out += '<i class="pm-candle" style="left:' + p[0] + '%;top:' + p[1] + '%;--h:' + p[2] + 'px;--d:' + f(r(5, 9)) + 's;--dl:-' + f(r(0, 6)) + 's;--fd:' + f(r(.35, .6)) + 's"></i>';
+    });
+    return '<div class="pm pm-arcane">' + out + '</div>';
+  }
+
+  /* ---------- Aurora extras ---------- */
+  function constellation() {
+    var P = [[6, 22], [30, 30], [54, 36], [72, 60], [108, 66], [106, 42]], c = '', i;
+    for (i = 0; i < P.length; i++) c += '<circle cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="' + (i % 2 ? 2 : 2.8) + '" fill="#e8fffa" style="--dl:-' + f(r(0, 4)) + 's"/>';
+    return '<svg viewBox="0 0 120 80"><path pathLength="1" d="M6 22L30 30L54 36L72 60L108 66L106 42L54 36" fill="none" stroke="#b9fff0" stroke-opacity=".45" stroke-width=".9" stroke-linejoin="round"/>' + c + '</svg>';
+  }
+  function cabin() {
+    return '<svg viewBox="0 0 120 80"><path d="M96 78L108 38L120 78Z M100 60L108 30L116 60Z" fill="#021014"/>' +
+      '<rect x="10" y="38" width="64" height="34" fill="#05181d"/><polygon points="4,40 42,14 80,40" fill="#031014"/><polygon points="4,40 42,14 80,40 74,40 42,21 10,40" fill="#dff9f5" fill-opacity=".85"/>' +
+      '<rect x="58" y="12" width="8" height="16" fill="#05181d"/><rect x="57" y="10" width="10" height="3" fill="#dff9f5" fill-opacity=".85"/>' +
+      '<rect class="cb-win" x="19" y="48" width="14" height="12" fill="#ffcf6b"/><rect class="cb-win w2" x="51" y="48" width="14" height="12" fill="#ffb347"/><rect x="38" y="54" width="10" height="18" fill="#2a1507"/>' +
+      '<ellipse cx="60" cy="76" rx="58" ry="5" fill="#cfeee8" fill-opacity=".55"/></svg>';
+  }
+
+  /* ---------- Sakura extras ---------- */
+  function pagoda() {
+    var s = '', i, y = 106, w, cx = 30;
+    for (i = 0; i < 4; i++) {
+      w = 26 - i * 4.5;
+      s += '<rect x="' + f(cx - w * .55) + '" y="' + f(y - 14) + '" width="' + f(w * 1.1) + '" height="14"/><rect class="pg-w" x="' + f(cx - 2.2) + '" y="' + f(y - 10) + '" width="4.4" height="6" fill="#ffd48a"/>' +
+        '<path d="M' + f(cx - w - 6) + ' ' + f(y - 12) + 'Q' + f(cx - w * .7) + ' ' + f(y - 13) + ' ' + f(cx - w * .5) + ' ' + f(y - 22) + 'L' + f(cx + w * .5) + ' ' + f(y - 22) + 'Q' + f(cx + w * .7) + ' ' + f(y - 13) + ' ' + f(cx + w + 6) + ' ' + f(y - 12) + 'Q' + f(cx) + ' ' + f(y - 17) + ' ' + f(cx - w - 6) + ' ' + f(y - 12) + 'Z"/>';
+      y -= 21;
+    }
+    s += '<rect x="29.2" y="' + f(y - 6) + '" width="1.6" height="12"/><rect x="27" y="' + f(y - 2) + '" width="6" height="1.4"/><rect x="28" y="' + f(y - 5) + '" width="4" height="1.2"/>';
+    return '<svg viewBox="0 0 60 110" fill="#2a0c1c">' + s + '</svg>';
+  }
+  function bridge() {
+    var s = '<path d="M4 44Q65 -10 126 44L126 38Q65 -18 4 38Z"/><path d="M8 28Q65 -32 122 28" fill="none" stroke="#14050d" stroke-width="2"/><rect x="2" y="40" width="8" height="10"/><rect x="120" y="40" width="8" height="10"/>',
+        i, t, x, yd, yr, ts = [.1, .25, .4, .55, .7, .85];
+    for (i = 0; i < ts.length; i++) {
+      t = ts[i]; x = (1 - t) * (1 - t) * 6 + 2 * t * (1 - t) * 65 + t * t * 124;
+      yd = (1 - t) * (1 - t) * 38 + 2 * t * (1 - t) * -18 + t * t * 38; yr = (1 - t) * (1 - t) * 28 + 2 * t * (1 - t) * -32 + t * t * 28;
+      s += '<line x1="' + f(x) + '" y1="' + f(yd + 1) + '" x2="' + f(x) + '" y2="' + f(yr) + '" stroke="#14050d" stroke-width="1.8"/>';
+    }
+    s += '<circle class="pg-w" cx="9" cy="26" r="3.2" fill="#ffb36b"/><circle class="pg-w" cx="121" cy="26" r="3.2" fill="#ffb36b"/>';
+    return '<svg viewBox="0 0 130 50" fill="#14050d">' + s + '</svg>';
+  }
+  function toro() {
+    return '<svg viewBox="0 0 30 50" fill="#14050d"><polygon points="2,12 15,2 28,12"/><rect x="8" y="12" width="14" height="12"/><rect class="pg-w" x="11" y="14" width="8" height="8" fill="#ffcf8a"/>' +
+      '<rect x="13" y="24" width="4" height="6"/><polygon points="6,30 24,30 22,34 8,34"/><rect x="12" y="34" width="6" height="10"/><rect x="6" y="44" width="18" height="4"/></svg>';
+  }
+
+  /* ---------- Matrix extras ---------- */
+  function codeCols(n, step, off, fs0, dMin, dMax, rows) {
+    var G = '01アイウエオカキクケコサシスセソ', cols = '', i, k, tail;
+    for (i = 0; i < n; i++) {
+      tail = '';
+      for (k = 0; k < rows; k++) tail += G.charAt((R() * G.length) | 0) + '<br>';
+      cols += '<i style="--x:' + f(off + i * step) + '%;--d:' + f(r(dMin, dMax)) + 's;--dl:-' + f(r(0, dMax)) + 's;--fs:' + (fs0 + (i % 3) * 2) + 'px"><u>' + tail + '</u></i>';
+    }
+    return cols;
+  }
+
   function premiumScene(t) {
     var html = '', i, s;
     if (t === 'aurora') {
       // moon + reflection, three mountain ridges, a pine line, shooting star, twinkling stars, snow
       s = '';
       for (i = 0; i < 26; i++) s += '<b style="left:' + f(r(2, 98)) + '%;top:' + f(r(2, 46)) + '%;--s:' + f(r(1, 2.6)) + 'px;--d:' + f(r(2.5, 6)) + 's;--dl:-' + f(r(0, 6)) + 's"></b>';
-      html = '<div class="pm pm-aurora"><span class="pm-stars">' + s + '</span><i class="pm-moon"></i><i class="pm-halo"></i><i class="pm-shoot"></i>' +
-        '<i class="pm-ridge r3"></i><i class="pm-ridge r2"></i><i class="pm-ridge"></i><i class="pm-lake"></i><i class="pm-snow"></i><i class="pm-snow s2"></i></div>';
+      html = '<div class="pm pm-aurora"><span class="pm-stars">' + s + '</span><i class="pm-curtain"></i><i class="pm-const">' + constellation() + '</i><i class="pm-moon"></i><i class="pm-halo"></i><i class="pm-shoot"></i><i class="pm-shoot s2"></i>' +
+        '<i class="pm-ridge r3"></i><i class="pm-ridge r2"></i><i class="pm-ridge"></i><i class="pm-cabin">' + cabin() + '<u style="--dl:0s"></u><u style="--dl:-1.7s"></u><u style="--dl:-3.4s"></u></i>' +
+        '<i class="pm-lake"></i><i class="pm-dust"></i><i class="pm-snow"></i><i class="pm-snow s2"></i></div>';
     } else if (t === 'lava') {
-      html = '<div class="pm pm-lava"><i class="pm-volcano v2"></i><i class="pm-volcano"></i><i class="pm-plume"></i><i class="pm-plume p2"></i>' +
-        '<i class="pm-crater"></i><i class="pm-flow"></i><i class="pm-flow f2"></i><i class="pm-flow f3"></i><i class="pm-spark"></i><i class="pm-ash"></i><i class="pm-heat"></i></div>';
+      html = '<div class="pm pm-crystal"><i class="pm-ceil"></i><i class="pm-pulse"></i><i class="pm-pulse p2"></i><i class="pm-orbit"><b></b><b></b><b></b></i>' +
+        '<i class="pm-hero"><u class="hg"></u><u class="hl"></u><u class="hr"></u></i></div>';
     } else if (t === 'galaxy') {
-      s = '';
-      for (i = 0; i < 5; i++) s += '<i class="pm-star4" style="left:' + f(r(6, 90)) + '%;top:' + f(r(6, 60)) + '%;--s:' + f(r(10, 20)) + 'px;--d:' + f(r(3, 6)) + 's;--dl:-' + f(r(0, 5)) + 's"></i>';
-      html = '<div class="pm pm-galaxy"><i class="pm-arm">' + spiral() + '</i><i class="pm-core"></i><i class="pm-planet"></i><i class="pm-ring"></i><i class="pm-moon2"></i><i class="pm-comet"></i><i class="pm-comet c2"></i>' +
-        '<i class="pm-belt"></i>' + s + '</div>';
+      return ['pm', arcaneScene()];
     } else if (t === 'sakura') {
-      html = '<div class="pm pm-sakura"><i class="pm-moon"></i><i class="pm-fuji"></i><i class="pm-torii"></i><i class="pm-branch"></i><i class="pm-branch b2"></i>' +
-        '<i class="pm-lantern l1"></i><i class="pm-lantern l2"></i><i class="pm-lantern l3"></i><i class="pm-koi"></i><i class="pm-ripple"></i><i class="pm-ripple r2"></i></div>';
+      var birds = '', sky = '';
+      for (i = 0; i < (lite ? 2 : 4); i++) birds += '<b style="--y:' + f(r(8, 30)) + '%;--s:' + f(r(12, 20)) + 'px;--d:' + f(r(34, 52)) + 's;--dl:-' + f(r(0, 40)) + 's"></b>';
+      for (i = 0; i < (lite ? 4 : 8); i++) sky += '<b style="--x:' + f(r(4, 94)) + '%;--s:' + f(r(9, 15)) + 'px;--d:' + f(r(34, 56)) + 's;--dl:-' + f(r(0, 50)) + 's;--dx:' + f(r(-60, 60)) + 'px"></b>';
+      html = '<div class="pm pm-sakura"><i class="pm-moon"></i><i class="pm-cloud"></i><i class="pm-cloud c2"></i><span class="pm-flock">' + birds + '</span><i class="pm-fuji"></i><i class="pm-pagoda">' + pagoda() + '</i><i class="pm-torii"></i>' +
+        '<i class="pm-toro">' + toro() + '</i><i class="pm-bridge">' + bridge() + '</i><i class="pm-branch"></i><i class="pm-branch b2"></i>' +
+        '<i class="pm-lantern l1"></i><i class="pm-lantern l2"></i><i class="pm-lantern l3"></i><span class="pm-skyl">' + sky + '</span><i class="pm-koi"></i><i class="pm-ripple"></i><i class="pm-ripple r2"></i><i class="pm-gust"></i></div>';
     } else if (t === 'matrix') {
-      var cols = '', G = '01アイウエオカキクケコサシスセソ', k, tail;
-      for (i = 0; i < (lite ? 9 : 14); i++) {
-        tail = '';
-        for (k = 0; k < 7; k++) tail += G.charAt((R() * G.length) | 0) + '<br>';
-        cols += '<i style="--x:' + (3 + i * 7) + '%;--d:' + f(r(5, 10)) + 's;--dl:-' + f(r(0, 9)) + 's;--fs:' + (11 + (i % 3) * 2) + 'px"><u>' + tail + '</u></i>';
-      }
-      html = '<div class="pm pm-matrix"><span class="pm-code">' + cols + '</span><i class="pm-grid"></i><i class="pm-scan"></i><i class="pm-hud h1"></i><i class="pm-hud h2"></i><i class="pm-hud h3"></i><i class="pm-glitch"></i></div>';
+      var faces = '', term;
+      for (i = 1; i <= 6; i++) faces += '<u class="c' + i + '"></u>';
+      term = '<u style="--w:15ch;--n:15;--dl:0s">&gt; link.establish</u><u style="--w:18ch;--n:18;--dl:.9s">&gt; decrypt 0x7F3A9C</u><u style="--w:17ch;--n:17;--dl:1.8s">&gt; signal 98% [OK]</u><s></s>';
+      html = '<div class="pm pm-matrix">' + (lite ? '' : '<span class="pm-code bk">' + codeCols(18, 5.4, 1.5, 8, 9, 15, 9) + '</span>') + '<span class="pm-code">' + codeCols(lite ? 9 : 14, 7, 3, 11, 5, 10, 7) + '</span>' +
+        '<i class="pm-grid"></i><i class="pm-ret"></i><i class="pm-radar"></i><i class="pm-cube">' + faces + '</i><i class="pm-term">' + term + '</i>' +
+        '<i class="pm-scan"></i><i class="pm-hud h1"></i><i class="pm-hud h2"></i><i class="pm-hud h3"></i><i class="pm-glitch"></i></div>';
     } else if (t === 'storm') {
-      html = '<div class="pm pm-storm"><i class="pm-cloud c1"></i><i class="pm-cloud c2"></i><i class="pm-cloud c3"></i><i class="pm-bolt"></i><i class="pm-bolt b2"></i><i class="pm-flash"></i>' +
-        '<i class="pm-rain"></i><i class="pm-rain r2"></i><i class="pm-sea"></i><i class="pm-splash"></i><i class="pm-lighthouse"></i><i class="pm-beam"></i></div>';
+      html = '<div class="pm pm-cw"><i class="pm-pend"></i><i class="pm-pend p2"></i>' + steam() + '<i class="pm-pipe"></i><i class="pm-gauge"></i></div>';
     }
     return ['pm', html];
   }
@@ -215,17 +443,16 @@
         premiumScene('aurora')
       ];
       case 'lava': return [
-        ['d', '<div class="d"></div>'],
-        flames('e', 10, 65, 155, '#ffb347', '#ff5a2d', '#7a1030', 5),
-        flames('g', 7, 36, 95, '#fff0a8', '#ff9a3d', '#ff4f2d', 10),
+        ['a', '<div class="a"></div>'],
+        crystals('d', 15, 70, 150, 4),
         ['f', '<div class="f"></div>'],
+        crystals('e', 11, 90, 210, 9),
+        ['h', '<div class="h"></div>'],
         premiumScene('lava')
       ];
       case 'galaxy': return [
-        ['d', '<div class="d lx" style="--k:3"></div>'],
-        ['e', '<div class="e"></div>'],
-        ['f', '<div class="f lx" style="--k:7"></div>'],
-        ['h', '<div class="h lx" style="--k:5"></div>'],
+        ['sl', '<div class="ar-sh ar-l lx" style="--k:3">' + bookshelf() + '</div>'],
+        ['sr', '<div class="ar-sh ar-r lx" style="--k:3">' + bookshelf() + '<i class="ow">' + owl() + '</i></div>'],
         premiumScene('galaxy')
       ];
       case 'sakura': return [
@@ -240,10 +467,13 @@
         premiumScene('matrix')
       ];
       case 'storm': return [
-        ['d', '<div class="d"></div>'],
-        ['e', '<div class="e"></div>'],
-        wave('g', 170, 70, 26, 200, '#0b2a4d', 12, false, .75, 5, 9),
         ['f', '<div class="f"></div>'],
+        gearCluster('g', 'tl', [30, 40, 150, 22], [[95, 14, 50]], true, 3),
+        gearCluster('g', 'br', [-30, -30, 150, 22], [[100, 15, -150]], true, 3),
+        ['clk', clockFace()],
+        gearCluster('d', 'bl', [60, -80, 115, 16], [[72, 10, -52], [96, 14, -8], [50, 8, -78]], false, 8),
+        gearCluster('e', 'tr', [-40, 70, 125, 20], [[78, 12, 150], [54, 8, 95], [88, 13, 175]], false, 8),
+        ['h', '<div class="h"></div>'],
         premiumScene('storm')
       ];
     }
@@ -259,6 +489,7 @@
     layers(t).forEach(function (l) { html += l[1]; });
     box.innerHTML = html;
     while (box.firstChild) el.insertBefore(box.firstChild, p || null);
+    if ((t === 'lava' || t === 'storm' || t === 'galaxy') && p) p.innerHTML = particles(t);
     el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
   }
   window.thxBuild = build;
@@ -286,19 +517,20 @@
       d = 'M0 ' + H + ' V90'; for (x = 0; x < W; x += 80) d += ' L' + (x + 40) + ' ' + ((r(30, 70)) | 0) + ' L' + (x + 80) + ' 92';
       return d + ' V' + H + ' H0Z';
     }
-    if (t === 'lava') {                                // molten drips
-      d = 'M0 ' + H + ' V70'; for (x = 0; x < W; x += 100) { var dp = (r(95, 140)) | 0; d += ' C' + (x + 20) + ' 70 ' + (x + 20) + ' ' + dp + ' ' + (x + 50) + ' ' + dp + ' S' + (x + 80) + ' 70 ' + (x + 100) + ' 70'; }
+    if (t === 'lava') {                                // faceted crystal teeth
+      d = 'M0 ' + H + ' V110'; for (x = 0; x < W; x += 90) d += ' L' + (x + 30) + ' ' + ((r(20, 60)) | 0) + ' L' + (x + 60) + ' 100 L' + (x + 90) + ' 110';
       return d + ' V' + H + ' H0Z';
     }
-    if (t === 'galaxy') {                              // big slow orbital arc
-      return 'M0 ' + H + ' V100 Q' + (W / 2) + ' 10 ' + W + ' 100 V' + H + ' H0Z';
+    if (t === 'galaxy') {                              // gothic library arches
+      d = 'M0 ' + H + ' V110'; for (x = 0; x < W; x += 100) d += ' Q' + (x + 8) + ' 70 ' + (x + 50) + ' 22 Q' + (x + 92) + ' 70 ' + (x + 100) + ' 110';
+      return d + ' V' + H + ' H0Z';
     }
     if (t === 'sakura') {                              // scalloped petals
       d = 'M0 ' + H + ' V100'; for (x = 0; x < W; x += 80) d += ' Q' + (x + 20) + ' 40 ' + (x + 40) + ' 70 Q' + (x + 60) + ' 40 ' + (x + 80) + ' 100';
       return d + ' V' + H + ' H0Z';
     }
-    if (t === 'storm') {                               // crashing whitecaps
-      d = 'M0 ' + H + ' V100'; for (x = 0; x < W; x += 120) d += ' Q' + (x + 50) + ' 10 ' + (x + 80) + ' 60 Q' + (x + 70) + ' 80 ' + (x + 120) + ' 100';
+    if (t === 'storm') {                               // gear teeth
+      d = 'M0 ' + H + ' V90'; for (x = 0; x < W; x += 50) d += ' V50 H' + (x + 28) + ' V90 H' + (x + 50);
       return d + ' V' + H + ' H0Z';
     }
     if (t === 'matrix') {
@@ -409,12 +641,12 @@
     forest: ['Forest', 'Swaying pines, light rays and fireflies.'],
     neon:   ['Neon',   'A synthwave skyline, laser beams and a glowing horizon.'],
     candy:  ['Candy',  'Ribbon waves, sprinkles and a spinning lollipop swirl.'],
-    aurora: ['Aurora', 'Rippling light curtains, a mirror lake, snowy peaks and a shooting star.'],
-    lava:   ['Lava',   'An erupting volcano, glowing lava rivers, flying sparks and drifting ash.'],
-    galaxy: ['Galaxy', 'A spiral galaxy, a ringed planet with a moon, comets and twinkling stars.'],
-    sakura: ['Sakura', 'Fuji at twilight, a torii gate, glowing lanterns, koi and falling petals.'],
-    matrix: ['Matrix', 'Streaming code columns, a radar grid, HUD frames and glitch pulses.'],
-    storm:  ['Storm',  'Thunderheads, forked lightning, rolling sea and a lighthouse beam.']
+    aurora: ['Aurora', 'Light curtains, a constellation, a snowed-in cabin with chimney smoke, a mirror lake and shooting stars.'],
+    lava:   ['Crystal', 'Glowing crystal caves, a spinning gem, light shafts and drifting shards.'],
+    galaxy: ['Arcane', "A wizard's library: floating books and candles, a glowing rune circle, a moonlit window and a watchful owl."],
+    sakura: ['Sakura', 'Fuji at twilight, a pagoda, torii gate and moon bridge, sky lanterns, cranes, koi and falling petals.'],
+    matrix: ['Matrix', 'Layered code rain, a radar sweep, a spinning wireframe cube, a live terminal and glitch pulses.'],
+    storm:  ['Clockwork', 'Meshing brass gears, a giant clock, swinging pendulums and drifting steam.']
   };
   var origSetTh = window.setTh, sheet = null, lastFocus = null;
 
@@ -472,12 +704,7 @@
     buy.onclick = function () {
       if (buy.disabled) return; buy.disabled = true;
       var ok = false;
-      try {
-        origSetTh(id); ok = owned(id);
-        // The cinematic preview captured the game's setTh before the cloud
-        // bridge wrapped it, so this purchase path must mirror explicitly.
-        if (ok && window.RVCloud && window.RVCloud.recordPurchase) window.RVCloud.recordPurchase('theme', id);
-      } catch (e) {}
+      try { origSetTh(id); ok = owned(id); } catch (e) {}
       if (ok) {
         closePreview(false);                               // already showing the new theme, nothing to revert
         try { burst(innerWidth / 2, innerHeight * .55, 40); } catch (e) {}
