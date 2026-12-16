@@ -25,7 +25,7 @@ function readConfig() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY;
   if (url && key) return { url: url.replace(/\/+$/, ''), key };
-  const file = path.join(ROOT, 'api', 'sb', '[...path].js');
+  const file = path.join(ROOT, 'api', 'sb.js');
   const src = fs.readFileSync(file, 'utf8');
   const grab = re => (src.match(re) || [])[1] || '';
   return {

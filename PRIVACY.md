@@ -28,6 +28,10 @@ text that was pulled out of it, and only to that student's own `lessons` rows.
 - **Other signed-in players** see the leaderboard only: username, avatar, level,
   XP, best score, games, wins and badges. No student number, real name, UUID,
   grade, strand or coin balance.
+- **Players in the same room** see the room roster (username, avatar, score) and
+  the room chat. Room rows, the frozen question deck and chat are readable only
+  by members of that room; the host is the only account that can read the room
+  row directly.
 - **A teacher (admin role)** can see the class list and can correct coins/XP.
   Only a database change (SQL) can give someone the admin role; a student cannot
   promote themselves. A teacher **cannot** read a student's uploaded handouts:
