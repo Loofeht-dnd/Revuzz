@@ -26,8 +26,8 @@ text that was pulled out of it, and only to that student's own `lessons` rows.
 
 - **The student** sees their own profile, progress and match history.
 - **Other signed-in players** see the leaderboard only: username, avatar, level,
-  XP, coins, grade, strand, best score, games, wins, badges. No student number,
-  no real name.
+  XP, best score, games, wins and badges. No student number, real name, UUID,
+  grade, strand or coin balance.
 - **A teacher (admin role)** can see the class list and can correct coins/XP.
   Only a database change (SQL) can give someone the admin role; a student cannot
   promote themselves. A teacher **cannot** read a student's uploaded handouts:
@@ -39,16 +39,17 @@ text that was pulled out of it, and only to that student's own `lessons` rows.
   to the browser. If no key is configured, nothing leaves the server and the Solo
   screen uses on-device fallbacks. A student who does not want their notes sent
   anywhere should not upload them.
-- **Nobody else.** The public key shipped in the browser is not a password: the
-  database refuses every row that does not belong to the caller. This is checked
-  by 61 automated tests, including attempts to read another student's row and to
-  edit one's own coins, plus separate checks that one student cannot read
-  another's lesson or spend another's AI quota.
+- **Nobody else.** The publishable key is held by the server-side `/api/sb`
+  proxy, not shipped in the browser. It is not a password: the database refuses
+  every row that does not belong to the caller. This is checked by 65 automated
+  tests, including attempts to read another student's row and to edit one's own
+  coins, plus separate checks that one student cannot read another's lesson or
+  spend another's AI quota.
 
 ## How it is protected
 
 - Passwords are hashed by Supabase Auth; the app never stores or sees them.
-- Every table has row-level security; the browser's key is publishable by design.
+- Every table has row-level security; the browser only reaches the same-origin proxy, and the publishable key stays on the server.
 - Money (coins, XP, level, total correct) can only be changed by three
   server-side functions, never by the browser. The browser has no write grant on
   those columns at all.
