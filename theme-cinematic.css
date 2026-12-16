@@ -260,19 +260,19 @@ html.thx-lite body[data-t] .box::after{animation:none}
    soft atmospheric wash and a slow foreground silhouette. */
 body[data-t=aurora] #thx .d{left:-10%;right:-10%;top:4%;height:46%;opacity:.8;animation:auroraFloat 18s ease-in-out infinite alternate}
 body[data-t=aurora] #thx .d svg{display:block;width:100%;height:100%}
-body[data-t=aurora] #thx .f{inset:-12%;background:radial-gradient(38% 30% at 28% 62%,#5ef2c022,transparent 70%),radial-gradient(34% 28% at 72% 44%,#a78bfa1f,transparent 70%);filter:blur(10px);animation:auroraMist 16s ease-in-out infinite alternate}
-body[data-t=aurora] #thx .e{left:-10%;right:-10%;bottom:-5%;height:22%;background:radial-gradient(60% 100% at 50% 100%,#5ef2c055,transparent 72%);filter:blur(6px);animation:auroraFloat 12s ease-in-out infinite alternate-reverse}
+body[data-t=aurora] #thx .f{inset:-12%;background:radial-gradient(38% 30% at 28% 62%,#5ef2c022,transparent 70%),radial-gradient(34% 28% at 72% 44%,#a78bfa1f,transparent 70%);animation:auroraMist 16s ease-in-out infinite alternate}
+body[data-t=aurora] #thx .e{left:-10%;right:-10%;bottom:-5%;height:22%;background:radial-gradient(60% 100% at 50% 100%,#5ef2c055,transparent 72%);animation:auroraFloat 12s ease-in-out infinite alternate-reverse}
 @keyframes auroraMist{from{transform:translate3d(-4%,2%,0) scale(1);opacity:.55}to{transform:translate3d(4%,-3%,0) scale(1.12);opacity:.95}}
 
 
-body[data-t=galaxy] #thx .d{inset:-20%;background:radial-gradient(34% 26% at 28% 34%,#7b5cff77,transparent 70%),radial-gradient(30% 24% at 72% 68%,#22d3ee55,transparent 70%),radial-gradient(24% 20% at 52% 14%,#ff4f8b33,transparent 70%);filter:blur(8px);animation:galaxyDrift 34s ease-in-out infinite alternate}
+body[data-t=galaxy] #thx .d{inset:-20%;background:radial-gradient(34% 26% at 28% 34%,#7b5cff77,transparent 70%),radial-gradient(30% 24% at 72% 68%,#22d3ee55,transparent 70%),radial-gradient(24% 20% at 52% 14%,#ff4f8b33,transparent 70%);animation:galaxyDrift 34s ease-in-out infinite alternate}
 body[data-t=galaxy] #thx .e{left:50%;top:26%;width:124px;height:124px;margin-left:-62px;border-radius:50%;border:2px solid #a78bfa66;box-shadow:0 0 30px #a78bfa44,inset 0 0 24px #22d3ee22;transform:rotate(-22deg) scaleY(.36);animation:galaxyRing 18s linear infinite}
 body[data-t=galaxy] #thx .f{inset:-15%;background:radial-gradient(1.4px 1.4px at 18% 24%,#fff,transparent 60%),radial-gradient(1px 1px at 74% 32%,#fff,transparent 60%),radial-gradient(1.6px 1.6px at 42% 78%,#fff,transparent 60%);background-size:120px 120px,180px 180px,150px 150px;opacity:.5;animation:thArtTwinkle 7s ease-in-out infinite alternate}
 @keyframes galaxyRing{to{transform:rotate(338deg) scaleY(.36)}}
 
 body[data-t=sakura] #thx .tr{height:30%;opacity:.9}
 body[data-t=sakura] #thx .tr svg{display:block;width:100%;height:100%}
-body[data-t=sakura] #thx .e{left:-10%;right:-10%;bottom:-4%;height:25%;background:radial-gradient(60% 100% at 50% 100%,#ffb7d544,transparent 72%);filter:blur(8px);animation:sakuraMist 14s ease-in-out infinite alternate}
+body[data-t=sakura] #thx .e{left:-10%;right:-10%;bottom:-4%;height:25%;background:radial-gradient(60% 100% at 50% 100%,#ffb7d544,transparent 72%);animation:sakuraMist 14s ease-in-out infinite alternate}
 @keyframes sakuraMist{from{transform:translate3d(-3%,1%,0);opacity:.55}to{transform:translate3d(3%,-2%,0);opacity:.95}}
 
 body[data-t=matrix] #thx .d{inset:0;background:linear-gradient(#5ef2a00d 1px,transparent 1px),linear-gradient(90deg,#5ef2a00d 1px,transparent 1px);background-size:32px 32px;opacity:.8;animation:matrixScan 12s linear infinite}
@@ -309,7 +309,7 @@ body[data-t=matrix] #thx .f{inset:0;background:linear-gradient(180deg,#5ef2a014,
 #thx .pm-sakura .pm-torii::before{content:"";position:absolute;left:-8%;right:-8%;top:0;height:10%;background:#2a0c1c;clip-path:polygon(0 100%,5% 0,95% 0,100% 100%)}
 #thx .pm-sakura .pm-branch{left:-4%;top:12%;width:44%;height:10px;background:linear-gradient(90deg,#2a0c1c,#5a2038);border-radius:50%;transform:rotate(16deg);opacity:.8;box-shadow:0 0 18px #ff9ec422}
 #thx .pm-sakura .pm-branch::before{content:"";position:absolute;left:18%;top:-7px;width:7px;height:7px;border-radius:50%;background:#ffd0e2;box-shadow:28px 9px 0 #ff9ec4,54px -4px 0 #ffd0e2,80px 8px 0 #ff9ec4}
-#thx .pm-sakura .pm-ripple{left:-10%;right:-10%;bottom:-4%;height:24%;background:radial-gradient(ellipse at 50% 100%,#ffb7d555,transparent 70%);filter:blur(8px);animation:pmRipple 9s ease-in-out infinite alternate}
+#thx .pm-sakura .pm-ripple{left:-10%;right:-10%;bottom:-4%;height:24%;background:radial-gradient(ellipse at 50% 100%,#ffb7d555,transparent 70%);animation:pmRipple 9s ease-in-out infinite alternate}
 @keyframes pmRipple{from{transform:scale(.96);opacity:.55}to{transform:scale(1.06);opacity:.9}}
 
 /* Matrix: vertical code columns and a scanning beam */
@@ -363,7 +363,7 @@ body[data-t=aurora] #thx .h{inset:0;background:repeating-linear-gradient(90deg,t
 #thx .pm-galaxy .pm-belt{left:-10%;right:-10%;top:66%;height:40px;opacity:.6;transform:rotate(-8deg);background-image:radial-gradient(2px 2px at 10px 10px,#d8ccff,transparent),radial-gradient(1.5px 1.5px at 42px 26px,#8a7fc0,transparent),radial-gradient(3px 3px at 72px 16px,#c9c0ee,transparent);background-size:96px 40px;animation:pmBelt 50s linear infinite}
 @keyframes pmBelt{from{transform:rotate(-8deg) translateX(0)}to{transform:rotate(-8deg) translateX(-96px)}}
 #thx .pm-galaxy .pm-star4{width:var(--s);height:var(--s);background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 5px #fff);animation:pmTw var(--d) ease-in-out var(--dl) infinite alternate}
-body[data-t=galaxy] #thx .h{inset:-10%;background:conic-gradient(from 200deg at 30% 70%,transparent,#a78bfa18,transparent 30%,#22d3ee12,transparent 60%);filter:blur(14px);animation:galaxyDrift 40s ease-in-out infinite alternate-reverse}
+body[data-t=galaxy] #thx .h{inset:-10%;background:conic-gradient(from 200deg at 30% 70%,transparent,#a78bfa18,transparent 30%,#22d3ee12,transparent 60%);animation:galaxyDrift 40s ease-in-out infinite alternate-reverse}
 
 /* ----------------------------- SAKURA --------------------------------- */
 #thx .pm-sakura .pm-fuji{left:50%;bottom:9%;width:125%;height:34%;transform:translateX(-50%);background:linear-gradient(180deg,#ffd0e2 0,#ffd0e2 9%,#a0436d 20%,#4a1633 62%,#2a0c1c);clip-path:polygon(0 100%,26% 46%,40% 18%,47% 9%,53% 9%,60% 18%,74% 46%,100% 100%);opacity:.7}
@@ -378,7 +378,7 @@ body[data-t=galaxy] #thx .h{inset:-10%;background:conic-gradient(from 200deg at 
 @keyframes pmKoi{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(60vw,-5px,0)}100%{transform:translate3d(125vw,2px,0)}}
 #thx .pm-sakura .pm-ripple.r2{left:30%;right:auto;bottom:4%;width:90px;height:24px;border:2px solid #ffd0e288;border-radius:50%;background:none;filter:none;animation:pmRing2 4.2s ease-out infinite}
 @keyframes pmRing2{from{transform:scale(.3);opacity:.9}to{transform:scale(2.4);opacity:0}}
-body[data-t=sakura] #thx .f{inset:-10%;background:radial-gradient(40% 30% at 70% 10%,#ffd0e233,transparent 70%),radial-gradient(30% 24% at 20% 60%,#ff9ec41a,transparent 70%);filter:blur(10px);animation:sakuraMist 18s ease-in-out infinite alternate-reverse}
+body[data-t=sakura] #thx .f{inset:-10%;background:radial-gradient(40% 30% at 70% 10%,#ffd0e233,transparent 70%),radial-gradient(30% 24% at 20% 60%,#ff9ec41a,transparent 70%);animation:sakuraMist 18s ease-in-out infinite alternate-reverse}
 
 /* ----------------------------- MATRIX --------------------------------- */
 #thx .pm-matrix::after{display:none}
@@ -542,7 +542,7 @@ body[data-t=galaxy]{--a1:#f5c46b;--a2:#8b5cf6;--bg:#0c0717;--panel:#1b1230;--car
 body[data-t=galaxy] #bg{background:radial-gradient(520px 420px at 50% 6%,#4b5fd855,transparent 62%),radial-gradient(640px 420px at 50% 104%,#f5a14a30,transparent 62%),linear-gradient(180deg,#150d2e,#0c0717 60%,#07040f);filter:none}
 body[data-t=galaxy] #bg::before{content:"";position:absolute;inset:0;background:radial-gradient(1.2px 1.2px at 16% 18%,#fff,transparent 60%),radial-gradient(1px 1px at 78% 12%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 52% 34%,#ffe9a8,transparent 60%);background-size:210px 240px,160px 190px,260px 200px;opacity:.35}
 body[data-t=galaxy] #bg::after{background:radial-gradient(circle at 50% 40%,#0000 0%,#07040fd0 84%)}
-body[data-t=galaxy] #thx .a{inset:-20%;background:radial-gradient(40% 30% at 50% 25%,#6d8dff30,transparent 70%),radial-gradient(40% 30% at 50% 90%,#f5a14a2e,transparent 70%);animation:galaxyDrift 32s ease-in-out infinite alternate;filter:blur(8px)}
+body[data-t=galaxy] #thx .a{inset:-20%;background:radial-gradient(40% 30% at 50% 25%,#6d8dff30,transparent 70%),radial-gradient(40% 30% at 50% 90%,#f5a14a2e,transparent 70%);animation:galaxyDrift 32s ease-in-out infinite alternate}
 
 /* bookcases on both sides, owl on the right one */
 #thx .ar-sh{--w:min(27vw,150px);bottom:0;width:var(--w);height:min(calc(var(--w)*4.8),70%)}
@@ -687,3 +687,19 @@ html.thx-eco #thx .rc-spin,html.thx-eco #thx .rc-spin2{animation:none}
 
 /* ---- Arcane wipe: gold and violet curtain ---- */
 #thxw[data-w=galaxy]{--w1:#8b5cf6;--wb:linear-gradient(180deg,#f5d58a,#8b5cf6 14%,#1b1230 55%,#8b5cf6 88%,#f5d58a)}
+
+
+/* ======================= smoothness pass (Dec 2026) =======================
+   1. Soft gradient layers no longer carry filter:blur(): the gradients already
+      fade to transparent, and a full-screen blur is re-run by the GPU every frame.
+   2. While a page transition is running (html.xit, set by go()), ambient loops
+      are paused so the wipe + screen entrance get the whole frame budget. They
+      resume exactly where they stopped (play-state, not restart).
+   3. Reduced-motion also stops the default (no-theme) background drift.        */
+html.xit #thx *,
+html.xit body[data-t] .box::after,
+html.xit .btn::after,
+html.xit .glow,
+html.xit body[data-t] #soloHome .solo-card,
+html.xit body:not([data-t]) #bg::before{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){body:not([data-t]) #bg::before{animation:none}}
