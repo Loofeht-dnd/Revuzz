@@ -2954,6 +2954,10 @@
     return Number.isFinite(n) ? n.toLocaleString('en-US') : '0';
   }
 
+  function maAccountCount(n) {
+    return n + (n === 1 ? ' account' : ' accounts');
+  }
+
   function maDate(v) {
     if (!v) return '—';
     var d = new Date(v);
@@ -3142,14 +3146,14 @@
     var rows = maFilteredStudents();
     body.innerHTML = rows.length ? rows.map(maStudentRow).join('') : '<tr><td colspan="7"><div class="admin-empty">No students match that filter.</div></td></tr>';
     var tag = document.querySelector('#maBody .adm-card-head .adm-tag');
-    if (tag) tag.textContent = rows.length + ' accounts';
+    if (tag) tag.textContent = maAccountCount(rows.length);
   }
 
   function maStudents() {
     var grades = [];
     (MA.students || []).forEach(function (r) { if (r.grade && grades.indexOf(r.grade) < 0) grades.push(r.grade); });
     grades.sort();
-    return '<div class="adm-card">' + maCardHead('Student directory', 'Search, inspect and manage every account', (MA.students || []).length + ' accounts') +
+    return '<div class="adm-card">' + maCardHead('Student directory', 'Search, inspect and manage every account', maAccountCount((MA.students || []).length)) +
       '<div class="adm-toolbar"><input class="adm-search" id="maSearch" value="' + maEsc(MA.query) + '" placeholder="Search username, student number, name…" oninput="maSearch(this.value)">' +
       '<select class="adm-filter" onchange="maFilterRole(this.value)"><option value="all">All roles</option><option value="student"' + (MA.role === 'student' ? ' selected' : '') + '>Students</option><option value="admin"' + (MA.role === 'admin' ? ' selected' : '') + '>Teachers</option></select>' +
       '<select class="adm-filter" onchange="maFilterGrade(this.value)"><option value="all">All grades</option>' + grades.map(function (g) { return '<option value="' + maEsc(g) + '"' + (MA.grade === g ? ' selected' : '') + '>Grade ' + maEsc(g) + '</option>'; }).join('') + '</select>' +
