@@ -4650,6 +4650,12 @@ begin
   select * into r from public.rooms where code = v_code for update;
   if not found then raise exception 'no_room' using errcode = 'P0002'; end if;
   if r.status <> 'playing' then
+    /* A race can end while a slow phone is still sending the last answer.
+       That answer has no round left to score, so acknowledge it instead of
+       turning a normal finish into a 500 on the client. */
+    if r.status = 'ended' then
+      return jsonb_build_object('ok', true, 'late', true, 'ended', true, 'idx', p_index);
+    end if;
     raise exception 'not_playing' using errcode = 'P0004';
   end if;
   if not exists (
@@ -4676,6 +4682,12 @@ begin
   end if;
 
   if r.phase <> 'play' then
+    /* The round closed between this player's read and their write (the
+       others answered, or the timer fired). Do not record a late answer, but
+       do not fail the request either: the next sync shows the reveal. */
+    if r.phase in ('reveal', 'action', 'done') then
+      return jsonb_build_object('ok', true, 'late', true, 'idx', p_index);
+    end if;
     raise exception 'not_playing' using errcode = 'P0004';
   end if;
   if p_index is null or p_index <> r.q_index then
@@ -4771,8 +4783,11 @@ begin
 
   -- ---------- Boss Battle: choose attack / defend / heal ----------
   if p_action ? 'boss' then
-    if r.mode <> 'Boss Battle' or r.phase <> 'play' then
+    if r.mode <> 'Boss Battle' then
       raise exception 'wrong_phase' using errcode = 'P0007';
+    end if;
+    if r.phase <> 'play' then
+      return jsonb_build_object('ok', true, 'late', true);
     end if;
     v_boss := lower(coalesce(p_action->>'boss', ''));
     if v_boss not in ('attack', 'defend', 'heal') then raise exception 'bad_action'; end if;
