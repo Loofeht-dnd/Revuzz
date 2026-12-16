@@ -1057,6 +1057,7 @@
       hydrate(acct);
       state.pendingSn = '';
       go('menu');
+      try { if (window.RVSocial) RVSocial.start(); } catch (e) {}
       aiCheckStatus(true);
       var fresh = isNew;
       try {
@@ -1316,6 +1317,7 @@
       setupPasskey: setupPasskey,
       renderPasskeyBox: renderPasskeyBox,
       passkeyRequired: passkeyRequired,
+      social: RVSocial,
       /* No reset mail can reach a synthetic address, so the student proves the
          old password (roughly) and sets a new one. */
       forgot: openAskReset,
@@ -2667,12 +2669,19 @@
       avatar: (typeof S !== 'undefined' && S.av) || null,
       seen_at: new Date().toISOString()
     };
-    return state.client.from('room_players')
-      .upsert(row, { onConflict: 'room_code,user_id' })
-      .then(function (res) {
-        if (res.error) throw res.error;
-        return true;
-      });
+    /* Plain insert, not upsert: PostgREST's ON CONFLICT path also checks the
+       update policy, which rejects the first seat in a fresh room. */
+    return state.client.from('room_players').insert(row).then(function (res) {
+      if (res.error && String(res.error.code) === '23505') {
+        return state.client.from('room_players')
+          .update({ name: row.name, avatar: row.avatar, seen_at: row.seen_at })
+          .eq('room_code', code).eq('user_id', MP.me());
+      }
+      return res;
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      return true;
+    });
   }
 
   /* Until supabase/06_rooms_chat.sql is applied the rooms table has no
@@ -3010,6 +3019,278 @@
 
   window.RVMP = MP;
 
+  /* ---------------- friends, invites, reports ----------------
+     Small polling layer on top of the security-definer RPCs in
+     supabase/19_social_reports.sql. It keeps the existing local friend chips
+     in sync, but the server owns requests and invites. */
+  var SOC = {
+    data: null,
+    timer: null,
+    mode: 'list',
+    lastKey: '',
+    loading: false
+  };
+
+  function socCanUse() { return !!(state.online && state.user && state.client); }
+
+  function socEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function socFriendly(e) {
+    var m = String((e && e.message) || e || '');
+    if (/player_not_found/.test(m)) return 'No player with that username.';
+    if (/self_request/.test(m)) return 'That is your own account.';
+    if (/self_invite/.test(m)) return 'You cannot invite yourself.';
+    if (/not_friends/.test(m)) return 'You can only invite friends.';
+    if (/room_not_available/.test(m)) return 'That room is not open for invites right now.';
+    if (/invite_not_found/.test(m)) return 'That invite has expired.';
+    if (/request_not_found/.test(m)) return 'That request is no longer waiting.';
+    if (/report_too_short/.test(m)) return 'Write at least a few words.';
+    if (/report_too_long/.test(m)) return 'That report is too long.';
+    if (/too_many_reports/.test(m)) return 'You have sent enough reports today. Try again tomorrow.';
+    if (/not_authenticated|JWT/i.test(m)) return 'Please log in again.';
+    return m || 'Something went wrong. Try again.';
+  }
+
+  function socRpc(name, args) {
+    return state.client.rpc(name, args || {}).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data;
+    });
+  }
+
+  function socAv(avatar) {
+    try { if (avatar && typeof svg === 'function') return svg(avatar); } catch (e) {}
+    return '👤';
+  }
+
+  function socUpdateCount() {
+    var d = SOC.data || {};
+    var n = (d.requests || []).length + (d.invites || []).length;
+    var el = document.getElementById('socialCount');
+    if (el) el.textContent = n ? ' (' + n + ')' : '';
+  }
+
+  function socApply(d) {
+    SOC.data = d || { friends: [], requests: [], invites: [] };
+    SOC.loading = false;
+
+    if (typeof S !== 'undefined' && S.x) {
+      var cur = Array.isArray(S.x.friends) ? S.x.friends.map(String) : [];
+      var merged = cur.slice();
+      (SOC.data.friends || []).forEach(function (f) {
+        var n = String((f && f.username) || '');
+        if (n && !merged.some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) merged.push(n);
+      });
+      if (merged.length !== cur.length) {
+        S.x.friends = merged.slice(0, 100);
+        try { if (typeof window.save === 'function') window.save(); } catch (e) {}
+      }
+      try { if (typeof window.renderFriends === 'function') window.renderFriends(); } catch (e) {}
+    }
+
+    socUpdateCount();
+    var ids = (SOC.data.requests || []).map(function (r) { return r.id; })
+      .concat((SOC.data.invites || []).map(function (r) { return r.id; })).sort();
+    var key = ids.join(',');
+    if (key && key !== SOC.lastKey && !document.body.classList.contains('ing')) {
+      SOC.lastKey = key;
+      socOpen();
+    } else if (!key) {
+      SOC.lastKey = '';
+    }
+    return SOC.data;
+  }
+
+  function socRefresh() {
+    if (!socCanUse()) return Promise.resolve(null);
+    if (SOC.loading) return Promise.resolve(SOC.data);
+    SOC.loading = true;
+    return socRpc('revuzz_social_state').then(socApply).catch(function (e) {
+      SOC.loading = false;
+      return null;
+    });
+  }
+
+  function socStart() {
+    if (!socCanUse() || SOC.timer) return;
+    SOC.timer = setInterval(function () { socRefresh(); }, 15000);
+    socRefresh();
+  }
+
+  function socStop() {
+    if (SOC.timer) clearInterval(SOC.timer);
+    SOC.timer = null;
+    SOC.data = null;
+    SOC.lastKey = '';
+    socUpdateCount();
+  }
+
+  function socRow(avatar, title, sub, actions) {
+    return '<div class="social-row"><div class="av" style="--c:#7b5cff">' + socAv(avatar) + '</div>' +
+      '<div class="grow"><b>' + socEsc(title) + '</b><small>' + sub + '</small>' + (actions || '') + '</div></div>';
+  }
+
+  function socRender() {
+    var body = document.getElementById('socialBody');
+    var title = document.getElementById('socialTitle');
+    if (!body) return;
+    if (SOC.loading && !SOC.data) {
+      body.innerHTML = '<div class="social-empty">Loading friends…</div>';
+      return;
+    }
+    var d = SOC.data || { friends: [], requests: [], invites: [] };
+    var friends = d.friends || [], reqs = d.requests || [], invites = d.invites || [];
+    var inRoom = !!(window.RVMP && RVMP.room);
+    var h = '';
+
+    if (SOC.mode === 'invite') {
+      if (title) title.textContent = '👥 Invite friends';
+      h += '<p class="hint" style="text-align:left;margin:0 0 8px">Invite a friend to room ' + socEsc((RVMP.room && RVMP.room.code) || '') + '.</p>';
+      h += friends.length ? friends.map(function (f) {
+        return socRow(f.avatar, f.username, 'Level ' + (f.level || 1),
+          '<div class="social-actions"><button class="btn green" onclick="RVSocial.invite(\'' + socEsc(f.username) + '\')">Invite</button></div>');
+      }).join('') : '<div class="social-empty">No friends yet. Add someone from the leaderboard or a lobby.</div>';
+      body.innerHTML = h;
+      return;
+    }
+
+    if (title) title.textContent = '👥 Friends & requests';
+    if (reqs.length) {
+      h += '<div class="social-sec">Friend requests</div>' + reqs.map(function (r) {
+        return socRow(r.avatar, r.username, 'Level ' + (r.level || 1) + ' · wants to be friends',
+          '<div class="social-actions"><button class="btn green" onclick="RVSocial.respond(\'' + socEsc(r.id) + '\',true)">Accept</button>' +
+          '<button class="btn" onclick="RVSocial.respond(\'' + socEsc(r.id) + '\',false)">Decline</button></div>');
+      }).join('');
+    }
+    if (invites.length) {
+      h += '<div class="social-sec">Room invites</div>' + invites.map(function (r) {
+        return socRow(null, r.from, 'Invited you to ' + socEsc(r.mode || 'a room') + ' · ' + socEsc(r.code),
+          '<div class="social-actions"><button class="btn green" onclick="RVSocial.joinInvite(\'' + socEsc(r.id) + '\')">Join room</button>' +
+          '<button class="btn" onclick="RVSocial.declineInvite(\'' + socEsc(r.id) + '\')">Decline</button></div>');
+      }).join('');
+    }
+    if (friends.length) {
+      h += '<div class="social-sec">Friends (' + friends.length + ')</div>' + friends.map(function (f) {
+        return socRow(f.avatar, f.username, 'Level ' + (f.level || 1),
+          inRoom ? '<div class="social-actions"><button class="btn green" onclick="RVSocial.invite(\'' + socEsc(f.username) + '\')">Invite to room</button></div>' : '');
+      }).join('');
+    }
+    if (!h) h = '<div class="social-empty">No friend requests or invites yet. Tap another player’s icon, or open their profile, to send a friend request.</div>';
+    body.innerHTML = h;
+  }
+
+  function socOpen() {
+    if (!socCanUse()) { try { toast('Friends need internet and a login'); } catch (e) {} return; }
+    SOC.mode = SOC.mode === 'invite' ? 'invite' : 'list';
+    var m = document.getElementById('socialModal');
+    if (m) m.classList.add('on');
+    socRender();
+    socRefresh().then(function () { socRender(); });
+  }
+
+  function socClose() {
+    var m = document.getElementById('socialModal');
+    if (m) m.classList.remove('on');
+    SOC.mode = 'list';
+  }
+
+  function socAdd(username) {
+    if (!socCanUse()) return Promise.reject(new Error('Friends need internet and a login'));
+    return socRpc('revuzz_friend_request', { p_username: String(username || '') }).then(function (d) {
+      var status = d && d.status;
+      if (status === 'friends') toast('Already friends with ' + username);
+      else if (status === 'accepted') toast('🤝 ' + username + ' is now your friend');
+      else toast('Friend request sent to ' + username);
+      return socRefresh();
+    }).catch(function (e) {
+      toast(socFriendly(e));
+      throw e;
+    });
+  }
+
+  function socRemove(username) {
+    if (!socCanUse()) return Promise.resolve(false);
+    return socRpc('revuzz_friend_remove', { p_username: String(username || '') }).then(function () {
+      return socRefresh();
+    }).catch(function () { return false; });
+  }
+
+  function socRespond(id, accept) {
+    return socRpc('revuzz_friend_respond', { p_id: id, p_accept: !!accept }).then(function () {
+      toast(accept ? 'Friend added ✓' : 'Friend request declined');
+      return socRefresh();
+    }).then(socRender).catch(function (e) { toast(socFriendly(e)); });
+  }
+
+  function socInvite(username) {
+    if (!window.RVMP || !RVMP.room) return toast('Create a room first');
+    return socRpc('revuzz_room_invite', { p_username: String(username || ''), p_code: RVMP.room.code }).then(function () {
+      toast('Invite sent to ' + username);
+    }).catch(function (e) { toast(socFriendly(e)); });
+  }
+
+  function socOpenInvites() {
+    if (!window.RVMP || !RVMP.room) return toast('Create a room first');
+    if (!socCanUse()) return toast('Friends need internet and a login');
+    SOC.mode = 'invite';
+    socOpen();
+  }
+
+  function socJoinInvite(id) {
+    return socRpc('revuzz_room_invite_respond', { p_id: id, p_accept: true }).then(function (d) {
+      if (!d || !d.code) throw new Error('invite_not_found');
+      if (!window.RVMP || !RVMP.join) throw new Error('offline');
+      return RVMP.join(d.code).then(function (room) {
+        S.code = room.code; S.mp = 'guest'; S.solo = false;
+        if (room.mode) S.mode = room.mode;
+        var c = lobbyCfg();
+        if (Array.isArray(room.types) && room.types.length) c.types = room.types;
+        if (typeof room.difficulty === 'number') c.diff = room.difficulty;
+        socClose();
+        go('lobby');
+      });
+    }).catch(function (e) {
+      toast(window.RVMP && RVMP.friendly ? RVMP.friendly(e) : socFriendly(e));
+    });
+  }
+
+  function socDeclineInvite(id) {
+    return socRpc('revuzz_room_invite_respond', { p_id: id, p_accept: false }).then(function () {
+      toast('Invite declined');
+      return socRefresh();
+    }).then(socRender).catch(function (e) { toast(socFriendly(e)); });
+  }
+
+  function socReportBug(message) {
+    if (!socCanUse()) return Promise.reject(new Error('Reports need internet and a login'));
+    var page = String((typeof S !== 'undefined' && S.mode) || '') + ' · ' + location.pathname;
+    return socRpc('revuzz_bug_report', { p_message: String(message || ''), p_page: page }).then(function () { return true; })
+      .catch(function (e) { throw new Error(socFriendly(e)); });
+  }
+
+  var RVSocial = {
+    canUse: socCanUse,
+    start: socStart,
+    stop: socStop,
+    refresh: socRefresh,
+    open: function () { SOC.mode = 'list'; socOpen(); },
+    openInvites: socOpenInvites,
+    close: socClose,
+    add: socAdd,
+    remove: socRemove,
+    respond: socRespond,
+    invite: socInvite,
+    joinInvite: socJoinInvite,
+    declineInvite: socDeclineInvite,
+    reportBug: socReportBug
+  };
+  window.RVSocial = RVSocial;
+
+
   /* ---------------- teacher mode ---------------- */
 
   /* The Master Control screen was written against the local cache, so it could
@@ -3025,6 +3306,7 @@
     tab: 'overview',
     data: null,
     students: [],
+    reports: [],
     detail: null,
     selected: null,
     query: '',
@@ -3125,7 +3407,7 @@
     var title = document.getElementById('maTitle');
     if (title) title.textContent = ({
       overview: 'Overview', students: 'Students', rooms: 'Rooms',
-      content: 'Content', activity: 'Activity', tools: 'Tools'
+      content: 'Content', activity: 'Activity', reports: 'Bug reports', tools: 'Tools'
     })[MA.tab] || 'Overview';
   }
 
@@ -3287,6 +3569,24 @@
       '<div class="adm-list">' + (ledger || maEmpty('No coin activity', 'Rewards and purchases will appear here.')) + '</div></div></div>';
   }
 
+  function maReports() {
+    var rows = MA.reports || [];
+    var open = rows.filter(function (r) { return r.status !== 'resolved'; }).length;
+    return '<div class="adm-card">' + maCardHead('Bug reports', 'Messages students sent from the home screen', open + ' open') +
+      '<div class="adm-list">' + (rows.length ? rows.map(function (r) {
+        var done = r.status === 'resolved';
+        return '<div class="adm-list-row"><span class="adm-list-ic">' + (done ? '✓' : '🐞') + '</span>' +
+          '<div class="adm-list-main"><b>' + maEsc(r.username || 'Student') + ' <small>' + maEsc(r.student_number || '') + '</small></b>' +
+          '<small style="white-space:normal;line-height:1.45">' + maEsc(r.message || '') + '</small>' +
+          '<small>' + maEsc(r.page || '—') + ' · ' + maEsc(maWhen(r.created_at)) + '</small></div>' +
+          '<div class="adm-list-meta">' + (done
+            ? '<span class="adm-pill ended">Resolved</span>'
+            : '<button class="adm-btn gold" onclick="maResolveBug(\'' + maEsc(r.id) + '\')">Mark resolved</button>') +
+          '</div></div>';
+      }).join('') : maEmpty('No bug reports', 'Reports sent from the home screen appear here.')) + '</div>' +
+      '<div class="adm-note" style="margin-top:12px"><b>Privacy:</b> reports include the student username and student number so the teacher can follow up.</div></div>';
+  }
+
   function maTools() {
     return '<div class="adm-grid two"><div class="adm-card">' + maCardHead('Data tools', 'Exports and refreshes', 'Admin') +
       '<div class="adm-actions"><button class="adm-btn gold" onclick="masterExportCsv()">⬇ Export results CSV</button><button class="adm-btn" onclick="maRefresh()">↻ Refresh console</button><button class="adm-btn" onclick="maTab(\'students\')">👥 Open directory</button></div>' +
@@ -3323,6 +3623,15 @@
     if (MA.detail) card.innerHTML = maStudentDrawer(MA.detail);
   }
 
+  function maResolveBug(id) {
+    adminBugUpdate(id, 'resolved').then(function () {
+      toast('Bug report marked resolved');
+      return loadAdminData();
+    }).catch(function (e) {
+      toast(String((e && e.message) || 'Could not update the report'));
+    });
+  }
+
   function maRender() {
     maPaintShell();
     var body = document.getElementById('maBody');
@@ -3334,6 +3643,7 @@
     else if (MA.tab === 'rooms') body.innerHTML = maRooms();
     else if (MA.tab === 'content') body.innerHTML = maContent();
     else if (MA.tab === 'activity') body.innerHTML = maActivity();
+    else if (MA.tab === 'reports') body.innerHTML = maReports();
     else if (MA.tab === 'tools') body.innerHTML = maTools();
     else body.innerHTML = maOverview();
     if (MA.tab === 'students') maRenderStudentRows();
@@ -3341,7 +3651,7 @@
   }
 
   function maTab(tab) {
-    if (['overview', 'students', 'rooms', 'content', 'activity', 'tools'].indexOf(tab) < 0) return;
+    if (['overview', 'students', 'rooms', 'content', 'activity', 'reports', 'tools'].indexOf(tab) < 0) return;
     MA.tab = tab;
     if (tab !== 'students') maCloseStudent();
     maRender();
@@ -3458,6 +3768,22 @@
 
   function adminKickPlayer(code, sn) {
     return state.client.rpc('revuzz_admin_kick_player', { p_code: String(code), p_student_number: String(sn) }).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data;
+    });
+  }
+
+  function adminBugReports() {
+    if (!state.online || !state.user) return Promise.reject(new Error('offline'));
+    return state.client.rpc('revuzz_admin_bug_reports', {}).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data || [];
+    });
+  }
+
+  function adminBugUpdate(id, status) {
+    if (!requireServerAdmin()) return Promise.reject(new Error('not_admin'));
+    return state.client.rpc('revuzz_admin_bug_update', { p_id: String(id), p_status: String(status) }).then(function (res) {
       if (res.error) throw res.error;
       return res.data;
     });
@@ -3584,10 +3910,11 @@
     MA.error = '';
     maSetSync('Syncing live data…');
     maSetLive(true);
-    return Promise.all([adminStudents(), adminOverview()]).then(function (res) {
+    return Promise.all([adminStudents(), adminOverview(), adminBugReports().catch(function () { return []; })]).then(function (res) {
       adminRows = res[0] || [];
       MA.students = adminRows;
       MA.data = res[1] || {};
+      MA.reports = res[2] || [];
       if (MA.selected) {
         return adminStudent(MA.selected).then(function (d) { MA.detail = d; }).catch(function () { MA.detail = null; });
       }
@@ -3729,6 +4056,7 @@
     window.maCloseStudent = maCloseStudent;
     window.maEndRoom = maEndRoom;
     window.maKickPlayer = maKickPlayer;
+    window.maResolveBug = maResolveBug;
     window.maCopy = maCopy;
 
     function download(name, text) {
