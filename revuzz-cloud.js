@@ -1998,31 +1998,84 @@
      spread across the whole handout instead of repeating. */
   var AI_BATCH = TEST_FORMAT ? 6 : 10;
 
+  /* Cut the handout into n parts that together cover ALL of it (paragraphs
+     first, then sentences when the notes are one big block), so every batch
+     reads a different slice instead of the opening again and again. */
   function splitBody(body, n) {
     var t = String(body || '').replace(/\r\n/g, '\n').trim();
-    if (t.length < n * 600) return null;
-    var paras = t.split(/\n\s*\n/), parts = [], size = t.length / n, cur = '';
-    paras.forEach(function (p) {
-      if (cur.length >= size && parts.length < n - 1) { parts.push(cur); cur = ''; }
-      cur += (cur ? '\n\n' : '') + p;
+    if (n < 2 || t.length < n * 500) return null;
+    var units = t.split(/\n\s*\n/).filter(function (u) { return u.trim(); });
+    if (units.length < n * 2) {
+      units = [];
+      t.split(/\n\s*\n/).forEach(function (para) {
+        var m = para.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [para];
+        m.forEach(function (x) { if (x.trim()) units.push(x.trim()); });
+      });
+    }
+    if (units.length < n) return null;
+    var total = units.reduce(function (a, u) { return a + u.length; }, 0), target = total / n, parts = [], cur = '';
+    units.forEach(function (u) {
+      if (cur.length >= target && parts.length < n - 1) { parts.push(cur); cur = ''; }
+      cur += (cur ? '\n\n' : '') + u;
     });
     if (cur) parts.push(cur);
     parts = parts.map(function (x) { return x.slice(0, 14000); }).filter(function (x) { return x.length >= 40; });
-    return parts.length === n ? parts : null;
+    return parts.length >= 2 ? parts : null;
   }
 
+  /* Near-duplicate test. Two questions about the same sentence are the same
+     question even when the wording or the blank differs, so compare what they
+     are about (the source sentence or stem, plus the answer), not the exact
+     text. */
+  var DUP_IGNORE = ('complete completes sentence which term identify missing name list what give state word fill blank ' +
+    'select best answer choose correct option choice true false determine whether statement decide mark judge check ' +
+    'finish belongs supply find described describes').split(' ');
+  function dupTokens(q) {
+    var txt = String((q && (q.src || q.q)) || '').toLowerCase().replace(/_____/g, ' ');
+    var w = txt.match(/[a-z0-9]{3,}/g) || [], seen = {}, out = [];
+    w.forEach(function (x) {
+      if (seen[x] || DUP_IGNORE.indexOf(x) >= 0 || (typeof AI_STOP !== 'undefined' && AI_STOP.indexOf(x) >= 0)) return;
+      seen[x] = 1; out.push(x);
+    });
+    return out;
+  }
+  function dupAnswer(q) {
+    if (!q || q.t === 'tf') return '';
+    var a = q.t === 'mc' ? (q.a && q.a[0]) : (Array.isArray(q.c) ? q.c.join(',') : q.c);
+    return String(a == null ? '' : a).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function isDupQ(a, b) {
+    var ta = a.__tk || (a.__tk = dupTokens(a)), tb = b.__tk || (b.__tk = dupTokens(b));
+    if (!ta.length || !tb.length) return qKeyOf(a) === qKeyOf(b);
+    var set = {}, inter = 0;
+    ta.forEach(function (x) { set[x] = 1; });
+    tb.forEach(function (x) { if (set[x]) inter++; });
+    var j = inter / (ta.length + tb.length - inter);
+    if (j >= 0.72) return true;
+    var x1 = dupAnswer(a), x2 = dupAnswer(b);
+    return !!(x1 && x1 === x2 && j >= 0.4);
+  }
+  function dedupeQs(rows, existing) {
+    var kept = [], base = (existing || []).filter(Boolean);
+    (rows || []).forEach(function (q) {
+      if (!q || !q.q) return;
+      for (var i = 0; i < base.length; i++) if (isDupQ(q, base[i])) return;
+      for (var k = 0; k < kept.length; k++) if (isDupQ(q, kept[k])) return;
+      kept.push(q);
+    });
+    kept.forEach(function (q) { try { delete q.__tk; } catch (e) {} });
+    base.forEach(function (q) { try { delete q.__tk; } catch (e) {} });
+    return kept;
+  }
+  AI.dedupe = dedupeQs;
+
   function questionsResult(list) {
-    var seen = {}, rows = [], last = null;
+    var rows = [], last = null;
     list.forEach(function (d) {
       last = d;
-      (d.questions || []).map(toGameQuestion).filter(Boolean).forEach(function (q) {
-        var k = qKeyOf(q);
-        if (seen[k]) return;
-        seen[k] = 1;
-        rows.push(q);
-      });
+      (d.questions || []).map(toGameQuestion).filter(Boolean).forEach(function (q) { rows.push(q); });
     });
-    return { mode: last && last.mode, note: (last && last.note) || '', quota: last && last.quota, rows: rows };
+    return { mode: last && last.mode, note: (last && last.note) || '', quota: last && last.quota, rows: dedupeQs(rows) };
   }
 
   AI.questions = function (opts) {
@@ -2037,30 +2090,42 @@
       if (!s.configured) {
         throw aiError('ai_not_configured', 'AI is not configured yet.');
       }
-      if (want <= AI_BATCH) {
-        return aiPost({ action: 'questions', lesson_id: lessonId, count: want, types: types })
+      return AI.loadBody().then(function (b) { return String(b || ''); }, function () { return ''; });
+    }).then(function (body) {
+      /* The model reads at most ~14,000 characters per request and writes about a
+         dozen questions per reply, so: one request per slice of the handout,
+         enough slices to cover every character AND to reach the count. A slice
+         is only made when the notes are long enough to give it something new. */
+      var len = body.trim().length;
+      var n = Math.min(8, Math.max(Math.ceil(want / AI_BATCH), Math.ceil(len / 13000)));
+      if (len < n * 500) n = Math.max(1, Math.floor(len / 500));
+      var parts = n > 1 ? splitBody(body, n) : null;
+      if (!parts) {
+        /* Short notes: ask once. Asking again on the same text only returns the
+           same questions in new words, so the rest is reworded (same answers)
+           below instead. */
+        return aiPost({ action: 'questions', lesson_id: lessonId, count: Math.min(want, 12), types: types })
           .then(function (d) { return [d]; });
       }
-      var n = Math.ceil(want / AI_BATCH);
-      var per = Math.ceil(want / n) + 1;
-      return AI.loadBody().then(function (body) { return splitBody(body, n); }, function () { return null; })
-        .then(function (parts) {
-          var jobs = [];
-          for (var i = 0; i < n; i++) {
-            jobs.push(aiPost(parts
-              ? { action: 'questions', text: parts[i], title: title, count: per, types: types }
-              : { action: 'questions', lesson_id: lessonId, count: per, types: types })
-              .then(function (d) { return { ok: d }; }, function (e) { return { err: e }; }));
-          }
-          return Promise.all(jobs);
-        }).then(function (res) {
-          var good = res.filter(function (r) { return r.ok; }).map(function (r) { return r.ok; });
-          if (!good.length) throw res[0].err;
-          return good;
-        });
+      var per = Math.min(12, Math.ceil(want / parts.length) + 2);
+      return Promise.all(parts.map(function (part) {
+        return aiPost({ action: 'questions', text: part, title: title, count: per, types: types })
+          .then(function (d) { return { ok: d }; }, function (e) { return { err: e }; });
+      })).then(function (res) {
+        var good = res.filter(function (r) { return r.ok; }).map(function (r) { return r.ok; });
+        if (!good.length) throw res[0].err;
+        return good;
+      });
     }).then(function (list) {
       var r = questionsResult(list);
-      r.rows = r.rows.slice(0, want);
+      r.rows = r.rows.filter(function (q) { return types.indexOf(q.t) >= 0; });
+      /* Spread over the whole handout: batches are in handout order, so take
+         evenly rather than just the first `want`. */
+      if (r.rows.length > want) {
+        var step = r.rows.length / want, pick = [];
+        for (var i = 0; i < want; i++) pick.push(r.rows[Math.floor(i * step)]);
+        r.rows = pick;
+      }
       if (r.rows.length < want) {
         var more = AI.rephrase(r.rows, want - r.rows.length, types);
         if (more.length) {
@@ -2092,10 +2157,11 @@
     en: ['List the missing terms: {q}', 'Name the missing terms: {q}', 'State all missing terms: {q}', 'Provide the missing terms: {q}', 'Which terms are missing? {q}',
          'Give all missing terms: {q}', 'Write the missing terms: {q}', 'Identify all missing terms: {q}']
   };
-  AI.rephrase = function (rows, need, types) {
+  AI.rephrase = function (rows, need, types, alsoSeen) {
     var out = [], seen = {};
     var base = (rows || []).filter(function (q) { return q && q.q; });
     base.forEach(function (q) { seen[qKeyOf(q)] = 1; });
+    (alsoSeen || []).forEach(function (q) { if (q && q.q) seen[qKeyOf(q)] = 1; });
     var allowed = (types || []).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
     function answerOf(q) {
       if (!q) return '';
@@ -2196,6 +2262,7 @@
         made[mk] = (made[mk] || 0) + 1;
         if (!v) continue;
         if (q.topic) v.topic = q.topic;
+        v.rw = r + 1;
         if (q.src) v.src = q.src; else { var sv = sourceOf(q); if (sv) v.src = sv; }
         var key = qKeyOf(v);
         if (seen[key]) continue;
@@ -2321,6 +2388,7 @@
     });
     }
     var reworded = 0;
+    rows = dedupeQs(rows);
     if (rows.length && rows.length < want) {
       var more = AI.rephrase(rows, want - rows.length, kinds);
       reworded = more.length;
