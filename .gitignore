@@ -7,6 +7,9 @@ tools/seed-demo.mjs
 demo-reset.sql
 supabase/demo-reset.sql
 
+# Logical database exports contain student data and password hashes.
+backups/
+
 # OS / editor noise
 Thumbs.db
 .DS_Store
