@@ -2121,8 +2121,9 @@ function makeQuestionsFor(id,want,existing,codes){
   const haveT=have.filter(q=>codes.includes(q.t));
   if(haveT.length>=need)return Promise.resolve(haveT.length);
   const keep=qs=>{
-    const all=[...(have||[]),...(qs||[])],seen=new Set(),out=[];
-    all.forEach(q=>{const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);out.push(q)}});
+    const all=[...(have||[]),...(qs||[])],seen=new Set(),out0=[];
+    all.forEach(q=>{const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);out0.push(q)}});
+    const out=(window.RVAI&&RVAI.dedupe)?RVAI.dedupe(out0):out0;
     if(!out.length)return 0;
     stashLessonQuestions(id,out);lesIndexAdd(id,out);return out.length;
   };
@@ -2569,9 +2570,14 @@ function mkQs(cfg){
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
   const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t)&&qValid(q));
   const seenP=new Set();p=p.filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seenP.has(k))return false;seenP.add(k);return true});
-  if(p.length&&p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(p,n-p.length,codes).filter(q=>codes.includes(q.t));if(more.length)p=p.concat(more)}
+  /* Real questions first (near-duplicates about the same fact removed). Only when
+     there are fewer than asked for are the same questions reworded, with the same
+     answers, and those always come after every original has been used. */
+  {const orig=p.filter(q=>!q.rw),rwd=p.filter(q=>q.rw),od=(window.RVAI&&RVAI.dedupe)?RVAI.dedupe(orig):orig;p=od.concat(rwd);
+   if(p.length&&p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(od.length?od:p,n-p.length,codes,rwd).filter(q=>codes.includes(q.t));if(more.length)p=p.concat(more)}}
   const r=[],seen=new Set();
-  for(const q of sh(p)){const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}
+  const lv=[...new Set(p.map(q=>q.rw|0))].sort((a,b)=>a-b);
+  for(const L of lv){if(r.length>=n)break;for(const q of sh(p.filter(x=>(x.rw|0)===L))){const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}}
   const tf=r.filter(q=>q.t==='tf');
   if(tf.length>1){
     if(tf.every(q=>q.c))tf.forEach((q,i)=>{if(i%2)tfFalse(q)});
@@ -3319,11 +3325,11 @@ function generateQuiz(){
     if(have.length>=count)return Promise.resolve({qs:have,topped:0,reworded:0});
     return RVAI.lessonBody(row.id).catch(function(){return ''}).then(function(body){
       const seen=new Set(have.map(key));
-      const local=RVAI.localQuestions(body,{count:count,types:localTypes}).rows.filter(q=>!seen.has(key(q)));
+      const local=RVAI.dedupe(RVAI.localQuestions(body,{count:count,types:localTypes}).rows.filter(q=>!seen.has(key(q))),have);
       let all=have.concat(local.slice(0,count-have.length));
       const topped=all.length-have.length;
       let reworded=0;
-      if(all.length&&all.length<count){const more=RVAI.rephrase(all,count-all.length);reworded=more.length;all=all.concat(more)}
+      if(all.length&&all.length<count){const more=RVAI.rephrase(all,count-all.length,types);reworded=more.length;all=all.concat(more)}
       return {qs:all.slice(0,count),topped,reworded};
     });
   };
