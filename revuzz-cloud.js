@@ -685,6 +685,7 @@
       '<button class="lnk" id="cloudPassLoginEye" type="button" style="margin:6px 0 0">👁 Show password</button>' +
       '<p class="err" id="verifyError"></p>' +
       '<button class="btn green" onclick="RVCloud.loginPassword()">Log in</button>' +
+      '<button class="lnk" onclick="RVCloud.loginPasskey()">🔑 Use a passkey instead</button>' +
       '<button class="lnk" onclick="RVCloud.forgot()">Forgot password?</button>';
 
     var pass = $('#cloudPassLogin');
@@ -897,6 +898,67 @@
       if (!d.ok || !d.code) throw new Error(d.error || 'issue_failed');
       return d;
     });
+  }
+
+  /* ---------------- passkeys ----------------
+     A passkey is enrolled once from Options, then the login screen can
+     authenticate without a student number or password. */
+  function passkeySupported() {
+    return !!(window.PublicKeyCredential && navigator.credentials &&
+      typeof navigator.credentials.create === 'function' &&
+      typeof navigator.credentials.get === 'function');
+  }
+
+  function passkeyMessage(e) {
+    var m = (e && (e.message || e.error_description || e.name)) || '';
+    if (/NotAllowed|abort|cancel/i.test(m)) return 'Passkey sign-in was cancelled.';
+    if (/not found|no passkey|unknown credential/i.test(m)) return 'No passkey is set up for this account on this device.';
+    if (/not supported|webauthn/i.test(m)) return 'This browser does not support passkeys.';
+    if (/failed|invalid/i.test(m)) return 'That passkey could not be used. Try again or use your password.';
+    return m || 'Passkey sign-in failed. Try your password instead.';
+  }
+
+  function passkeyFail(text) {
+    setError('verifyError', text);
+    setError('e1', text);
+    if (text) { try { toast(text); } catch (e) {} }
+  }
+
+  function loginPasskey() {
+    if (!passkeySupported()) return passkeyFail('This browser does not support passkeys.');
+    passkeyFail('');
+    state.client.auth.signInWithPasskey().then(function (res) {
+      if (res.error) throw res.error;
+      if (res.data && res.data.user) state.user = res.data.user;
+      return afterLogin(false);
+    }).catch(function (e) {
+      passkeyFail(passkeyMessage(e));
+    });
+  }
+
+  function setupPasskey() {
+    if (!passkeySupported()) return toast('This browser does not support passkeys.');
+    if (!state.online || !state.user) return toast('Log in before setting up a passkey.');
+    if (typeof S === 'undefined' || !S.isMaster) return toast('Passkeys are only enabled for the admin account.');
+    state.client.auth.registerPasskey().then(function (res) {
+      if (res.error) throw res.error;
+      toast('Passkey saved. Next time use “Sign in with a passkey”.');
+      renderPasskeyBox();
+    }).catch(function (e) {
+      toast('Could not set up passkey: ' + passkeyMessage(e));
+    });
+  }
+
+  function renderPasskeyBox() {
+    var box = document.getElementById('passkeyBox');
+    if (!box) return;
+    if (!passkeySupported() || typeof S === 'undefined' || !S.isMaster) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = '<p class="hint" style="margin:12px 0 8px">Use Face ID, a fingerprint, or this device’s PIN next time. ' +
+      'The passkey is stored on this device, not in the game.</p>' +
+      '<button class="btn" style="margin:0" onclick="RVCloud.setupPasskey()">Set up passkey on this device</button>';
   }
 
   function loginPassword() {
@@ -1222,8 +1284,11 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-16f',
+      build: '2026-12-17a',
       loginPassword: loginPassword,
+      loginPasskey: loginPasskey,
+      setupPasskey: setupPasskey,
+      renderPasskeyBox: renderPasskeyBox,
       /* No reset mail can reach a synthetic address, so the student proves the
          old password (roughly) and sets a new one. */
       forgot: openAskReset,
