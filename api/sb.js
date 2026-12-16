@@ -41,14 +41,22 @@ function readBody(req) {
 module.exports = async function handler(req, res) {
   try {
     const incoming = new URL(req.url, 'https://revuzz.local');
-    const prefix = '/api/sb';
-    let path = incoming.pathname.startsWith(prefix)
-      ? incoming.pathname.slice(prefix.length)
-      : incoming.pathname;
+    /* Vercel rewrites /api/sb/<rest> to /api/sb?path=<rest> because a plain
+       api/ directory does not expose bracket catch-all routes. Direct local
+       requests still use the pathname. */
+    let path = incoming.searchParams.get('path') || '';
+    if (!path) {
+      const prefix = '/api/sb';
+      path = incoming.pathname.startsWith(prefix)
+        ? incoming.pathname.slice(prefix.length)
+        : incoming.pathname;
+    }
     if (!path.startsWith('/')) path = '/' + path;
 
     const target = new URL(SUPABASE_URL + path);
-    incoming.searchParams.forEach((value, key) => target.searchParams.append(key, value));
+    incoming.searchParams.forEach((value, key) => {
+      if (key !== 'path') target.searchParams.append(key, value);
+    });
 
     const headers = new Headers();
     for (const name of FORWARD_HEADERS) {
