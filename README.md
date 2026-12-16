@@ -32,11 +32,12 @@ revuzz-online/
     06_rooms_chat.sql     rooms.difficulty + in-room chat (room_messages)
     07_admin.sql          claim-aware is_admin(), role changes, content unlock
     08_economy.sql        score recomputed from the answer list; grants
-    09_password_reset.sql teacher-issued temporary passwords
+    09_password_reset.sql legacy temporary passwords (superseded by 17)
     12_room_sync.sql      lockstep rooms: everyone answers each question together
     13_shop_catalog.sql   complete theme and accessory catalog used by the shop
     14_shop_ownership_repair.sql restores paid items from the purchase ledger
     15_privacy.sql        minimises leaderboard/public-profile fields
+    17_recovery_codes.sql student recovery codes and admin one-time reset codes
     ALL.sql               every numbered file above, joined (paste once)
     verify.sql            read-only health check after setup
     demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
@@ -77,13 +78,14 @@ Or run them one at a time:
 | 6 | `supabase/06_rooms_chat.sql` | `rooms.difficulty` plus `room_messages` (in-room chat) with its RLS, spam guard and room purge |
 | 7 | `supabase/07_admin.sql` | claim-aware `is_admin()`, `revuzz_admin_set_role`, `revuzz_admin_unlock`, and the existing-admin claim migration |
 | 8 | `supabase/08_economy.sql` | `revuzz_record_game` rebuilt from the submitted answers; client-supplied score/correct ignored |
-| 9 | `supabase/09_password_reset.sql` | `revuzz_admin_reset_password`: an administrator issues a temporary password for one student |
-| 10 | `supabase/10_self_reset.sql` | student-initiated password reset |
+| 9 | `supabase/09_password_reset.sql` | legacy temporary-password reset (replaced by recovery codes in 17) |
+| 10 | `supabase/10_self_reset.sql` | legacy approximate self-reset (removed by 17) |
 | 11 | `supabase/11_lesson_questions.sql` | lesson question bank and AI quota tables |
 | 12 | `supabase/12_room_sync.sql` | legacy per-player lockstep columns (superseded by `12_rooms_sync.sql`) |
 | 12 | `supabase/12_rooms_sync.sql` | server-authoritative multiplayer rooms and `mp_*` RPCs |
 | 13 | `supabase/13_shop_catalog.sql` | complete theme and accessory catalog used by the shop |
 | 14 | `supabase/14_shop_ownership_repair.sql` | restores paid ownership from the purchase ledger |
+| 17 | `supabase/17_recovery_codes.sql` | student recovery codes, admin one-time reset codes, attempt limits and audit |
 
 Each file is safe to run again. `05` is the first security pass: it re-creates
 `revuzz_save_account` and clamps the old result payload, adds the row caps and
@@ -211,7 +213,7 @@ reachable by a signed-in account whose Auth `app_metadata.role` is `admin` (or,
 during the rollout, `profiles.role = 'admin'`). It lists every student from the
 server and writes coin/XP corrections through `revuzz_admin_grant`, unlock
 through `revuzz_admin_unlock`, role changes through `revuzz_admin_set_role`, and
-password resets through `revuzz_admin_reset_password`. The local-preview branch
+password resets through `revuzz_admin_issue_reset`. The local-preview branch
 is gone. Nobody can promote themselves from the browser; run
 `supabase/07_admin.sql` to install the claim-aware `is_admin()` and promote
 existing administrator rows onto the Auth claim.
@@ -221,13 +223,17 @@ token refreshes (about an hour) or the person logs out. `revuzz_admin_set_role`
 refuses to demote the last remaining administrator, so the school cannot lock
 itself out of the panel.
 
-Password reset is a real action now: select a student in Master Control →
-**Account tools → 🔑 Reset password**. `revuzz_admin_reset_password` generates a
-temporary password, stores only its bcrypt hash, and returns it once to the
-administrator, who passes it to the student; the student can then change it in
-**Options → Change my password**. Only an administrator can call it, and a
-student called directly gets `not_admin`. The SQL fallback still exists for the
-owner account:
+Password reset uses recovery codes now. A student gets a long random code at
+signup, or from **Options → Generate recovery code**. The server stores only its
+SHA-256 hash. To reset, the student enters their student number, recovery code
+and a new password; the code is single-use and all old codes are retired.
+
+If the code is lost, select the student in Master Control →
+**Account tools → 🔑 Issue reset code**. `revuzz_admin_issue_reset` creates a
+15-minute, single-use code and shows it once to the administrator, who gives it
+to the student in person. Only an administrator can call it, and a student
+called directly gets `not_admin`. The SQL fallback still exists for the owner
+account:
 
 ```sql
 update auth.users
@@ -508,8 +514,8 @@ exam items. A teacher should skim them before a class uses them.
 - **Deleting a student removes everything.** Deleting the user in
   **Authentication → Users** cascades to the profile, unlocks, daily rows,
   match rows and coin ledger (the foreign keys are `on delete cascade`).
-- There is no self-service password reset. Use **Authentication → Users** in the
-  Supabase dashboard, or add a recovery flow later.
+- Password reset uses recovery codes (see **Teacher mode** above). There is no
+  email reset because the account addresses are synthetic.
 - Email-code login is not enabled. It needs custom SMTP and a `{{ .Token }}`
   email template; password login is the supported mode.
 
