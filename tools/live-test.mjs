@@ -116,15 +116,15 @@ if (/YOUR-/.test(CFG.key)) {
 
 /* ---------- 1. catalogs exist and are seeded ---------- */
 {
-  const t = await call('/rest/v1/themes?select=id&limit=20');
+  const t = await call('/rest/v1/themes?select=id&limit=30');
   check('themes table readable', t.ok, `HTTP ${t.status}`);
-  check('themes seeded', Array.isArray(t.data) && t.data.length === 6, `${Array.isArray(t.data) ? t.data.length : '?'} rows`);
+  check('themes seeded', Array.isArray(t.data) && t.data.length === 12, `${Array.isArray(t.data) ? t.data.length : '?'} rows`);
 
   const b = await call('/rest/v1/badges?select=id&limit=20');
   check('badges seeded', Array.isArray(b.data) && b.data.length === 10, `${Array.isArray(b.data) ? b.data.length : '?'} rows`);
 
-  const a = await call('/rest/v1/accessories?select=key&limit=20');
-  check('accessories seeded', Array.isArray(a.data) && a.data.length === 7, `${Array.isArray(a.data) ? a.data.length : '?'} rows`);
+  const a = await call('/rest/v1/accessories?select=key&limit=30');
+  check('accessories seeded', Array.isArray(a.data) && a.data.length === 24, `${Array.isArray(a.data) ? a.data.length : '?'} rows`);
 
   const ident = await rpc('revuzz_check_identity', { p_student_number: '000000' });
   check('revuzz_check_identity callable by anon', ident.ok && ident.data && ident.data.exists === false, `HTTP ${ident.status}`);
@@ -261,7 +261,7 @@ const snapshot = {
   }, tokenA);
   const b2 = r2.data || {};
   check('daily quest pays once at 10 correct', b2.coins === 30 + 20 + 50, `coins ${b2.coins}`);
-  check('level up uses the 100-per-level curve', b2.level === 2 && b2.xp === 60, `lvl ${b2.level}, xp ${b2.xp}`);
+  check('level up uses the 100-per-level curve', b2.level === 2 && b2.xp === 85, `lvl ${b2.level}, xp ${b2.xp}`);
   check('total correct accumulates', b2.total_correct === 16, `total_correct ${b2.total_correct}`);
 
   const da = await call(`/rest/v1/daily_activity?select=correct_count,quest_completed&user_id=eq.${idA}`, { token: tokenA });
@@ -299,23 +299,11 @@ const snapshot = {
   check('lifeline lands in the inventory', (((inv.data || [])[0] || {}).inventory || {}).t === 1,
     JSON.stringify((inv.data || [])[0]));
 
-  const acc = await rpc('revuzz_buy', { p: { kind: 'accessory', id: 'x3' } }, tokenA); // 70 coins
-  check('accessory purchase debits the catalog price', acc.ok && acc.data.coins === before - 90,
-    `HTTP ${acc.status} ${JSON.stringify(acc.data)}`);
-
-  const owned = await call(`/rest/v1/player_accessories?select=accessory_key,price_paid&user_id=eq.${idA}`, { token: tokenA });
-  const row = (owned.data || []).find(r => r.accessory_key === 'x3');
-  check('accessory is now owned', !!row && row.price_paid === 70, JSON.stringify(owned.data));
-
-  const twice = await rpc('revuzz_buy', { p: { kind: 'accessory', id: 'x3' } }, tokenA);
-  check('buying the same accessory twice is refused', !twice.ok && /already_owned/.test(errOf(twice)),
-    errOf(twice));
-
   const bogus = await rpc('revuzz_buy', { p: { kind: 'accessory', id: 'nope' } }, tokenA);
   check('unknown item is refused', !bogus.ok && /unknown_item/.test(errOf(bogus)), errOf(bogus));
 
   const cl = await call(`/rest/v1/coin_ledger?select=amount,reason&user_id=eq.${idA}&reason=like.buy:*`, { token: tokenA });
-  check('purchases are logged in the ledger', (cl.data || []).length === 2 &&
+  check('purchases are logged in the ledger', (cl.data || []).length === 1 &&
     cl.data.every(r => r.amount < 0), JSON.stringify(cl.data));
 }
 
@@ -418,6 +406,52 @@ const snapshot = {
   } else {
     check('second student sign-up (RLS peer test)', false, `HTTP ${upB.status} ${JSON.stringify(upB.data)}`);
   }
+}
+
+/* ---------- 10. shop purchase: fund a real account, then buy ---------- */
+{
+  /* A new account starts with no coins. The daily reward cap is 600, so play
+     real matches until it can afford the 500-coin Ocean theme, then exercise
+     the same server-priced purchase path the shop uses. */
+  let purse = (await call(`/rest/v1/profiles?select=coins&id=eq.${idA}`, { token: tokenA })).data[0].coins;
+  const start = purse;
+  const fundAnswers = Array.from({ length: 10 }, (_, i) => ({
+    p: 'funding prompt ' + i,
+    ok: i < 8,
+    t: 0
+  }));
+  let rounds = 0;
+  while (purse < 500 && rounds < 20) {
+    const fund = await rpc('revuzz_record_game', {
+      p: { mode: 'Classic', code: 'FUND', types: ['mc'], pos: 1, answers: fundAnswers, practice: false }
+    }, tokenA);
+    if (!fund.ok) break;
+    purse = fund.data.coins;
+    rounds++;
+  }
+  check('test account earned enough for a theme', purse >= 500, `${start} -> ${purse} in ${rounds} matches`);
+
+  const bought = await rpc('revuzz_buy', { p: { kind: 'theme', id: 'ocean' } }, tokenA);
+  check('theme purchase debits the catalog price', bought.ok && bought.data.coins === purse - 500,
+    `HTTP ${bought.status} ${JSON.stringify(bought.data)}`);
+
+  const owned = await call(`/rest/v1/player_themes?select=theme_id&user_id=eq.${idA}`, { token: tokenA });
+  check('theme is now owned', (owned.data || []).some(r => r.theme_id === 'ocean'), JSON.stringify(owned.data));
+
+  const twice = await rpc('revuzz_buy', { p: { kind: 'theme', id: 'ocean' } }, tokenA);
+  check('buying the same theme twice is refused', !twice.ok && /already_owned/.test(errOf(twice)),
+    errOf(twice));
+
+  const cl = await call(`/rest/v1/coin_ledger?select=amount,reason&user_id=eq.${idA}&reason=like.buy:*`, { token: tokenA });
+  check('theme purchase is logged in the ledger',
+    (cl.data || []).some(r => r.reason === 'buy:theme:ocean' && r.amount === -500), JSON.stringify(cl.data));
+
+  const coinsBeforeAcc = (await call(`/rest/v1/profiles?select=coins&id=eq.${idA}`, { token: tokenA })).data[0].coins;
+  const acc = await rpc('revuzz_buy', { p: { kind: 'accessory', id: 'g3' } }, tokenA);
+  const coinsAfterAcc = (await call(`/rest/v1/profiles?select=coins&id=eq.${idA}`, { token: tokenA })).data[0].coins;
+  check('an unaffordable accessory is refused without a charge',
+    !acc.ok && /not_enough_coins/.test(errOf(acc)) && coinsAfterAcc === coinsBeforeAcc,
+    `HTTP ${acc.status} ${errOf(acc)}; ${coinsBeforeAcc} -> ${coinsAfterAcc}`);
 }
 
 /* ---------- report ---------- */

@@ -44,7 +44,7 @@ revuzz-online/
       revuzz-ai/index.ts  the AI Edge Function (holds the model key server-side)
   vendor/                 local PDF / DOCX / PPTX readers (no CDN needed)
   tools/
-    live-test.mjs         end-to-end test against the real project (62 checks)
+    live-test.mjs         end-to-end test against the real project (65 checks)
     build-sql.mjs         rebuilds ALL.sql from the numbered files
     seed-demo.mjs         creates a populated demo class for the defense
   README.md               this file
@@ -62,7 +62,7 @@ revuzz-online/
 
 ### 2. Run the SQL
 
-**Shortcut:** paste `supabase/ALL.sql` (the nine files joined in order) into the
+**Shortcut:** paste `supabase/ALL.sql` (all numbered files joined in order) into the
 SQL Editor and press Run once. Then skip to step 3.
 
 Or run them one at a time:
@@ -72,12 +72,18 @@ Or run them one at a time:
 | 1 | `supabase/01_schema.sql` | tables: profiles, player_badges, player_accessories, player_themes, player_modes, daily_activity, missed_questions, custom_questions, game_sessions, game_players, coin_ledger |
 | 2 | `supabase/02_functions.sql` | `handle_new_user` trigger, login lookup, `revuzz_save_account`, `revuzz_record_game`, `revuzz_buy`, `revuzz_claim_daily`, `revuzz_balances`, `revuzz_admin_grant`, `revuzz_admin_reset_day`, `revuzz_today` |
 | 3 | `supabase/03_policies.sql` | row-level security and the `leaderboard` / `public_profiles` views |
-| 4 | `supabase/04_seed.sql` | the 10 badges, 6 themes and 7 accessories |
+| 4 | `supabase/04_seed.sql` | the 10 badges, 12 themes and 24 accessories |
 | 5 | `supabase/05_hardening.sql` | clamps forged match numbers, stops lifelines/cosmetics being granted without coins, caps rows per student |
 | 6 | `supabase/06_rooms_chat.sql` | `rooms.difficulty` plus `room_messages` (in-room chat) with its RLS, spam guard and room purge |
 | 7 | `supabase/07_admin.sql` | claim-aware `is_admin()`, `revuzz_admin_set_role`, `revuzz_admin_unlock`, and the existing-admin claim migration |
 | 8 | `supabase/08_economy.sql` | `revuzz_record_game` rebuilt from the submitted answers; client-supplied score/correct ignored |
 | 9 | `supabase/09_password_reset.sql` | `revuzz_admin_reset_password`: an administrator issues a temporary password for one student |
+| 10 | `supabase/10_self_reset.sql` | student-initiated password reset |
+| 11 | `supabase/11_lesson_questions.sql` | lesson question bank and AI quota tables |
+| 12 | `supabase/12_room_sync.sql` | legacy per-player lockstep columns (superseded by `12_rooms_sync.sql`) |
+| 12 | `supabase/12_rooms_sync.sql` | server-authoritative multiplayer rooms and `mp_*` RPCs |
+| 13 | `supabase/13_shop_catalog.sql` | complete theme and accessory catalog used by the shop |
+| 14 | `supabase/14_shop_ownership_repair.sql` | restores paid ownership from the purchase ledger |
 
 Each file is safe to run again. `05` is the first security pass: it re-creates
 `revuzz_save_account` and clamps the old result payload, adds the row caps and
@@ -88,7 +94,7 @@ version — **run it before serving the new client bundle**, because the new cli
 no longer sends `score`/`correct`. `09` adds the password reset and needs the
 `pgcrypto` extension, which Supabase installs in the `extensions` schema.
 
-Passing all nine to Supabase in one go is easiest: run `supabase/ALL.sql`.
+Passing all numbered files to Supabase in one go is easiest: run `supabase/ALL.sql`.
 
 ### 2b. Check it worked
 
@@ -161,7 +167,7 @@ because no `sb_publishable_` key had been created. That works, but Supabase reti
 legacy keys in early 2027 — create a publishable key before then and swap the one
 value in `config.js`; nothing else changes.
 
-`node tools/live-test.mjs` passes **61/61** against that project, including the
+`node tools/live-test.mjs` passes **65/65** against that project, including the
 anti-cheat checks: money in a snapshot is ignored, match rewards are computed by
 the database, and a hand-written `PATCH` to `profiles` or `daily_activity` is
 refused with 403.
@@ -552,7 +558,7 @@ delete or move those folders before publishing, or keep the repository private.
 ### Before a demo or a defense
 
 ```
-node tools/live-test.mjs        # 62 checks must pass
+node tools/live-test.mjs        # 65 checks must pass
 node tools/seed-demo.mjs        # creates the demo class, prints the passwords
 ```
 
