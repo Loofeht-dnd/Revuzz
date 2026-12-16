@@ -10,7 +10,7 @@
  *
  * Bump CACHE when the shell list changes; old versions are deleted on activate.
  */
-const CACHE = 'revuzz-shell-2026-12-16j';
+const CACHE = 'revuzz-shell-2026-12-16k';
 const SHELL = [
   './',
   './index.html',

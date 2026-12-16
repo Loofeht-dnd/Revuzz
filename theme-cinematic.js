@@ -662,16 +662,17 @@
     var v = document.getElementById('thxv');
     if (!v) {
       v = document.createElement('div'); v.id = 'thxv'; v.setAttribute('aria-hidden', 'true');
-      v.style.cssText = 'position:fixed;inset:0;z-index:58;pointer-events:none;opacity:0;visibility:hidden;will-change:opacity;contain:strict';
+      v.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:58;pointer-events:none;visibility:hidden;will-change:transform;contain:strict;--e:150px;height:calc(100vh + 300px);transform:translate3d(0,calc(100vh + 20px),0)';
       body.appendChild(v);
     }
-    var c = (typeof WIPE_COLORS !== 'undefined' && WIPE_COLORS[t]) || ['#7b5cff', '#22d3ee'];
-    v.style.background = 'radial-gradient(120% 90% at 50% 40%,' + c[0] + ' 0%,' + c[1] + ' 42%,#0b0a24 100%)';
+    // themed curtain: its leading edge is the theme's own shape (waves, flames, pines, skyline...)
+    v.setAttribute('data-w', t);
+    v.innerHTML = edge(t, 't') + '<div class="bd"></div>' + edge(t, 'b');
     var tok = ++veilTok;
     veilAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); veilAnims = [];
     pendingT = t; pre = null;
     v.style.visibility = 'visible';
-    var a = v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    var a = v.animate([{ transform: 'translate3d(0,calc(100vh + 20px),0)' }, { transform: 'translate3d(0,-150px,0)' }], { duration: 560, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
     veilAnims = [a];
     clearTimeout(prebT);
     prebT = setTimeout(function () {                      // build the next scene while the veil fades in
@@ -680,10 +681,10 @@
     a.finished.then(function () {
       if (tok !== veilTok) return;
       doc.classList.add('thx-vt');                        // no colour transitions while covered
-      pendingT = null; body.dataset.t = t; build(t, true); watchFps();
+      pendingT = null; body.dataset.t = t; build(t); watchFps();   // scene's own fade-in plays as the curtain lifts
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         if (tok !== veilTok) return;
-        var b = v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
+        var b = v.animate([{ transform: 'translate3d(0,-150px,0)' }, { transform: 'translate3d(0,calc(-100% - 20px),0)' }], { duration: 680, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
         veilAnims.push(b);
         b.finished.then(function () { if (tok === veilTok) veilStop(); }, function () {});
       }); });
