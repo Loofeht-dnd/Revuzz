@@ -1439,6 +1439,104 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
   #mv .ba-player b{font-size:11px}
   html body.ing #chatBtn{bottom:18px;right:270px}
   html body.ing .chat-panel{bottom:18px;right:270px}
+
+  /* Desktop game focus: keep the mobile order (question then board) but give
+     the board the rest of the viewport. The question becomes a compact strip
+     with its answers in one row, so the mode itself is the main event. */
+  body.ing:not(.terr) #arena{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    gap:12px!important;padding:14px 18px 16px!important;overflow:hidden!important;
+  }
+  body.ing:not(.terr).q-open #qpop{
+    position:relative!important;inset:auto!important;display:block!important;
+    grid-row:1;grid-column:1;width:100%;height:auto;min-height:0;
+    padding:0!important;overflow:visible!important;background:none!important;
+  }
+  body.ing:not(.terr).q-open #qpop .qp{width:100%;max-width:none;margin:0}
+  body.ing:not(.terr).q-open #qpop .qcard{margin:0 0 10px;padding:13px 18px;border-width:3px;border-radius:18px}
+  body.ing:not(.terr).q-open #qpop .qcard .chips{margin-bottom:7px}
+  body.ing:not(.terr).q-open #qpop #qtext{font-size:clamp(20px,1.6vw,27px)!important;line-height:1.2;margin:0}
+  body.ing:not(.terr).q-open #qpop #answers{display:flex!important;gap:12px!important}
+  body.ing:not(.terr).q-open #qpop .ans{flex:1 1 0;min-width:0;min-height:74px;height:74px;padding:10px 14px;font-size:17px;line-height:1.15;border-width:3px;border-radius:16px;box-shadow:0 5px 0 #0d0b30}
+  body.ing:not(.terr).q-open #qpop #box{display:block}
+  body.ing:not(.terr).q-open #qpop #box:has(>#ans){display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+  body.ing:not(.terr).q-open #qpop #box>#answers{display:flex;width:100%}
+  body.ing:not(.terr).q-open #qpop #box>#ans{flex:1;min-width:0;height:58px;margin:0}
+  body.ing:not(.terr).q-open #qpop #box>.typed-row{display:flex;flex:0 0 200px;margin:0}
+  body.ing:not(.terr).q-open #qpop #box>.typed-row .btn{width:100%;height:58px;margin:0;font-size:18px}
+  body.ing:not(.terr).q-open #qpop #box>.note{flex:1 0 100%;width:auto;height:auto;max-width:none;aspect-ratio:auto;transform:none;margin:8px 0 0}
+  body.ing:not(.terr) #arena>#mv{
+    grid-row:2;grid-column:1;width:100%!important;max-width:none!important;
+    height:100%!important;min-height:0;margin:0!important;padding:16px!important;
+    border:2px solid #1e1a4d;border-radius:20px;background:#0b0926;
+    overflow:auto!important;
+  }
+  body.ing:not(.terr) #mv .qr{height:100%;display:flex;flex-direction:column;justify-content:center}
+  body.ing:not(.terr) #mv .qr-top{font-size:18px;margin-bottom:16px}
+  body.ing:not(.terr) #mv .qr-grid{gap:16px}
+  body.ing:not(.terr) #mv .qr-p{padding:16px 10px;gap:6px;border-radius:18px}
+  body.ing:not(.terr) #mv .qr-p .av{width:76px;height:76px;font-size:34px}
+  body.ing:not(.terr) #mv .qr-p b{font-size:18px}
+  body.ing:not(.terr) #mv .qr-p small{font-size:12px}
+  body.ing:not(.terr) #mv .qr-bar{height:12px;margin-top:16px}
+  body.ing:not(.terr) #mv .qr-msg{font-size:16px;margin-top:12px}
+  body.ing:not(.terr) #mv #scGame{height:100%}
+  body.ing:not(.terr) #mv .sc{height:100%;display:flex;flex-direction:column}
+  body.ing:not(.terr) #mv .sc-view{flex:1;height:auto;min-height:0}
+  body.ing:not(.terr) #mv .sc-top{font-size:20px;padding:14px 18px}
+  body.ing:not(.terr) #mv .sc-info{font-size:15px;padding:10px 18px}
+  body.ing:not(.terr) #mv .sc-msg{font-size:15px;padding:8px 18px 12px}
+  body.ing:not(.terr) #mv .sc-cl{width:64px;margin-left:-32px}
+  body.ing:not(.terr) #mv .sc-cl .av{width:52px;height:52px}
+  body.ing:not(.terr) #mv .sc-cl i{font-size:11px}
+  body.ing:not(.terr) #mv .sc-flag{font-size:32px}
+  body.ing:not(.terr) #mv .boss-arena{height:100%;max-width:none;display:flex;flex-direction:column;padding:14px 16px}
+  body.ing:not(.terr) #mv .ba-top{flex:none}
+  body.ing:not(.terr) #mv .ba-boss-zone{flex:1 1 auto;min-height:0;padding:8px 6px 6px;overflow:hidden}
+  body.ing:not(.terr) #mv .ba-boss{width:180px;height:150px;margin:0 auto}
+  body.ing:not(.terr) #mv .ba-boss .be{font-size:108px}
+  body.ing:not(.terr) #mv .ba-boss-name{font-size:26px;line-height:1.1}
+  body.ing:not(.terr) #mv .ba-boss-hp{width:min(760px,96%)}
+  body.ing:not(.terr) #mv .ba-warning{margin-top:6px;padding:5px 10px;font-size:11px}
+  body.ing:not(.terr) #mv .ba-team-grid{flex:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+  body.ing:not(.terr) #mv .ba-player{padding:6px 2px;gap:2px}
+  body.ing:not(.terr) #mv .ba-avatar{width:42px;height:42px;font-size:30px}
+  body.ing:not(.terr) #mv .ba-player b{font-size:11px}
+  body.ing:not(.terr) #mv .ba-player small{font-size:9px}
+  body.ing:not(.terr) #mv .ba-team-hp{flex:none;padding:7px 10px}
+  body.ing:not(.terr) #mv .boss-stats{flex:none;padding:5px 4px}
+  body.ing:not(.terr) #mv .boss-log{flex:none;margin-top:4px;padding:5px 8px;font-size:11px}
+  body.ing:not(.terr) #mv #tdGame{height:100%;min-height:0}
+  body.ing:not(.terr) #mv .tdt{min-height:54px}
+  body.ing:not(.terr) #mv .tdt span{font-size:22px}
+  body.ing:not(.terr) #mv .tdt b{font-size:13px}
+  body.ing:not(.terr) #mv .tdt em{font-size:14px}
+  body.ing:not(.terr) #mv #cbw{height:100%;justify-content:center}
+}
+
+@media (min-width:900px) and (max-width:1100px),(min-width:900px) and (max-height:820px){
+  body.ing:not(.terr) #mv .qr-grid{gap:10px}
+  body.ing:not(.terr) #mv .qr-p{padding:10px 6px;gap:4px}
+  body.ing:not(.terr) #mv .qr-p .av{width:56px;height:56px;font-size:26px}
+  body.ing:not(.terr) #mv .qr-p b{font-size:15px}
+  body.ing:not(.terr) #mv .qr-p small{font-size:10px}
+  body.ing:not(.terr) #mv .qr-top{font-size:15px;margin-bottom:10px}
+  body.ing:not(.terr) #mv .qr-bar{height:9px;margin-top:10px}
+  body.ing:not(.terr) #mv .qr-msg{font-size:13px;margin-top:8px}
+  body.ing:not(.terr) #mv .ba-boss{width:90px;height:74px}
+  body.ing:not(.terr) #mv .ba-boss .be{font-size:60px}
+  body.ing:not(.terr) #mv .ba-boss-name{font-size:18px}
+  body.ing:not(.terr) #mv .ba-boss-zone{padding:4px;min-height:0}
+  body.ing:not(.terr) #mv .ba-warning{display:none}
+  body.ing:not(.terr) #mv .ba-team-grid{gap:6px;margin:6px 0}
+  body.ing:not(.terr) #mv .ba-player{padding:4px 2px}
+  body.ing:not(.terr) #mv .ba-avatar{width:34px;height:34px;font-size:24px}
+  body.ing:not(.terr) #mv .ba-player b{font-size:10px}
+  body.ing:not(.terr) #mv .ba-player small{font-size:8px}
+  body.ing:not(.terr) #mv .ba-team-hp{padding:5px 8px}
+  body.ing:not(.terr) #mv .boss-stats{display:none}
+  body.ing:not(.terr) #mv .boss-log{padding:4px 6px;font-size:10px;margin-top:3px}
 }
 
 @media (max-width:899px){
@@ -1588,6 +1686,87 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
 @media (min-width:900px) and (max-height:820px){
   #pick .games{grid-auto-rows:minmax(190px,1fr)}
   #pick .game{min-height:190px}
+}
+</style>
+<style>
+/* Desktop follows the mobile game flow: top bar, compact question, full-width
+   board, bottom tool dock. The extra width belongs to the game, not a side rail. */
+@media (min-width:900px){
+  body.ing #game.on{display:flex!important;flex-direction:column;width:100%;max-width:none;height:100vh;height:100dvh;margin:0;padding:0;gap:0;overflow:hidden}
+  body.ing #game>.top{min-height:64px;padding:8px 18px;gap:14px}
+  body.ing:not(.terr) #arena{display:flex!important;flex-direction:column!important;grid-column:auto;grid-row:auto;flex:1 1 auto;min-height:0;gap:10px!important;padding:12px 18px 10px!important;overflow:hidden!important;background:#07061a}
+  body.ing:not(.terr).q-open #qpop{position:relative!important;inset:auto!important;display:block!important;flex:none;width:100%;max-width:none;margin:0;height:auto;min-height:0;padding:0!important;overflow:visible!important;background:none!important}
+  body.ing:not(.terr).q-open #qpop .qp{width:100%;max-width:none;margin:0}
+  body.ing:not(.terr).q-open #qpop .qcard{margin:0 0 10px;padding:13px 18px;border-width:3px;border-radius:18px}
+  body.ing:not(.terr).q-open #qpop .qcard .chips{margin-bottom:7px}
+  body.ing:not(.terr).q-open #qpop #qtext{font-size:clamp(20px,1.8vw,28px)!important;line-height:1.2;margin:0}
+  body.ing:not(.terr).q-open #qpop #answers{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  body.ing:not(.terr).q-open #qpop .ans{min-height:72px;height:72px;padding:10px 14px;font-size:17px;line-height:1.15;border-width:3px;border-radius:16px;box-shadow:0 5px 0 #0d0b30}
+  body.ing:not(.terr).q-open #qpop #box{display:block}
+  body.ing:not(.terr).q-open #qpop #box:has(>#ans){display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+  body.ing:not(.terr).q-open #qpop #box>#answers{display:grid;width:100%}
+  body.ing:not(.terr).q-open #qpop #box>#ans{flex:1;min-width:0;height:58px;margin:0}
+  body.ing:not(.terr).q-open #qpop #box>.typed-row{display:flex;flex:0 0 200px;margin:0}
+  body.ing:not(.terr).q-open #qpop #box>.typed-row .btn{width:100%;height:58px;margin:0;font-size:18px}
+  body.ing:not(.terr).q-open #qpop #box>.note{flex:1 0 100%;width:auto;height:auto;max-width:none;aspect-ratio:auto;transform:none;margin:8px 0 0}
+  body.ing:not(.terr) #arena>#mv{flex:1 1 auto;grid-row:auto;grid-column:auto;width:100%!important;height:auto!important;min-height:0;margin:0!important;padding:16px!important;border:2px solid #1e1a4d;border-radius:20px;background:#0b0926;overflow:auto!important}
+  body.ing #dock{display:block;grid-column:auto;grid-row:auto;width:100%;height:auto;flex:none;margin:0;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:2px solid var(--line);border-left:0;background:#0c0a29;overflow:visible}
+  body.ing #dock .dk-tabs{flex-direction:row;gap:6px;overflow-x:auto;overflow-y:hidden;flex:none}
+  body.ing #dock .dk{flex:1 1 0;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:58px;padding:8px 3px 7px;text-align:center;font-size:11.5px;letter-spacing:.2px;border-radius:13px}
+  body.ing #dock .dk .di{font-size:22px}
+  body.ing #dock .dk .dl{max-width:100%;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.ing #dock .dk b{top:5px;right:8px}
+  body.ing #dock .dk-body{display:none;height:clamp(160px,24dvh,230px);margin-top:6px;padding:9px;border-radius:16px}
+  body.ing.dk-open #dock .dk-body{display:block}
+  body.ing #dock .dk-p{height:auto;min-height:100%}
+  body.ing #dock .dk-p[data-p=pl] #board{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  html body.ing #chatBtn{bottom:90px;right:18px}
+  html body.ing .chat-panel{bottom:90px;right:18px}
+  body.ing:not(.terr) #mv #qrGame{height:100%}
+  body.ing:not(.terr) #mv .qr{height:100%;display:flex;flex-direction:column;justify-content:flex-start}
+  body.ing:not(.terr) #mv .qr-grid{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+  body.ing:not(.terr) #mv .qr-p{padding:6px 4px;gap:2px;overflow:hidden}
+  body.ing:not(.terr) #mv .qr-p .av{width:clamp(34px,4.8vw,80px);height:clamp(34px,4.8vw,80px);font-size:clamp(18px,2.6vw,31px)}
+  body.ing:not(.terr) #mv .qr-p b{flex:none;font-size:clamp(11px,1.2vw,16px);line-height:1.1}
+  body.ing:not(.terr) #mv .qr-p small{flex:none;font-size:clamp(9px,.9vw,11px);line-height:1.1}
+  body.ing:not(.terr) #mv .qr-top{font-size:clamp(13px,1.3vw,18px);margin-bottom:8px}
+  body.ing:not(.terr) #mv .qr-bar{height:10px;margin-top:8px}
+  body.ing:not(.terr) #mv .qr-msg{font-size:clamp(11px,1.2vw,15px);margin-top:6px;min-height:0}
+}
+@media (min-width:900px) and (min-height:821px){
+  body.ing:not(.terr) #mv .ba-boss{width:130px;height:110px}
+  body.ing:not(.terr) #mv .ba-boss .be{font-size:84px}
+  body.ing:not(.terr) #mv .ba-boss-name{font-size:22px}
+  body.ing:not(.terr) #mv .ba-boss-zone{padding:6px}
+  body.ing:not(.terr) #mv .ba-warning{display:none}
+  body.ing:not(.terr) #mv .ba-team-grid{gap:6px;margin:6px 0}
+  body.ing:not(.terr) #mv .ba-player{padding:4px 2px;gap:1px}
+  body.ing:not(.terr) #mv .ba-avatar{width:32px;height:32px;font-size:24px}
+  body.ing:not(.terr) #mv .ba-player b{font-size:10px}
+  body.ing:not(.terr) #mv .ba-player small{font-size:8px}
+  body.ing:not(.terr) #mv .ba-team-hp{padding:4px 8px}
+  body.ing:not(.terr) #mv .boss-stats{display:none}
+  body.ing:not(.terr) #mv .boss-log{padding:4px 8px;font-size:10px;margin-top:3px}
+}
+@media (min-width:900px) and (max-height:750px){
+  body.ing:not(.terr).q-open #qpop .qcard{padding:8px 14px;margin-bottom:8px}
+  body.ing:not(.terr).q-open #qpop .qcard .chips{margin-bottom:4px}
+  body.ing:not(.terr).q-open #qpop .chip{padding:2px 8px;font-size:10px}
+  body.ing:not(.terr).q-open #qpop #qtext{font-size:clamp(17px,1.6vw,22px)!important}
+  body.ing:not(.terr).q-open #qpop #answers{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  body.ing:not(.terr).q-open #qpop .ans{min-height:56px;height:56px;padding:8px 12px;font-size:13px}
+  body.ing:not(.terr) #mv .ba-boss{width:70px;height:58px}
+  body.ing:not(.terr) #mv .ba-boss .be{font-size:46px}
+  body.ing:not(.terr) #mv .ba-boss-name{font-size:16px}
+  body.ing:not(.terr) #mv .ba-boss-zone{padding:2px}
+  body.ing:not(.terr) #mv .ba-team-grid{gap:4px;margin:4px 0}
+  body.ing:not(.terr) #mv .ba-player{padding:3px}
+  body.ing:not(.terr) #mv .ba-avatar{width:28px;height:28px;font-size:20px}
+  body.ing:not(.terr) #mv .ba-player b{font-size:9px}
+  body.ing:not(.terr) #mv .ba-player small{font-size:7px}
+  body.ing:not(.terr) #mv .ba-team-hp{padding:4px 6px}
+  body.ing:not(.terr) #mv .boss-log{padding:3px 6px;font-size:9px}
+  body.ing:not(.terr) #mv #cbw .cb-race{display:none}
 }
 </style>
 </head>
