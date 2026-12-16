@@ -4128,6 +4128,7 @@ function copyRecoveryCode(){
 function newRecoveryCode(){
   if(!window.RVCloud||!RVCloud.newRecoveryCode)return toast('Recovery codes need internet and a login');
   RVCloud.newRecoveryCode().then(function(d){
+    if(!d||!d.code)return toast('Could not create a code. Try again.');
     showRecoveryCode('Your recovery code',d.code,'Save this somewhere safe. It is shown once and replaces any older code.');
   }).catch(function(e){toast('Could not create a code: '+String((e&&(e.message||e))||'try again'))});
 }
@@ -4136,9 +4137,10 @@ function masterIssueReset(){
   if(!sn)return toast('Select a student account first');
   if(!window.RVCloud||!RVCloud.admin||!RVCloud.admin.issueReset)return toast('Admin tools need internet and a teacher login');
   RVCloud.admin.issueReset(sn).then(function(d){
+    if(!d||!d.code)return toast('Could not issue a reset code. Try again.');
     let when='';
-    if(d&&d.expires_at){try{when=' Expires '+new Date(d.expires_at).toLocaleTimeString()+'.'}catch(e){}}
-    showRecoveryCode('Reset code for '+(d&&d.username?d.username:sn),d&&d.code,'Give this to the student in person.'+when+' It works once.');
+    if(d.expires_at){try{when=' Expires '+new Date(d.expires_at).toLocaleTimeString()+'.'}catch(e){}}
+    showRecoveryCode('Reset code for '+(d.username||sn),d.code,'Give this to the student in person.'+when+' It works once.');
   }).catch(function(e){toast('Could not issue a reset code: '+String((e&&(e.message||e))||'try again'))});
 }
 function changePw(){if(window.RVCloud&&RVCloud.changePassword)return RVCloud.changePassword();toast('Password changes need an internet connection and a login')}
@@ -5016,7 +5018,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-16g"></script>
+<script src="revuzz-cloud.js?v=2026-12-16h"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
