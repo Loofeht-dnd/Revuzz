@@ -1812,7 +1812,8 @@ begin
     'coins', coins,
     'xp', xp,
     'level', level,
-    'total_correct', total_correct
+    'total_correct', total_correct,
+    'inventory', coalesce(inventory, '{}'::jsonb)
   ) into v_out
   from public.profiles
   where id = v_uid;
