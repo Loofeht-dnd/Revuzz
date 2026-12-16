@@ -1962,8 +1962,17 @@ function mpLock(msg){
 
 function mpWait(){
   const s=mpSnap();if(!s)return;
-  mpBarOff();
   mpApplyPlayers(s.players);
+  /* The server names the players who have not answered yet. Use that list
+     instead of guessing from the local board, so a tab that reconnects
+     mid-round still sees the true wait. */
+  const waiting=Array.isArray(s.waiting)?s.waiting.filter(Boolean):[];
+  if(waiting.length){
+    const label=waiting.length===1?waiting[0]+' is still answering':waiting.length+' players are still answering';
+    mpBar('⏳ '+label+(waiting.length>1&&waiting.length<=3?' · '+waiting.join(', '):''));
+  }else{
+    mpBarOff();
+  }
 }
 
 function mpSubmit(k,sk){
@@ -5018,7 +5027,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-16h"></script>
+<script src="revuzz-cloud.js?v=2026-12-16i"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open

@@ -353,13 +353,13 @@ const SYSTEM_CLASSIC = [
 
 const SYSTEM_TEST = [
   'You are a careful exam writer for Revuzz, a Philippine school review game.',
-  'You write formal multiple-choice items in the style of a college pre-test, post-test, summative quiz, or long quiz.',
+  'You write formal exam items in the style of a college pre-test, post-test, summative quiz, or long quiz. The user lists the allowed question types (multiple choice, true or false, identification, enumeration); write ONLY those types, never any other, and share the questions out as evenly as you can among the allowed types.',
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
   'Write in the same language as the lesson (English, Filipino or Taglish).',
   'Use a balanced mix: about half direct recall items and half short application scenarios. Not every item needs a scenario.',
-  'Each item has a one- or two-sentence stem that asks one clear thing, and exactly four options.',
+  'Each item has a one- or two-sentence stem that asks one clear thing. Multiple-choice items have exactly four options; the other types have none.',
   'Keep every item compact. Options are short phrases of 1-12 words (100 characters at most), in the same grammatical form and about the same length.',
   'Do not pad or lengthen an option to make it sound more complete. The correct option must never be the longest one.',
   'Wrong options are real terms or ideas from the same lesson that a careless student could confuse with the right one.',
@@ -483,8 +483,8 @@ function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
 }
 
 function testPrompt(lesson: Lesson, count: number, types: QType[]): string {
-  return `Write ${count} formal multiple-choice items for a college pre-test, post-test, summative quiz, or long quiz.\n\n` +
-    `Allowed types: ${types.join(', ')}. Use \"mc\" for every item unless only other types are allowed.\n` +
+  return `Write exactly ${count} questions for a college pre-test, post-test, summative quiz, or long quiz.\n\n` +
+    `Allowed types: ${types.join(', ')}. Use ONLY these types and share the ${count} questions out as evenly as you can among them. Never write a type that is not listed (for example, no multiple-choice items unless \"mc\" is listed).\n` +
     `Return JSON exactly like this:\n` +
     `{\"questions\":[` +
     `{\"type\":\"mc\",\"prompt\":\"A seller clearly lists the price, shipping fee and return policy. Which ethical principle is shown?\",\"choices\":[\"Transparency\",\"Autonomy\",\"Persistence\",\"Accountability\"],\"answer\":\"Transparency\",\"topic\":\"...\"},` +
