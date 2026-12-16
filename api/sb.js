@@ -29,6 +29,62 @@ const FORWARD_HEADERS = [
   'x-supabase-api-version'
 ];
 
+/* Best-effort in-process rate limiting. Vercel may run several instances, so
+ * this is a floor, not a replacement for edge/WAF or Supabase auth limits. */
+const RATE_LIMITS = {
+  auth: { max: 20, windowMs: 60_000 },
+  write: { max: 120, windowMs: 60_000 },
+  general: { max: 600, windowMs: 60_000 }
+};
+const rateBuckets = new Map();
+
+function clientIp(req) {
+  const real = String(req.headers['x-real-ip'] || '').trim();
+  if (real) return real.slice(0, 64);
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return (forwarded || 'unknown').slice(0, 64);
+}
+
+function rateLimit(req, path, method) {
+  if (method === 'OPTIONS') return { ok: true };
+  const scope = /^\/auth\/v1\//.test(path)
+    ? 'auth'
+    : (['POST', 'PATCH', 'PUT', 'DELETE'].includes(method) ? 'write' : 'general');
+  const cfg = RATE_LIMITS[scope];
+  const key = scope + ':' + clientIp(req);
+  const now = Date.now();
+  let bucket = rateBuckets.get(key);
+  if (!bucket || bucket.reset <= now) {
+    bucket = { count: 0, reset: now + cfg.windowMs };
+    rateBuckets.set(key, bucket);
+  }
+  bucket.count += 1;
+
+  if (rateBuckets.size > 5000) {
+    for (const [k, v] of rateBuckets) {
+      if (v.reset <= now) rateBuckets.delete(k);
+    }
+  }
+
+  return {
+    ok: bucket.count <= cfg.max,
+    limit: cfg.max,
+    remaining: Math.max(0, cfg.max - bucket.count),
+    reset: bucket.reset
+  };
+}
+
+function sendRateLimited(res, rate) {
+  const retry = Math.max(1, Math.ceil((rate.reset - Date.now()) / 1000));
+  res.statusCode = 429;
+  res.setHeader('content-type', 'application/json');
+  res.setHeader('retry-after', String(retry));
+  res.setHeader('x-ratelimit-limit', String(rate.limit));
+  res.setHeader('x-ratelimit-remaining', '0');
+  res.setHeader('x-ratelimit-reset', String(Math.ceil(rate.reset / 1000)));
+  res.end(JSON.stringify({ error: 'rate_limited', message: 'Too many requests. Try again shortly.' }));
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -72,6 +128,15 @@ module.exports = async function handler(req, res) {
       res.end(JSON.stringify({ error: 'method_not_allowed' }));
       return;
     }
+
+    const rate = rateLimit(req, path, method);
+    if (!rate.ok) {
+      sendRateLimited(res, rate);
+      return;
+    }
+    res.setHeader('x-ratelimit-limit', String(rate.limit));
+    res.setHeader('x-ratelimit-remaining', String(rate.remaining));
+    res.setHeader('x-ratelimit-reset', String(Math.ceil(rate.reset / 1000)));
 
     const target = new URL(SUPABASE_URL + path);
     incoming.searchParams.forEach((value, key) => {
