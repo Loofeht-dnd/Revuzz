@@ -1363,6 +1363,139 @@ html.thx-vt *,html.thx-vt *::before,html.thx-vt *::after{transition:none!importa
 html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
 @media (prefers-reduced-motion:reduce){.screen.on,.screen.on .st>*{animation:none!important}}
 </style>
+<style>
+/* ===== In-game layout refresh =========================================
+   The question, the mode board and the game tools each get their own
+   region. On a wide screen the tools become a side rail and the board sits
+   beside the question; on a phone the board sits below the answers with a
+   compact status strip instead of filling the whole viewport. */
+@media (min-width:900px){
+  body.ing{max-width:none!important;width:100%}
+  #game.on{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 252px;
+    grid-template-rows:auto 4px minmax(0,1fr);
+    width:100%;max-width:1440px;height:100vh;height:100dvh;
+    margin:0 auto;padding:0;gap:0;overflow:hidden;
+  }
+  #game>.top{
+    grid-column:1/-1;grid-row:1;min-height:72px;
+    padding:10px 20px;gap:16px;margin:0;
+  }
+  #game>.top .prog .row{margin-bottom:6px;font-size:13px}
+  #game>.top #timer{width:46px;height:46px;font-size:13px}
+  #game>.top .bar.tall{height:20px}
+  #game>.bar{grid-column:1/-1;grid-row:2;height:4px}
+  #arena{
+    grid-column:1;grid-row:3;min-height:0;display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);
+    align-items:stretch;gap:20px;padding:20px;overflow:hidden;
+    background:#07061a;
+  }
+  body.terr #arena{display:block;padding:0;overflow:hidden}
+  body:not(.terr) #arena{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);flex-direction:unset;overflow:hidden;padding:20px}
+  body:not(.terr):not(.q-open) #arena>#mv{grid-column:1/-1}
+  body.q-open:not(.terr) #qpop{
+    position:relative;inset:auto;display:block;order:1;width:auto;
+    overflow:auto;background:none;padding:0;min-height:0;
+  }
+  body.q-open:not(.terr) #qpop .qp{width:100%;max-width:none;margin:0}
+  body.q-open:not(.terr) #qpop .qcard{margin:0 0 18px;padding:20px 22px;border-radius:24px}
+  body:not(.terr) #arena>#mv{
+    order:2;width:auto;min-height:0;height:100%;overflow:auto;
+    margin:0;padding:0;border-radius:20px;flex:unset;
+  }
+  body:not(.terr) #arena>#mv[hidden]{display:none}
+  #qpop .ans{min-height:86px;font-size:17px;border-radius:20px}
+  #qpop #answers{gap:12px}
+  #qpop #qtext{font-size:clamp(20px,2.1vw,28px)!important}
+  #qpop .chips{margin-bottom:14px}
+  #dock{
+    grid-column:2;grid-row:3;display:flex;flex-direction:column;
+    min-height:0;height:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom));
+    border-top:0;border-left:2px solid #241f5c;background:#0c0a29;overflow:hidden;
+  }
+  #dock .dk-tabs{flex-direction:column;gap:8px;overflow:visible;flex:none}
+  #dock .dk{
+    flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;
+    min-height:54px;padding:11px 14px;text-align:left;font-size:12px;
+    letter-spacing:.4px;border-radius:14px;
+  }
+  #dock .dk .di{font-size:22px}
+  #dock .dk .dl{font-size:12px;overflow:visible;white-space:normal;text-overflow:clip}
+  #dock .dk b{top:8px;right:10px}
+  #dock .dk-body{
+    display:none;flex:1;height:auto;min-height:0;margin-top:14px;padding:10px;
+    border-radius:16px;
+  }
+  body.dk-open #dock .dk-body{display:block}
+  #dock .dk-p{height:auto;min-height:100%}
+  #dock .dk-p[data-p=pl] #board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #dock .dk-p[data-p=pl] .pl{padding:10px 6px 8px}
+  #dock .dk-p[data-p=pl] .pl .av{width:38px;height:38px;font-size:18px}
+  #dock .dk-p[data-p=pl] .pl .n{font-size:12px}
+  #dock .dk-p[data-p=pl] .pl .s{font-size:19px}
+  html body.ing #chatBtn{bottom:18px;right:270px}
+  html body.ing .chat-panel{bottom:18px;right:270px}
+}
+
+@media (max-width:899px){
+  #game.on{display:flex!important;flex-direction:column}
+  #game>.top{min-height:0;padding:calc(3px + env(safe-area-inset-top)) 10px 5px;gap:10px}
+  #game>.top #timer{width:36px;height:36px;font-size:10px}
+  #game>.top #timer::before{inset:4px}
+  #game>.top .bar.tall{height:13px}
+  #game>.top .prog .row{margin-bottom:4px;font-size:12px}
+  #game>.top #qnum{font-size:10px}
+  body:not(.terr) #arena{padding:10px;gap:0}
+  body:not(.terr) #qpop{padding:0 0 8px}
+  body:not(.terr) #qpop .qcard{margin:0 0 12px;padding:16px 16px;border-radius:20px}
+  body:not(.terr) #qpop #answers{gap:10px}
+  body:not(.terr) #qpop .ans{min-height:74px;padding:10px 8px;font-size:clamp(14px,4.1vw,17px)}
+  body:not(.terr) #arena>#mv{margin:8px 0 0;min-height:0;overflow:visible;padding:0}
+  #dock{padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .dk-tabs{gap:6px}
+  .dk{min-height:58px;padding:8px 3px 7px;font-size:11.5px;border-radius:13px}
+  .dk .di{font-size:22px}
+  .dk-body{height:clamp(160px,28dvh,240px);padding:7px}
+}
+
+/* Compact mode boards on a phone. The board is supporting information; it
+   should not push the question or the dock off the screen. */
+@media (max-width:760px){
+  .boss-arena{padding:9px;border-radius:18px}
+  .ba-top{font-size:9px;letter-spacing:.8px}
+  .ba-boss-zone{min-height:126px;padding:4px 2px 0}
+  .ba-boss{width:80px;height:64px;margin-top:1px}
+  .ba-boss .be{font-size:48px}
+  .ba-boss-name{font-size:16px}
+  .ba-boss-hp .hpb,.ba-team-hp .hpb{height:10px}
+  .ba-hp-label,.ba-team-hp>div:first-child{font-size:10px}
+  .ba-warning{margin-top:4px;padding:4px 7px;font-size:9.5px}
+  .ba-team-grid{gap:4px;margin:4px 0 6px}
+  .ba-player{padding:4px 2px;gap:1px;border-radius:9px}
+  .ba-avatar{width:24px;height:24px;font-size:17px}
+  .ba-player b{font-size:9px}
+  .ba-player small{font-size:7px;letter-spacing:.3px}
+  .ba-team-hp{padding:5px 8px}
+  .boss-arena .boss-stats{display:none}
+  .boss-arena .boss-log{margin-top:3px;padding:4px 6px;font-size:10px;line-height:1.25}
+  #cbw .wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px}
+  #cbw .note{max-width:none}
+  .sc-view{height:180px}
+  .sc-top,.sc-info{font-size:11px;padding:6px 9px}
+  .sc-msg{font-size:11px;padding:5px 9px 8px}
+  .qr{padding:8px;border-radius:18px}
+  .qr-grid{gap:6px}
+  .qr-p{padding:6px 2px}
+  .qr-p .av{width:32px;height:32px;font-size:16px}
+  .qr-p b{font-size:10px}
+  .qr-p small{font-size:9px}
+  .qr-msg{font-size:11px;min-height:1.6em;margin-top:6px}
+  .qr-bar{margin-top:7px}
+  .qr-top{font-size:12px;margin-bottom:6px}
+}
+</style>
 </head>
 <body>
 <div id="bg"></div><div id="thx" aria-hidden="true"></div><div id="fx"></div><div id="toast"></div>
