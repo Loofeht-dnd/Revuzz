@@ -2647,6 +2647,10 @@
     if (code === 'code_taken') return 'That code was just taken. Try again.';
     if (code === 'not_host') return 'Only the host can start the game.';
     if (code === 'not_ready') return 'Everyone has to tap Ready before the match can start.';
+    if (code === 'not_your_turn') return 'Wait for your turn.';
+    if (code === 'card_update') return 'This room needs the Card Clash database update. Ask the host to run supabase/ALL.sql.';
+    if (code === 'bad_card' || code === 'bad_type') return 'That card cannot be played now.';
+    if (code === 'no_type_question') return 'That question type is not in this deck. Pick another.';
     if (/relation .* does not exist|schema cache/i.test(msg)) {
       return 'The rooms table is missing. Run supabase/ALL.sql in the SQL editor.';
     }
@@ -2732,6 +2736,14 @@
     if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
     return mpRpc('mp_action', { p_code: MP.room.code, p_action: payload || {} })
       .then(function (d) { return MP.sync().then(function () { return d; }); });
+  };
+
+  /* Card Clash is turn-based, so it has its own RPC: the server checks whose
+     turn it is before it accepts a card or an answer. */
+  MP.card = function (payload) {
+    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
+    return mpRpc('mp_card', { p_code: MP.room.code, p_action: payload || {} })
+      .then(function (d) { return MP.sync(true).then(function () { return d; }); });
   };
 
   /* The private chest question: only the player who landed on the tile has
