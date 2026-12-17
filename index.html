@@ -218,7 +218,6 @@ body[data-m=Codebreaker] #bg::after{background:radial-gradient(circle at 50% 25%
 .bug-prev{display:block;width:100%;max-height:190px;object-fit:contain;margin:10px 0 0;border:3px solid var(--line);border-radius:14px;background:#0b0a24}.bug-prev[hidden]{display:none}
 .bug-loc{width:100%;margin:10px 0 0;padding:11px 12px;border:3px solid var(--line);border-radius:14px;background:#0b0a24;color:#fff;font:600 14px/1.4 var(--body);outline:none}
 .bug-loc:focus{border-color:var(--gold)}
-.bug-locbtn{width:auto;height:40px;margin:8px 0 0;padding:0 14px;font-size:13px}
 .friend-tap{cursor:pointer}.friend-tap:hover{transform:translateY(-2px)}.acc-group{grid-column:1/-1;margin:8px 0 0;padding:7px 10px;border-radius:12px;background:#0b0a24;border:2px solid var(--line);color:var(--gold);font:900 13px var(--body);letter-spacing:.7px;text-align:left}.ho-folders{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.ho-tabs{margin:4px 0 0;padding:2px 2px 0;border-bottom:3px solid var(--line);gap:4px}.ho-tabs .chip{border-radius:14px 14px 0 0;border-bottom:0;margin-bottom:-3px;padding:9px 13px;font-size:13px;background:#0b0a24}.ho-tabs .chip.sel{background:#2b2455;border-color:var(--gold);color:#fff}.ho-tabs .chip.add{border-style:dashed;color:var(--gold)}.ho-tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}.ho-tabbar .chip{padding:8px 12px;font-size:13px}.fp-list{display:grid;gap:8px;max-height:min(46vh,340px);overflow-y:auto;margin:12px 0;text-align:left;overscroll-behavior:contain}.fp-row{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#14123f;cursor:pointer}.fp-row input{width:20px;height:20px;flex:0 0 auto;accent-color:#ffc83d}.fp-row b{display:block;font-size:14px;overflow-wrap:anywhere}.fp-row small{color:var(--muted);font-size:11px}.ho-folders .chip{padding:7px 10px;font-size:12px}.ho-folder-title{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:6px 8px;border-radius:10px;background:#0b0a24;border:1px solid var(--line);color:var(--gold);font:900 12px var(--body);letter-spacing:.5px}.ho-folder-title small{color:var(--muted);font-weight:700;margin-left:auto}.ho-folder-label{color:var(--muted);font-weight:700}.ans.picked{border-color:var(--gold);box-shadow:0 0 0 4px #ffc83d55,0 6px 0 #0d0b30;transform:scale(1.015)}.ans:disabled{opacity:.82}#ans.locked{opacity:.82}.mp-status{margin:10px 0 0;padding:11px 14px;border-radius:15px;background:#12924b;color:#fff;font:800 13px/1.35 var(--body);text-align:center;box-shadow:0 8px 24px #0006;animation:pop .25s}.mp-status.warn{background:#9a5b00}.mp-status[hidden]{display:none}
 #ths{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ths .chip{padding:12px 4px;text-align:center;font-size:14px}
 /* Themes: each one repaints the room - backdrop, surfaces, borders and glow. */
@@ -1503,7 +1502,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
 
 <div id="socialModal" class="color-modal" onclick="if(event.target===this)RVSocial.close()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="socialTitle"><button class="color-close" onclick="RVSocial.close()" aria-label="Close">✕</button><h2 id="socialTitle">👥 Friends</h2><div id="socialBody"></div></div></div>
 
-<div id="bugModal" class="color-modal" onclick="if(event.target===this)closeBugReport()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="bugTitle"><button class="color-close" onclick="closeBugReport()" aria-label="Close">✕</button><h2 id="bugTitle">Report a bug</h2><p class="hint" style="margin:6px 0 12px;text-align:left">Tell the admin what went wrong. Add a picture and where you saw it if you can.</p><textarea id="bugText" class="bug-ta" maxlength="2000" placeholder="What happened?"></textarea><label class="bug-file">📷 Add a picture<input id="bugImage" type="file" accept="image/*" capture="environment" onchange="bugPickImage(this)"></label><img id="bugPreview" class="bug-prev" alt="Bug screenshot preview" hidden><input id="bugLocation" class="bug-loc" maxlength="300" placeholder="Where is the bug? Screen, page, or coordinates"><button class="btn cyan bug-locbtn" type="button" onclick="bugLocate()">📍 Use my location</button><p class="err" id="bugErr"></p><button class="btn yellow" id="bugSend" onclick="submitBugReport()">Send report</button></div></div>
+<div id="bugModal" class="color-modal" onclick="if(event.target===this)closeBugReport()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="bugTitle"><button class="color-close" onclick="closeBugReport()" aria-label="Close">✕</button><h2 id="bugTitle">Report a bug</h2><p class="hint" style="margin:6px 0 12px;text-align:left">Tell the admin what went wrong. Add a picture and where you saw it if you can.</p><textarea id="bugText" class="bug-ta" maxlength="2000" placeholder="What happened?"></textarea><label class="bug-file">🖼️ Add a photo<input id="bugImage" type="file" accept="image/png,image/jpeg,image/webp" onchange="bugPickImage(this)"></label><img id="bugPreview" class="bug-prev" alt="Bug screenshot preview" hidden><input id="bugLocation" class="bug-loc" maxlength="300" placeholder="Where is the bug? Screen or page"><p class="err" id="bugErr"></p><button class="btn yellow" id="bugSend" onclick="submitBugReport()">Send report</button></div></div>
 
 
 <section id="pick" class="screen">
@@ -5857,19 +5856,6 @@ function bugPickImage(input){
   };
   img.onerror=function(){URL.revokeObjectURL(url);input.value='';toast('Could not read that picture')};
   img.src=url;
-}
-function bugLocate(){
-  const inp=$('#bugLocation');if(!inp)return;
-  if(!navigator.geolocation)return toast('This browser cannot share a location');
-  toast('Getting your location…');
-  navigator.geolocation.getCurrentPosition(function(pos){
-    const c=pos.coords,txt=c.latitude.toFixed(5)+', '+c.longitude.toFixed(5)+' ±'+Math.round(c.accuracy)+'m';
-    const base=String(inp.value||bugWhere()).replace(/\s*·\s*GPS:.*$/,'').trim();
-    inp.value=(base?base+' · ':'')+'GPS: '+txt;
-    toast('Location added');
-  },function(e){
-    toast(e&&e.code===1?'Location permission denied':'Could not get your location');
-  },{enableHighAccuracy:true,timeout:9000,maximumAge:60000});
 }
 function openBugReport(){
   const m=$('#bugModal');if(!m)return;
