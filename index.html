@@ -5040,9 +5040,9 @@ function gtClose(){$('#gt').classList.remove('on');const c=gtCb;gtCb=null;c&&c()
 
 function how(m,cb){if(typeof GT!=='undefined'&&GT[m])return gtShow(m,cb);const h=HOW[m];hwcb=cb||null;$('#hwe').textContent=h[0];$('#hwt').textContent=m;$('#hwl').innerHTML=h[1].map(x=>`<li>${x}</li>`).join('');$('#hw').classList.add('on')}
 function hwOk(){$('#hw').classList.remove('on');const c=hwcb;hwcb=null;c&&c()}
-function applyO(){const o=S.x.opt;document.body.classList.toggle('rm',!!o.rm);document.body.classList.toggle('hc',!!o.hc);document.documentElement.dataset.ts=o.ts?'l':'n'}
-function setO(k,i){if(k==='snd'){if(!!i!==mute)toggleMute()}else S.x.opt[k]=i;applyO();save();optsUI()}
-function optsUI(){const o=S.x.opt,row=(l,k,a,b,cur)=>`<div class="orow"><span>${l}</span><div class="types">${[a,b].map((v,i)=>`<button class="chip${cur===i?' sel':''}" onclick="setO('${k}',${i})">${v}</button>`).join('')}</div></div>`;
+function applyO(){const o=(S&&S.x&&S.x.opt)||X0().opt;document.body.classList.toggle('rm',!!o.rm);document.body.classList.toggle('hc',!!o.hc);document.documentElement.dataset.ts=o.ts?'l':'n'}
+function setO(k,i){if(k==='snd'){if(!!i!==mute)toggleMute()}else{S.x=S.x||X0();S.x.opt=S.x.opt||X0().opt;S.x.opt[k]=i}applyO();save();optsUI()}
+function optsUI(){const o=(S&&S.x&&S.x.opt)||X0().opt,row=(l,k,a,b,cur)=>`<div class="orow"><span>${l}</span><div class="types">${[a,b].map((v,i)=>`<button class="chip${cur===i?' sel':''}" onclick="setO('${k}',${i})">${v}</button>`).join('')}</div></div>`;
 $('#olist').innerHTML='<div class="box">'+row('Sound','snd','On','Off',mute?1:0)+row('Vibration','noVib','On','Off',o.noVib)+row('Text size','ts','Normal','Large',o.ts)+row('Reduce motion','rm','Off','On',o.rm)+row('High contrast','hc','Off','On',o.hc)+'</div>'+
 '<div class="box" style="margin-top:16px"><h2>Account</h2><p class="hint" style="margin:0 0 10px">Save a recovery code so you can reset your password yourself. If you lose it, ask your teacher for a one-time reset code.</p><button class="btn cyan" style="margin:0 0 8px" onclick="newRecoveryCode()">Generate recovery code</button><button class="btn" style="margin:0" onclick="changePw()">Change my password</button><div id="passkeyBox"></div></div>';if(window.RVCloud&&RVCloud.renderPasskeyBox)RVCloud.renderPasskeyBox();}
 function showRecoveryCode(title,code,meta){
