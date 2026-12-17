@@ -2552,11 +2552,33 @@ function ensureHandoutQuestions(want){
   const out={made:0,failed:[]};
   const need=Math.max(1,Math.min(50,Number(want)||15));
   const codes=selectedCodes();
-  return gameLesIds().reduce((p,id)=>{
+  const ids=gameLesIds();
+  /* Share the requested count across the ticked handouts. Generating the full
+     count for every handout wastes AI calls and still lets one long handout
+     dominate the pool; a per-handout target keeps each one represented. */
+  const per=ids.length?Math.max(1,Math.ceil(need/ids.length)):need;
+  const count=id=>lesQs(id).filter(q=>codes.includes(q.t)).length;
+  const total=()=>ids.reduce((n,id)=>n+count(id),0);
+  return ids.reduce((p,id)=>{
     const have=lesQs(id);
-    if(have.filter(q=>codes.includes(q.t)).length>=need)return p;
-    return p.then(()=>makeQuestionsFor(id,need,have,codes).then(n=>{if(n)out.made+=n;else out.failed.push(id)}));
-  },Promise.resolve()).then(()=>out);
+    if(count(id)>=per)return p;
+    return p.then(()=>makeQuestionsFor(id,per,have,codes).then(n=>{if(n)out.made+=n;else out.failed.push(id)}));
+  },Promise.resolve()).then(()=>{
+    /* If a short handout could not reach its share, ask the handouts that did
+       produce questions for the remaining slots instead of starting a match
+       with fewer questions than requested. */
+    let tries=0;
+    const fill=()=>{
+      if(total()>=need||tries>=ids.length*3)return Promise.resolve();
+      const id=ids[tries%ids.length];tries++;
+      const have=lesQs(id),haveN=count(id);
+      if(!haveN)return fill();
+      return makeQuestionsFor(id,Math.min(50,haveN+(need-total())),have,codes).then(n=>{
+        if(n)out.made+=n;else out.failed.push(id);return fill();
+      });
+    };
+    return fill();
+  }).then(()=>out);
 }
 /* The picked handouts supply the match's questions, so Start waits (at most
    about 8 seconds) for the handout list to finish loading instead of starting
@@ -2593,8 +2615,8 @@ function lobbyStart(ready){
           if(keep.length!==gameLesIds().length)setGameLesList(keep);
         }
         if(!gameLesIds().length){prepHide();busy('');toast('That handout is gone — pick another one');hoRefresh();return}
-        if(gameLesIds().some(id=>!lesQs(id).length))busy('Writing questions from your handout…');
-        prepShow('Generating questions…','Writing questions from your handout. This can take a moment.');
+        if(gameLesIds().some(id=>!lesQs(id).length))busy('Writing questions from your handouts…');
+        prepShow('Generating questions…','Writing questions from each selected handout. This can take a moment.');
         return ensureHandoutQuestions(lobbyCfg().count).then(r=>{
           prepHide();busy('');hoRefresh();
           if(!gameLesIds().some(id=>lesQs(id).length)){prepHide();toast('Could not write questions from this handout. Check it has readable text.');return}
@@ -2982,17 +3004,52 @@ function music(){mus=mus?0:1;try{localStorage.setItem('rv_music',mus?'on':'off')
 {const b=document.getElementById('mbtn');b&&(b.textContent='🎵 Music: '+(mus?'on':'off'))}
 document.addEventListener('visibilitychange',()=>{if(!AC||!AMB.m)return;document.hidden?AC.suspend():(AC.resume())});
 function pulse(s,c){const e=$(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
+function handoutQuestionGroups(codes){
+  return gameLesIds().map(id=>{
+    const seen=new Set();
+    return lesQs(id).filter(q=>codes.includes(q.t)&&qValid(q)).filter(q=>{
+      const k=qKey(q);if(!k||seen.has(k))return false;seen.add(k);return true;
+    });
+  }).filter(g=>g.length);
+}
+/* Pick one question from each handout in turn, then repeat. With 3 handouts
+   and 12 questions this gives roughly 4 from each; if one handout runs out the
+   others fill the remaining slots. */
+function balancedHandoutPool(codes,want){
+  const bags=handoutQuestionGroups(codes).map(g=>sh(g.slice())),out=[],seen=new Set();
+  while(out.length<want&&bags.some(g=>g.length)){
+    for(const bag of sh(bags)){
+      let pick=null;
+      while(bag.length){const q=bag.shift(),k=qKey(q);if(k&&!seen.has(k)){seen.add(k);pick=q;break}}
+      if(pick){out.push(pick);if(out.length>=want)break}
+    }
+  }
+  return out;
+}
 function mkQs(cfg){
   const c=cfg||null;
   const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8);
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
-  const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t)&&qValid(q));
-  const seenP=new Set();p=p.filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seenP.has(k))return false;seenP.add(k);return true});
-  /* Real questions first (near-duplicates about the same fact removed). Only when
-     there are fewer than asked for are the same questions reworded, with the same
-     answers, and those always come after every original has been used. */
-  {const orig=p.filter(q=>!q.rw),rwd=p.filter(q=>q.rw),od=(window.RVAI&&RVAI.dedupe)?RVAI.dedupe(orig):orig;p=od.concat(rwd);
-   if(p.length&&p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(od.length?od:p,n-p.length,codes,rwd).filter(q=>codes.includes(q.t));if(more.length)p=p.concat(more)}}
+  const codes=selectedCodes(types);
+  const src=(c&&c.source)||(S.lobby&&S.lobby.source)||'handouts';
+  const ids=src==='generated'?[]:gameLesIds();
+  let p;
+  if(ids.length>1){
+    p=balancedHandoutPool(codes,n);
+    if(!p.length){const b=deckPool();p=b.filter(q=>codes.includes(q.t)&&qValid(q))}
+    if(p.length&&p.length<n&&window.RVAI&&RVAI.rephrase){
+      const more=RVAI.rephrase(p,n-p.length,codes).filter(q=>codes.includes(q.t));
+      if(more.length)p=p.concat(more);
+    }
+  }else{
+    const b=deckPool();p=b.filter(q=>codes.includes(q.t)&&qValid(q));
+    const seenP=new Set();p=p.filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seenP.has(k))return false;seenP.add(k);return true});
+    /* Real questions first (near-duplicates about the same fact removed). Only when
+       there are fewer than asked for are the same questions reworded, with the same
+       answers, and those always come after every original has been used. */
+    {const orig=p.filter(q=>!q.rw),rwd=p.filter(q=>q.rw),od=(window.RVAI&&RVAI.dedupe)?RVAI.dedupe(orig):orig;p=od.concat(rwd);
+     if(p.length&&p.length<n&&window.RVAI&&RVAI.rephrase){const more=RVAI.rephrase(od.length?od:p,n-p.length,codes,rwd).filter(q=>codes.includes(q.t));if(more.length)p=p.concat(more)}}
+  }
   const r=[],seen=new Set();
   const lv=[...new Set(p.map(q=>q.rw|0))].sort((a,b)=>a-b);
   for(const L of lv){if(r.length>=n)break;for(const q of sh(p.filter(x=>(x.rw|0)===L))){const k=qKey(q);if(k&&qValid(q)&&!seen.has(k)){seen.add(k);r.push(q);if(r.length>=n)break}}}
@@ -3053,7 +3110,7 @@ function lobbyLesUI(){
     `<button class="ho-arrow" onclick="hoCarStep(1)" aria-label="Next handout"${rows.length<2?' disabled':''}>›</button>`+
   `</div>`+
   `<div class="ho-dots">${rows.map((_,i)=>`<i class="${i===hoCarI?'on':''}" onclick="hoCarGo(${i})" role="button" aria-label="Handout ${i+1}"></i>`).join('')}</div>`+
-  `<div class="ho-bar"><button class="chip" onclick="hoAllOpen()">📚 All handouts (${rows.length})</button><small>${ids.length?ids.length+' selected':'None selected'}</small></div>`);
+  `<div class="ho-bar"><button class="chip" onclick="hoAllOpen()">📚 All handouts (${rows.length})</button><small>${ids.length?(ids.length>1?ids.length+' selected · balanced':'1 selected'):'None selected'}</small></div>`);
 }
 function hoCarGo(i){const n=(soloLessons||[]).length;if(!n)return;hoCarI=Math.max(0,Math.min(n-1,i));hoCarPaint()}
 function hoCarStep(d){const n=(soloLessons||[]).length;if(n<2)return;hoCarI=(hoCarI+d+n)%n;hoCarPaint();snd('tap')}
