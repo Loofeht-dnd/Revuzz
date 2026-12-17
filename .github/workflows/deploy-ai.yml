@@ -19,4 +19,4 @@ jobs:
       - name: Deploy revuzz-ai
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy revuzz-ai --project-ref qizdndshzwtklxipnsgr
+        run: supabase functions deploy revuzz-ai --project-ref qizdndshzwtklxipnsgr --yes
