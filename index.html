@@ -4544,7 +4544,7 @@ root.innerHTML=`<div class="qr"><div class="qr-top"><span>👑 QUIZ ROYALE</span
    The first player to empty their hand wins. */
 const UNO_COLORS=['red','yellow','green','blue'];
 const UNO_NAMES={red:'Red',yellow:'Yellow',green:'Green',blue:'Blue'};
-const UNO_SYMBOL={skip:'🚫',reverse:'⇄',draw2:'+2',wild:'W',wild4:'+4'};
+const UNO_SYMBOL={skip:'⊘',reverse:'⇄',draw2:'+2',wild:'W',wild4:'+4'};
 function ccSeatMe(){const k=G.P.findIndex(p=>p.me);return k<0?0:k}
 function ccUnoDeck(){
   const deck=[];
@@ -4559,7 +4559,7 @@ function ccUnoDeck(){
 function ccTop(c){return c&&c.discard&&c.discard.length?c.discard[c.discard.length-1]:null}
 function ccCardColor(card){return card&&card.c==='wild'?(card.v==='wild4'?'wild4':'wild'):(card&&card.c||'wild')}
 function ccLabel(card){if(!card)return '';return UNO_SYMBOL[card.v]||String(card.v)}
-function ccName(card){if(!card)return '';return card.c==='wild'?(card.v==='wild4'?'Wild Draw Four':'Wild'):ccLabel(card)}
+function ccName(card){if(!card)return '';if(card.v==='skip')return 'Skip';if(card.v==='reverse')return 'Reverse';if(card.v==='draw2')return 'Draw Two';return card.c==='wild'?(card.v==='wild4'?'Wild Draw Four':'Wild'):ccLabel(card)}
 function ccLegal(card,top,color,hand){
   if(!card)return false;
   if(card.c==='wild'){
