@@ -1952,6 +1952,37 @@
       .filter(function (s) { return s.length >= 40; });
   }
 
+  /* The language of the handout controls the language of the question stems.
+     A Tagalog handout must not get English "Identify the missing term" text. */
+  var FILIPINO_MARKERS = ('ang ng mga ay sa hindi ito iyan iyon siya sila kung dahil para isang ' +
+    'mayroon wala ako ikaw kami tayo kayo po naman lang din rin ba mo ko niya nito doon dito saan ' +
+    'paano bakit ano sino kailan pag mula hanggang bilang ginagamit tulad araw tao bansa wika mundo ' +
+    'ating kanilang kanyang opo oo meron dapat pwede maaari gawin ginagawa nagiging upang kapag ' +
+    'habang pagkatapos bago ngayon kahapon bukas mabuti masama malaki maliit mahalaga iba lahat ' +
+    'marami kaunti isa dalawa tatlo apat lima').split(' ');
+  var ENGLISH_MARKERS = ('the and of to in is are was were that this with for from by as on ' +
+    'it be have has not but or which what when where why how their there they we you your our can ' +
+    'will would should could about into than then also such these those each between because ' +
+    'through during more most some only other use used using who whom whose been being does did ' +
+    'doing too very just over under again once here all any both few no nor own same so').split(' ');
+  function detectLanguage(text) {
+    var words = String(text || '').toLowerCase().match(/[a-zñ'-]+/g) || [];
+    var fil = 0, eng = 0;
+    words.forEach(function (w) {
+      if (FILIPINO_MARKERS.indexOf(w) >= 0) fil++;
+      if (ENGLISH_MARKERS.indexOf(w) >= 0) eng++;
+    });
+    if (fil < 1 || fil < eng * 0.08) return 'English';
+    return fil >= eng * 1.25 ? 'Tagalog' : 'Taglish';
+  }
+  function setLanguage(text) {
+    AI.lang = detectLanguage(text);
+    return AI.lang;
+  }
+  AI.detectLanguage = detectLanguage;
+  AI.lang = 'English';
+  AI.setLanguage = setLanguage;
+
   var AI_STOP = ('about above after again against along also although always among another answer around ' +
     'because been before being below between both cannot could does doing down during each either every ' +
     'first from further have having here into itself just last many might more most much must never only ' +
@@ -2256,6 +2287,7 @@
       }
       return AI.loadBody().then(function (b) { return String(b || ''); }, function () { return ''; });
     }).then(function (body) {
+      setLanguage(body);
       return Promise.all(types.map(function (t) {
         return genOneType(t, quota[t], body, lessonId, title)
           .then(function (docs) { return { t: t, docs: docs }; }, function (e) { firstErr = firstErr || e; return { t: t, docs: [] }; });
@@ -2277,6 +2309,7 @@
       var out = [];
       all.forEach(function (x) { out = out.concat(x.rows); });
       out = dedupeQs(out);
+      out.forEach(function (q) { q.lang = AI.lang; });
       /* A type that came up short is topped up with reworded copies of its OWN
          questions (same answers), never with another type. */
       types.forEach(function (t) {
@@ -2311,12 +2344,36 @@
     en: ['List the missing terms: {q}', 'Name the missing terms: {q}', 'State all missing terms: {q}', 'Provide the missing terms: {q}', 'Which terms are missing? {q}',
          'Give all missing terms: {q}', 'Write the missing terms: {q}', 'Identify all missing terms: {q}']
   };
+  var REPHRASE_FIL = {
+    cloze: ['Kumpletuhin ang pangungusap: {q}', 'Aling salita ang kulang? {q}', 'Isulat ang nawawalang salita: {q}',
+            'Anong salita ang dapat ilagay? {q}', 'Tapusin ang pahayag: {q}',
+            'Hanapin ang nawawalang salita: {q}', 'Aling termino ang bubuo dito? {q}'],
+    mc: ['Aling opsyon ang tamang sagot? {q}', 'Piliin ang pinakamahusay na sagot: {q}', 'Aling pagpipilian ang tama? {q}',
+         'Pumili ng tamang sagot: {q}', 'Aling sagot ang bagay? {q}',
+         'Ano ang tamang sagot? {q}', 'Piliin ang pinakamagandang opsyon: {q}'],
+    id: ['Tukuyin ang termino: {q}', 'Anong termino ang inilalarawan? {q}', 'Aling termino ang tinutukoy? {q}',
+         'Sabihin ang termino: {q}', 'Pangalanan ang termino: {q}',
+         'Ano ang termino? {q}', 'Ibigay ang termino: {q}'],
+    tf: ['Sabihin kung tama o mali: {q}', 'Tama ba o mali ang pahayag? {q}', 'Tukuyin kung tama ang pahayag: {q}',
+         'Suriin ang pahayag: {q}', 'Markahan ang pahayag na tama o mali: {q}',
+         'Tama ba ito? {q}'],
+    en: ['Isa-isahin ang nawawalang termino: {q}', 'Pangalanan ang mga nawawalang termino: {q}',
+         'Isulat ang lahat ng nawawalang termino: {q}', 'Ibigay ang mga nawawalang termino: {q}',
+         'Aling mga termino ang kulang? {q}', 'Isulat ang mga nawawalang termino: {q}']
+  };
   AI.rephrase = function (rows, need, types, alsoSeen) {
     var out = [], seen = {};
     var base = (rows || []).filter(function (q) { return q && q.q; });
     base.forEach(function (q) { seen[qKeyOf(q)] = 1; });
     (alsoSeen || []).forEach(function (q) { if (q && q.q) seen[qKeyOf(q)] = 1; });
     var allowed = (types || []).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
+    var lang = (base[0] && base[0].lang) || AI.lang || 'English';
+    if (!(base[0] && base[0].lang) && lang === 'English') {
+      var guessed = detectLanguage(base.map(function (q) { return q.q; }).join(' '));
+      if (guessed !== 'English') lang = guessed;
+    }
+    var T = function (en, fil) { return lang === 'English' ? en : fil; };
+    var set = lang === 'English' ? REPHRASE : REPHRASE_FIL;
     function answerOf(q) {
       if (!q) return '';
       if (q.t === 'mc') return String((q.a && q.a[0]) || '');
@@ -2332,8 +2389,10 @@
     }
     function clean(text) {
       var cloze = /^(Fill in the blank|Which term completes this sentence\?|Identify the missing term|Name the missing term|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
+      var tagalog = /^(Kumpletuhin ang pangungusap|Aling salita ang kulang\?|Isulat ang nawawalang salita|Anong salita ang dapat ilagay\?|Tapusin ang pahayag|Hanapin ang nawawalang salita|Aling termino ang bubuo dito\?|Tukuyin ang termino|Anong termino ang inilalarawan\?|Aling termino ang tinutukoy\?|Sabihin ang termino|Pangalanan ang termino|Ano ang termino\?|Ibigay ang termino|Sabihin kung tama o mali|Tama ba o mali ang pahayag\?|Tukuyin kung tama ang pahayag|Suriin ang pahayag|Markahan ang pahayag na tama o mali\?|Tama ba ito\?|Isa-isahin ang nawawalang termino|Pangalanan ang mga nawawalang termino|Isulat ang lahat ng nawawalang termino|Ibigay ang mga nawawalang termino|Aling mga termino ang kulang\?|Isulat ang mga nawawalang termino):?\s*/i;
       return String(text).replace(cloze, '')
-        .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these|Which option correctly completes this\?|Select the best answer|Which choice is correct\?|Choose the correct option|Which answer fits\?|Pick the best option|Which of these is correct\?|Identify the term|What term is being described\?|Which term is described\?|State the term|Name the term|Give the term|List the missing terms|Name the missing terms|State all missing terms|Provide the missing terms|Which terms are missing\?|Give all missing terms|Write the missing terms|Identify all missing terms|Determine whether this is true or false|State whether this is true or false|Decide if this statement is true|Mark this statement true or false|Check whether this is true):?\s*/i, '');
+        .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these|Which option correctly completes this\?|Select the best answer|Which choice is correct\?|Choose the correct option|Which answer fits\?|Pick the best option|Which of these is correct\?|Identify the term|What term is being described\?|Which term is described\?|State the term|Name the term|Give the term|List the missing terms|Name the missing terms|State all missing terms|Provide the missing terms|Which terms are missing\?|Give all missing terms|Write the missing terms|Identify all missing terms|Determine whether this is true or false|State whether this is true or false|Decide if this statement is true|Mark this statement true or false|Check whether this is true):?\s*/i, '')
+        .replace(tagalog, '');
     }
     function distractors(q, n) {
       var correct = answerOf(q).toLowerCase(), out = [];
@@ -2343,9 +2402,9 @@
       }
       if (q.t === 'mc') (q.a || []).slice(1).forEach(add);
       base.forEach(function (x) { if (x !== q) add(answerOf(x)); });
-      ['None of these', 'All of these', 'Not enough information', 'Both'].forEach(add);
+      (lang === 'English' ? ['None of these', 'All of these', 'Not enough information', 'Both'] : ['Wala sa mga ito', 'Lahat ng ito', 'Kulang ang impormasyon', 'Pareho']).forEach(add);
       var i = 2;
-      while (out.length < n) { add('Option ' + i); i++; if (i > 20) break; }
+      while (out.length < n) { add(T('Option ', 'Opsyon ') + i); i++; if (i > 20) break; }
       return out.slice(0, n);
     }
     function escapeRe(x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -2370,9 +2429,9 @@
       var src = sourceOf(q), ans = answerOf(q);
       if (!src || !ans) return '';
       var m = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+(is|are|was|were)\\s+(.+)$', 'i'));
-      if (m) return 'What ' + m[1].toLowerCase() + ' ' + m[2].replace(/[.!?]+$/, '') + '?';
+      if (m) return T('What ' + m[1].toLowerCase() + ' ' + m[2].replace(/[.!?]+$/, '') + '?', 'Ano ang ' + m[2].replace(/[.!?]+$/, '') + '?');
       var m2 = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+([a-z]+s)\\s+(.+)$', 'i'));
-      if (m2) return 'What ' + m2[1].toLowerCase() + ' ' + m2[2].replace(/[.!?]+$/, '') + '?';
+      if (m2) return T('What ' + m2[1].toLowerCase() + ' ' + m2[2].replace(/[.!?]+$/, '') + '?', 'Ano ang ' + m2[2].replace(/[.!?]+$/, '') + '?');
       return '';
     }
     function build(q, target, r) {
@@ -2382,27 +2441,27 @@
         if (q.t === 'mc' && q.a && q.a.length >= 2) opts = [q.a[0]].concat(q.a.slice(1).reverse());
         else opts = [answer].concat(distractors(q, 3));
         if (!answer || opts.length < 2) return null;
-        var core = def || (blank && /_____/.test(blank) ? 'Which term completes this sentence? ' + blank : text);
-        var stem = r === 0 ? core : (REPHRASE.mc[r % REPHRASE.mc.length]).replace('{q}', core);
+        var core = def || (blank && /_____/.test(blank) ? T('Which term completes this sentence? ', 'Aling salita ang bubuo sa pangungusap? ') + blank : text);
+        var stem = r === 0 ? core : (set.mc[r % set.mc.length]).replace('{q}', core);
         return { t: 'mc', q: stem, a: opts };
       }
       if (target === 'tf') {
         var tfCore;
         if (q.t === 'tf') tfCore = text;
         else if (src && !/\?$/.test(src)) tfCore = src;
-        else if (answer) tfCore = text + ' — the correct answer is ' + answer + '.';
+        else if (answer) tfCore = text + T(' — the correct answer is ', ' — ang tamang sagot ay ') + answer + '.';
         else return null;
         if (!isStatement(tfCore)) return null;
-        var tfStem = r === 0 ? tfCore : (REPHRASE.tf[r % REPHRASE.tf.length]).replace('{q}', tfCore);
+        var tfStem = r === 0 ? tfCore : (set.tf[r % set.tf.length]).replace('{q}', tfCore);
         return { t: 'tf', q: tfStem, c: q.t === 'tf' ? !!q.c : true };
       }
       var list = answerList(q);
       if (!list.length) return null;
       var hasBlank = !!(blank && /_____/.test(blank));
       var base2 = hasBlank ? blank : (def || text);
-      var first2 = hasBlank ? ((target === 'en' ? 'Name the missing term: ' : 'Identify the missing term: ') + blank) : (target === 'en' ? 'List: ' + text : 'Identify: ' + text);
-      var set = target === 'en' ? REPHRASE.en : REPHRASE.id;
-      var stem2 = r === 0 ? first2 : set[r % set.length].replace('{q}', base2);
+      var first2 = hasBlank ? ((target === 'en' ? T('Name the missing term: ', 'Isa-isahin ang nawawalang termino: ') : T('Identify the missing term: ', 'Tukuyin ang nawawalang termino: ')) + blank) : (target === 'en' ? T('List: ', 'Ilista: ') + text : T('Identify: ', 'Tukuyin: ') + text);
+      var pool = target === 'en' ? set.en : set.id;
+      var stem2 = r === 0 ? first2 : pool[r % pool.length].replace('{q}', base2);
       return { t: target, q: stem2, c: list };
     }
     var made = {};
@@ -2416,6 +2475,7 @@
         made[mk] = (made[mk] || 0) + 1;
         if (!v) continue;
         if (q.topic) v.topic = q.topic;
+        v.lang = lang;
         v.rw = r + 1;
         if (q.src) v.src = q.src; else { var sv = sourceOf(q); if (sv) v.src = sv; }
         var key = qKeyOf(v);
@@ -2436,6 +2496,8 @@
      Sentences are taken evenly from the whole file, not just the opening. */
   AI.localQuestions = function (text, opts) {
     opts = opts || {};
+    var lang = setLanguage(text);
+    var T = function (en, fil) { return lang === 'English' ? en : fil; };
     var want = Math.min(Math.max(Number(opts.count) || 12, 1), 50);
     var kinds = (opts.types || ['mc', 'tf', 'id']).filter(function (t) { return /^(mc|tf|id|en)$/.test(t); });
     if (!kinds.length) kinds = ['mc', 'tf', 'id'];
@@ -2510,13 +2572,13 @@
       for (var tk = 0; tk < kinds.length && !q; tk++) {
       var type = kinds[(n + tk) % kinds.length];
       if (type === 'id') {
-        q = { t: 'id', q: 'Identify the missing term: ' + blank(it) + '.', c: [cap], src: it.s };
+        q = { t: 'id', q: T('Identify the missing term: ', 'Tukuyin ang nawawalang salita: ') + blank(it) + '.', c: [cap], src: it.s };
       } else if (type === 'mc') {
         var d = others(it, 3);
         if (d.length === 3) {
           var longest = Math.max.apply(null, d.map(function (x) { return x.length; }));
           if (it.term.length <= longest + 6) {
-            q = { t: 'mc', q: 'Which term completes this sentence? ' + blank(it) + '.', a: [cap].concat(d.map(function (x) {
+            q = { t: 'mc', q: T('Which term completes this sentence? ', 'Aling salita ang bubuo sa pangungusap? ') + blank(it) + '.', a: [cap].concat(d.map(function (x) {
               return /^[A-Z]/.test(it.term) ? x.charAt(0).toUpperCase() + x.slice(1) : x;
             })), src: it.s };
           }
@@ -2527,7 +2589,7 @@
         if (lm) {
           var its = lm[1].split(/,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
           if (its.length >= 2 && its.length <= 4) {
-            q = { t: 'en', q: 'Name the missing items: ' + it.s.replace(lm[1], '_____').replace(/[.!?]$/, '') + '.', c: its, src: it.s };
+            q = { t: 'en', q: T('Name the missing items: ', 'Isa-isahin ang nawawalang mga bagay: ') + it.s.replace(lm[1], '_____').replace(/[.!?]$/, '') + '.', c: its, src: it.s };
           }
         }
       } else if (type === 'tf') {
@@ -2551,6 +2613,7 @@
     });
     }
     var reworded = 0;
+    rows.forEach(function (q) { q.lang = lang; });
     rows = dedupeQs(rows);
     if (rows.length && rows.length < want) {
       var more = AI.rephrase(rows, want - rows.length, kinds);

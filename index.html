@@ -2412,7 +2412,7 @@ function mpReveal(){
   if(G.mpRevealed){mpApplyPlayers(s.players);return}
   G.mpRevealed=true;mpStatusClear();clearInterval(G.tick);mpBarOff();
   mpApplyPlayers(s.players);
-  const q=G.qs[G.i]||{},mine=s.mine||{},key=s.key;if(q.q)(G.rv=G.rv||[]).push({q:q.q,ok:!!mine.correct,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!mine.submitted,my:String(mine.answer||mine.text||'—'),c:ans(q),qt:q.t});
+  const q=G.qs[G.i]||{},mine=s.mine||{},key=s.key;if(q.q)(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!mine.correct,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!mine.submitted,my:String(mine.answer||mine.text||'—'),c:ans(q),qt:q.t});
   const correctText=key==null?null:String(key);
   if(correctText!=null){
     $$('.ans').forEach(b=>{b.disabled=true;b.classList.remove('picked');if((b.textContent||'').trim()===correctText)b.classList.add('ok')});
@@ -5030,7 +5030,7 @@ function emote(e,bot){const s=document.createElement('span');s.className='fe';s.
 /* Post-game study: the questions you missed come back as flashcards, and the
    app opens them on its own after the result screen so nobody has to hunt for
    a review button. Questions you got right still get the plain answer list. */
-let rvDeck=[],rvI=0,rvExport='all';
+let rvDeck=[],rvI=0;
 function rvClose(){$('#rv').classList.remove('on')}
 function rvCardHTML(q){return `<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${soloEsc(q.q)}</div><div class="fb">${soloEsc(ans(q))}</div></div></div>`}
 function rvShow(){
@@ -5041,13 +5041,14 @@ function rvShow(){
 }
 function rvStep(d){const n=rvDeck.length;if(!n)return;rvI=(rvI+d+n)%n;rvShow();snd('ok')}
 function rvPdfRows(){
-  const missed=()=>rvDeck.map(q=>{
-    const hit=((G&&G.rv)||[]).find(r=>r.q===q.q);
-    return {q:q.q,my:hit?hit.my:'Missed',sk:hit?!!hit.sk:true,ok:hit?!!hit.ok:false,c:hit&&hit.c?hit.c:ans(q)};
+  const qs=(G&&G.qs)||[],rv=(G&&G.rv)||[];
+  if(!qs.length)return rv.map(r=>({q:r.q,my:r.my,sk:!!r.sk,ok:!!r.ok,c:r.c||''}));
+  const used=new Set();
+  return qs.map((q,i)=>{
+    let hit=rv.find(r=>r.i===i)||rv.find(r=>!used.has(r)&&r.q===q.q);
+    if(hit)used.add(hit);
+    return {q:q.q,my:hit?hit.my:'Not answered',sk:hit?!!hit.sk:false,na:!hit,ok:hit?!!hit.ok:false,c:(hit&&hit.c)||ans(q)};
   });
-  if(rvExport==='missed'&&rvDeck.length)return missed();
-  const rows=((G&&G.rv)||[]).map(r=>({q:r.q,my:r.my,sk:!!r.sk,ok:!!r.ok,c:r.c||''}));
-  return rows.length?rows:missed();
 }
 function rvPdfClean(v){
   return String(v==null?'':v)
@@ -5107,7 +5108,7 @@ function rvPdf(){
     });
     y-=opts.gap==null?2:opts.gap;
   };
-  add('Revuzz - '+(rvExport==='missed'?'Missed questions':'Answer review'),{size:20,bold:true,color:'0.05 0.03 0.2',gap:5});
+  add('Revuzz - Answer review (all questions)',{size:20,bold:true,color:'0.05 0.03 0.2',gap:5});
   add('Mode: '+String(S.mode||'Match'),{size:11,gap:1});
   add('Score: '+String((G&&G.P&&G.P[0]&&G.P[0].s)||0)+' pts - '+String((G&&G.right)||0)+'/'+String((G&&G.qs&&G.qs.length)||0)+' correct',{size:11,gap:1});
   add('Questions in this review: '+rows.length,{size:11,gap:1});
@@ -5115,15 +5116,15 @@ function rvPdf(){
   const wrapped=(text,size,bold)=>rvPdfWrap(rvPdfClean(text),size,bold,CW).length;
   const rowHeight=r=>11*1.35+1+
     wrapped('Question: '+String(r.q||''),11,true)*11*1.35+1+
-    wrapped('Your answer: '+(r.sk?'Skipped':String(r.my==null?'-':r.my)),10.5,false)*10.5*1.35+1+
-    (!r.ok?wrapped('Correct answer: '+String(r.c||''),10.5,false)*10.5*1.35+1:0)+
+    wrapped('Your answer: '+(r.na?'Not answered':(r.sk?'Skipped':String(r.my==null?'-':r.my))),10.5,false)*10.5*1.35+1+
+    wrapped('Correct answer: '+String(r.c||''),10.5,false)*10.5*1.35+1+
     9*1.35+4;
   rows.forEach((r,i)=>{
     if(y-rowHeight(r)<M+30&&y<H-M-10)page();
-    add(String(i+1)+'. '+(r.ok?'CORRECT':'INCORRECT'),{size:11,bold:true,color:r.ok?'0.08 0.5 0.3':'0.72 0.12 0.22',gap:1});
+    add(String(i+1)+'. '+(r.na?'NOT ANSWERED':(r.ok?'CORRECT':'INCORRECT')),{size:11,bold:true,color:r.na?'0.42 0.42 0.52':(r.ok?'0.08 0.5 0.3':'0.72 0.12 0.22'),gap:1});
     add('Question: '+String(r.q||''),{size:11,bold:true,gap:1});
-    add('Your answer: '+(r.sk?'Skipped':String(r.my==null?'-':r.my)),{size:10.5,gap:1});
-    if(!r.ok)add('Correct answer: '+String(r.c||''),{size:10.5,gap:1});
+    add('Your answer: '+(r.na?'Not answered':(r.sk?'Skipped':String(r.my==null?'-':r.my))),{size:10.5,gap:1});
+    add('Correct answer: '+String(r.c||''),{size:10.5,gap:1});
     add('-'.repeat(76),{size:9,color:'0.65 0.65 0.7',gap:4});
   });
   flush();if(!pages.length)pages.push(cur);
@@ -5161,7 +5162,7 @@ function rvPdf(){
 }
 function rvOpen(){
   const mq=(G.mq||[]).slice();
-  rvDeck=mq;rvI=0;rvExport=mq.length?'missed':'all';
+  rvDeck=mq;rvI=0;
   if(mq.length){
     $('#rvTitle').textContent='🃏 Missed questions';
     $('#rvNav').style.display='flex';
@@ -5170,7 +5171,7 @@ function rvOpen(){
   }else{
     $('#rvTitle').textContent='Answer review';
     $('#rvNav').style.display='none';
-    $('#rvl').innerHTML=(G.rv||[]).map((r,i)=>`<div class="rvi ${r.ok?'ok':'no'}"><b>${i+1}. ${soloEsc(r.q)}</b><span>Your answer: ${r.sk?'Skipped':soloEsc(r.my)}</span>${r.ok?'':`<span>Correct: ${soloEsc(r.c)}</span>`}</div>`).join('')||'<p class="hint" style="margin:0">Nothing to review.</p>';
+    $('#rvl').innerHTML=rvPdfRows().map((r,i)=>`<div class="rvi ${r.ok?'ok':'no'}"><b>${i+1}. ${soloEsc(r.q)}</b><span>Your answer: ${r.na?'Not answered':(r.sk?'Skipped':soloEsc(r.my))}</span><span>Correct: ${soloEsc(r.c)}</span></div>`).join('')||'<p class="hint" style="margin:0">Nothing to review.</p>';
     $('#rvBack').textContent='Close';
   }
   $('#rv').classList.add('on');
@@ -5260,7 +5261,7 @@ const cbi=$('#cbi');if(cbi){cbi.onkeydown=e=>{if(e.key==='Enter')cbId()};try{cbi
 cqSet(true)}
 function cbId(){const v=$('#cbi').value.trim();v&&cbAns(answerOK(G.cbq.n.q,v),v)}
 function cbAns(ok,my){if(!G.cbq||G.over)return;const{v,n}=G.cbq,q=n.q;G.cbq=null;cqSet(false);
-(G.rv=G.rv||[]).push({q:q.q,ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:false,my:my||'—',c:ans(q),qt:q.t});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
+(G.rv=G.rv||[]).push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:false,my:my||'—',c:ans(q),qt:q.t});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
 if(ok){n.got=1;v.fresh=n.pos;G.right++;G.P[0].s+=50;snd('ok');vib(40);flash('#2fe08a66');burst(innerWidth/2,300,24);
 if(n.risky){const rest=v.notes.filter(x=>!x.got);if(rest.length){rest[Math.random()*rest.length|0].got=1;G.P[0].s+=25;toast('⚠️ Risk paid off: bonus digit!')}}
 if(v.notes.every(x=>x.got))toast('All digits found! Turn the dial 🔓');
@@ -5623,7 +5624,7 @@ function undoTyped(){
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
-function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
+function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
 if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);if(!G.rm){flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p)}
 if(el&&!G.rm){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
 if(G.combo>1&&!G.rm){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
@@ -5826,7 +5827,7 @@ function submitBugReport(){
     $('#bugErr').textContent=(e&&e.message)||'Could not send the report.';
   });
 }
-function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q),qt:q.t})})}if(!G.mp&&!S.prac&&window.RVMP&&RVMP.reportGame){const rr=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pp=rr.findIndex(p=>p.me)+1,mm=rr[pp-1];RVMP.reportGame({mode:S.mode,score:mm?mm.s:0,correct:G.right,total:G.qs.length,won:pp===1,types:S.types}).catch(()=>{})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();
+function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q),qt:q.t})})}if(!G.mp&&!S.prac&&window.RVMP&&RVMP.reportGame){const rr=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pp=rr.findIndex(p=>p.me)+1,mm=rr[pp-1];RVMP.reportGame({mode:S.mode,score:mm?mm.s:0,correct:G.right,total:G.qs.length,won:pp===1,types:S.types}).catch(()=>{})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1);let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();
 if(!S.prac){
   const q=qToday(),wasDone=!!q.done;q.n+=G.right;
   let qxp=0;
@@ -5881,7 +5882,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-17b"></script>
+<script src="revuzz-cloud.js?v=2026-12-17c"></script>
 <script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>

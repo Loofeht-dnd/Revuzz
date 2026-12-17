@@ -352,6 +352,45 @@ function clip(title: string, text: string): Lesson {
   }
 }
 
+/* Tagalog and Taglish use many short function words. Counting those markers
+   is enough to tell the model which language the handout was written in, so a
+   Filipino handout does not come back with English questions. */
+const FILIPINO_MARKERS = new Set(('ang ng mga ay sa hindi ito iyan iyon siya sila kung dahil para isang ' +
+  'mayroon wala ako ikaw kami tayo kayo po naman lang din rin ba mo ko niya nito doon dito saan ' +
+  'paano bakit ano sino kailan pag mula hanggang bilang ginagamit tulad araw tao bansa wika mundo ' +
+  'ating kanilang kanyang opo oo meron dapat pwede maaari gawin ginagawa nagiging upang kapag ' +
+  'habang pagkatapos bago ngayon kahapon bukas mabuti masama malaki maliit mahalaga iba lahat ' +
+  'marami kaunti isa dalawa tatlo apat lima').split(' '))
+
+const ENGLISH_MARKERS = new Set(('the and of to in is are was were that this with for from by as on ' +
+  'it be have has not but or which what when where why how their there they we you your our can ' +
+  'will would should could about into than then also such these those each between because ' +
+  'through during more most some only other use used using who whom whose been being does did ' +
+  'doing too very just over under again once here all any both few no nor own same so').split(' '))
+
+function lessonLanguage(lesson: Lesson): 'English' | 'Tagalog' | 'Taglish' {
+  const words = `${lesson.title} ${lesson.text}`.toLowerCase().match(/[a-zñ'-]+/g) ?? []
+  let fil = 0
+  let eng = 0
+  for (const word of words) {
+    if (FILIPINO_MARKERS.has(word)) fil++
+    if (ENGLISH_MARKERS.has(word)) eng++
+  }
+  if (fil < 1 || fil < eng * 0.08) return 'English'
+  return fil >= eng * 1.25 ? 'Tagalog' : 'Taglish'
+}
+
+function languageRule(lesson: Lesson): string {
+  const lang = lessonLanguage(lesson)
+  if (lang === 'Tagalog') {
+    return 'LESSON LANGUAGE: Tagalog/Filipino. Write every question, choice, true/false statement, answer, and topic in Tagalog. Do not translate the handout into English.'
+  }
+  if (lang === 'Taglish') {
+    return 'LESSON LANGUAGE: Taglish. Match the handout\'s natural mix of Tagalog and English. Keep the questions in that same mix; do not rewrite everything in pure English.'
+  }
+  return 'LESSON LANGUAGE: English. Write every question, choice, true/false statement, answer, and topic in English. Do not translate the handout into Filipino.'
+}
+
 /* ---------------- provider ---------------- */
 
 const SYSTEM_CLASSIC = [
@@ -359,7 +398,7 @@ const SYSTEM_CLASSIC = [
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
-  'Write in the same language as the lesson (English, Filipino or Taglish).',
+  'Write in the same language as the lesson (English, Filipino or Taglish), following the LESSON LANGUAGE instruction exactly.',
   'Keep every question short and precise: a prompt of 40-90 characters (never more than 120).',
   'Multiple-choice options are 1-3 words (24 characters at most), all about the same length, and the correct option is never the longest.',
   'Use the plain words of the lesson; never pad a question to sound impressive.',
@@ -372,7 +411,7 @@ const SYSTEM_TEST = [
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
-  'Write in the same language as the lesson (English, Filipino or Taglish).',
+  'Write in the same language as the lesson (English, Filipino or Taglish), following the LESSON LANGUAGE instruction exactly.',
   'Use a balanced mix: about half direct recall items and half short application scenarios. Not every item needs a scenario.',
   'Each item has a one- or two-sentence stem that asks one clear thing. Multiple-choice items have exactly four options; the other types have none.',
   'Keep every item compact. Options are short phrases of 1-12 words (100 characters at most), in the same grammatical form and about the same length.',
@@ -495,6 +534,7 @@ async function doSummary(lesson: Lesson): Promise<Record<string, unknown>> {
 
 function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
   return `Write ${count} quiz questions from this lesson.\n\n` +
+    `${languageRule(lesson)}\n` +
     `Allowed types: ${types.join(', ')}.\n` +
     `Return JSON exactly like this:\n` +
     `{"questions":[` +
@@ -516,6 +556,7 @@ function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
 
 function testPrompt(lesson: Lesson, count: number, types: QType[]): string {
   return `Write exactly ${count} questions for a college pre-test, post-test, summative quiz, or long quiz.\n\n` +
+    `${languageRule(lesson)}\n` +
     `Allowed types: ${types.join(', ')}. Use ONLY these types and share the ${count} questions out as evenly as you can among them. Never write a type that is not listed (for example, no multiple-choice items unless \"mc\" is listed).\n` +
     `Return JSON exactly like this:\n` +
     `{\"questions\":[` +
@@ -755,6 +796,8 @@ function mockSummary(lesson: Lesson): Record<string, unknown> {
 function mockQuestions(lesson: Lesson, count: number, types: QType[]): Record<string, unknown> {
   const sents = sentences(lesson.text)
   const vocab = terms(lesson.text).filter((t) => t.length >= 5)
+  const localize = lessonLanguage(lesson) !== 'English'
+  const T = (en: string, fil: string) => localize ? fil : en
   if (!sents.length || vocab.length < 5) {
     throw new Error('the text is too short to build questions')
   }
@@ -770,26 +813,26 @@ function mockQuestions(lesson: Lesson, count: number, types: QType[]): Record<st
 
     if (type === 'mc') {
       rows.push({
-        type, prompt: `Fill in: ${blankSnippet(sent, target)}`,
+        type, prompt: T('Fill in: ', 'Punan ang patlang: ') + blankSnippet(sent, target),
         choices: [target, ...distractors.slice(0, 3)], answer: null, topic: lesson.title,
       })
     } else if (type === 'tf') {
       const makeFalse = i % 2 === 1
       rows.push({
         type,
-        prompt: makeFalse ? 'Not true: ' + clean(sent, 100) : clean(sent, 110),
+        prompt: makeFalse ? T('Not true: ', 'Hindi tama: ') + clean(sent, 100) : clean(sent, 110),
         choices: [], answer: !makeFalse, topic: lesson.title,
       })
     } else if (type === 'id') {
       rows.push({
-        type, prompt: `Missing word: ${blankSnippet(sent, target)}`,
+        type, prompt: T('Missing word: ', 'Nawawalang salita: ') + blankSnippet(sent, target),
         choices: [], answer: [target], topic: lesson.title,
       })
     } else {
       const pair = vocab.filter((v) => v !== target).slice(i, i + 2)
       while (pair.length < 2) pair.push(vocab[(i + pair.length + 1) % vocab.length])
       rows.push({
-        type, prompt: `Name two key terms used in this lesson. (Hint: one starts with "${pair[0][0]}".)`,
+        type, prompt: T('Name two key terms used in this lesson. (Hint: one starts with "' + pair[0][0] + '".)', 'Magbigay ng dalawang mahalagang termino sa aralin. (Hint: nagsisimula ang isa sa "' + pair[0][0] + '".)'),
         choices: [], answer: pair.map((p) => p.toLowerCase()), topic: lesson.title,
       })
     }
