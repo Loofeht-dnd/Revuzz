@@ -51,6 +51,68 @@
 
   function $(s) { return document.querySelector(s); }
 
+  /* Live leaderboard rows are kept in memory: online mode intentionally refuses
+     to cache classmate names in localStorage. Presence is a Realtime channel,
+     so online/playing status needs no database migration. */
+  var liveRows = [];
+  var presenceMap = {};
+  var presenceChannel = null;
+  var presenceTimer = 0;
+
+  function presenceFor(name) {
+    var key = String(name || '').trim().toLowerCase();
+    return key ? (presenceMap[key] || null) : null;
+  }
+  function presenceTrack() {
+    if (!presenceChannel || typeof S === 'undefined' || !S || !S.name) return;
+    var playing = false;
+    try { playing = document.body.classList.contains('ing'); } catch (e) {}
+    try {
+      presenceChannel.track({
+        name: S.name,
+        playing: playing,
+        mode: playing && S.mode ? String(S.mode) : '',
+        ts: Date.now()
+      });
+    } catch (e) {}
+  }
+  function presenceStart() {
+    if (!state.online || !state.client || !state.user ||
+        typeof S === 'undefined' || !S || !S.name || S.sn === 'demo') return;
+    if (presenceChannel) { presenceTrack(); return; }
+    try {
+      presenceChannel = state.client.channel('revuzz-presence', {
+        config: { presence: { key: String(S.name).toLowerCase() } }
+      });
+      presenceChannel.on('presence', { event: 'sync' }, function () {
+        var raw = {};
+        try { raw = presenceChannel.presenceState() || {}; } catch (e) {}
+        var next = {};
+        Object.keys(raw).forEach(function (key) {
+          (raw[key] || []).forEach(function (meta) {
+            if (!meta || !meta.name) return;
+            next[String(meta.name).toLowerCase()] = {
+              name: String(meta.name),
+              online: true,
+              playing: !!meta.playing,
+              mode: String(meta.mode || ''),
+              at: Date.now()
+            };
+          });
+        });
+        presenceMap = next;
+        try {
+          if ($('#lead') && $('#lead').classList.contains('on')) window.leadUI();
+        } catch (e) {}
+      });
+      presenceChannel.subscribe(function (status) {
+        if (status !== 'SUBSCRIBED') return;
+        presenceTrack();
+        if (!presenceTimer) presenceTimer = setInterval(presenceTrack, 10000);
+      });
+    } catch (e) { presenceChannel = null; }
+  }
+
   /* Remove browser caches that can identify a student or hold their personal
      details. The cloud profile is the source of truth; these are only offline
      conveniences and must not survive a shared-device logout. */
@@ -98,7 +160,7 @@
        generic "too many" rule, which would otherwise swallow them. */
     if (/daily_game_cap/.test(m)) return 'That is 80 matches today - scores stop saving until midnight. You can still play.';
     if (/too_many_handouts/.test(m)) return 'You have 50 handouts saved. Remove an old one first.';
-    if (/deck_full/.test(m)) return 'My quiz is full (40 questions). Delete one first.';
+    if (/deck_full/.test(m)) return 'Generated Quiz is full (40 questions). Delete one first.';
     if (/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
     if (/profile_missing/.test(m)) return 'Your account profile is missing. Ask the admin to check the database.';
     if (/not_authenticated|JWT/i.test(m)) return 'Please log in again.';
@@ -371,6 +433,7 @@
        progress into rv_users: on a shared school device that cache let the next
        student open the previous student's account. */
     try { lbSync(); } catch (e) { /* ranking paint is best-effort */ }
+    try { presenceStart(); } catch (e) { /* presence is best-effort */ }
   }
 
   function snapshot() {
@@ -613,7 +676,7 @@
 
   function fetchLeaderboard() {
     return state.client.from('leaderboard')
-      .select('name,avatar,lvl,xp,score,games,wins,mode,joined,updated,last_played,bd')
+      .select('name,avatar,lvl,xp,score,games,wins,mode,joined,updated,last_played,bd,is_me')
       .limit(200).then(function (res) {
       if (res.error) throw res.error;
       return dataOf(res).map(function (r) {
@@ -1172,11 +1235,13 @@
         var sub = $('#lead .top p');
         if (sub && state.online) sub.textContent = 'All Revuzz players — cross-device ranking';
       } catch (e) {}
+      try { presenceStart(); presenceTrack(); } catch (e) {}
 
       if (state.online && !state.leadBusy) {
         state.leadBusy = true;
         fetchLeaderboard().then(function (rows) {
           var merged = mergeRows(lbGet(), rows);
+          liveRows = merged;
           /* Repaint only when the ranking actually changed. The two-second
              poll used to rebuild the list and replay its entrance animation,
              which looked like the board was blinking. */
@@ -1206,7 +1271,8 @@
     window.lbSync = function () {
       var rows = originalLbSync.apply(this, arguments);
       if (!state.online) return rows;
-      var keep = rows.filter(function (r) {
+      var source = liveRows.length ? liveRows : rows;
+      var keep = source.filter(function (r) {
         return r && (r.cloud || r.me);
       });
       /* Keep the live ranking in memory only. A browser cache of every
@@ -1219,10 +1285,13 @@
     window.go = function (n) {
       if (n === 'login' && state.online && state.user) {
         state.user = null;
+        liveRows = [];
         try { state.client.auth.signOut(); } catch (e) {}
         clearPrivateCaches(true, true);
       }
-      return originalGo.apply(this, arguments);
+      var out = originalGo.apply(this, arguments);
+      try { presenceTrack(); } catch (e) {}
+      return out;
     };
 
     // Purchases: let the game do its optimistic local update, then mirror the
@@ -1311,7 +1380,10 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17b',
+      build: '2026-12-17c',
+      presenceFor: presenceFor,
+      presenceStart: presenceStart,
+      presenceTrack: presenceTrack,
       loginPassword: loginPassword,
       loginPasskey: loginPasskey,
       setupPasskey: setupPasskey,
@@ -1892,17 +1964,18 @@
      represented as a whole. */
   AI.localSummary = function (text) {
     var sents = splitSentences(text), picked = [];
-    if (sents.length <= 7) picked = sents;
+    if (sents.length <= 4) picked = sents;
     else {
-      var step = (sents.length - 1) / 6;
-      for (var i = 0; i < 7; i++) picked.push(sents[Math.round(i * step)]);
+      var step = (sents.length - 1) / 3;
+      for (var i = 0; i < 4; i++) picked.push(sents[Math.round(i * step)]);
     }
-    picked = picked.filter(function (s, i) { return picked.indexOf(s) === i; });
+    picked = picked.filter(function (s, i) { return s && picked.indexOf(s) === i; }).slice(0, 4);
     return {
       mode: 'local',
       summary: picked.join(' ') || tidy(text).slice(0, 600),
+      key_points: picked.map(function (x) { return shortText(x, 120); }),
       key_terms: keyTerms(text, 8),
-      note: 'No AI key: this overview is sentences taken from across your whole handout.'
+      note: 'No AI key: this overview is short sentences taken from across your handout.'
     };
   };
 
@@ -1928,8 +2001,8 @@
       if (s.configured && AI.lesson && AI.lesson.id) {
         return aiPost({ action: 'summary', lesson_id: AI.lesson.id }).then(function (d) {
           return {
-            mode: d.mode, summary: d.summary, key_terms: d.key_terms || [],
-            note: d.note || '', quota: d.quota, truncated: d.truncated
+            mode: d.mode, summary: d.summary, key_points: d.key_points || [],
+            key_terms: d.key_terms || [], note: d.note || '', quota: d.quota, truncated: d.truncated
           };
         });
       }
@@ -3575,7 +3648,7 @@
     return '<div class="adm-card">' + maCardHead('Bug reports', 'Messages students sent from the home screen', open + ' open') +
       '<div class="adm-list">' + (rows.length ? rows.map(function (r) {
         var done = r.status === 'resolved';
-        return '<div class="adm-list-row"><span class="adm-list-ic">' + (done ? '✓' : '🐞') + '</span>' +
+        return '<div class="adm-list-row"><span class="adm-list-ic">' + (done ? '✓' : '!') + '</span>' +
           '<div class="adm-list-main"><b>' + maEsc(r.username || 'Student') + ' <small>' + maEsc(r.student_number || '') + '</small></b>' +
           '<small style="white-space:normal;line-height:1.45">' + maEsc(r.message || '') + '</small>' +
           '<small>' + maEsc(r.page || '—') + ' · ' + maEsc(maWhen(r.created_at)) + '</small></div>' +

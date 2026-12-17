@@ -440,7 +440,9 @@ async function doSummary(lesson: Lesson): Promise<Record<string, unknown>> {
     {
       role: 'user',
       content: `Summarise this lesson for a student revising for a quiz.\n\n` +
-        `Return JSON: {"summary":"3-5 sentences","key_terms":[{"term":"...","definition":"one sentence"}]}\n` +
+        `Return JSON: {"summary":"2-4 short sentences","key_points":["short, precise takeaway"],"key_terms":[{"term":"...","definition":"one short sentence"}]}\n` +
+        `The summary must actually explain the main idea, not just repeat the title. ` +
+        `Give 4-6 key points, each one sentence or less and grounded only in the lesson text. ` +
         `Give 4-8 key terms, each defined using only the lesson text.\n\n` +
         `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`,
     },
@@ -449,6 +451,9 @@ async function doSummary(lesson: Lesson): Promise<Record<string, unknown>> {
   const data = parseJsonLoose(raw)
   const summary = clean(String(data?.summary ?? ''), 1200)
   if (!summary) throw new Error('model returned no summary')
+  const keyPoints = Array.isArray(data?.key_points)
+    ? (data!.key_points as unknown[]).map((p) => clean(String(p ?? ''), 160)).filter(Boolean).slice(0, 6)
+    : []
   const keyTerms = Array.isArray(data?.key_terms)
     ? (data!.key_terms as unknown[])
         .map((t) => {
@@ -458,7 +463,7 @@ async function doSummary(lesson: Lesson): Promise<Record<string, unknown>> {
         .filter((t) => t.term && t.definition)
         .slice(0, 8)
     : []
-  return { summary, key_terms: keyTerms, truncated: lesson.truncated }
+  return { summary, key_points: keyPoints, key_terms: keyTerms, truncated: lesson.truncated }
 }
 
 function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
@@ -712,6 +717,7 @@ function mockSummary(lesson: Lesson): Record<string, unknown> {
   const top = terms(lesson.text).slice(0, 6)
   return {
     summary: (sents.slice(0, 3).join(' ') || clean(lesson.text, 600)).slice(0, 1200),
+    key_points: sents.slice(0, 5).map((x) => clean(x, 150)),
     key_terms: top.map((t) => ({ term: t, definition: 'Key term that appears in your notes.' })),
     demo: true,
     note: 'Demo mode: this summary is the first sentences of your notes, not a model output.',
