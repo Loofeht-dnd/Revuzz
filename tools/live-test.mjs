@@ -328,7 +328,7 @@ const snapshot = {
 
 /* ---------- 7. leaderboard ---------- */
 {
-  const lb = await call('/rest/v1/leaderboard?select=name,score,games,wins&limit=50', { token: tokenA });
+  const lb = await call('/rest/v1/leaderboard?select=name,score,games,wins&name=eq.' + encodeURIComponent(studentA.user), { token: tokenA });
   const me = (lb.data || []).find(r => r.name === studentA.user);
   check('leaderboard exposes the player', !!me, `HTTP ${lb.status}`);
   check('leaderboard counts all three matches', me && me.games === 3 && me.wins === 1 && me.score === 800,
@@ -404,6 +404,28 @@ const snapshot = {
 
     const theirSpin = await rpc('revuzz_claim_daily', { p_kind: 'spin' }, tb);
     check('a second player gets their own spin', theirSpin.ok, `HTTP ${theirSpin.status} ${errOf(theirSpin)}`);
+
+    const friendReq = await rpc('revuzz_friend_request', { p_username: studentB.user }, tokenA);
+    check('friend request returns pending', friendReq.ok && friendReq.data?.status === 'pending',
+      `HTTP ${friendReq.status} ${JSON.stringify(friendReq.data)}`);
+
+    const aSocial = await rpc('revuzz_social_state', {}, tokenA);
+    const outgoing = aSocial.data?.outgoing || [];
+    check('sender sees the request as outgoing', outgoing.some(r => r.username === studentB.user),
+      JSON.stringify(outgoing));
+
+    const bSocial = await rpc('revuzz_social_state', {}, tb);
+    check('recipient sees the request as incoming',
+      (bSocial.data?.requests || []).some(r => r.username === studentA.user),
+      JSON.stringify(bSocial.data?.requests || []));
+
+    const pendingId = outgoing[0]?.id;
+    const cancelled = pendingId ? await rpc('revuzz_friend_cancel', { p_id: pendingId }, tokenA) : { ok: false };
+    check('sender can cancel a pending request', cancelled.ok, `HTTP ${cancelled.status} ${errOf(cancelled)}`);
+
+    const afterCancel = await rpc('revuzz_social_state', {}, tokenA);
+    check('cancelled request disappears from outgoing', (afterCancel.data?.outgoing || []).length === 0,
+      JSON.stringify(afterCancel.data?.outgoing || []));
   } else {
     check('second student sign-up (RLS peer test)', false, `HTTP ${upB.status} ${JSON.stringify(upB.data)}`);
   }
