@@ -2752,7 +2752,7 @@
     if (code === 'not_ready') return 'Everyone has to tap Ready before the match can start.';
     if (code === 'not_your_turn') return 'Wait for your turn.';
     if (code === 'card_update') return 'This room needs the Card Clash database update. Ask the host to run supabase/ALL.sql.';
-    if (code === 'bad_color') return 'Match the active color, or play a wild card.';
+    if (code === 'bad_color' || /bad_color/.test(msg)) return 'Match the active color, or play a wild card.';
     if (code === 'bad_card' || code === 'bad_type') return 'That card cannot be played now.';
     if (code === 'no_type_question') return 'That question type is not in this deck. Pick another.';
     if (/relation .* does not exist|schema cache/i.test(msg)) {
