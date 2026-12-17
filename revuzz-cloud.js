@@ -52,67 +52,76 @@
   function $(s) { return document.querySelector(s); }
 
   /* Live leaderboard rows are kept in memory: online mode intentionally refuses
-     to cache classmate names in localStorage. Presence is a Realtime channel,
-     so online/playing status needs no database migration. */
+     to cache classmate names in localStorage. Presence is a server heartbeat
+     (supabase/20_presence.sql) because websocket upgrades do not pass through
+     the same-origin /api/sb proxy. */
   var liveRows = [];
   var presenceMap = {};
-  var presenceChannel = null;
   var presenceTimer = 0;
 
   function presenceFor(name) {
     var key = String(name || '').trim().toLowerCase();
     return key ? (presenceMap[key] || null) : null;
   }
+
   function presenceTrack() {
-    if (!presenceChannel || typeof S === 'undefined' || !S || !S.name) return;
+    if (!state.online || !state.client || !state.user ||
+        typeof S === 'undefined' || !S || !S.name || S.sn === 'demo') return;
     var playing = false;
     try { playing = document.body.classList.contains('ing'); } catch (e) {}
-    try {
-      presenceChannel.track({
-        name: S.name,
-        playing: playing,
-        mode: playing && S.mode ? String(S.mode) : '',
-        ts: Date.now()
-      });
-    } catch (e) {}
+    state.client.rpc('revuzz_presence_ping', {
+      p_playing: playing,
+      p_mode: playing && S.mode ? String(S.mode) : ''
+    }).catch(function () {});
   }
+
   function presenceStart() {
     if (!state.online || !state.client || !state.user ||
         typeof S === 'undefined' || !S || !S.name || S.sn === 'demo') return;
-    if (presenceChannel) { presenceTrack(); return; }
-    try {
-      presenceChannel = state.client.channel('revuzz-presence', {
-        config: { presence: { key: String(S.name).toLowerCase() } }
+    presenceTrack();
+    if (!presenceTimer) presenceTimer = setInterval(presenceTrack, 20000);
+  }
+
+  function presenceClear() {
+    if (!state.online || !state.client || !state.user) return Promise.resolve();
+    return state.client.rpc('revuzz_presence_clear', {}).catch(function () {});
+  }
+
+  function presenceLoad(names) {
+    if (!state.online || !state.client || !state.user) return Promise.resolve();
+    var seen = {};
+    var clean = [];
+    (names || []).forEach(function (name) {
+      var n = String(name || '').trim();
+      var key = n.toLowerCase();
+      if (!n || seen[key]) return;
+      seen[key] = 1;
+      clean.push(n);
+    });
+    if (!clean.length) return Promise.resolve();
+    return state.client.rpc('revuzz_presence_list', { p_names: clean }).then(function (res) {
+      var data = (res && res.data) || {};
+      clean.forEach(function (name) {
+        var key = name.toLowerCase();
+        var p = data[key];
+        if (p && p.online) {
+          presenceMap[key] = {
+            name: name,
+            online: true,
+            playing: !!p.playing,
+            mode: String(p.mode || ''),
+            at: Date.now()
+          };
+        } else {
+          delete presenceMap[key];
+        }
       });
-      presenceChannel.on('presence', { event: 'sync' }, function () {
-        var raw = {};
-        try { raw = presenceChannel.presenceState() || {}; } catch (e) {}
-        var next = {};
-        Object.keys(raw).forEach(function (key) {
-          (raw[key] || []).forEach(function (meta) {
-            if (!meta || !meta.name) return;
-            next[String(meta.name).toLowerCase()] = {
-              name: String(meta.name),
-              online: true,
-              playing: !!meta.playing,
-              mode: String(meta.mode || ''),
-              at: Date.now()
-            };
-          });
-        });
-        presenceMap = next;
-        try {
-          if ($('#lead') && $('#lead').classList.contains('on')) window.leadUI();
-          var sm = document.getElementById('socialModal');
-          if (sm && sm.classList.contains('on')) socRender();
-        } catch (e) {}
-      });
-      presenceChannel.subscribe(function (status) {
-        if (status !== 'SUBSCRIBED') return;
-        presenceTrack();
-        if (!presenceTimer) presenceTimer = setInterval(presenceTrack, 10000);
-      });
-    } catch (e) { presenceChannel = null; }
+      try {
+        if ($('#lead') && $('#lead').classList.contains('on')) window.leadUI();
+        var sm = document.getElementById('socialModal');
+        if (sm && sm.classList.contains('on')) socRender();
+      } catch (e) {}
+    }).catch(function () {});
   }
 
   /* Remove browser caches that can identify a student or hold their personal
@@ -1290,6 +1299,7 @@
     var originalGo = window.go;
     window.go = function (n) {
       if (n === 'login' && state.online && state.user) {
+        try { presenceClear(); } catch (e) {}
         state.user = null;
         liveRows = [];
         try { state.client.auth.signOut(); } catch (e) {}
@@ -1386,7 +1396,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17d',
+      build: '2026-12-17e',
       presenceFor: presenceFor,
       presenceStart: presenceStart,
       presenceTrack: presenceTrack,
@@ -3189,6 +3199,12 @@
     } else {
       SOC.data.outgoing = SOC.localOut.slice();
     }
+
+    var names = [];
+    [SOC.data.friends, SOC.data.requests, SOC.data.outgoing].forEach(function (list) {
+      (list || []).forEach(function (x) { if (x && x.username) names.push(x.username); });
+    });
+    presenceLoad(names);
 
     if (typeof S !== 'undefined' && S.x) {
       var cur = Array.isArray(S.x.friends) ? S.x.friends.map(String) : [];

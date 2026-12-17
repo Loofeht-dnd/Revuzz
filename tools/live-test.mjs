@@ -426,6 +426,22 @@ const snapshot = {
     const afterCancel = await rpc('revuzz_social_state', {}, tokenA);
     check('cancelled request disappears from outgoing', (afterCancel.data?.outgoing || []).length === 0,
       JSON.stringify(afterCancel.data?.outgoing || []));
+
+    const pingB = await rpc('revuzz_presence_ping', { p_playing: true, p_mode: 'Boss Battle' }, tb);
+    check('presence heartbeat accepts a ping', pingB.ok, `HTTP ${pingB.status} ${errOf(pingB)}`);
+
+    const presence = await rpc('revuzz_presence_list', { p_names: [studentA.user, studentB.user] }, tokenA);
+    const peerPresence = presence.data?.[studentB.user.toLowerCase()] || {};
+    check('presence list shows the online playing player',
+      peerPresence.online === true && peerPresence.playing === true && peerPresence.mode === 'Boss Battle',
+      JSON.stringify(peerPresence));
+
+    const clearB = await rpc('revuzz_presence_clear', {}, tb);
+    check('presence clear succeeds', clearB.ok, `HTTP ${clearB.status} ${errOf(clearB)}`);
+
+    const gone = await rpc('revuzz_presence_list', { p_names: [studentB.user] }, tokenA);
+    check('cleared player is no longer online', !gone.data?.[studentB.user.toLowerCase()]?.online,
+      JSON.stringify(gone.data || {}));
   } else {
     check('second student sign-up (RLS peer test)', false, `HTTP ${upB.status} ${JSON.stringify(upB.data)}`);
   }
