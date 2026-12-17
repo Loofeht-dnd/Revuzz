@@ -69,10 +69,10 @@
         typeof S === 'undefined' || !S || !S.name || S.sn === 'demo') return;
     var playing = false;
     try { playing = document.body.classList.contains('ing'); } catch (e) {}
-    state.client.rpc('revuzz_presence_ping', {
+    Promise.resolve(state.client.rpc('revuzz_presence_ping', {
       p_playing: playing,
       p_mode: playing && S.mode ? String(S.mode) : ''
-    }).catch(function () {});
+    })).catch(function () {});
   }
 
   function presenceStart() {
@@ -84,7 +84,7 @@
 
   function presenceClear() {
     if (!state.online || !state.client || !state.user) return Promise.resolve();
-    return state.client.rpc('revuzz_presence_clear', {}).catch(function () {});
+    return Promise.resolve(state.client.rpc('revuzz_presence_clear', {})).catch(function () {});
   }
 
   function presenceLoad(names) {
@@ -99,7 +99,7 @@
       clean.push(n);
     });
     if (!clean.length) return Promise.resolve();
-    return state.client.rpc('revuzz_presence_list', { p_names: clean }).then(function (res) {
+    return Promise.resolve(state.client.rpc('revuzz_presence_list', { p_names: clean })).then(function (res) {
       var data = (res && res.data) || {};
       clean.forEach(function (name) {
         var key = name.toLowerCase();
@@ -1396,7 +1396,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17e',
+      build: '2026-12-17f',
       presenceFor: presenceFor,
       presenceStart: presenceStart,
       presenceTrack: presenceTrack,
