@@ -37,9 +37,13 @@ const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 
 const PROVIDER = (Deno.env.get('AI_PROVIDER') ?? 'none').trim().toLowerCase()
-const BASE_URL = (Deno.env.get('AI_BASE_URL') ?? '').trim().replace(/\/+$/, '')
-const MODEL = (Deno.env.get('AI_MODEL') ?? '').trim()
-const AI_KEY = (Deno.env.get('AI_API_KEY') ?? '').trim()
+const GEMINI = PROVIDER === 'gemini'
+const DEFAULT_BASE = GEMINI ? 'https://generativelanguage.googleapis.com/v1beta/openai' : ''
+const BASE_URL = (Deno.env.get('AI_BASE_URL') ?? DEFAULT_BASE).trim().replace(/\/+$/, '')
+const MODEL = (Deno.env.get('AI_MODEL') ?? (GEMINI ? 'gemini-3.8-flash' : '')).trim()
+const MODEL_FALLBACK = (Deno.env.get('AI_MODEL_FALLBACK') ?? (GEMINI ? 'gemini-3.5-flash-lite' : '')).trim()
+const AI_KEYS = keyList(Deno.env.get('AI_API_KEYS') ?? Deno.env.get('AI_API_KEY') ?? '')
+const AI_KEY = AI_KEYS[0] ?? ''
 const TIMEOUT_MS = intEnv('AI_TIMEOUT_MS', 60000, 5000, 120000)
 const MAX_CHARS = intEnv('AI_MAX_CHARS', 14000, 2000, 40000)
 const GLOBAL_DAILY = intEnv('AI_GLOBAL_DAILY', 400, 0, 100000)
@@ -52,7 +56,7 @@ const CAP_CALLS = 30
 const CAP_QUESTIONS = 300
 
 const MOCK = PROVIDER === 'mock'
-const OPENAI = PROVIDER === 'openai' && !!BASE_URL && !!MODEL && !!AI_KEY
+const OPENAI = (PROVIDER === 'openai' || GEMINI) && !!BASE_URL && !!MODEL && AI_KEYS.length > 0
 const CONFIGURED = MOCK || OPENAI
 
 const TYPES = ['mc', 'tf', 'id', 'en'] as const
@@ -73,6 +77,15 @@ function intEnv(name: string, fallback: number, min: number, max: number): numbe
   const raw = Number(Deno.env.get(name) ?? '')
   if (!Number.isFinite(raw) || raw <= 0) return fallback
   return Math.min(Math.max(Math.round(raw), min), max)
+}
+
+/* AI_API_KEYS accepts commas, semicolons or newlines so a teacher can paste a
+   pool of keys. AI_API_KEY still works for a single key. */
+function keyList(raw: string): string[] {
+  return [...new Set(String(raw ?? '')
+    .split(/[\s,;]+/)
+    .map((k) => k.trim())
+    .filter(Boolean))]
 }
 
 function cors(extra: Record<string, string> = {}): Record<string, string> {
@@ -280,8 +293,10 @@ async function status(userClient: ReturnType<typeof createClient>) {
     ok: true,
     configured: CONFIGURED,
     mode: MOCK ? 'demo' : OPENAI ? 'live' : 'off',
-    provider: MOCK ? 'mock' : OPENAI ? 'openai' : 'none',
+    provider: MOCK ? 'mock' : OPENAI ? (GEMINI ? 'gemini' : 'openai') : 'none',
     model: OPENAI ? MODEL : null,
+    model_fallback: OPENAI && MODEL_FALLBACK && MODEL_FALLBACK !== MODEL ? MODEL_FALLBACK : null,
+    key_count: MOCK ? 0 : AI_KEYS.length,
     limits: {
       questions_per_request: MAX_QUESTIONS,
       lesson_chars: MAX_CHARS,
@@ -370,28 +385,39 @@ const SYSTEM_TEST = [
 
 const SYSTEM = TEST_STYLE ? SYSTEM_TEST : SYSTEM_CLASSIC
 
+const MODELS = [...new Set([MODEL, MODEL_FALLBACK].filter(Boolean))]
+let keyCursor = 0
+
 async function chat(messages: Array<{ role: string; content: string }>, maxTokens: number): Promise<string> {
   let lastErr: Error | null = null
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const attempts = Math.max(2, Math.min(4, AI_KEYS.length * 2))
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const key = AI_KEYS[(keyCursor + attempt) % AI_KEYS.length]
+    const model = MODELS[Math.min(MODELS.length - 1, Math.floor(attempt / Math.max(1, AI_KEYS.length)))] || MODEL
     const ctrl = new AbortController()
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
     try {
+      const body: Record<string, unknown> = {
+        model,
+        messages,
+        temperature: 0.4,
+        max_tokens: maxTokens,
+        response_format: { type: 'json_object' },
+      }
+      /* Gemini 3 cannot switch thinking off, but low effort is enough for
+         structured quiz writing and keeps latency down. */
+      if (GEMINI) body.reasoning_effort = 'low'
       const res = await fetch(`${BASE_URL}/chat/completions`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${AI_KEY}` },
-        body: JSON.stringify({
-          model: MODEL,
-          messages,
-          temperature: 0.4,
-          max_tokens: maxTokens,
-          response_format: { type: 'json_object' },
-        }),
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+        body: JSON.stringify(body),
         signal: ctrl.signal,
       })
       const raw = await res.text()
       if (!res.ok) {
-        /* 429 and 5xx are worth one retry; 4xx (bad key, bad model) is not. */
-        const retryable = res.status === 429 || res.status >= 500
+        /* A used-up key, a bad key and a provider outage are all reasons to
+           try the next key. A malformed request is not. */
+        const retryable = [401, 403, 404, 429].includes(res.status) || res.status >= 500
         lastErr = new Error(`provider ${res.status}: ${raw.slice(0, 300)}`)
         if (!retryable) throw lastErr
       } else {
@@ -402,6 +428,7 @@ async function chat(messages: Array<{ role: string; content: string }>, maxToken
         if (parsed.error?.message) throw new Error(parsed.error.message)
         const content = parsed.choices?.[0]?.message?.content
         if (!content) throw new Error('provider returned an empty message')
+        keyCursor = (keyCursor + 1) % Math.max(1, AI_KEYS.length)
         return content
       }
     } catch (e) {
