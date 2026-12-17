@@ -9,12 +9,13 @@
  *
  * Bump CACHE when the shell list changes; old versions are deleted on activate.
  */
-const CACHE = 'revuzz-shell-2026-12-17f';
+const CACHE = 'revuzz-shell-2026-12-17g';
 const SHELL = [
   './',
   './index.html',
   './config.js',
   './revuzz-cloud.js',
+  './admin-code.js',
   './theme-cinematic.css',
   './theme-cinematic.js',
   './vendor/supabase-js-2.120.1.min.js',

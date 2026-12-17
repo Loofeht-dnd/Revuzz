@@ -34,6 +34,7 @@ flowchart LR
 |---|---|---|
 | `index.html` | The whole game: CSS, screens, game engine, local quiz editor, UI | Yes, but it is large; change one feature at a time |
 | `revuzz-cloud.js` | Browser bridge: auth, sync, leaderboard, AI, rooms, social, admin | Yes |
+| `admin-code.js` | Curated code excerpts and explanations shown in **Master Control → Code** | Yes |
 | `config.js` | Same-origin proxy configuration | Rarely |
 | `theme-cinematic.css` / `.js` | Animated themes and presentation styling | Yes |
 | `sw.js` | Service worker; caches the app shell, never API responses | Bump `CACHE` if the shell list changes |
@@ -89,6 +90,7 @@ Search for these names when walking through it:
 | Profile | `initProf(`, `profileEditToggle(`, `confirmProf(` |
 | Friends and bug reports | `renderFriends(`, `openBugReport(`, `submitBugReport(` |
 | Teacher console | `id="admin"`, `maTab(`, `masterAllUsers(` |
+| Code reference tab | `admin-code.js`, `maCode(`, `maCodePick(` |
 
 ### Why it is one file
 
@@ -193,7 +195,8 @@ A five-minute route:
 5. Open `api/sb.js` and explain why the key is server-side.
 6. Open `supabase/ALL.sql` and `SCHEMA.md` and show that the database is the
    authority for accounts, money and multiplayer.
-7. Finish with `verify.sql` or `tools/live-test.mjs` to show the checks exist.
+7. Open **Master Control → Code** to show the same walkthrough inside the admin account.
+8. Finish with `verify.sql` or `tools/live-test.mjs` to show the checks exist.
 
 A longer route, if asked about a specific feature:
 

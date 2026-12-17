@@ -12,6 +12,9 @@ For a guided tour of the source, start with `CODE_MAP.md`. The short version:
 `index.html` is the game, `revuzz-cloud.js` is the browser bridge, `api/sb.js`
 is the Supabase proxy, and `supabase/` owns the database and server rules.
 
+A signed-in administrator can also open **Master Control → Code** to read the
+same short explanations with the relevant excerpt shown in place.
+
 ## Files
 
 ```
@@ -20,6 +23,8 @@ Revuzz/
   config.js               same-origin /api/sb settings (no project URL or secret)
   revuzz-cloud.js         browser bridge: auth, sync, leaderboard, AI, rooms,
                           social features and teacher mode
+  admin-code.js           curated code excerpts and short explanations for the
+                          admin Code tab
   theme-cinematic.css     animated theme styling
   theme-cinematic.js      theme scene renderers
   sw.js                   service worker (app shell cache, never API responses)
