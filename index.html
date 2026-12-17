@@ -1739,6 +1739,8 @@ function closeConfirmProf(){$('#confirmModal').classList.remove('on')}
 function confirmProf(){closeConfirmProf();const l=$('#pln').value.trim(),f=$('#pfn').value.trim(),m=$('#pmn').value.trim(),u=$('#pu').value.trim();
 {const rows=lbGet(),e=lbFind(rows,S.name);if(e)lbSave(rows)}Object.assign(S,{name:u,last:l,first:f,middle:m,full:l+', '+f+(m?' '+m:''),grade:E.grade,strand:E.strand,yr:E.yr});save();er(4,'');profileEditToggle(false);toast('Profile saved ✓');snd('ok');vib(30)}
 const GM=[['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1],['Card Clash','pink','🃏',1]];
+/* Card Clash is still in the admin-only test phase. */
+function ccOpen(){return !!(S&&S.isMaster)}
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function burst(x,y,n=24){const fr=document.createDocumentFragment(),els=[];for(let k=0;k<n;k++){const e=document.createElement('i'),a=Math.random()*6.28,d=60+Math.random()*130;e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;--r:${Math.random()*720-360}deg;background:${CF[k%6]}`;els.push(e);fr.appendChild(e)}document.body.appendChild(fr);setTimeout(()=>els.forEach(e=>e.remove()),1200)}
@@ -1862,6 +1864,11 @@ function joinRoom(){
   if(!window.RVMP||!RVMP.canUse())return toast('Joining a room needs internet and a login');
   toast('Looking for room '+code+'…');
   RVMP.join(code).then(room=>{
+    if(room.mode==='Card Clash'&&!ccOpen()){
+      try{RVMP.leave()}catch(e){}
+      S.mp='';
+      return toast('Card Clash is coming soon');
+    }
     S.code=room.code;S.mp='guest';S.solo=false;
     if(room.mode)S.mode=room.mode;
     const c=lobbyCfg();
@@ -1887,7 +1894,10 @@ function initPick(){
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
   const pb=$('#pickFriendsBtn');if(pb)pb.textContent=S.solo?'🌐 Play with friends':'✓ Friends mode — pick a game';
   const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves','Card Clash':'Play question cards, empty your hand first'};
-  $('#games').innerHTML=GM.map(g=>`<button class="game ${g[1]}${g[3]?'':' soon'}" onclick="pickGame('${g[0]}',${g[3]})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${g[3]?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${g[3]?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`).join('');
+  $('#games').innerHTML=GM.map(g=>{
+    const open=!!g[3]&&(g[0]!=='Card Clash'||ccOpen());
+    return `<button class="game ${g[1]}${open?'':' soon'}" onclick="pickGame('${g[0]}',${open})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${open?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${open?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`;
+  }).join('');
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
 }
 
@@ -1980,6 +1990,7 @@ function pickFriends(){
   toast('Friends mode — pick a game to generate the room code');
 }
 function pickGame(m,ok){
+  if(m==='Card Clash'&&!ccOpen())return toast('Card Clash is coming soon');
   if(!ok)return toast(m+' is coming soon');
   S.mode=m;
   const run=()=>go('lobby');
@@ -2014,6 +2025,7 @@ function syncRoomMeta(){
 }
 
 function initLobby(){
+  if(S.mode==='Card Clash'&&!ccOpen()){S.mode='Boss Battle';S.lobby=null;toast('Card Clash is coming soon')}
   closePicks();
   S.code=(S.code||rc()).toUpperCase();lobbyTries=0;
   if(S.solo){
@@ -2036,6 +2048,7 @@ function initLobby(){
 /* Lobby-only names. The pick screen keeps the original mode names. */
 const MODE_TITLES={'Sky Climb':'Sky Climber'};
 const LOBBY_MODES=['Boss Battle','Territory Conquest','Sky Climb','Quiz Royale','Codebreaker','Tower Defense','Card Clash'];
+function lobbyModeList(){return LOBBY_MODES.filter(m=>m!=='Card Clash'||ccOpen())}
 function lobbySrcUI(){
   const box=$('#lobbySrc');if(!box)return;
   const c=lobbyCfg(),n=((S.x&&S.x.quiz)||[]).length,ro=mpLive()&&!RVMP.host;
@@ -2052,11 +2065,12 @@ function lobbyModeUI(){
   const ro=mpLive()&&!RVMP.host,cur=S.mode;
   box.innerHTML=`<button class="pick-btn" ${ro?'disabled':''} onclick="togglePick('lobbyMode')" aria-haspopup="true" aria-expanded="${box.classList.contains('open')}"><span class="pick-val">${soloEsc(cur)}</span><span class="pick-caret">▾</span></button>`+
     `<div class="pick-menu" role="group" aria-label="Game mode">`+
-      LOBBY_MODES.map(m=>`<button class="pick-opt${m===cur?' sel':''}" onclick="setLobbyMode('${m}')" aria-pressed="${m===cur}">${m}</button>`).join('')+
+      lobbyModeList().map(m=>`<button class="pick-opt${m===cur?' sel':''}" onclick="setLobbyMode('${m}')" aria-pressed="${m===cur}">${m}</button>`).join('')+
     `</div>`;
 }
 function setLobbyMode(m){
   if(!LOBBY_MODES.includes(m))return;
+  if(m==='Card Clash'&&!ccOpen())return toast('Card Clash is coming soon');
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the game mode');
   const c=lobbyCfg();
   S.mode=m;
@@ -2135,6 +2149,10 @@ function onRoomUpdate(room,players){
   if(!room){
     if($('#lobby').classList.contains('on')){toast('The host closed the room');S.mp='';go('menu')}
     return;
+  }
+  if(!RVMP.host&&room.mode==='Card Clash'&&!ccOpen()){
+    try{RVMP.leave()}catch(e){}
+    S.mp='';toast('Card Clash is coming soon');go('menu');return;
   }
   /* Guests follow the host's setup, so both devices play the same match. */
   if(!RVMP.host){
@@ -5272,6 +5290,7 @@ function roomRoster(){
   return list;
 }
 function startGame(shared,matchDiff){
+  if(S.mode==='Card Clash'&&!ccOpen()){toast('Card Clash is coming soon');go('pick');return}
   prepHide();
   lt.forEach(clearTimeout);
   const inRoom=!!(S.mp&&window.RVMP&&RVMP.room);
