@@ -213,6 +213,12 @@ body[data-m=Codebreaker] #bg::after{background:radial-gradient(circle at 50% 25%
 #socialTitle{padding-right:30px;line-height:1.18}
 .bug-ta{width:100%;min-height:150px;resize:vertical;padding:12px;border:3px solid var(--line);border-radius:14px;background:#0b0a24;color:#fff;font:600 15px/1.45 var(--body);outline:none}
 .bug-ta:focus{border-color:var(--gold)}
+.bug-file{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;padding:11px 14px;border:3px dashed var(--line);border-radius:14px;background:#0b0a24;color:var(--gold);font:900 14px var(--body);cursor:pointer}
+.bug-file input{display:none}
+.bug-prev{display:block;width:100%;max-height:190px;object-fit:contain;margin:10px 0 0;border:3px solid var(--line);border-radius:14px;background:#0b0a24}.bug-prev[hidden]{display:none}
+.bug-loc{width:100%;margin:10px 0 0;padding:11px 12px;border:3px solid var(--line);border-radius:14px;background:#0b0a24;color:#fff;font:600 14px/1.4 var(--body);outline:none}
+.bug-loc:focus{border-color:var(--gold)}
+.bug-locbtn{width:auto;height:40px;margin:8px 0 0;padding:0 14px;font-size:13px}
 .friend-tap{cursor:pointer}.friend-tap:hover{transform:translateY(-2px)}.acc-group{grid-column:1/-1;margin:8px 0 0;padding:7px 10px;border-radius:12px;background:#0b0a24;border:2px solid var(--line);color:var(--gold);font:900 13px var(--body);letter-spacing:.7px;text-align:left}.ho-folders{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.ho-tabs{margin:4px 0 0;padding:2px 2px 0;border-bottom:3px solid var(--line);gap:4px}.ho-tabs .chip{border-radius:14px 14px 0 0;border-bottom:0;margin-bottom:-3px;padding:9px 13px;font-size:13px;background:#0b0a24}.ho-tabs .chip.sel{background:#2b2455;border-color:var(--gold);color:#fff}.ho-tabs .chip.add{border-style:dashed;color:var(--gold)}.ho-tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}.ho-tabbar .chip{padding:8px 12px;font-size:13px}.fp-list{display:grid;gap:8px;max-height:min(46vh,340px);overflow-y:auto;margin:12px 0;text-align:left;overscroll-behavior:contain}.fp-row{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#14123f;cursor:pointer}.fp-row input{width:20px;height:20px;flex:0 0 auto;accent-color:#ffc83d}.fp-row b{display:block;font-size:14px;overflow-wrap:anywhere}.fp-row small{color:var(--muted);font-size:11px}.ho-folders .chip{padding:7px 10px;font-size:12px}.ho-folder-title{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:6px 8px;border-radius:10px;background:#0b0a24;border:1px solid var(--line);color:var(--gold);font:900 12px var(--body);letter-spacing:.5px}.ho-folder-title small{color:var(--muted);font-weight:700;margin-left:auto}.ho-folder-label{color:var(--muted);font-weight:700}.ans.picked{border-color:var(--gold);box-shadow:0 0 0 4px #ffc83d55,0 6px 0 #0d0b30;transform:scale(1.015)}.ans:disabled{opacity:.82}#ans.locked{opacity:.82}.mp-status{margin:10px 0 0;padding:11px 14px;border-radius:15px;background:#12924b;color:#fff;font:800 13px/1.35 var(--body);text-align:center;box-shadow:0 8px 24px #0006;animation:pop .25s}.mp-status.warn{background:#9a5b00}.mp-status[hidden]{display:none}
 #ths{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ths .chip{padding:12px 4px;text-align:center;font-size:14px}
 /* Themes: each one repaints the room - backdrop, surfaces, borders and glow. */
@@ -1497,7 +1503,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
 
 <div id="socialModal" class="color-modal" onclick="if(event.target===this)RVSocial.close()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="socialTitle"><button class="color-close" onclick="RVSocial.close()" aria-label="Close">✕</button><h2 id="socialTitle">👥 Friends</h2><div id="socialBody"></div></div></div>
 
-<div id="bugModal" class="color-modal" onclick="if(event.target===this)closeBugReport()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="bugTitle"><button class="color-close" onclick="closeBugReport()" aria-label="Close">✕</button><h2 id="bugTitle">Report a bug</h2><p class="hint" style="margin:6px 0 12px;text-align:left">Tell the admin what went wrong. Include the question or screen if you can.</p><textarea id="bugText" class="bug-ta" maxlength="2000" placeholder="What happened?"></textarea><p class="err" id="bugErr"></p><button class="btn yellow" id="bugSend" onclick="submitBugReport()">Send report</button></div></div>
+<div id="bugModal" class="color-modal" onclick="if(event.target===this)closeBugReport()"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="bugTitle"><button class="color-close" onclick="closeBugReport()" aria-label="Close">✕</button><h2 id="bugTitle">Report a bug</h2><p class="hint" style="margin:6px 0 12px;text-align:left">Tell the admin what went wrong. Add a picture and where you saw it if you can.</p><textarea id="bugText" class="bug-ta" maxlength="2000" placeholder="What happened?"></textarea><label class="bug-file">📷 Add a picture<input id="bugImage" type="file" accept="image/*" capture="environment" onchange="bugPickImage(this)"></label><img id="bugPreview" class="bug-prev" alt="Bug screenshot preview" hidden><input id="bugLocation" class="bug-loc" maxlength="300" placeholder="Where is the bug? Screen, page, or coordinates"><button class="btn cyan bug-locbtn" type="button" onclick="bugLocate()">📍 Use my location</button><p class="err" id="bugErr"></p><button class="btn yellow" id="bugSend" onclick="submitBugReport()">Send report</button></div></div>
 
 
 <section id="pick" class="screen">
@@ -5224,14 +5230,28 @@ setTimeout(()=>{let msg;if(i<5){const c=[10,20,30,50,100][i];S.coins+=c;msg='�
 document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
 if(i>=0&&k.length===1){const b=$$('.ans')[i];b&&!b.disabled&&b.click()}else if(k===' '||k==='escape'){e.preventDefault();$('#pz').classList.contains('on')?resume():pauseGame()}});
 const VC=['#ff4f8b','#22d3ee','#ffc83d','#2fe08a'],fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function cbBuild(){const base=deckPool();let pool=base.filter(q=>selectedCodes().includes(q.t));
-const gp={};pool.forEach(q=>{const k=q.topic||'Notes';(gp[k]=gp[k]||[]).push(q)});let gs=Object.entries(gp);
-if(gs.length===1&&gs[0][1].length>5){const a=sh(gs[0][1]);gs=[];for(let i=0;i<a.length;i+=4)gs.push(['Notes '+(gs.length+1),a.slice(i,i+4)])}
-const big=gs.filter(g=>g[1].length>=3),small=gs.filter(g=>g[1].length<3).flatMap(g=>g[1]);
-if(small.length){if(small.length>=3||!big.length)big.push(['Mixed',small]);else big[big.length-1][1].push(...small)}
-return big.slice(0,4).map(([name,qs],i)=>{const q=sh(qs).slice(0,5),rk=q.length>=4?Math.random()*q.length|0:-1;
-return{name,col:VC[i],open:0,fresh:-1,code:q.map(()=>Math.random()*10|0),notes:sh(q.map((qq,k)=>({q:qq,pos:k,got:0,risky:k===rk,rot:(Math.random()*8-4).toFixed(1)})))}})}
-function cbInit(){const vs=cbBuild(),T=vs.reduce((a,v)=>a+v.notes.length,0);G.cb={vs,cur:0,master:false,entry:[],elapsed:0,racers:G.P.slice(1).map(p=>({name:p.n,vs:cbBuild(),vi:0,done:false,next:4+Math.random()*4,score:0}))};G.total=Math.max(150,Math.min(480,T*35));G.qs=vs.flatMap(v=>v.notes.map(n=>n.q));G.left=G.lim=G.total;G.rv=[];G.cbb=[0,0,0,0];cbRender()}
+/* Each vault holds up to five clues. The lobby's question count decides how
+   many clues the match has, so 10 questions make two 5-clue vaults, 12 make
+   three 4-clue vaults, and so on. */
+function cbBuild(questions,want){
+  const base=(Array.isArray(questions)&&questions.length?questions:deckPool().filter(q=>selectedCodes().includes(q.t))).slice();
+  const total=Math.max(1,Math.min(50,Number(want)||base.length||lobbyCfg().count||10));
+  const picked=sh(base).slice(0,total);
+  if(!picked.length)return[];
+  const vaultCount=Math.min(10,Math.max(1,Math.ceil(picked.length/5)));
+  const per=Math.ceil(picked.length/vaultCount),groups=[];
+  for(let i=0;i<vaultCount;i++){const chunk=picked.slice(i*per,(i+1)*per);if(chunk.length)groups.push(chunk)}
+  return groups.map((qs,i)=>{const q=sh(qs),rk=q.length>=4?Math.random()*q.length|0:-1;
+    return{name:'Vault '+(i+1),col:VC[i%VC.length],open:0,fresh:-1,code:q.map(()=>Math.random()*10|0),notes:sh(q.map((qq,k)=>({q:qq,pos:k,got:0,risky:k===rk,rot:(Math.random()*8-4).toFixed(1)})))}})
+}
+function cbInit(){
+  const want=Math.max(1,Math.min(50,(G.qs&&G.qs.length)||lobbyCfg().count||10));
+  const questions=(G.qs&&G.qs.length?G.qs:[]).slice(0,want);
+  const vs=cbBuild(questions,want);
+  const T=vs.reduce((a,v)=>a+v.notes.length,0);
+  G.cb={vs,cur:0,master:false,entry:[],elapsed:0,racers:G.P.slice(1).map(p=>({name:p.n,vs:cbBuild(questions,want),vi:0,done:false,next:4+Math.random()*4,score:0}))};
+  G.total=Math.max(150,Math.min(900,T*35));G.qs=vs.flatMap(v=>v.notes.map(n=>n.q));G.left=G.lim=G.total;G.rv=[];G.cbb=vs.map(()=>0);cbRender()
+}
 function cbStart(){clock();cbTick()}
 function cbTick(){clearInterval(G.tick);G.tick=setInterval(()=>{G.left--;G.cb.elapsed++;clock();const e=$('#lcd');e&&(e.textContent=fmt(G.left));
 // Bots race independently: each has its own randomized clues, vault codes, and master code.
@@ -5300,8 +5320,8 @@ function startGame(shared,matchDiff){
   S.matchDiff=(typeof matchDiff==='number')?matchDiff:(inRoom?(lobbyCfg().diff??S.diff):S.diff);
   let seats=inRoom?roomRoster():[{n:S.name,a:S.av,me:true},...BOT.map(([n,a])=>({n,a,me:false}))];
   if(srv){const ss=mpSeats();if(ss.length)seats=ss}
-  if(S.mode==='Territory Conquest')hexSetSeats(seats.length);
   const qs=(Array.isArray(shared)&&shared.length?shared:mkQs());
+  if(S.mode==='Territory Conquest')hexSetSize(qs.length,seats.length);
   if(!qs.length){toast(noTypeMsg());return}
   G={qs,i:0,gen:0,combo:0,right:0,missed:[],mp:srv?1:0,P:seats.map((p,k)=>({n:p.n,a:p.a,u:p.u||'',s:0,me:!!p.me,c:S.mode==='Territory Conquest'?HEX_COLORS[k%HEX_COLORS.length]:PC[k%PC.length]}))};
   G.rm=null;rmBarHide();
@@ -5340,11 +5360,15 @@ function bossChoose(action,btn){
 function bossResolve(p,playerAction,acts){const actions={attack:0,defend:0,heal:0},choices=[];p.got.forEach((right,k)=>{let a=null;if(right){a=k===0?playerAction:(acts?(acts[k]||'attack'):['attack','defend','heal'][Math.random()*3|0]);if(actions[a]!==undefined)actions[a]++}choices[k]=a||'MISSED'});G.bossActions=actions;G.lastActions={...actions};G.lastChoices=choices;modeStep(p.got);G.P.forEach((pl,k)=>pl.mood=p.got[k]?'':'sad');if(G.combo>=3)G.P[0].mood='wow';const total=actions.attack+actions.defend+actions.heal;const result=actions.attack===total?'CRITICAL STRIKE!':actions.defend===total?'PERFECT DEFENSE!':actions.heal===total?'TEAM RECOVERY!':'COMBINED TEAM STRATEGY';$('#box').innerHTML='<div class="boss-result"><b>'+result+'</b><p>'+(playerAction?'You chose <b>'+bossActionLabel(playerAction)+'</b> · ':'')+'🗡️ '+actions.attack+' Attack · 🛡️ '+actions.defend+' Defend · 💚 '+actions.heal+' Heal</p><small>'+soloEsc(G.bossLog)+'</small></div>';board();$$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===p.k&&b.classList.add('no')});if(p.q.t==='id'||p.q.t==='en'){$('#ans')&&($('#ans').disabled=true);$('#box').insertAdjacentHTML('beforeend','<p class="note">'+(p.ok?'Correct!':'Answer: '+soloEsc(ans(p.q)))+'</p>')}setTimeout(()=>$('#qcard').classList.add('out'),2000);const bgen=p.gen;setTimeout(()=>{if(bgen!==G.bossGen)return;G.bossPending=null;G.i++;G.i<G.qs.length&&!G.over?showQ():finish()},3300)}
 // Hex map rules adapted from the supplied Revuzz React Territory Conquest mode.
 const HX=40, HD=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
-function hexBuild(n=8){const a=[],R=8;for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++)if(Math.abs(q+r)<=R){const x=HX*Math.sqrt(3)*(q+r/2),y=HX*1.5*r;a.push({q,r,x,y,d:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r)),kind:'plain',home:-1,id:a.length})}const ring=d=>a.filter(h=>h.d===d).sort((x,y)=>Math.atan2(x.y,x.x)-Math.atan2(y.y,y.x));const seats=Math.max(2,Math.min(8,n|0)),rr=ring(R);const bases=Array.from({length:seats},(_,k)=>rr[Math.round(k*rr.length/seats)]);bases.forEach((h,p)=>{h.kind='base';h.home=p});[1,5,9,13,17,21,25,29].forEach(i=>{if(ring(4)[i])ring(4)[i].kind='town'});a.find(h=>h.d===0).kind='capital';[...ring(2).filter((h,i)=>i%5===1),...ring(5).filter((h,i)=>i%4===2)].forEach(h=>h.kind='shrine');const used=new Set(a.filter(h=>h.kind!=='plain').map(h=>h.id));const pool=a.filter(h=>h.d>=2&&h.kind==='plain');const pick=(kind,n,offset)=>{for(let j=0;j<n;j++){const ix=(offset+j*7)%pool.length,h=pool[ix];if(h&&!used.has(h.id)){h.kind=kind;used.add(h.id)}}};pick('chest',7,3);pick('boost',8,11);pick('expand',7,19);pick('shield',6,27);pick('forge',5,37);const idx=new Map(a.map(h=>[h.q+','+h.r,h.id]));const nb=a.map(h=>HD.map(([dq,dr])=>idx.get((h.q+dq)+','+(h.r+dr))??-1));return{hexes:a,nb,radius:R,seats}}
+function hexBuild(n=8,R=8){const a=[];for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++)if(Math.abs(q+r)<=R){const x=HX*Math.sqrt(3)*(q+r/2),y=HX*1.5*r;a.push({q,r,x,y,d:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r)),kind:'plain',home:-1,id:a.length})}const ring=d=>a.filter(h=>h.d===d).sort((x,y)=>Math.atan2(x.y,x.x)-Math.atan2(y.y,y.x));const seats=Math.max(2,Math.min(8,n|0)),rr=ring(R);const bases=Array.from({length:seats},(_,k)=>rr[Math.round(k*rr.length/seats)]);bases.forEach((h,p)=>{h.kind='base';h.home=p});[1,5,9,13,17,21,25,29].forEach(i=>{if(ring(4)[i])ring(4)[i].kind='town'});a.find(h=>h.d===0).kind='capital';[...ring(2).filter((h,i)=>i%5===1),...ring(R>=6?5:3).filter((h,i)=>i%4===2)].forEach(h=>h.kind='shrine');const used=new Set(a.filter(h=>h.kind!=='plain').map(h=>h.id));const pool=a.filter(h=>h.d>=2&&h.kind==='plain');const pick=(kind,n,offset)=>{for(let j=0;j<n;j++){const ix=(offset+j*7)%pool.length,h=pool[ix];if(h&&!used.has(h.id)){h.kind=kind;used.add(h.id)}}};pick('chest',7,3);pick('boost',8,11);pick('expand',7,19);pick('shield',6,27);pick('forge',5,37);const idx=new Map(a.map(h=>[h.q+','+h.r,h.id]));const nb=a.map(h=>HD.map(([dq,dr])=>idx.get((h.q+dq)+','+(h.r+dr))??-1));return{hexes:a,nb,radius:R,seats}}
 let HMAP=hexBuild(8), hBonus=h=>h.kind==='capital'?3:h.kind==='town'?2:h.kind==='shrine'?1:0;
+/* The map grows with the quiz: a short match gets a tight board, a 50-item
+   match gets a wider one. Radius 5 is 91 tiles; radius 9 is 271 tiles. */
+function hexRadiusForQuestions(n){const q=Math.max(1,Number(n)||10);return Math.max(5,Math.min(9,4+Math.ceil(q/12)))}
+function hexSetSize(questions,seats){const R=hexRadiusForQuestions(questions),s=Math.max(2,Math.min(8,seats|0));if(!HMAP||HMAP.radius!==R||HMAP.seats!==s)HMAP=hexBuild(s,R)}
 function hexPlayers(){return (typeof G!=='undefined'&&G&&Array.isArray(G.P)&&G.P.length)?G.P.length:8}
 function hSupply(S0){const N=hexPlayers(),own=[...S0.own],def=[...S0.def],parent=Array(own.length).fill(-1),cut=Array(N).fill(0),seen=new Set();for(let p=0;p<N;p++){const base=HMAP.hexes.find(h=>h.home===p);if(!base)continue;const queue=[base.id];seen.add(base.id);parent[base.id]=base.id;while(queue.length){const h=queue.shift();HMAP.nb[h].forEach(n=>{if(n>=0&&own[n]===p&&!seen.has(n)){seen.add(n);parent[n]=h;queue.push(n)}})}}own.forEach((o,i)=>{if(o>=0&&!seen.has(i)){cut[o]++;own[i]=-1;def[i]=0}});return{own,def,parent,cut}}
-function hexSetSeats(n){n=Math.max(2,Math.min(8,n|0));if(!HMAP||HMAP.seats!==n)HMAP=hexBuild(n)}
+function hexSetSeats(n){n=Math.max(2,Math.min(8,n|0));if(!HMAP||HMAP.seats!==n)HMAP=hexBuild(n,HMAP?HMAP.radius:8)}
 function hNew(){const N=hexPlayers(),own=Array(HMAP.hexes.length).fill(-1);HMAP.hexes.forEach(h=>{if(h.kind==='base'&&h.home<N)own[h.id]=h.home});return hSupply({own,def:Array(own.length).fill(0)})}
 function hLegal(st,p,id){const h=HMAP.hexes[id],o=st.own[id];if(h.kind==='base')return null;if(o===p)return st.def[id]<3?{type:'fortify',cost:1}:null;if(!HMAP.nb[id].some(n=>n>=0&&st.own[n]===p))return null;return o===-1?{type:'claim',cost:h.kind==='capital'?3:1}:{type:'attack',cost:st.def[id]+2}}
 function hAct(st,p,id){const t=hLegal(st,p,id);if(!t)return null;const own=[...st.own],def=[...st.def],prev=st.own[id];if(t.type==='fortify')def[id]++;else{own[id]=p;def[id]=0}return{S:hSupply({own,def}),t,prev}}
@@ -5808,20 +5832,62 @@ function logoutApp(){
     }).catch(()=>{}).then(done).catch(done);
   }else done();
 }
+let bugImageData='';
+function bugWhere(){
+  const screen=[...document.querySelectorAll('.screen.on')].map(s=>s.id).join(',')||'home';
+  return [S&&S.mode?S.mode:'',screen,location.pathname+location.search].filter(Boolean).join(' · ');
+}
+function bugPickImage(input){
+  const f=input&&input.files&&input.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){input.value='';return toast('Choose an image file')}
+  if(f.size>8*1024*1024){input.value='';return toast('That picture is too big. Use one under 8 MB.')}
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){
+    let w=img.naturalWidth||1,h=img.naturalHeight||1;const max=1400;
+    if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.max(1,Math.round(w*r));h=Math.max(1,Math.round(h*r))}
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+    x.fillStyle='#0b0a24';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+    let out=c.toDataURL('image/jpeg',.74);
+    if(out.length>2200000)out=c.toDataURL('image/jpeg',.55);
+    if(out.length>2400000)out=c.toDataURL('image/jpeg',.4);
+    URL.revokeObjectURL(url);
+    if(out.length>2400000){input.value='';return toast('That picture is too large after resizing. Try a smaller screenshot.')}
+    bugImageData=out;const p=$('#bugPreview');if(p){p.src=out;p.hidden=false}
+    toast('Picture added');
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);input.value='';toast('Could not read that picture')};
+  img.src=url;
+}
+function bugLocate(){
+  const inp=$('#bugLocation');if(!inp)return;
+  if(!navigator.geolocation)return toast('This browser cannot share a location');
+  toast('Getting your location…');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    const c=pos.coords,txt=c.latitude.toFixed(5)+', '+c.longitude.toFixed(5)+' ±'+Math.round(c.accuracy)+'m';
+    const base=String(inp.value||bugWhere()).replace(/\s*·\s*GPS:.*$/,'').trim();
+    inp.value=(base?base+' · ':'')+'GPS: '+txt;
+    toast('Location added');
+  },function(e){
+    toast(e&&e.code===1?'Location permission denied':'Could not get your location');
+  },{enableHighAccuracy:true,timeout:9000,maximumAge:60000});
+}
 function openBugReport(){
   const m=$('#bugModal');if(!m)return;
-  $('#bugText').value='';$('#bugErr').textContent='';$('#bugSend').disabled=false;$('#bugSend').textContent='Send report';
+  bugImageData='';$('#bugText').value='';$('#bugLocation').value=bugWhere();
+  const im=$('#bugImage');if(im)im.value='';const pv=$('#bugPreview');if(pv){pv.hidden=true;pv.removeAttribute('src')}
+  $('#bugErr').textContent='';$('#bugSend').disabled=false;$('#bugSend').textContent='Send report';
   m.classList.add('on');setTimeout(()=>{try{$('#bugText').focus()}catch(e){}},120);
 }
 function closeBugReport(){const m=$('#bugModal');if(m)m.classList.remove('on')}
 function submitBugReport(){
-  const text=($('#bugText').value||'').trim();
+  const text=($('#bugText').value||'').trim(),where=($('#bugLocation').value||'').trim();
   if(text.length<3)return $('#bugErr').textContent='Write at least a few words.';
+  if(where.length>300)return $('#bugErr').textContent='Keep the location under 300 characters.';
   if(!window.RVSocial||!RVSocial.canUse())return $('#bugErr').textContent='Reports need internet and a login.';
   $('#bugErr').textContent='';const b=$('#bugSend');b.disabled=true;b.textContent='Sending…';
-  RVSocial.reportBug(text).then(function(){
+  RVSocial.reportBug(text,where,bugImageData).then(function(){
     b.textContent='Sent ✓';toast('Report sent to the admin');
-    setTimeout(closeBugReport,700);
+    bugImageData='';setTimeout(closeBugReport,700);
   }).catch(function(e){
     b.disabled=false;b.textContent='Send report';
     $('#bugErr').textContent=(e&&e.message)||'Could not send the report.';
@@ -5882,7 +5948,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-17c"></script>
+<script src="revuzz-cloud.js?v=2026-12-17e"></script>
 <script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>
