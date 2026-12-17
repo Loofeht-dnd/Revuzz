@@ -790,44 +790,67 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 @keyframes gtUp{0%{transform:translate3d(0,0,0)}60%,100%{transform:translate3d(0,-78px,0)}}
 @keyframes gtSlip{0%,25%{transform:translate3d(0,-74px,0)}60%,100%{transform:translate3d(0,-24px,0)}}
 
-/* ===== Card Clash: UNO-like question cards ===== */
-body[data-m="Card Clash"] #bg::after{background:radial-gradient(circle at 50% 25%,#ff5ca833,#0b0a24d0 78%)}
-.cc{border:4px solid #ff5ca8;border-radius:24px;background:#14123fdd;padding:10px;display:flex;flex-direction:column;gap:8px}
-.cc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:400 14px var(--display);letter-spacing:.6px;color:var(--gold)}
-.cc-top small{font:900 10px var(--body);color:var(--muted);letter-spacing:0}
-.cc-opps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.cc-op{display:flex;align-items:center;gap:5px;min-width:0;padding:5px 6px;border:2px solid #5a4a9a;border-radius:11px;background:#17133ecc;font-size:10px;font-weight:900}
-.cc-op .av{width:26px;height:26px;border-width:2px;flex:none}
-.cc-op b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc-op em{margin-left:auto;font-style:normal;color:var(--gold);flex:none}
-.cc-op.turn{border-color:var(--gold);box-shadow:0 0 12px #ffc83d66;background:#2a2410}
-.cc-op.done{opacity:.45;filter:grayscale(1)}
-.cc-table{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:2px dashed #6655a8;border-radius:14px;background:#0d0b2c}
-.cc-pile{display:flex;align-items:center;gap:7px;min-width:0}
-.cc-discard{width:54px;height:70px;border-radius:10px;border:3px solid #ff5ca8;background:linear-gradient(145deg,#3a1c52,#1b123d);display:grid;place-items:center;font-size:25px;box-shadow:0 5px 0 #8c2b58}
-.cc-discard.empty{opacity:.35;border-style:dashed}
-.cc-stack{text-align:center;font:900 11px var(--body);color:var(--muted)}
-.cc-stack b{display:block;font:400 24px var(--display);color:#fff}
-.cc-dir{font:400 18px var(--display);color:var(--cyan);text-align:center;min-width:60px}
-.cc-dir small{display:block;font:900 9px var(--body);color:var(--muted);letter-spacing:0}
-.cc-msg{min-height:2.4em;padding:6px 8px;border-radius:10px;background:#0b0a2499;text-align:center;font:900 12px/1.35 var(--body);color:var(--muted)}
-.cc-hand{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.cc-card{flex:0 0 108px;min-height:92px;padding:8px 7px;border:3px solid #6f5bd0;border-radius:13px;background:linear-gradient(150deg,#251c78,#17133e);color:#fff;text-align:left;display:flex;flex-direction:column;gap:3px;scroll-snap-align:start;transition:transform .12s,border-color .12s}
-.cc-card:not(:disabled):active{transform:translateY(3px) scale(.98)}
-.cc-card.q{border-color:#6f5bd0}.cc-card.rev{border-color:#22d3ee;background:linear-gradient(150deg,#123c48,#17133e)}.cc-card.skip{border-color:#ffc83d;background:linear-gradient(150deg,#3a2c08,#17133e)}.cc-card.plus1,.cc-card.plus2{border-color:#ff8a3d;background:linear-gradient(150deg,#3b1d0b,#17133e)}.cc-card.type{border-color:#ff5ca8;background:linear-gradient(150deg,#3a1c52,#17133e)}
-.cc-card:disabled{opacity:.42;filter:grayscale(.5)}
-.cc-card .ci{font-size:24px;line-height:1}
-.cc-card b{font:400 13px/1.15 var(--display)}
-.cc-card small{font:900 9px/1.3 var(--body);color:#d8d1ff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.cc-card .ct{margin-top:auto;font:900 9px var(--body);letter-spacing:.5px;color:var(--gold)}
-.cc-actions{display:flex;gap:6px;flex-wrap:wrap}
-.cc-actions .btn{flex:1;min-width:110px;padding:10px 8px;font-size:13px}
-.cc-type{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.cc-type .btn{padding:12px 6px;font-size:13px}
-.cc-finish{display:flex;flex-wrap:wrap;gap:5px;font:900 10px var(--body);color:var(--muted)}
-.cc-finish b{color:var(--gold)}
-.cc-finish span{padding:3px 7px;border-radius:99px;background:#251c78;border:1px solid #51498e}
-@media(max-width:520px){.cc{padding:8px;border-width:3px}.cc-opps{grid-template-columns:repeat(4,1fr)}.cc-op{padding:4px;font-size:9px}.cc-op .av{width:22px;height:22px}.cc-card{flex-basis:96px;min-height:86px}.cc-discard{width:46px;height:60px;font-size:21px}.cc-top{font-size:12px}}
+/* ===== Card Clash: UNO-style question table ===== */
+body[data-m="Card Clash"] #bg::after{background:radial-gradient(circle at 50% 30%,#ff5a2a66,#1a0505e6 78%)}
+.cc{position:relative;min-height:calc(100dvh - 150px);padding:8px 7px 10px;border:3px solid #ffd15c;border-radius:26px;background:radial-gradient(ellipse at 50% 43%,#ff8a1f 0,#d62b12 44%,#6d0909 76%,#2a0303 100%);box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 50px #0009,0 10px 28px #0008;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.cc:before{content:"";position:absolute;left:6%;right:6%;top:7%;bottom:20%;border:2px solid #ffd15c55;border-radius:50%;pointer-events:none;box-shadow:0 0 0 10px #ffd15c0d,0 0 60px #ffb02a22}
+.cc-head{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:5px;padding:2px 3px;color:#fff4cf;font:900 9px/1.2 var(--body);letter-spacing:.8px;text-transform:uppercase}
+.cc-head b{font:400 14px var(--display);color:#fff;letter-spacing:.3px;text-transform:none;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-head span{flex:none}
+.cc-table{position:relative;z-index:1;height:min(52vh,430px);min-height:330px;margin:1px 0 0}
+.cc-seat{position:absolute;z-index:3;transform:translate(-50%,-50%);width:58px;text-align:center;color:#fff;transition:.25s}
+.cc-seat .av{width:34px;height:34px;margin:0 auto;border:2px solid #ffffff99;border-radius:11px;background:#2a1010;box-shadow:0 3px 0 #0007;overflow:hidden}
+.cc-seat b{display:block;margin-top:2px;font:900 8px/1.1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.cc-seat em{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-top:1px;padding:0 4px;border-radius:6px;background:#fff;color:#431006;font:900 10px/1 var(--body);font-style:normal;box-shadow:0 2px 0 #0005}
+.cc-seat.turn{z-index:5;filter:drop-shadow(0 0 10px #ffe36b)}
+.cc-seat.turn .av{border-color:#ffe36b;box-shadow:0 0 0 3px #ffe36b,0 0 18px #ffe36b}
+.cc-seat.turn b{color:#ffe36b}
+.cc-seat.done{opacity:.42;filter:grayscale(1)}
+.cc-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:190px;height:190px;display:grid;place-items:center;z-index:2}
+.cc-wheel{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0);opacity:.95;filter:saturate(1.1);box-shadow:0 0 0 6px #ffffff22,0 0 32px #ffb02a66;animation:ccSpin 18s linear infinite}
+.cc-wheel:after{content:"";position:absolute;inset:23%;border-radius:50%;background:#2a0808cc;box-shadow:inset 0 0 18px #000}
+.cc-wheel span{position:absolute;inset:42%;border-radius:50%;background:var(--active,#e53935);border:3px solid #fff;box-shadow:0 0 18px var(--active,#e53935);z-index:2}
+@keyframes ccSpin{to{transform:rotate(360deg)}}
+.cc-draw{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:46px;height:64px;border:3px solid #fff;border-radius:8px;background:#171717;color:#fff;box-shadow:0 4px 0 #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:4}
+.cc-draw span{font:900 12px/1 var(--display);color:#ffcf3d;transform:rotate(-12deg);text-shadow:1px 1px 0 #b51717}
+.cc-draw small{font:900 6px/1 var(--body);letter-spacing:.5px}
+.cc-draw b{font:400 13px/1 var(--display)}
+.cc-draw:disabled{opacity:.5}
+.cc-discard{position:absolute;right:7px;top:50%;transform:translateY(-50%) rotate(5deg);width:60px;height:86px;padding:5px;border:3px solid #fff;border-radius:9px;box-shadow:0 5px 0 #0007;z-index:4;display:flex;flex-direction:column;gap:2px;overflow:hidden;text-align:left;background:#e53935}
+.cc-discard.empty{background:#1b1010;border-style:dashed;opacity:.5}
+.cc-discard.red{background:linear-gradient(145deg,#ff5147,#b81717)}.cc-discard.yellow{background:linear-gradient(145deg,#ffd93d,#c28d00);color:#3b2600}.cc-discard.green{background:linear-gradient(145deg,#4bcf68,#167c30)}.cc-discard.blue{background:linear-gradient(145deg,#4a9cff,#1557b8)}.cc-discard.wild{background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0)}
+.cc-discard .cc-type,.cc-discard .cc-sym{font:900 7px/1.1 var(--body);letter-spacing:.3px;opacity:.9}
+.cc-discard b{font:400 10px/1.1 var(--display);word-break:break-word}
+.cc-discard small{font:900 6px/1.1 var(--body);opacity:.8}
+.cc-dir{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);z-index:4;text-align:center;font:400 24px/1 var(--display);color:#ffe36b;text-shadow:0 2px 6px #000}
+.cc-dir small{display:block;font:900 7px/1 var(--body);color:#fff4cf;letter-spacing:.3px}
+.cc-msg{position:relative;z-index:4;min-height:2.4em;padding:5px 8px;border-radius:10px;background:#2b0808cc;border:1px solid #ffffff22;text-align:center;font:900 10px/1.35 var(--body);color:#fff4cf}
+.cc-me{position:relative;z-index:4;display:flex;align-items:center;gap:6px;padding:2px 3px;color:#fff;font:900 9px var(--body);letter-spacing:.5px}
+.cc-me span{padding:3px 7px;border-radius:99px;background:#ffcf3d;color:#4a1800;font-weight:900}
+.cc-me b{font:400 13px var(--display)}
+.cc-me small{margin-left:auto;color:#ffd9a0;font:900 8px var(--body)}
+.cc-hand{position:relative;z-index:4;display:flex;justify-content:center;align-items:flex-end;min-height:104px;padding:7px 2px 2px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.cc-card{flex:0 0 62px;width:62px;height:92px;margin-left:-11px;padding:5px 4px;border:3px solid #fff;border-radius:9px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;scroll-snap-align:center;box-shadow:0 4px 0 #0007;overflow:hidden;transition:transform .12s,filter .12s,box-shadow .12s;transform:rotate(var(--rot,0deg));background:#e53935}
+.cc-card:first-child{margin-left:0}
+.cc-card:nth-child(2n){--rot:2deg}.cc-card:nth-child(2n+1){--rot:-2deg}
+.cc-card.red{background:linear-gradient(145deg,#ff5147,#b81717)}.cc-card.yellow{background:linear-gradient(145deg,#ffd93d,#c28d00);color:#3b2600}.cc-card.green{background:linear-gradient(145deg,#4bcf68,#167c30)}.cc-card.blue{background:linear-gradient(145deg,#4a9cff,#1557b8)}.cc-card.wild{background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0);color:#fff}
+.cc-card:not(:disabled){transform:rotate(var(--rot,0deg)) translateY(-4px);box-shadow:0 0 0 2px #ffe36b,0 8px 0 #0007;cursor:pointer}
+.cc-card:not(:disabled):active{transform:rotate(var(--rot,0deg)) translateY(1px) scale(.97)}
+.cc-card:disabled{opacity:.5;filter:grayscale(.45)}
+.cc-card .cc-type{font:900 6px/1.1 var(--body);letter-spacing:.2px;opacity:.9;text-transform:uppercase}
+.cc-card b{font:400 9px/1.12 var(--display);word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cc-card small{margin-top:auto;font:900 6px/1.1 var(--body);opacity:.8}
+.cc-card .cc-sym{font:900 18px/1 var(--display);text-align:center;margin-top:6px}
+.cc-back{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:2px;border:2px solid #fff;border-radius:5px;background:#151515;color:#fff;text-align:center}
+.cc-back b{font:900 16px/1 var(--display);color:#ffcf3d;transform:rotate(-12deg);text-shadow:1px 1px 0 #b51717}
+.cc-back span{font:900 6px/1.2 var(--body);letter-spacing:.3px}
+.cc-actions{position:relative;z-index:4;display:flex;gap:6px;flex-wrap:wrap}
+.cc-actions .btn{flex:1;min-width:96px;min-height:40px;margin:0;padding:8px 6px;font-size:11px}
+.cc-colors{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:8px;border-radius:14px;background:#2a0808;border:2px solid #ffe36b}
+.cc-colors b{grid-column:1/-1;text-align:center;font:400 17px var(--display);color:#ffe36b}
+.cc-colors .btn{min-height:44px;margin:0;font-size:12px}
+.cc-colors .red{background:#e53935}.cc-colors .yellow{background:#f4c20d;color:#3b2600}.cc-colors .green{background:#2e9e44}.cc-colors .blue{background:#1e73d8}
+@media(max-width:380px){.cc{padding:6px 5px}.cc-table{min-height:300px;height:48vh}.cc-center{width:160px;height:160px}.cc-card{flex-basis:56px;width:56px;height:84px;margin-left:-12px}.cc-seat{width:52px}.cc-seat .av{width:30px;height:30px}.cc-head b{font-size:12px}.cc-head{font-size:8px}.cc-draw{width:40px;height:58px}.cc-discard{width:54px;height:78px}}
 
 @keyframes gtKO{0%,40%{filter:none;opacity:1;border-color:var(--cline)}55%,100%{filter:grayscale(1);opacity:.35;border-color:var(--red)}}
 
@@ -1898,7 +1921,7 @@ function initPick(){
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
   const pb=$('#pickFriendsBtn');if(pb)pb.textContent=S.solo?'🌐 Play with friends':'✓ Friends mode — pick a game';
-  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves','Card Clash':'Classic color-and-number card battle'};
+  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves','Card Clash':'UNO-style color-and-question card battle'};
   $('#games').innerHTML=GM.map(g=>{
     const open=!!g[3]&&(g[0]!=='Card Clash'||ccOpen());
     return `<button class="game ${g[1]}${open?'':' soon'}" onclick="pickGame('${g[0]}',${open})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${open?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${open?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`;
@@ -2250,24 +2273,30 @@ function mpShowQ(){
 }
 
 /* Server-authoritative Card Clash: the room state carries every hand, the
-   current turn and the finish order. Only the current player may act. */
+   active color, the current turn and the finish order. Only the current
+   player may act. */
 function mpCard(){
   if(!mpServer())return;
   const s=mpSnap();if(!s)return;
   if(s.status==='ended'||s.phase==='done'){mpDone();return}
   if(G.card&&G.card.answering)return;
   clearInterval(G.tick);
-  const st=s.state&&s.state.card;if(!st||!st.hands){mpBar('This room needs the Card Clash database update.','warn');return}
+  const st=s.state&&s.state.card;
+  if(!st||!st.hands){mpBar('This room needs the Card Clash database update.','warn');return}
   if(Array.isArray(s.questions)&&s.questions.length)G.qs=s.questions;
   const me=RVMP.me();
   const hands=G.P.map(p=>Array.isArray(st.hands&&st.hands[p.u])?st.hands[p.u]:[]);
-  G.card={hands,deck:Array.isArray(st.deck)?st.deck:[],turn:st.turn|0,dir:st.dir|0||1,finish:Array.isArray(st.finish)?st.finish:[],msg:st.msg||'',last:st.last||null,active:st.active||null,answering:false,activeCard:null,activeIndex:-1,winner:st.winner|0,mp:true,over:!!st.over};
+  G.card={hands,deck:Array.isArray(st.deck)?st.deck:[],turn:st.turn|0,dir:st.dir|0||1,
+    finish:Array.isArray(st.finish)?st.finish:[],msg:st.msg||'',last:st.last||null,
+    color:st.color||(st.last&&st.last.c&&st.last.c!=='wild'?st.last.c:'red'),
+    active:st.active||null,answering:false,activeCard:null,activeIndex:-1,
+    winner:st.winner|0,mp:true,over:!!st.over,drawn:-1,colorPick:-1};
   G.mpShown=true;G.mpDone=false;G.mpRevealed=false;
   ccRender();board();mpBarOff();
   if(st.active&&String(st.active.uid)===String(me)){
     const idx=st.active.i|0;
     if(!G.qs||!G.qs[idx]){mpBar('Loading the next question…','warn');RVMP.sync(true).catch(()=>{});return}
-    G.card.answering=true;G.i=idx;G.card.msg='Type changed — answer the new question.';
+    G.card.answering=true;G.i=idx;G.card.msg='Answer the question to clear the card.';
     showQ();
   }
 }
@@ -2283,35 +2312,32 @@ function mpCardPlay(i){
   const me=G.P.findIndex(p=>p.u&&String(p.u)===String(RVMP.me()));
   if(c.turn!==me)return toast('Wait for your turn');
   const card=(c.hands[me]||[])[i];if(!card)return;
+  if(!ccLegal(card,c.color))return toast('Match '+ccColorName(c.color)+' or play a wild card');
   if(card.k==='q'){
     c.answering=true;c.activeCard=card;c.activeIndex=i;c.active=null;G.i=card.i;
-    c.msg='Answer the question card to discard it.';ccRender();showQ();return;
+    c.msg='Answer the '+ccColorName(card.c)+' question to discard it.';ccRender();showQ();return;
   }
-  if(card.k==='rev'){
-    const b=$('#box');
-    if(b)b.innerHTML='<div class="cc-actions"><button class="btn cyan" onclick="mpCardSpecial('+i+',\'reverse\')">🔄 Reverse order</button><button class="btn yellow" onclick="mpCardSpecial('+i+',\'pass\')">➡️ Pass turn</button></div>';
-    return;
-  }
-  if(card.k==='type'){
-    const b=$('#box');
-    if(b)b.innerHTML='<div class="cc-type">'+Object.keys(CC_TYPE).map(t=>`<button class="btn purple" onclick="mpCardSpecial(${i},null,'${t}')">${CC_TYPE[t]}</button>`).join('')+'</div>';
-    return;
-  }
+  if(ccIsWild(card)){G.colorPick=i;ccColorMenu();return}
   mpCardSpecial(i);
 }
-function mpCardSpecial(i,mode,type){
+function mpCardSpecial(i,color){
   if(!mpServer())return;
-  const payload={play:i};if(mode)payload.mode=mode;if(type)payload.type=type;
+  const payload={play:i};if(color)payload.color=color;
   $('#box').innerHTML='';
   window.RVMP.card(payload).then(()=>mpCard()).catch(e=>{toast(window.RVMP.friendly(e));mpCard()});
+}
+function mpCardDraw(){
+  if(!mpServer())return;
+  const c=G.card;if(!c||c.over||c.answering)return;
+  window.RVMP.card({draw:true}).then(()=>mpCard()).catch(e=>{toast(window.RVMP.friendly(e));mpCard()});
 }
 function mpCardSubmit(k,sk){
   const c=G.card;if(!c||c.mp!==true||!c.answering||G.mpDone)return;
   clearInterval(G.tick);
   const s=mpSnap();if(!s||s.phase==='done')return;
-  const card=c.activeCard,active=c.active;
+  const card=c.activeCard;
   let text='';
-  if(!sk){ if(card){const q=G.qs[c.i]||{};text=(q.t==='id'||q.t==='en')?(G.typed||''):(k>=0&&G.o&&G.o[k]?G.o[k].t:'')}else{const q=G.qs[G.i]||{};text=(q.t==='id'||q.t==='en')?(G.typed||''):(k>=0&&G.o&&G.o[k]?G.o[k].t:'')} }
+  if(!sk){const q=card?G.qs[c.i]||{}:G.qs[G.i]||{};text=(q.t==='id'||q.t==='en')?(G.typed||''):(k>=0&&G.o&&G.o[k]?G.o[k].t:'')}
   G.mpDone=true;mpCardLock('Answer locked — waiting for the table…');
   const payload=card?{play:c.activeIndex,answer:text}:{answer:text};
   window.RVMP.card(payload).then(()=>{G.mpDone=false;c.answering=false;c.activeCard=null;c.activeIndex=-1;mpCard()}).catch(e=>{
@@ -2321,6 +2347,7 @@ function mpCardSubmit(k,sk){
     const sb=$('#box .btn.yellow');if(sb){sb.disabled=false;sb.textContent='Submit'}
   });
 }
+
 
 function mpRunTick(){
   clearInterval(G.tick);
@@ -2903,7 +2930,7 @@ const BD=[
  ['quest30','🗓️','Quest Master','Complete 30 daily quests.','Complete the daily quest on 30 different days.','Legendary',(x,c)=>bdN(x,'quests')>=30],
  ['badge40','🏆','Completionist','Unlock 40 badges.','Collect 40 badges.','Legendary',(x,c)=>(x.bd||[]).length>=40]
 ],TH=[['cosmic','Cosmic',0],['ocean','Ocean',500],['sunset','Sunset',800],['forest','Forest',1100],['neon','Neon',1500],['candy','Candy',2000],['aurora','Aurora',2600],['lava','Crystal',3200],['galaxy','Arcane',3800],['sakura','Sakura',4500],['matrix','Matrix',5200],['storm','Clockwork',6000]];
-const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.','Card Clash: play a question card and answer it to discard it.','Card Clash action cards can reverse, skip, draw cards, or change the question type.'];let ti=0;
+const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.','Card Clash: match the active color, then answer the question to discard it.','Card Clash action cards work like UNO: Skip, Reverse, Draw Two, Wild, and Wild Draw Four.'];let ti=0;
 function xst(){const x=S&&S.x;if(!x)return{};x.st=x.st||{};if(x.st.correct==null&&x.tot)x.st.correct=x.tot;if(!x.st.modes&&Array.isArray(x.seen)&&x.seen.length){x.st.modes={};x.seen.forEach(m=>x.st.modes[m]=1)}return x.st}
 function qToday(){const x=S&&S.x;if(!x)return{d:td(),n:0,done:0};if(!x.q||typeof x.q!=='object')x.q={d:'',n:0,done:0};if(x.q.d!==td())x.q={d:td(),n:0,done:0};return x.q}
 function awardBadges(ctx){
@@ -4512,7 +4539,7 @@ Codebreaker:['🔐',['Tap a paper note on the wall and answer it. A correct answ
 
 'Boss Battle':['👾',['Correct answers damage the boss. Wrong answers hurt your team.','Beat 3 stages: Minion, Mini-boss, FINAL BOSS.','The final boss has a shield, a 20-second timer, and heals when you miss.']],
 'Tower Defense':['🏰',['Each question sends a wave of monsters down the road.','Correct answers earn 🔩 parts. Tap the map to place towers, or tap a tower to upgrade it.','Faster and typed answers earn extra parts. Wrong answers make monsters surge. Survive every wave for +200.']],
-'Card Clash':['🃏',['Each player starts with five question cards. On your turn, play a card and answer its question.','A correct answer discards the card. A wrong answer keeps it and draws one penalty card.','Use Reverse to change direction or pass, Skip to discard without answering, +1/+2 to make the next player draw, and Type to choose a different question type.','The first player to empty their hand wins. The match keeps going until only one player is left, so everyone gets a final rank.']]};
+'Card Clash':['🃏',['Each player starts with seven colored question cards. Match the active color, then answer the question to discard it.','A correct answer discards the card. A wrong answer keeps it and draws one penalty card.','Use Skip, Reverse, Draw Two, Wild, and Wild Draw Four like UNO. Wild cards let you choose the next color.','If you cannot match the color, draw one card. If it matches, play it; otherwise the turn passes.','The first player to empty their hand wins. The table keeps playing until everyone has a rank.']]};
 
 /* ===== Sky Climb: everyone climbs the same mountain ===== */
 const SC_TOP=1000;
@@ -4544,92 +4571,159 @@ if(left.length<=1){const w=left[0];if(w){w.s+=300;G.over=1;G.win=w.me?1:0;q.msg=
 function qrRender(){const root=$('#qrGame'),q=G.qr;if(!root||!q)return;const alive=G.P.filter(p=>!p.out).length,rd=q.res?q.round:q.round+1;
 root.innerHTML=`<div class="qr"><div class="qr-top"><span>👑 QUIZ ROYALE</span><b class="left">${alive} LEFT</b><span>ROUND ${Math.min(rd,99)}</span></div><div class="qr-grid">${G.P.map((p,k)=>{const r=q.res?q.res[k]:null,fresh=q.newOut.includes(p.n)&&q.res,st=p.out?'💀 OUT':r===true?'✅ SAFE':r===false?'⚠️ MISSED':'🟢 IN';return `<div class="qr-p${p.me?' me':''}${p.out?' out':''}${fresh?' newout':''}${r===true?' ok':r===false?' bad':''}"><div class="av" style="--c:${p.c}">${svg(p.a,p.mood)}</div><b>${p.me?'YOU':soloEsc(p.n)}</b><small>${st}</small></div>`}).join('')}</div><div class="qr-bar"><i style="width:${alive/G.P.length*100}%"></i></div><div class="qr-msg">${soloEsc(q.msg)}</div></div>`}
 
-/* ===== Card Clash: UNO-like question cards =====
-   Each seat holds question cards and a few action cards. A correct answer
-   discards the question card; a wrong answer keeps it and draws a penalty.
-   First empty hand wins, but the table keeps playing until one seat is left. */
-const CC_SPECIAL={rev:['🔄','Reverse','Change direction or pass the turn'],skip:['⏭️','Skip','Discard this card without answering'],plus1:['➕1','Draw One','Next player draws one card'],plus2:['➕2','Draw Two','Next player draws two cards'],type:['🎚️','Type Change','Answer a different question type']};
-const CC_TYPE={mc:'Multiple choice',tf:'True / False',id:'Identification',en:'Enumeration'};
-function ccTypeName(t){return CC_TYPE[t]||'Question'}
+/* ===== Card Clash: UNO-style question table =====
+   Colored question cards match the active color. Answer a question card
+   correctly to discard it; action cards work like UNO. */
+const CC_COLORS=['red','yellow','green','blue'];
+const CC_HEX={red:'#e53935',yellow:'#f4c20d',green:'#2e9e44',blue:'#1e73d8'};
+const CC_ACTION={skip:['⊘','Skip'],rev:['⇄','Reverse'],draw2:['+2','Draw Two'],wild:['★','Wild'],wild4:['+4','Wild Draw Four']};
+function ccColorName(c){return c==='wild'?'Wild':(c?c.charAt(0).toUpperCase()+c.slice(1):'—')}
 function ccSeatMe(){const k=G.P.findIndex(p=>p.me);return k<0?0:k}
+function ccIsWild(card){return !!card&&(card.k==='wild'||card.k==='wild4')}
+function ccTypeName(t){return {mc:'Multiple choice',tf:'True / False',id:'Identification',en:'Enumeration'}[t]||'Question'}
 function ccDeck(){
-  const deck=[];
-  (G.qs||[]).forEach((q,i)=>{for(let k=0;k<4;k++)deck.push({k:'q',i})});
-  const n=Math.max(2,G.P.length);
-  ['rev','skip','plus1','plus2','type'].forEach(k=>{for(let j=0;j<Math.max(2,Math.ceil(n/2));j++)deck.push({k})});
-  while(deck.length<G.P.length*5+12)deck.push({k:'q',i:Math.floor(Math.random()*Math.max(1,(G.qs||[]).length))});
+  const qs=G.qs||[],n=Math.max(2,G.P.length),deck=[];
+  const copies=Math.max(2,Math.ceil((n*7+18)/Math.max(1,qs.length*4)));
+  qs.forEach((q,i)=>CC_COLORS.forEach(c=>{for(let k=0;k<copies;k++)deck.push({k:'q',i,c})}));
+  CC_COLORS.forEach(c=>{
+    for(let k=0;k<Math.max(2,Math.ceil(n/2));k++)deck.push({k:'skip',c},{k:'rev',c},{k:'draw2',c});
+  });
+  for(let k=0;k<Math.max(4,n);k++)deck.push({k:'wild',c:'wild'},{k:'wild4',c:'wild'});
+  while(deck.length<n*7+18)deck.push({k:'q',i:Math.floor(Math.random()*Math.max(1,qs.length)),c:CC_COLORS[Math.floor(Math.random()*4)]});
   return sh(deck);
 }
 function ccInit(){
   const deck=ccDeck(),hands=G.P.map(()=>[]);
-  for(let k=0;k<5;k++)G.P.forEach((p,seat)=>{const c=deck.shift();if(c)hands[seat].push(c)});
-  G.P.forEach((p,seat)=>{
-    if(!hands[seat].some(c=>c.k==='q')){
-      let at=deck.findIndex(c=>c.k==='q');
-      if(at<0){deck.push({k:'q',i:Math.floor(Math.random()*Math.max(1,(G.qs||[]).length))});at=deck.length-1}
-      hands[seat][0]=deck.splice(at,1)[0];
-    }
-    p.s=0;p.summit=0;
-  });
-  G.card={hands,deck,turn:0,dir:1,finish:[],msg:'Your turn. Play a card from your hand.',last:null,active:null,answering:false,activeCard:null,activeIndex:-1,winner:-1,mp:false,over:0};
+  for(let k=0;k<7;k++)G.P.forEach((p,seat)=>{const card=deck.shift();if(card)hands[seat].push(card)});
+  let top=deck.shift()||{k:'q',i:0,c:'red'};
+  G.card={hands,deck,turn:0,dir:1,finish:[],msg:'Match the color. Play a card, answer its question.',last:top,
+    color:top.c==='wild'?'red':top.c,active:null,answering:false,activeCard:null,activeIndex:-1,
+    winner:-1,mp:false,over:0,drawn:-1,colorPick:-1};
   ccRender();
 }
-function ccStart(){
-  if(!G.card)return;
-  G.card.msg='Your turn. Play a card from your hand.';
-  ccRender();
-  if(G.card.turn!==ccSeatMe())setTimeout(ccBotTurn,700);
-}
-function ccDone(seat){return G.card&&G.card.finish.includes(seat)}
+function ccStart(){const c=G.card;if(!c)return;c.msg='Your turn. Match '+ccColorName(c.color)+', or play an action card.';ccRender();if(c.turn!==ccSeatMe())setTimeout(ccBotTurn,650)}
+function ccDone(seat){return !!(G.card&&G.card.finish.includes(seat))}
 function ccNext(from,step=1){
-  const n=G.P.length,dir=G.card.dir;
-  for(let i=1;i<=n;i++){
-    const s=((from+dir*step*i)%n+n)%n;
-    if(!ccDone(s))return s;
-  }
+  const c=G.card;if(!c)return -1;
+  const n=G.P.length;
+  for(let i=1;i<=n;i++){const s=((from+c.dir*step*i)%n+n)%n;if(!ccDone(s))return s}
   return -1;
 }
 function ccDraw(seat,n){
   const c=G.card;if(!c)return;
   for(let i=0;i<n;i++){
     if(!c.deck.length)c.deck=ccDeck();
-    const card=c.deck.shift();
-    if(card)c.hands[seat].push(card);
+    const card=c.deck.shift();if(card)c.hands[seat].push(card);
   }
 }
-function ccRemove(seat,idx){const h=G.card&&G.card.hands[seat];if(h&&idx>=0&&idx<h.length)h.splice(idx,1)}
-function ccLog(text){if(G.card)G.card.msg=text}
-function ccFinishSeat(seat){
-  const c=G.card;if(!c)return false;
-  if((c.hands[seat]||[]).length>0)return false;
-  if(!c.finish.includes(seat)){
-    c.finish.push(seat);
-    G.P[seat].s=1000-(c.finish.length-1)*100;
-    if(c.finish.length===1)c.winner=seat;
-    c.msg=(G.P[seat].me?'🏆 You emptied your hand first!':('🏆 '+G.P[seat].n+' emptied their hand first!'))+' The table keeps playing.';
-    if(G.P[seat].me){burst(innerWidth/2,240,55);snd('win')}
+function ccLegal(card,color){
+  if(!card)return false;
+  return ccIsWild(card)||card.c===color;
+}
+function ccCanPlay(hand,color){return (hand||[]).some(card=>ccLegal(card,color))}
+function ccCardLabel(card){
+  if(!card)return 'Card';
+  if(card.k==='q')return (G.qs&&G.qs[card.i]&&G.qs[card.i].q)||'Question';
+  return (CC_ACTION[card.k]||['?','Card'])[1];
+}
+function ccCardFace(card){
+  if(!card)return '<div class="cc-back"><b>UNO</b><span>QUESTION<br>CLASH</span></div>';
+  if(card.k==='q'){
+    const q=(G.qs&&G.qs[card.i])||{};
+    return '<span class="cc-type">'+soloEsc(ccTypeName(q.t))+'</span><b>'+soloEsc(q.q||'Question')+'</b><small>Answer to play</small>';
   }
-  if(c.finish.length>=G.P.length-1){
-    const last=G.P.findIndex((p,i)=>!c.finish.includes(i));
-    if(last>=0){c.finish.push(last);G.P[last].s=1000-(c.finish.length-1)*100}
-    c.over=1;G.over=1;G.win=c.winner===ccSeatMe()?1:0;
-    c.msg=(c.winner===ccSeatMe()?'🏆 You won Card Clash!':('🏆 '+G.P[c.winner].n+' won Card Clash!'))+' Final rank is locked.';
-    board();setTimeout(()=>finish(),1300);
-    return true;
+  const a=CC_ACTION[card.k]||['?','Card'];
+  return '<span class="cc-sym">'+a[0]+'</span><b>'+a[1]+'</b><small>Action card</small>';
+}
+function ccCardHTML(card,idx,disabled){
+  const cls=card?(ccIsWild(card)?'wild':card.c):'red';
+  return '<button class="cc-card '+cls+(card&&card.k==='q'?' q':'')+'" '+(disabled?'disabled':'')+' onclick="ccPlay('+idx+')" aria-label="'+soloEsc(ccCardLabel(card))+'">'+ccCardFace(card)+'</button>';
+}
+function ccSeatPositions(n){
+  const map={
+    1:[[50,9]],
+    2:[[24,10],[76,10]],
+    3:[[50,8],[8,34],[92,34]],
+    4:[[30,8],[70,8],[4,36],[96,36]],
+    5:[[50,7],[20,10],[80,10],[4,38],[96,38]],
+    6:[[30,7],[70,7],[4,32],[96,32],[12,62],[88,62]],
+    7:[[50,7],[24,10],[76,10],[4,31],[96,31],[12,62],[88,62]]
+  };
+  return map[n]||map[7].slice(0,n);
+}
+function ccRender(){
+  const c=G.card,root=$('#ccGame');if(!c||!root)return;
+  const me=ccSeatMe(),turn=G.P[c.turn],mine=c.hands[me]||[],ops=G.P.map((p,k)=>({p,k})).filter(x=>x.k!==me);
+  const pos=ccSeatPositions(ops.length);
+  const dir=c.dir>0?'↻':'↺';
+  const seatHTML=ops.map(({p,k},i)=>{
+    const xy=pos[i]||[50,50];
+    return '<div class="cc-seat'+(k===c.turn?' turn':'')+(ccDone(k)?' done':'')+'" style="left:'+xy[0]+'%;top:'+xy[1]+'%"><div class="av" style="--c:'+p.c+'">'+svg(p.a,p.mood)+'</div><b>'+soloEsc(p.n)+'</b><em>'+(ccDone(k)?'🏁':(c.hands[k]||[]).length)+'</em></div>';
+  }).join('');
+  const legal=ccCanPlay(mine,c.color);
+  root.innerHTML='<div class="cc">'+
+    '<div class="cc-head"><span>🃏 CARD CLASH</span><b>'+soloEsc(turn?turn.n:'—')+'’s turn</b><span>'+dir+' '+ccColorName(c.color)+'</span></div>'+
+    '<div class="cc-table">'+seatHTML+
+      '<div class="cc-center">'+
+        '<div class="cc-wheel" style="--active:'+CC_HEX[c.color]+'"><span></span></div>'+
+        '<button class="cc-draw" onclick="ccDrawCard()" '+(c.turn!==me||c.answering||c.over?'disabled':'')+'><span>UNO</span><small>DRAW</small><b>'+(c.deck||[]).length+'</b></button>'+
+        '<div class="cc-discard '+(c.last?(ccIsWild(c.last)?'wild':c.last.c):'empty')+'">'+ccCardFace(c.last)+'</div>'+
+        '<div class="cc-dir">'+dir+'<small>'+ccColorName(c.color)+'</small></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="cc-msg">'+soloEsc(c.msg||'')+'</div>'+
+    '<div class="cc-me"><span>YOU</span><b>'+mine.length+' cards</b><small>'+ccColorName(c.color)+' is active</small></div>'+
+    '<div class="cc-hand">'+mine.map((card,i)=>ccCardHTML(card,i,c.turn!==me||c.answering||c.over||!ccLegal(card,c.color))).join('')+'</div>'+
+    '<div class="cc-actions">'+(c.turn===me&&!c.answering&&!c.over?'<button class="btn cyan" onclick="ccDrawCard()">🃏 Draw card</button><button class="btn yellow" onclick="ccHint()">💡 Hint</button>':'<button class="btn ghost" disabled>'+(legal?'Play a card':'No matching card — draw')+'</button>')+'</div>'+
+  '</div>';
+  const b=$('#box');if(b&&!c.answering&&!c.over)b.innerHTML='';
+}
+function ccHint(){const c=G.card;if(!c||c.turn!==ccSeatMe())return;const hand=c.hands[ccSeatMe()]||[];toast(ccCanPlay(hand,c.color)?'Play a card that matches '+ccColorName(c.color)+', or use a wild card.':'No matching card. Draw one.')}
+function ccPlay(i){
+  const c=G.card;if(c&&c.mp)return mpCardPlay(i);
+  if(!c||c.over||c.answering)return;
+  if(c.turn!==ccSeatMe())return toast('Wait for your turn');
+  const card=c.hands[ccSeatMe()][i];if(!card)return;
+  if(!ccLegal(card,c.color))return toast('Match '+ccColorName(c.color)+' or play a wild card');
+  if(card.k==='q'){
+    c.answering=true;c.activeCard=card;c.activeIndex=i;c.active={i:card.i};G.i=card.i;
+    c.msg='Answer the '+ccColorName(card.c)+' question to discard it.';
+    ccRender();showQ();return;
   }
-  return false;
+  if(ccIsWild(card)){G.colorPick=i;ccColorMenu();return}
+  ccAction(ccSeatMe(),i,card);
+}
+function ccColorMenu(){
+  const b=$('#box');if(!b)return;
+  b.innerHTML='<div class="cc-colors"><b>Choose a color</b>'+CC_COLORS.map(c=>'<button class="btn '+c+'" onclick="ccPickColor(\''+c+'\')">'+ccColorName(c)+'</button>').join('')+'</div>';
+}
+function ccPickColor(color){
+  const c=G.card;if(!c)return;
+  const idx=G.colorPick;G.colorPick=-1;$('#box').innerHTML='';
+  if(c.mp)return mpCardSpecial(idx,color);
+  const card=c.hands[ccSeatMe()][idx];if(card)ccAction(ccSeatMe(),idx,card,color);
+}
+function ccAction(seat,idx,card,color){
+  const c=G.card;if(!c||!card)return;
+  c.hands[seat].splice(idx,1);c.last=card;c.color=ccIsWild(card)?(color||'red'):card.c;c.drawn=-1;
+  if(card.k==='skip'){c.msg='⊘ Skip — the next player loses the turn.';if(ccFinishSeat(seat))return;ccAdvanceFrom(seat,2);return}
+  if(card.k==='rev'){c.dir*=-1;c.msg='⇄ Direction reversed.';if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return}
+  if(card.k==='draw2'||card.k==='wild4'){
+    const n=card.k==='wild4'?4:2,target=ccNext(seat);
+    if(target>=0){ccDraw(target,n);c.msg=(card.k==='wild4'?'+4':'+2')+' — '+G.P[target].n+' draws '+n+' and loses the turn.';if(ccFinishSeat(seat))return;ccAdvanceFrom(target);return}
+  }
+  c.msg=(ccIsWild(card)?'★ Wild — color is now '+ccColorName(c.color)+'.':'Played '+ccCardLabel(card)+'.');
+  if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);
 }
 function ccAdvanceFrom(from,step=1){
   const c=G.card;if(!c||c.over)return;
-  const next=ccNext(from,step);
-  if(next<0){ccRender();return}
-  c.turn=next;
-  ccRender();
-  if(next!==ccSeatMe())setTimeout(ccBotTurn,650);
+  const next=ccNext(from,step);if(next<0){ccRender();return}
+  c.turn=next;c.answering=false;c.active=null;c.activeCard=null;c.activeIndex=-1;c.drawn=-1;
+  ccRender();if(next!==ccSeatMe())setTimeout(ccBotTurn,650);
 }
-function ccAfterAnswer(seat,ok){
+function ccAfterAnswer(seat,ok,card){
   const c=G.card;if(!c||c.over)return;
-  if(ok)c.msg='✅ Correct — card discarded.';
+  if(ok){c.last=card;c.color=card.c;c.msg='✅ Correct — '+ccColorName(card.c)+' card discarded.'}
   else{c.msg='❌ Wrong — the card stays and you draw one.';ccDraw(seat,1)}
   if(ccFinishSeat(seat))return;
   ccAdvanceFrom(seat);
@@ -4640,107 +4734,50 @@ function ccAnswer(ok,k,el,sk){
   const seat=ccSeatMe(),card=c.activeCard,idx=c.activeIndex;
   c.answering=false;c.activeCard=null;c.activeIndex=-1;c.active=null;
   try{qPop(false)}catch(e){}
-  if(ok){
-    let at=idx;
-    if(at<0||c.hands[seat][at]!==card)at=c.hands[seat].indexOf(card);
-    if(at>=0)c.hands[seat].splice(at,1);
-    G.right=(G.right||0)+1;
+  if(ok&&card){let at=idx;if(at<0||c.hands[seat][at]!==card)at=c.hands[seat].indexOf(card);if(at>=0)c.hands[seat].splice(at,1);G.right=(G.right||0)+1}
+  ccAfterAnswer(seat,!!ok,card);
+}
+function ccDrawCard(){
+  const c=G.card;if(c&&c.mp)return mpCardDraw();
+  if(!c||c.over||c.answering||c.turn!==ccSeatMe())return;
+  ccDraw(ccSeatMe(),1);const me=ccSeatMe(),card=c.hands[me][c.hands[me].length-1];
+  c.drawn=c.hands[me].length-1;
+  if(card&&ccLegal(card,c.color)){c.msg='Drew a '+ccColorName(card.c)+' card. Play it or pass.';ccRender()}
+  else{c.msg='Drew a card — no match, turn passes.';ccAdvanceFrom(me)}
+}
+function ccFinishSeat(seat){
+  const c=G.card;if(!c)return false;
+  if((c.hands[seat]||[]).length>0)return false;
+  if(!c.finish.includes(seat)){
+    c.finish.push(seat);G.P[seat].s=1000-(c.finish.length-1)*100;
+    if(c.finish.length===1)c.winner=seat;
+    c.msg=(G.P[seat].me?'🏆 You emptied your hand first!':('🏆 '+G.P[seat].n+' emptied their hand first!'))+' The table keeps playing.';
+    if(G.P[seat].me){burst(innerWidth/2,220,45);snd('win')}
   }
-  ccAfterAnswer(seat,!!ok);
-}
-function ccCardFace(card){
-  if(!card)return '🂠';
-  if(card.k==='q')return '📝';
-  return (CC_SPECIAL[card.k]||['🃏'])[0];
-}
-function ccCardHTML(card,idx,disabled){
-  const q=card&&card.k==='q'?(G.qs[card.i]||{}):null;
-  const meta=card&&card.k==='q'?['📝','Question',q.q||'',ccTypeName(q.t)]:(CC_SPECIAL[card&&card.k]||['🃏','Card','','']);
-  return `<button class="cc-card ${card?card.k:'q'}" ${disabled?'disabled':''} onclick="ccPlay(${idx})"><span class="ci">${meta[0]}</span><b>${soloEsc(meta[1])}</b><small>${soloEsc(meta[2]||'')}</small><span class="ct">${soloEsc(meta[3]||'')}</span></button>`;
-}
-function ccRender(){
-  const c=G.card,root=$('#ccGame');if(!c||!root)return;
-  const me=ccSeatMe(),turn=G.P[c.turn],mine=c.hands[me]||[];
-  const ops=G.P.map((p,k)=>({p,k})).filter(x=>x.k!==me);
-  const dir=c.dir>0?'↻ Clockwise':'↺ Counter-clockwise';
-  root.innerHTML=`<div class="cc"><div class="cc-top"><span>🃏 CARD CLASH</span><span>${c.finish.length?'🏁 '+c.finish.length+' finished':'First empty hand wins'}</span><small>${soloEsc(turn?turn.n:'—')}'s turn</small></div><div class="cc-opps">${ops.map(({p,k})=>`<div class="cc-op${k===c.turn?' turn':''}${ccDone(k)?' done':''}"><div class="av" style="--c:${p.c}">${svg(p.a,p.mood)}</div><b>${p.me?'YOU':soloEsc(p.n)}</b><em>${ccDone(k)?'🏁':(c.hands[k]||[]).length}</em></div>`).join('')}</div><div class="cc-table"><div class="cc-pile"><div class="cc-discard${c.last?'':' empty'}">${ccCardFace(c.last)}</div><div class="cc-stack">DECK<b>${c.deck.length}</b></div></div><div class="cc-dir">${dir}<small>${c.finish.length?'finish order':'turn order'}</small></div></div><div class="cc-msg">${soloEsc(c.msg||'')}</div><div class="cc-finish">${c.finish.length?'<b>Finish order:</b> '+c.finish.map((s,i)=>`<span>${i+1}. ${soloEsc(G.P[s]?G.P[s].n:'—')}</span>`).join(''):''}</div><div class="cc-hand">${mine.map((card,i)=>ccCardHTML(card,i,c.turn!==me||c.answering||c.over)).join('')||'<div class="cc-msg">Your hand is empty — waiting for the finish.</div>'}</div><div class="cc-actions">${c.turn===me&&!c.answering&&!c.over?'<button class="btn yellow" onclick="ccHint()">💡 Hint</button>':''}</div></div>`;
-  if(!c.answering&&!c.over){const b=$('#box');if(b&&!b.querySelector('.cc-type')&&!b.querySelector('.cc-actions'))b.innerHTML=''}
-}
-function ccHint(){if(G.card&&G.card.turn===ccSeatMe())toast('Play a question card and answer correctly, or use an action card to change the table.')}
-function ccPlay(i){
-  const c=G.card;if(c&&c.mp)return mpCardPlay(i);
-  if(!c||c.over||c.answering)return;
-  if(c.turn!==ccSeatMe())return toast('Wait for your turn');
-  const card=c.hands[ccSeatMe()][i];if(!card)return;
-  if(card.k==='q'){
-    c.answering=true;c.activeCard=card;c.activeIndex=i;c.active={i:card.i};
-    G.i=card.i;c.msg='Answer the question card to discard it.';
-    ccRender();showQ();return;
+  if(c.finish.length>=G.P.length-1){
+    const last=G.P.findIndex((p,i)=>!c.finish.includes(i));
+    if(last>=0){c.finish.push(last);G.P[last].s=1000-(c.finish.length-1)*100}
+    c.over=1;G.over=1;G.win=c.winner===ccSeatMe()?1:0;
+    c.msg=(c.winner===ccSeatMe()?'🏆 You won Card Clash!':('🏆 '+G.P[c.winner].n+' won Card Clash!'))+' Final rank is locked.';
+    board();setTimeout(finish,1300);return true;
   }
-  c.hands[ccSeatMe()].splice(i,1);c.last=card;
-  if(card.k==='rev'){c.msg='Reverse card — choose reverse or pass.';ccRender();ccReverseMenu();return}
-  if(card.k==='skip'){c.msg='⏭️ Skipped your question card.';ccRender();ccAdvanceFrom(ccSeatMe());return}
-  if(card.k==='plus1'||card.k==='plus2'){
-    const n=card.k==='plus2'?2:1,target=ccNext(ccSeatMe());
-    if(target>=0){ccDraw(target,n);c.msg='➕'+n+' — '+G.P[target].n+' draws '+n+' card'+(n>1?'s':'')+' and loses the turn.';ccRender();ccAdvanceFrom(target)}
-    return;
-  }
-  if(card.k==='type'){c.msg='🎚️ Choose the question type you want.';ccRender();ccTypeMenu();return}
-}
-function ccReverseMenu(){
-  const b=$('#box');if(!b)return;
-  b.innerHTML='<div class="cc-actions"><button class="btn cyan" onclick="ccReverseChoice(\'reverse\')">🔄 Reverse order</button><button class="btn yellow" onclick="ccReverseChoice(\'pass\')">➡️ Pass turn</button></div>';
-}
-function ccReverseChoice(mode){
-  const c=G.card;if(!c||c.over)return;
-  if(mode==='reverse'){c.dir*=-1;c.msg='🔄 Direction reversed.'}
-  else c.msg='➡️ Turn passed.';
-  $('#box').innerHTML='';ccRender();ccAdvanceFrom(ccSeatMe());
-}
-function ccTypeMenu(){
-  const b=$('#box');if(!b)return;
-  b.innerHTML='<div class="cc-type">'+Object.keys(CC_TYPE).map(t=>`<button class="btn purple" onclick="ccPickType('${t}')">${CC_TYPE[t]}</button>`).join('')+'</div>';
-}
-function ccPickType(t){
-  const c=G.card;if(!c||c.over)return;
-  const idx=(G.qs||[]).findIndex(q=>q.t===t);
-  $('#box').innerHTML='';
-  if(idx<0){c.msg='No '+ccTypeName(t)+' question is available. Turn passes.';ccRender();ccAdvanceFrom(ccSeatMe());return}
-  const card={k:'q',i:idx};
-  c.hands[ccSeatMe()].push(card);
-  c.activeCard=card;c.activeIndex=c.hands[ccSeatMe()].length-1;c.answering=true;c.active={i:idx};
-  G.i=idx;c.msg='🎚️ Type changed to '+ccTypeName(t)+'. Answer the new card.';
-  ccRender();showQ();
+  return false;
 }
 function ccBotTurn(){
   const c=G.card;if(!c||c.mp||c.over)return;
   const seat=c.turn;if(seat===ccSeatMe()){ccRender();return}
-  const hand=c.hands[seat]||[];
-  if(!hand.length){if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return}
-  const i=Math.floor(Math.random()*hand.length),card=hand[i];
+  const hand=c.hands[seat]||[];if(!hand.length){if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return}
+  const i=hand.findIndex(card=>ccLegal(card,c.color));
+  if(i<0){ccDraw(seat,1);c.msg=G.P[seat].n+' drew a card.';ccAdvanceFrom(seat);return}
+  const card=hand[i];
   if(card.k==='q'){
     const acc=[.42,.58,.72][df()]||.6,ok=Math.random()<acc;
-    if(ok)hand.splice(i,1);else ccDraw(seat,1);
-    c.msg=(ok?'✅ ':'❌ ')+G.P[seat].n+(ok?' discarded a card.':' missed and drew one.');
-    if(ccFinishSeat(seat))return;
-    ccAdvanceFrom(seat);return;
+    if(ok){hand.splice(i,1);c.last=card;c.color=card.c;c.msg='✅ '+G.P[seat].n+' answered and discarded.';G.right=(G.right||0)+1}
+    else{c.msg='❌ '+G.P[seat].n+' missed and drew one.';ccDraw(seat,1)}
+    if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return;
   }
-  hand.splice(i,1);c.last=card;
-  if(card.k==='rev'){if(Math.random()<.5)c.dir*=-1;c.msg='🔄 '+G.P[seat].n+' reversed the order.';ccAdvanceFrom(seat);return}
-  if(card.k==='skip'){c.msg='⏭️ '+G.P[seat].n+' skipped.';ccAdvanceFrom(seat);return}
-  if(card.k==='plus1'||card.k==='plus2'){
-    const n=card.k==='plus2'?2:1,target=ccNext(seat);
-    if(target>=0){ccDraw(target,n);c.msg='➕'+n+' — '+G.P[target].n+' draws '+n+'.';ccAdvanceFrom(target)}return;
-  }
-  if(card.k==='type'){
-    const t=['mc','tf','id','en'][Math.floor(Math.random()*4)],idx=(G.qs||[]).findIndex(q=>q.t===t);
-    if(idx<0){ccAdvanceFrom(seat);return}
-    const q={k:'q',i:idx};hand.push(q);c.msg='🎚️ '+G.P[seat].n+' changed the type to '+ccTypeName(t)+'.';
-    const ok=Math.random()<[.42,.58,.72][df()];
-    if(ok)hand.splice(hand.indexOf(q),1);else ccDraw(seat,1);
-    if(ccFinishSeat(seat))return;
-    ccAdvanceFrom(seat);
-  }
+  const color=ccIsWild(card)?CC_COLORS[Math.floor(Math.random()*4)]:card.c;
+  ccAction(seat,i,card,color);
 }
 
 
@@ -6004,7 +6041,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-18c"></script>
+<script src="revuzz-cloud.js?v=2026-12-18d"></script>
 <script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>
