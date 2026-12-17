@@ -1396,7 +1396,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17f',
+      build: '2026-12-17g',
       presenceFor: presenceFor,
       presenceStart: presenceStart,
       presenceTrack: presenceTrack,
@@ -3231,6 +3231,10 @@
       SOC.lastKey = '';
     }
     try { socSyncProfileButton(); } catch (e) {}
+    try {
+      var sm = document.getElementById('socialModal');
+      if (sm && sm.classList.contains('on')) socRender();
+    } catch (e) {}
     return SOC.data;
   }
 
