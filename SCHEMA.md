@@ -187,6 +187,14 @@ rate-limit guesses. `recovery_events` is the append-only audit trail
 pending requests and room invites. All browser access goes through
 `revuzz_friend_*` RPCs.
 
+### `player_presence` — online heartbeat
+
+`user_id`, `last_seen`, `playing`, `mode`. The browser pings
+`revuzz_presence_ping()` every 20 seconds; a player counts as online while
+`last_seen` is under 70 seconds old. `revuzz_presence_list(names)` returns the
+status for names already displayed, and `revuzz_presence_clear()` removes the
+row on logout. The table has no direct browser grants.
+
 ### `room_invites` — friend invites into a room
 
 `room_code`, `from_id`, `to_id`, `status`, timestamps. Unique per
@@ -252,6 +260,7 @@ All browser access goes through `revuzz_room_invite*` RPCs.
 | `revuzz_admin_overview()` / `revuzz_admin_student(sn)` | admin only | teacher dashboard read models |
 | `revuzz_admin_end_room(code)` / `revuzz_admin_kick_player(code, sn)` | admin only | moderation helpers |
 | `revuzz_friend_request`, `revuzz_friend_respond`, `revuzz_friend_remove`, `revuzz_friend_cancel` | signed-in | friend requests, pending cancellation; all tables stay closed |
+| `revuzz_presence_ping`, `revuzz_presence_list`, `revuzz_presence_clear` | signed-in | online/playing heartbeat; no direct table access |
 | `revuzz_room_invite`, `revuzz_room_invite_respond` | signed-in | room invitations |
 | `revuzz_bug_report`, `revuzz_admin_bug_reports`, `revuzz_admin_bug_update` | student / admin | submit and resolve bug reports |
 
@@ -287,7 +296,7 @@ moved into RPCs later.
 | `room_messages` | members of that room only | insert as yourself while the room is live; delete your own |
 | `room_answers` | nobody (correctness secret) | `mp_answer` only |
 | `recovery_codes`, `recovery_attempts`, `recovery_events` | nobody | recovery/admin RPCs only |
-| `friend_requests`, `room_invites`, `bug_reports` | nobody | social/report RPCs only |
+| `friend_requests`, `room_invites`, `bug_reports`, `player_presence` | nobody | social/report/presence RPCs only |
 | catalogs | anyone | no writes |
 
 ## Why some fields are `jsonb`
