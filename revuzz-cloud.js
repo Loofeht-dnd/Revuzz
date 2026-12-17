@@ -2188,14 +2188,22 @@
   var DUP_IGNORE = ('complete completes sentence which term identify missing name list what give state word fill blank ' +
     'select best answer choose correct option choice true false determine whether statement decide mark judge check ' +
     'finish belongs supply find described describes').split(' ');
-  function dupTokens(q) {
-    var txt = String((q && (q.src || q.q)) || '').toLowerCase().replace(/_____/g, ' ');
-    var w = txt.match(/[a-z0-9]{3,}/g) || [], seen = {}, out = [];
+  function tokenList(txt) {
+    var w = String(txt || '').toLowerCase().replace(/_____/g, ' ').match(/[a-z0-9]{3,}/g) || [], seen = {}, out = [];
     w.forEach(function (x) {
       if (seen[x] || DUP_IGNORE.indexOf(x) >= 0 || (typeof AI_STOP !== 'undefined' && AI_STOP.indexOf(x) >= 0)) return;
       seen[x] = 1; out.push(x);
     });
     return out;
+  }
+  function dupTokens(q) { return tokenList(q && (q.src || q.q)); }
+  function promptTokens(q) { return tokenList(q && q.q); }
+  function jaccard(ta, tb) {
+    if (!ta.length || !tb.length) return 0;
+    var set = {}, inter = 0;
+    ta.forEach(function (x) { set[x] = 1; });
+    tb.forEach(function (x) { if (set[x]) inter++; });
+    return inter / (ta.length + tb.length - inter);
   }
   function dupAnswer(q) {
     if (!q || q.t === 'tf') return '';
@@ -2205,10 +2213,12 @@
   function isDupQ(a, b) {
     var ta = a.__tk || (a.__tk = dupTokens(a)), tb = b.__tk || (b.__tk = dupTokens(b));
     if (!ta.length || !tb.length) return qKeyOf(a) === qKeyOf(b);
-    var set = {}, inter = 0;
-    ta.forEach(function (x) { set[x] = 1; });
-    tb.forEach(function (x) { if (set[x]) inter++; });
-    var j = inter / (ta.length + tb.length - inter);
+    /* A real paraphrase can share the source fact but must keep its own
+       wording. Only compare source overlap when the prompts are close. */
+    var pa = a.__pk || (a.__pk = promptTokens(a)), pb = b.__pk || (b.__pk = promptTokens(b));
+    var pj = jaccard(pa, pb);
+    if (a.t === b.t && pj < 0.58) return false;
+    var j = jaccard(ta, tb);
     if (a.t !== b.t) return j >= 0.85;
     if (j >= 0.72) return true;
     var x1 = dupAnswer(a), x2 = dupAnswer(b);
@@ -2222,8 +2232,8 @@
       for (var k = 0; k < kept.length; k++) if (isDupQ(q, kept[k])) return;
       kept.push(q);
     });
-    kept.forEach(function (q) { try { delete q.__tk; } catch (e) {} });
-    base.forEach(function (q) { try { delete q.__tk; } catch (e) {} });
+    kept.forEach(function (q) { try { delete q.__tk; delete q.__pk; } catch (e) {} });
+    base.forEach(function (q) { try { delete q.__tk; delete q.__pk; } catch (e) {} });
     return kept;
   }
   AI.dedupe = dedupeQs;
@@ -2388,7 +2398,7 @@
       return list.filter(function (x) { return x != null && String(x).trim(); }).map(String);
     }
     function clean(text) {
-      var cloze = /^(Fill in the blank|Which term completes this sentence\?|Identify the missing term|Name the missing term|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
+      var cloze = /^(Fill in the blank|Which term completes this sentence\?|Identify the missing term|Name the missing term|Name the missing items?|List the missing items?|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
       var tagalog = /^(Kumpletuhin ang pangungusap|Aling salita ang kulang\?|Isulat ang nawawalang salita|Anong salita ang dapat ilagay\?|Tapusin ang pahayag|Hanapin ang nawawalang salita|Aling termino ang bubuo dito\?|Tukuyin ang termino|Anong termino ang inilalarawan\?|Aling termino ang tinutukoy\?|Sabihin ang termino|Pangalanan ang termino|Ano ang termino\?|Ibigay ang termino|Sabihin kung tama o mali|Tama ba o mali ang pahayag\?|Tukuyin kung tama ang pahayag|Suriin ang pahayag|Markahan ang pahayag na tama o mali\?|Tama ba ito\?|Isa-isahin ang nawawalang termino|Pangalanan ang mga nawawalang termino|Isulat ang lahat ng nawawalang termino|Ibigay ang mga nawawalang termino|Aling mga termino ang kulang\?|Isulat ang mga nawawalang termino):?\s*/i;
       return String(text).replace(cloze, '')
         .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these|Which option correctly completes this\?|Select the best answer|Which choice is correct\?|Choose the correct option|Which answer fits\?|Pick the best option|Which of these is correct\?|Identify the term|What term is being described\?|Which term is described\?|State the term|Name the term|Give the term|List the missing terms|Name the missing terms|State all missing terms|Provide the missing terms|Which terms are missing\?|Give all missing terms|Write the missing terms|Identify all missing terms|Determine whether this is true or false|State whether this is true or false|Decide if this statement is true|Mark this statement true or false|Check whether this is true):?\s*/i, '')
@@ -2428,10 +2438,37 @@
     function definitionOf(q) {
       var src = sourceOf(q), ans = answerOf(q);
       if (!src || !ans) return '';
+      var person = /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(ans);
+      var who = person ? 'Who' : 'What';
       var m = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+(is|are|was|were)\\s+(.+)$', 'i'));
-      if (m) return T('What ' + m[1].toLowerCase() + ' ' + m[2].replace(/[.!?]+$/, '') + '?', 'Ano ang ' + m[2].replace(/[.!?]+$/, '') + '?');
+      if (m) return T(who + ' ' + m[1].toLowerCase() + ' ' + m[2].replace(/[.!?]+$/, '') + '?', (person ? 'Sino' : 'Ano') + ' ang ' + m[2].replace(/[.!?]+$/, '') + '?');
       var m2 = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+([a-z]+s)\\s+(.+)$', 'i'));
-      if (m2) return T('What ' + m2[1].toLowerCase() + ' ' + m2[2].replace(/[.!?]+$/, '') + '?', 'Ano ang ' + m2[2].replace(/[.!?]+$/, '') + '?');
+      if (m2) return T(who + ' ' + m2[1].toLowerCase() + ' ' + m2[2].replace(/[.!?]+$/, '') + '?', (person ? 'Sino' : 'Ano') + ' ang ' + m2[2].replace(/[.!?]+$/, '') + '?');
+      return '';
+    }
+    /* Turn the source sentence into a different question form instead of
+       putting a new label in front of the same sentence. */
+    function sourceQuestion(q) {
+      var blank = blankOf(q), ans = answerOf(q);
+      if (!blank || !ans) return '';
+      var b = blank.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+      var person = /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(ans) || /^(who|whom|whose)$/i.test(ans);
+      var who = person ? 'Who' : 'What';
+      var m = b.match(/^_____\s+(is|are|was|were)\s+(.+)$/i);
+      if (m) {
+        var be = m[1].toLowerCase(), tail = m[2].replace(/[.!?]+$/, '');
+        return T(who + ' ' + be + ' ' + tail + '?', (person ? 'Sino' : 'Ano') + ' ang ' + tail + '?');
+      }
+      m = b.match(/^_____\s+([a-z]+)\s+(.+)$/i);
+      if (m && !/^(and|or|of|to|in|on|for|with|by|from|as|that|which|who)$/i.test(m[1])) {
+        var verb = m[1], rest = m[2].replace(/[.!?]+$/, '');
+        return T(who + ' ' + verb + ' ' + rest + '?', (person ? 'Sino' : 'Aling termino') + ' ang ' + verb + ' ' + rest + '?');
+      }
+      m = b.match(/^(.+?)\s+(is|are|was|were)\s+_____$/i);
+      if (m) {
+        var subj = m[1].replace(/[.!?]+$/, ''), link = m[2].toLowerCase();
+        return T('What ' + link + ' ' + subj + '?', 'Ano ang ' + subj + '?');
+      }
       return '';
     }
     function build(q, target, r) {
@@ -2441,8 +2478,10 @@
         if (q.t === 'mc' && q.a && q.a.length >= 2) opts = [q.a[0]].concat(q.a.slice(1).reverse());
         else opts = [answer].concat(distractors(q, 3));
         if (!answer || opts.length < 2) return null;
-        var core = def || (blank && /_____/.test(blank) ? T('Which term completes this sentence? ', 'Aling salita ang bubuo sa pangungusap? ') + blank : text);
-        var stem = r === 0 ? core : (set.mc[r % set.mc.length]).replace('{q}', core);
+        var alt = r > 0 ? sourceQuestion(q) : '';
+        var core = def || (blank && /_____/.test(blank) ? blank : text);
+        var first = def || (blank && /_____/.test(blank) ? T('Which term completes this sentence? ', 'Aling salita ang bubuo sa pangungusap? ') + blank : text);
+        var stem = alt || (r === 0 ? first : (set.mc[r % set.mc.length]).replace('{q}', core));
         return { t: 'mc', q: stem, a: opts };
       }
       if (target === 'tf') {
@@ -2459,10 +2498,11 @@
       if (!list.length) return null;
       var hasBlank = !!(blank && /_____/.test(blank));
       var base2 = hasBlank ? blank : (def || text);
+      var alt2 = r > 0 && target === 'id' ? sourceQuestion(q) : '';
       var first2 = hasBlank ? ((target === 'en' ? T('Name the missing term: ', 'Isa-isahin ang nawawalang termino: ') : T('Identify the missing term: ', 'Tukuyin ang nawawalang termino: ')) + blank) : (target === 'en' ? T('List: ', 'Ilista: ') + text : T('Identify: ', 'Tukuyin: ') + text);
       var pool = target === 'en' ? set.en : set.id;
-      var stem2 = r === 0 ? first2 : pool[r % pool.length].replace('{q}', base2);
-      return { t: target, q: stem2, c: list };
+      var stem2 = alt2 || (r === 0 ? first2 : pool[r % pool.length].replace('{q}', base2));
+      return { t: target, q: stem2, c: target === 'en' && r > 0 && list.length > 1 ? list.slice().reverse() : list };
     }
     var made = {};
     for (var r = 0; r < 24 && out.length < need && base.length; r++) {
@@ -3215,6 +3255,9 @@
     if (/request_not_found/.test(m)) return 'That request is no longer waiting.';
     if (/report_too_short/.test(m)) return 'Write at least a few words.';
     if (/report_too_long/.test(m)) return 'That report is too long.';
+    if (/location_too_long/.test(m)) return 'Keep the location under 300 characters.';
+    if (/bad_image/.test(m)) return 'That picture format is not supported. Use PNG, JPG, or WebP.';
+    if (/image_too_large/.test(m)) return 'That picture is too large. Try a smaller screenshot.';
     if (/too_many_reports/.test(m)) return 'You have sent enough reports today. Try again tomorrow.';
     if (/not_authenticated|JWT/i.test(m)) return 'Please log in again.';
     return m || 'Something went wrong. Try again.';
@@ -3527,11 +3570,24 @@
     }).then(socRender).catch(function (e) { toast(socFriendly(e)); });
   }
 
-  function socReportBug(message) {
+  function socReportBug(message, where, imageData) {
     if (!socCanUse()) return Promise.reject(new Error('Reports need internet and a login'));
     var page = String((typeof S !== 'undefined' && S.mode) || '') + ' · ' + location.pathname;
-    return socRpc('revuzz_bug_report', { p_message: String(message || ''), p_page: page }).then(function () { return true; })
-      .catch(function (e) { throw new Error(socFriendly(e)); });
+    var args = {
+      p_message: String(message || ''),
+      p_page: page,
+      p_location: String(where || '').slice(0, 300),
+      p_image_data: String(imageData || '')
+    };
+    return socRpc('revuzz_bug_report_media', args).then(function () { return true; })
+      .catch(function (e) {
+        /* Older deployments only have the two-argument RPC. Keep reports
+           working until the media migration is applied. */
+        if (/could not find|does not exist|schema cache|function.*not/i.test(String((e && e.message) || e))) {
+          return socRpc('revuzz_bug_report', { p_message: args.p_message, p_page: page }).then(function () { return true; });
+        }
+        throw new Error(socFriendly(e));
+      });
   }
 
   var RVSocial = {
@@ -3841,9 +3897,12 @@
     return '<div class="adm-card">' + maCardHead('Bug reports', 'Messages students sent from the home screen', open + ' open') +
       '<div class="adm-list">' + (rows.length ? rows.map(function (r) {
         var done = r.status === 'resolved';
+        var loc = r.location ? '<small>📍 ' + maEsc(r.location) + '</small>' : '';
+        var shot = r.image_data ? '<img src="' + maEsc(r.image_data) + '" alt="Bug screenshot" loading="lazy" style="display:block;max-width:190px;max-height:150px;border-radius:10px;margin-top:8px;border:2px solid #ffffff22;cursor:zoom-in" onclick="window.open(this.src,\'_blank\')">' : '';
         return '<div class="adm-list-row"><span class="adm-list-ic">' + (done ? '✓' : '!') + '</span>' +
           '<div class="adm-list-main"><b>' + maEsc(r.username || 'Student') + ' <small>' + maEsc(r.student_number || '') + '</small></b>' +
           '<small style="white-space:normal;line-height:1.45">' + maEsc(r.message || '') + '</small>' +
+          loc + shot +
           '<small>' + maEsc(r.page || '—') + ' · ' + maEsc(maWhen(r.created_at)) + '</small></div>' +
           '<div class="adm-list-meta">' + (done
             ? '<span class="adm-pill ended">Resolved</span>'
