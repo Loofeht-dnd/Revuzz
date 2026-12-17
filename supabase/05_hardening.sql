@@ -378,7 +378,7 @@ grant execute on function public.revuzz_save_account(jsonb) to authenticated;
 grant execute on function public.revuzz_record_game(jsonb) to authenticated;
 
 -- ---------- 4. Row caps the browser cannot talk its way out of ----------
--- The UI says "My quiz (N of 40)" and "20 handouts"; without these triggers a
+-- The UI says "Generated Quiz (N of 40)" and "20 handouts"; without these triggers a
 -- direct PostgREST insert ignores both numbers.
 create or replace function public.revuzz_cap_deck()
 returns trigger

@@ -29,6 +29,13 @@ erDiagram
     ROOMS ||--o{ ROOM_MESSAGES : chat
     PROFILES ||--o{ ROOM_PLAYERS : joins
     PROFILES ||--o{ ROOM_MESSAGES : sends
+    ROOMS ||--o{ ROOM_ANSWERS : records
+    PROFILES ||--o{ ROOM_ANSWERS : answers
+    PROFILES ||--o{ RECOVERY_CODES : owns
+    PROFILES ||--o{ FRIEND_REQUESTS : sends/receives
+    PROFILES ||--o{ ROOM_INVITES : sends/receives
+    ROOMS ||--o{ ROOM_INVITES : invites
+    PROFILES ||--o{ BUG_REPORTS : files
 ```
 
 ## Data dictionary
@@ -120,16 +127,20 @@ per Manila day. RLS is on with **zero policies and no browser grant**: the
 numbers are only reachable through `revuzz_ai_reserve`, `revuzz_ai_quota`,
 `revuzz_ai_class_used` (and `revuzz_ai_refund` from the service role).
 
-### `rooms` — one row per online lobby
+### `rooms` — one row per online match
 
 `code` (6 characters `[A-Z0-9]`, primary key), `host_id`, `mode`, `types`
 (jsonb array of format labels), `difficulty` (0 = Easy, 1 = Normal, 2 = Hard),
-`questions` (jsonb array, max 40), `status`
-(`lobby` / `playing` / `ended`), `started_at`, `updated_at`. The host writes the
-question set once when it presses Start, so every device in the room plays the
-same items. The host's difficulty is stored on the row so guests pick it up on
-the next poll. Anyone signed in can read a room by code; only the host can insert,
-update or delete it (`host_id = auth.uid()`).
+`questions` (jsonb array of the frozen deck), `status`
+(`lobby` / `playing` / `ended`), `phase` (`lobby` / `play` / `reveal` /
+`action` / `done`), `q_index`, `q_limit`, `deadline`, `reveal_at`, `state`
+(mode-specific server state: boss, sky, royale, territory), `revision`,
+`started_at`, `updated_at`.
+
+The host freezes the deck with `mp_start`; the room row then owns the clock and
+phase. Guests never read the raw room row directly: `mp_join` returns safe lobby
+fields and `mp_sync` returns the match snapshot. Only the host has direct
+insert/update/delete access (`host_id = auth.uid()`).
 
 ### `room_messages` — the in-room chat
 
@@ -137,16 +148,55 @@ update or delete it (`host_id = auth.uid()`).
 chars), `created_at`. A player may insert only as themselves and only while the
 room is in `lobby` or `playing`, may read the room's messages, and may delete
 their own. `revuzz_chat_guard` caps a sender at 20 messages a minute. Chat rows
-disappear with their room (`on delete cascade`).
+disappear with their room (`on delete cascade`). `16_room_privacy.sql` keeps
+reads inside the room.
 
 ### `room_players` — the seats in a room
 
 `(room_code, user_id)` primary key, `name`, `avatar`, `score`, `finished`,
-`seen_at`, `joined_at`. A player inserts only their own row, and only while the
-room is still in the lobby, so nobody can appear mid-match; updates are limited
-to their own row. `seen_at` is refreshed by the two-second poll and a row silent
-for 45 s is treated as gone (finished rows are kept). Scores are
-device-reported, like `game_players`.
+`ready`, `quit`, `seen_at`, `joined_at`, plus the legacy `qk`, `qn`, `qlog`
+columns kept for older cached clients. A player inserts through `mp_join` and
+updates only their own row while the room is live. `seen_at` is refreshed by the
+poll; a row silent for 45 seconds is treated as gone. Scores are assigned by the
+server from `room_answers`, not by the device.
+
+### `room_answers` — one submission per player per question
+
+`(room_code, user_id, q_index)` primary key, `payload`, `answer`, `correct`,
+`points`, `ms`, `action`, `created_at`. The primary key rejects duplicate
+submissions. The table has RLS enabled, **no policy** and no browser grant:
+correctness stays secret until the question closes. Only the `mp_*`
+`SECURITY DEFINER` functions read or write it.
+
+### `recovery_codes` — one-time password recovery
+
+`code_hash` (SHA-256 only), `kind` (`self` / `admin`), `expires_at`, `used_at`,
+`created_by`, `created_at`. The plaintext code is shown once and never stored.
+
+### `recovery_attempts` and `recovery_events`
+
+`recovery_attempts` is one row per student with `attempts` and `last_at`, used to
+rate-limit guesses. `recovery_events` is the append-only audit trail
+(`kind`, `action`, `actor_id`, `created_at`).
+
+### `friend_requests` — social graph requests
+
+`from_id`, `to_id`, `status` (`pending` / `accepted` / `declined`),
+`created_at`, `responded_at`. The pair is unique and self-requests are rejected.
+All browser access goes through `revuzz_friend_*` RPCs.
+
+### `room_invites` — friend invites into a room
+
+`room_code`, `from_id`, `to_id`, `status`, timestamps. Unique per
+`(room_code, from_id, to_id)`; rows disappear with the room or either profile.
+All browser access goes through `revuzz_room_invite*` RPCs.
+
+### `bug_reports` — student reports from the menu
+
+`user_id`, `message` (3–2,000 chars), `page`, `status` (`open` / `resolved`),
+`created_at`, `resolved_at`, `resolved_by`. Students submit through
+`revuzz_bug_report`; only admins read or resolve through
+`revuzz_admin_bug_reports` / `revuzz_admin_bug_update`.
 
 ### Catalogs
 
@@ -155,12 +205,14 @@ device-reported, like `game_players`.
 
 ## Views
 
-- **`leaderboard`** — one row per student: `name`, `avatar`, `lvl`, `xp`,
-  `coins`, `grade`, `strand`, `games`, `wins`, `score` (best match), `last_played`,
-  `mode`, `bd` (badge ids). Defined with `security_invoker = false` so it can
-  read across players while exposing only public columns.
-- **`public_profiles`** — the same idea for a single player card. No student
-  number, email, or real name.
+- **`leaderboard`** — one row per student: `name` (username), `avatar`, `lvl`,
+  `xp`, `is_me`, `joined`, `updated`, `games`, `wins`, `score` (best match),
+  `last_played`, `mode`, `bd` (badge ids). Defined with
+  `security_invoker = false` so it can aggregate across players while exposing
+  only public columns.
+- **`public_profiles`** — one player card: `username`, `avatar`, `level`, `xp`,
+  `streak`, `badges`. No student number, email, UUID, real name, grade, strand
+  or coin balance.
 
 ## Functions
 
@@ -186,6 +238,20 @@ device-reported, like `game_players`.
 | `revuzz_ai_quota()` | signed-in | the caller's used calls/questions today (used by the Edge Function for “N of 30 left”) |
 | `revuzz_ai_class_used()` | signed-in | total calls today, for the class-wide cap |
 | `revuzz_ai_refund(user, calls, questions)` | service role only | gives quota back when the provider itself failed |
+| `mp_join(p_code)` | signed-in | joins the caller to a lobby seat and returns only safe lobby fields |
+| `mp_ready(p_code, p_ready)` | signed-in player in the room | sets the caller's own ready flag |
+| `mp_start(p_code, p_questions, p_topo)` | room host | freezes the deck, starts the server clock, writes mode state |
+| `mp_sync(p_code, p_full)` | room member | returns the snapshot or full reveal data; closes expired questions |
+| `mp_answer(p_code, p_index, p_answer, p_action)` | room member | writes one `room_answers` row; rejects duplicates |
+| `mp_action(p_code, p_action)` | room member | submits a Boss/action phase choice |
+| `mp_chest_answer(p_code, p_tile, p_answer)` | room member | answers a Territory chest question |
+| `revuzz_issue_recovery_code()` / `revuzz_redeem_recovery(p)` | signed-in | issues or redeems a one-time recovery code |
+| `revuzz_admin_issue_reset(sn)` | admin only | issues a short-lived one-time reset code |
+| `revuzz_admin_overview()` / `revuzz_admin_student(sn)` | admin only | teacher dashboard read models |
+| `revuzz_admin_end_room(code)` / `revuzz_admin_kick_player(code, sn)` | admin only | moderation helpers |
+| `revuzz_friend_request`, `revuzz_friend_respond`, `revuzz_friend_remove` | signed-in | friend requests; all tables stay closed |
+| `revuzz_room_invite`, `revuzz_room_invite_respond` | signed-in | room invitations |
+| `revuzz_bug_report`, `revuzz_admin_bug_reports`, `revuzz_admin_bug_update` | student / admin | submit and resolve bug reports |
 
 ### Who may change money
 
@@ -214,9 +280,12 @@ moved into RPCs later.
 | `coin_ledger` | owner or admin | no direct writes |
 | `lessons` | owner only (no admin path) | owner only |
 | `ai_usage` | nobody (RPC numbers only) | nobody (RPC only) |
-| `rooms` | any signed-in player (that is how a code works) | host only |
-| `room_players` | any signed-in player | own row only, and only while the room is in the lobby |
-| `room_messages` | any signed-in player | insert as yourself while the room is live; delete your own |
+| `rooms` | host reads own row; guests use `mp_join` / `mp_sync` | host only |
+| `room_players` | own seat and the room roster through `mp_sync` | own row through `mp_join` / `mp_ready`; no direct broad access |
+| `room_messages` | members of that room only | insert as yourself while the room is live; delete your own |
+| `room_answers` | nobody (correctness secret) | `mp_answer` only |
+| `recovery_codes`, `recovery_attempts`, `recovery_events` | nobody | recovery/admin RPCs only |
+| `friend_requests`, `room_invites`, `bug_reports` | nobody | social/report RPCs only |
 | catalogs | anyone | no writes |
 
 ## Why some fields are `jsonb`

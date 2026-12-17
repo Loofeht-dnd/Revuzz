@@ -1,12 +1,12 @@
 -- 11_lesson_questions.sql
 -- Each handout keeps its own practice questions.
 --
--- Before this, the AI's questions for a handout went straight into My quiz and
+-- Before this, the AI's questions for a handout went straight into Generated Quiz and
 -- a small device-side index remembered which question came from which handout.
--- My quiz is capped at 40 for games, so a full deck silently dropped the new
+-- Generated Quiz is capped at 40 for games, so a full deck silently dropped the new
 -- questions: the handout said "0 questions" and Flashcards opened empty.
 --
--- The questions now live on the handout row. My quiz stays the 40-question
+-- The questions now live on the handout row. Generated Quiz stays the 40-question
 -- deck the game modes draw from; Flashcards and Study read the handout, so they
 -- work even when the deck is full and on a different phone.
 --
