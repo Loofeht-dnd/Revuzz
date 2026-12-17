@@ -346,7 +346,7 @@ and only the extracted text is sent to the server.
 
 Saving the notes is also the moment questions are written: the upload screen
 shows "Writing questions…", the AI returns a match-sized set (15 asked, up to
-25 by hand), and the items are added to **My quiz**. In the lobby the
+25 by hand), and the items are added to **Generated Quiz**. In the lobby the
 **Handouts** block sits above Difficulty and shows one large card at a time:
 arrows, dots or a swipe move through the saved handouts and tapping the card
 ticks it for this match. **📚 All handouts (N)** opens the full library as a
@@ -372,8 +372,8 @@ Edge Function `revuzz-ai`  (Deno, Supabase)
 ```
 
 Because generated questions land in the normal deck, they play in **every game
-mode** and appear under **My quiz**, with no changes to the quiz engine.
-**Create → Quiz creation** shows that deck as *My quiz (N of 40)* in a dropdown:
+mode** and appear under **Generated Quiz**, with no changes to the quiz engine.
+**Create → Quiz creation** shows that deck as *Generated Quiz (N of 40)* in a dropdown:
 one question at a time, with its answer underneath plus edit and delete buttons.
 Picking from the dropdown (or **‹ Prev / Next ›**) never grows the panel, so a
 full 40-question deck stays the same height as an empty one. ✏️ opens the
