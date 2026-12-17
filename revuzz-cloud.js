@@ -103,6 +103,8 @@
         presenceMap = next;
         try {
           if ($('#lead') && $('#lead').classList.contains('on')) window.leadUI();
+          var sm = document.getElementById('socialModal');
+          if (sm && sm.classList.contains('on')) socRender();
         } catch (e) {}
       });
       presenceChannel.subscribe(function (status) {
@@ -763,16 +765,20 @@
 
   /* Show / hide a password field. Typing a password twice with no way to check
      it is where most sign-ups go wrong, so both password boxes get this. */
-  function wireReveal(inputId, buttonId) {
-    var input = $('#' + inputId);
+  function wireReveal(inputId, buttonId, extraId) {
+    var inputs = [inputId, extraId].map(function (id) { return id ? $('#' + id) : null; }).filter(Boolean);
+    var input = inputs[0];
     var btn = $('#' + buttonId);
     if (!input || !btn || btn.dataset.wired) return;
+    var plural = inputs.length > 1;
     btn.dataset.wired = '1';
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       var show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      btn.textContent = show ? '🙈 Hide password' : '👁 Show password';
+      inputs.forEach(function (el) { el.type = show ? 'text' : 'password'; });
+      btn.textContent = show
+        ? (plural ? '🙈 Hide passwords' : '🙈 Hide password')
+        : (plural ? '👁 Show passwords' : '👁 Show password');
       try { input.focus(); } catch (err) {}
     });
   }
@@ -782,15 +788,15 @@
     if (!box || $('#cloudPassSignup')) return;
     box.insertAdjacentHTML('afterend',
       '<div class="pw-box">' +
-      '<small class="pw-lab">Password for this account (8+ characters)</small>' +
+      '<small class="pw-lab">Password (8+ characters)</small>' +
       '<input class="in nm2" id="cloudPassSignup" type="password" maxlength="72" ' +
       'autocomplete="new-password" placeholder="PASSWORD (8+ CHARACTERS)">' +
-      '<small class="pw-lab">Type the password again</small>' +
+      '<small class="pw-lab">Confirm password</small>' +
       '<input class="in nm2" id="cloudPassSignup2" type="password" maxlength="72" ' +
       'autocomplete="new-password" placeholder="CONFIRM PASSWORD">' +
-      '<button class="lnk" id="cloudPassSignupEye" type="button">👁 Show password</button>' +
+      '<button class="lnk" id="cloudPassSignupEye" type="button">👁 Show passwords</button>' +
       '</div>');
-    wireReveal('cloudPassSignup', 'cloudPassSignupEye');
+    wireReveal('cloudPassSignup', 'cloudPassSignupEye', 'cloudPassSignup2');
   }
 
   /* ---------------- password recovery ----------------
@@ -1380,7 +1386,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17c',
+      build: '2026-12-17d',
       presenceFor: presenceFor,
       presenceStart: presenceStart,
       presenceTrack: presenceTrack,
@@ -3101,7 +3107,8 @@
     timer: null,
     mode: 'list',
     lastKey: '',
-    loading: false
+    loading: false,
+    localOut: []
   };
 
   function socCanUse() { return !!(state.online && state.user && state.client); }
@@ -3147,9 +3154,41 @@
     if (el) el.textContent = n ? ' (' + n + ')' : '';
   }
 
+  function socRememberPending(username) {
+    var n = String(username || '').trim();
+    if (!n || SOC.localOut.some(function (x) { return x.username.toLowerCase() === n.toLowerCase(); })) return;
+    SOC.localOut.push({ id: '', username: n, avatar: null, level: null, local: true });
+  }
+
+  function socForgetPending(username) {
+    var n = String(username || '').trim().toLowerCase();
+    if (!n) return;
+    SOC.localOut = SOC.localOut.filter(function (x) { return x.username.toLowerCase() !== n; });
+  }
+
   function socApply(d) {
-    SOC.data = d || { friends: [], requests: [], invites: [] };
+    SOC.data = d || { friends: [], requests: [], outgoing: [], invites: [] };
     SOC.loading = false;
+
+    var known = {};
+    (SOC.data.friends || []).concat(SOC.data.requests || []).forEach(function (x) {
+      var n = String((x && x.username) || '').toLowerCase();
+      if (n) known[n] = 1;
+    });
+    SOC.localOut = SOC.localOut.filter(function (x) { return !known[x.username.toLowerCase()]; });
+    var hasServerOut = Array.isArray(SOC.data.outgoing);
+    var serverOut = hasServerOut ? SOC.data.outgoing : [];
+    if (hasServerOut) {
+      var serverNames = {};
+      serverOut.forEach(function (x) {
+        var n = String((x && x.username) || '').toLowerCase();
+        if (n) serverNames[n] = 1;
+      });
+      SOC.localOut = SOC.localOut.filter(function (x) { return !!serverNames[x.username.toLowerCase()]; });
+      SOC.data.outgoing = serverOut;
+    } else {
+      SOC.data.outgoing = SOC.localOut.slice();
+    }
 
     if (typeof S !== 'undefined' && S.x) {
       var cur = Array.isArray(S.x.friends) ? S.x.friends.map(String) : [];
@@ -3175,6 +3214,7 @@
     } else if (!key) {
       SOC.lastKey = '';
     }
+    try { socSyncProfileButton(); } catch (e) {}
     return SOC.data;
   }
 
@@ -3198,8 +3238,42 @@
     if (SOC.timer) clearInterval(SOC.timer);
     SOC.timer = null;
     SOC.data = null;
+    SOC.localOut = [];
     SOC.lastKey = '';
     socUpdateCount();
+  }
+
+  function socSyncProfileButton() {
+    if (typeof PV === 'undefined' || !PV) return;
+    var btn = document.querySelector('#pvstats .friend-actions .btn');
+    if (!btn) return;
+    var st = socStatusFor(PV.name);
+    var isFriend = st === 'friends' || (typeof window.friendHas === 'function' && window.friendHas(PV.name));
+    var pending = st === 'outgoing';
+    btn.className = 'btn ' + (isFriend ? 'green' : pending ? 'cyan' : 'yellow');
+    btn.disabled = pending;
+    btn.textContent = isFriend ? '✓ Friend' : pending ? '⏳ Request pending' : st === 'incoming' ? '✅ Accept friend request' : '➕ Add friend';
+  }
+
+  function socPresence(username) {
+    var p = null;
+    try { p = window.RVCloud && RVCloud.presenceFor ? RVCloud.presenceFor(username) : null; } catch (e) {}
+    if (!p) return '<span class="social-state off"><i></i>Offline</span>';
+    var label = p.playing ? 'Playing' + (p.mode ? ' · ' + socEsc(p.mode) : '') : 'Online';
+    return '<span class="social-state ' + (p.playing ? 'playing' : 'on') + '"><i></i>' + label + '</span>';
+  }
+
+  function socStatusFor(username) {
+    var n = String(username || '').trim().toLowerCase();
+    if (!n) return 'none';
+    var d = SOC.data || {};
+    function has(key) {
+      return (d[key] || []).some(function (x) { return String((x && x.username) || '').toLowerCase() === n; });
+    }
+    if (has('friends')) return 'friends';
+    if (has('outgoing') || SOC.localOut.some(function (x) { return x.username.toLowerCase() === n; })) return 'outgoing';
+    if (has('requests')) return 'incoming';
+    return 'none';
   }
 
   function socRow(avatar, title, sub, actions) {
@@ -3215,8 +3289,8 @@
       body.innerHTML = '<div class="social-empty">Loading friends…</div>';
       return;
     }
-    var d = SOC.data || { friends: [], requests: [], invites: [] };
-    var friends = d.friends || [], reqs = d.requests || [], invites = d.invites || [];
+    var d = SOC.data || { friends: [], requests: [], outgoing: [], invites: [] };
+    var friends = d.friends || [], reqs = d.requests || [], outgoing = d.outgoing || [], invites = d.invites || [];
     var inRoom = !!(window.RVMP && RVMP.room);
     var h = '';
 
@@ -3224,7 +3298,7 @@
       if (title) title.textContent = '👥 Invite friends';
       h += '<p class="hint" style="text-align:left;margin:0 0 8px">Invite a friend to room ' + socEsc((RVMP.room && RVMP.room.code) || '') + '.</p>';
       h += friends.length ? friends.map(function (f) {
-        return socRow(f.avatar, f.username, 'Level ' + (f.level || 1),
+        return socRow(f.avatar, f.username, 'Level ' + (f.level || 1) + ' ' + socPresence(f.username),
           '<div class="social-actions"><button class="btn green" onclick="RVSocial.invite(\'' + socEsc(f.username) + '\')">Invite</button></div>');
       }).join('') : '<div class="social-empty">No friends yet. Add someone from the leaderboard or a lobby.</div>';
       body.innerHTML = h;
@@ -3234,9 +3308,16 @@
     if (title) title.textContent = '👥 Friends & requests';
     if (reqs.length) {
       h += '<div class="social-sec">Friend requests</div>' + reqs.map(function (r) {
-        return socRow(r.avatar, r.username, 'Level ' + (r.level || 1) + ' · wants to be friends',
+        return socRow(r.avatar, r.username, 'Level ' + (r.level || 1) + ' · wants to be friends ' + socPresence(r.username),
           '<div class="social-actions"><button class="btn green" onclick="RVSocial.respond(\'' + socEsc(r.id) + '\',true)">Accept</button>' +
           '<button class="btn" onclick="RVSocial.respond(\'' + socEsc(r.id) + '\',false)">Decline</button></div>');
+      }).join('');
+    }
+    if (outgoing.length) {
+      h += '<div class="social-sec">Sent requests (' + outgoing.length + ')</div>' + outgoing.map(function (r) {
+        return socRow(r.avatar, r.username, 'Level ' + (r.level || 1) + ' ' + socPresence(r.username),
+          '<div class="social-actions"><span class="social-pending">Pending</span>' +
+          '<button class="btn" onclick="RVSocial.cancel(\'' + socEsc(r.id) + '\',\'' + socEsc(r.username) + '\')">Cancel</button></div>');
       }).join('');
     }
     if (invites.length) {
@@ -3248,7 +3329,7 @@
     }
     if (friends.length) {
       h += '<div class="social-sec">Friends (' + friends.length + ')</div>' + friends.map(function (f) {
-        return socRow(f.avatar, f.username, 'Level ' + (f.level || 1),
+        return socRow(f.avatar, f.username, 'Level ' + (f.level || 1) + ' ' + socPresence(f.username),
           inRoom ? '<div class="social-actions"><button class="btn green" onclick="RVSocial.invite(\'' + socEsc(f.username) + '\')">Invite to room</button></div>' : '');
       }).join('');
     }
@@ -3275,9 +3356,9 @@
     if (!socCanUse()) return Promise.reject(new Error('Friends need internet and a login'));
     return socRpc('revuzz_friend_request', { p_username: String(username || '') }).then(function (d) {
       var status = d && d.status;
-      if (status === 'friends') toast('Already friends with ' + username);
-      else if (status === 'accepted') toast('🤝 ' + username + ' is now your friend');
-      else toast('Friend request sent to ' + username);
+      if (status === 'friends') { socForgetPending(username); toast('Already friends with ' + username); }
+      else if (status === 'accepted') { socForgetPending(username); toast('🤝 ' + username + ' is now your friend'); }
+      else { socRememberPending(username); toast('Friend request sent to ' + username); }
       return socRefresh();
     }).catch(function (e) {
       toast(socFriendly(e));
@@ -3290,6 +3371,19 @@
     return socRpc('revuzz_friend_remove', { p_username: String(username || '') }).then(function () {
       return socRefresh();
     }).catch(function () { return false; });
+  }
+
+  function socCancel(id, username) {
+    if (!socCanUse()) return Promise.reject(new Error('Friends need internet and a login'));
+    socForgetPending(username);
+    var request = id ? socRpc('revuzz_friend_cancel', { p_id: id }).catch(function (e) {
+      if (/Could not find the function|schema cache|does not exist/i.test(String((e && e.message) || e))) return null;
+      throw e;
+    }) : Promise.resolve(null);
+    return request.then(function () {
+      toast('Friend request cancelled');
+      return socRefresh();
+    }).then(socRender).catch(function (e) { toast(socFriendly(e)); });
   }
 
   function socRespond(id, accept) {
@@ -3355,7 +3449,9 @@
     close: socClose,
     add: socAdd,
     remove: socRemove,
+    cancel: socCancel,
     respond: socRespond,
+    statusFor: socStatusFor,
     invite: socInvite,
     joinInvite: socJoinInvite,
     declineInvite: socDeclineInvite,

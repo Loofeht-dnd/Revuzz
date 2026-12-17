@@ -183,7 +183,9 @@ rate-limit guesses. `recovery_events` is the append-only audit trail
 
 `from_id`, `to_id`, `status` (`pending` / `accepted` / `declined`),
 `created_at`, `responded_at`. The pair is unique and self-requests are rejected.
-All browser access goes through `revuzz_friend_*` RPCs.
+`revuzz_social_state()` returns accepted friends, incoming requests, outgoing
+pending requests and room invites. All browser access goes through
+`revuzz_friend_*` RPCs.
 
 ### `room_invites` — friend invites into a room
 
@@ -249,7 +251,7 @@ All browser access goes through `revuzz_room_invite*` RPCs.
 | `revuzz_admin_issue_reset(sn)` | admin only | issues a short-lived one-time reset code |
 | `revuzz_admin_overview()` / `revuzz_admin_student(sn)` | admin only | teacher dashboard read models |
 | `revuzz_admin_end_room(code)` / `revuzz_admin_kick_player(code, sn)` | admin only | moderation helpers |
-| `revuzz_friend_request`, `revuzz_friend_respond`, `revuzz_friend_remove` | signed-in | friend requests; all tables stay closed |
+| `revuzz_friend_request`, `revuzz_friend_respond`, `revuzz_friend_remove`, `revuzz_friend_cancel` | signed-in | friend requests, pending cancellation; all tables stay closed |
 | `revuzz_room_invite`, `revuzz_room_invite_respond` | signed-in | room invitations |
 | `revuzz_bug_report`, `revuzz_admin_bug_reports`, `revuzz_admin_bug_update` | student / admin | submit and resolve bug reports |
 

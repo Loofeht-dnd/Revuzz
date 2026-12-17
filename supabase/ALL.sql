@@ -6177,6 +6177,18 @@ begin
       where fr.status = 'accepted'
         and (fr.from_id = v_uid or fr.to_id = v_uid)
     ), '[]'::jsonb),
+    'outgoing', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', fr.id,
+        'username', p.username,
+        'avatar', p.avatar,
+        'level', p.level,
+        'created_at', fr.created_at
+      ) order by fr.created_at desc)
+      from public.friend_requests fr
+      join public.profiles p on p.id = fr.to_id
+      where fr.from_id = v_uid and fr.status = 'pending'
+    ), '[]'::jsonb),
     'requests', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', fr.id,
@@ -6292,6 +6304,31 @@ $$;
 
 revoke all on function public.revuzz_friend_respond(uuid, boolean) from public;
 grant execute on function public.revuzz_friend_respond(uuid, boolean) to authenticated;
+
+create or replace function public.revuzz_friend_cancel(p_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_deleted uuid;
+begin
+  if v_uid is null then raise exception 'not_authenticated'; end if;
+
+  delete from public.friend_requests
+   where id = p_id and from_id = v_uid and status = 'pending'
+   returning id into v_deleted;
+
+  if v_deleted is null then raise exception 'request_not_found'; end if;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.revuzz_friend_cancel(uuid) from public;
+grant execute on function public.revuzz_friend_cancel(uuid) to authenticated;
 
 create or replace function public.revuzz_friend_remove(p_username text)
 returns jsonb

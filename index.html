@@ -43,7 +43,7 @@ body:not([data-t]) #bg::before{content:"";position:absolute;left:0;top:0;width:c
 .btn{position:relative;overflow:hidden;display:block;width:100%;height:60px;margin-bottom:16px;border:0;border-radius:22px;color:#1a1340;font:400 24px var(--display);transition:transform .12s}
 .btn::after{content:"";position:absolute;top:0;left:0;width:35%;height:100%;background:linear-gradient(100deg,transparent,#fff9,transparent);transform:translateX(-172%) skewX(-20deg);animation:shine 4.5s infinite;pointer-events:none}
 @keyframes shine{0%,65%{transform:translateX(-172%) skewX(-20deg)}100%{transform:translateX(400%) skewX(-20deg)}}
-.btn:hover{transform:translateY(-3px) rotate(-.6deg)}.btn:active{transform:translateY(4px);box-shadow:none!important}
+.btn:hover{transform:translateY(-3px) rotate(-.6deg)}.btn:active{transform:translateY(4px);box-shadow:none!important}.btn:disabled{opacity:.7;cursor:default;transform:none}
 .green{background:var(--green);box-shadow:0 6px 0 #1a9c5c}.yellow{background:var(--gold);box-shadow:0 6px 0 #c9951a}.cyan{background:var(--cyan);box-shadow:0 6px 0 #138ba0}.pink{background:var(--pink);box-shadow:0 6px 0 #b8326a}.purple{background:#9b82ff;box-shadow:0 6px 0 #5f45cc}.orange{background:var(--orange);box-shadow:0 6px 0 #b9560f}
 .box{padding:16px;background:var(--card);border:4px solid var(--cline);border-radius:28px;box-shadow:0 0 30px #7b5cff44}
 .row{display:flex;gap:12px}
@@ -197,13 +197,20 @@ body[data-m=Codebreaker] #bg::after{background:radial-gradient(circle at 50% 25%
 .prog .row{align-items:center}#timer{position:relative;z-index:0;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--rc,var(--green)) calc(var(--p,100)*1%),#07061a 0);font-size:15px}#timer::before{content:"";position:absolute;inset:6px;z-index:-1;border-radius:50%;background:#14123f}
 .qcard.out{animation:qout .35s forwards}@keyframes qout{to{opacity:0;transform:translateX(-60px) rotate(-2deg)}}
 .dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.dash>div{padding:12px;background:#14123fcc;border:3px solid var(--line);border-radius:18px}.dash .q{grid-column:1/-1}.dash b{display:block;margin-top:2px;font:400 19px var(--display)}.dash .xp{margin-top:8px}
-.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;text-align:center;max-height:min(62vh,520px);overflow-y:auto;padding:6px 4px 10px;overscroll-behavior:contain}.bd{min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 6px;background:#14123f;border:3px solid var(--line);border-radius:16px;filter:grayscale(1) opacity(.45);overflow:hidden}.bd.on{filter:none;border-color:var(--gold);box-shadow:0 0 14px #ffc83d55}.bd span{display:block;font-size:30px;line-height:1.1}.bd small{display:block;margin-top:2px;font-size:11px;line-height:1.25;letter-spacing:0;overflow-wrap:anywhere;color:var(--muted)}.bd.on small{color:#fff}.bd{cursor:pointer}.bd-info{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#14123f;text-align:left}.bd-info .bd-head{display:flex;gap:12px;align-items:center}.bd-info .bd-ico{font-size:34px;line-height:1}.bd-info .bd-tier{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:#2b2455;color:#ffd76a;font-size:10px;text-transform:uppercase;letter-spacing:.6px}.bd-info p{margin:10px 0 4px;line-height:1.45}.bd-info small{color:#b9b2dd;line-height:1.45}.bd-info .un{color:#ffd76a;font-weight:800}.friend-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.friend-chip{display:inline-flex;align-items:center;gap:2px;background:#0b0a24;border:2px solid var(--line);border-radius:999px;padding:2px 4px 2px 0}.friend-name{border:0;background:none;color:#fff;font:800 13px var(--body);padding:7px 8px 7px 12px;border-radius:999px}.friend-x{border:0;background:#2b2455;color:#ffb3c1;width:24px;height:24px;border-radius:50%;font:900 11px var(--body)}.friend-actions{margin-top:12px;display:flex;justify-content:center}.friend-actions .btn{width:auto;display:inline-block;margin:0;height:46px;padding:0 24px;font-size:17px}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;text-align:center;max-height:min(62vh,520px);overflow-y:auto;padding:6px 4px 10px;overscroll-behavior:contain}.bd{min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 6px;background:#14123f;border:3px solid var(--line);border-radius:16px;filter:grayscale(1) opacity(.45);overflow:hidden}.bd.on{filter:none;border-color:var(--gold);box-shadow:0 0 14px #ffc83d55}.bd span{display:block;font-size:30px;line-height:1.1}.bd small{display:block;margin-top:2px;font-size:11px;line-height:1.25;letter-spacing:0;overflow-wrap:anywhere;color:var(--muted)}.bd.on small{color:#fff}.bd{cursor:pointer}.bd-info{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#14123f;text-align:left}.bd-info .bd-head{display:flex;gap:12px;align-items:center}.bd-info .bd-ico{font-size:34px;line-height:1}.bd-info .bd-tier{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:#2b2455;color:#ffd76a;font-size:10px;text-transform:uppercase;letter-spacing:.6px}.bd-info p{margin:10px 0 4px;line-height:1.45}.bd-info small{color:#b9b2dd;line-height:1.45}.bd-info .un{color:#ffd76a;font-weight:800}.friend-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.friend-chip{display:inline-flex;align-items:center;gap:2px;background:#0b0a24;border:2px solid var(--line);border-radius:999px;padding:2px 4px 2px 0}.friend-name{border:0;background:none;color:#fff;font:800 13px var(--body);padding:7px 8px 7px 12px;border-radius:999px}.friend-state{display:inline-flex;align-items:center;padding:3px 6px;border-radius:999px;font:900 8px var(--body);letter-spacing:.2px;white-space:nowrap}.friend-state.on{background:#2fe08a18;color:#8cf0bc}.friend-state.playing{background:#22d3ee1c;color:#8ceaf7}.friend-state.off{background:#ffffff0b;color:#8f9ab8}.friend-x{border:0;background:#2b2455;color:#ffb3c1;width:24px;height:24px;border-radius:50%;font:900 11px var(--body)}.friend-actions{margin-top:12px;display:flex;justify-content:center}.friend-actions .btn{width:auto;display:inline-block;margin:0;height:46px;padding:0 24px;font-size:17px}
 .social-sec{margin:14px 0 6px;font:900 11px var(--body);letter-spacing:1px;text-transform:uppercase;color:var(--gold);text-align:left}
 .social-row{display:flex;gap:10px;align-items:center;padding:10px;border:2px solid var(--line);border-radius:14px;background:#14123f;margin:8px 0;text-align:left}
 .social-row .av{width:42px;height:42px;border-width:3px}
 .social-row .grow{flex:1;min-width:0}.social-row b{display:block;font-size:14px}.social-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.35}
 .social-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.social-actions .btn{width:auto;height:34px;padding:0 12px;font-size:12px;margin:0}
 .social-empty{padding:14px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
+.social-state{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:2px 7px;border-radius:999px;font:900 9px var(--body);letter-spacing:.3px;vertical-align:1px;white-space:nowrap}
+.social-state i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.social-state.on{background:#2fe08a18;color:#8cf0bc}
+.social-state.playing{background:#22d3ee1c;color:#8ceaf7}
+.social-state.off{background:#ffffff0b;color:#8f9ab8}
+.social-pending{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#ffc83d1a;color:#ffd66b;font:900 10px var(--body);letter-spacing:.4px}
+#socialTitle{padding-right:30px;line-height:1.18}
 .bug-ta{width:100%;min-height:150px;resize:vertical;padding:12px;border:3px solid var(--line);border-radius:14px;background:#0b0a24;color:#fff;font:600 15px/1.45 var(--body);outline:none}
 .bug-ta:focus{border-color:var(--gold)}
 .friend-tap{cursor:pointer}.friend-tap:hover{transform:translateY(-2px)}.acc-group{grid-column:1/-1;margin:8px 0 0;padding:7px 10px;border-radius:12px;background:#0b0a24;border:2px solid var(--line);color:var(--gold);font:900 13px var(--body);letter-spacing:.7px;text-align:left}.ho-folders{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.ho-tabs{margin:4px 0 0;padding:2px 2px 0;border-bottom:3px solid var(--line);gap:4px}.ho-tabs .chip{border-radius:14px 14px 0 0;border-bottom:0;margin-bottom:-3px;padding:9px 13px;font-size:13px;background:#0b0a24}.ho-tabs .chip.sel{background:#2b2455;border-color:var(--gold);color:#fff}.ho-tabs .chip.add{border-style:dashed;color:var(--gold)}.ho-tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}.ho-tabbar .chip{padding:8px 12px;font-size:13px}.fp-list{display:grid;gap:8px;max-height:min(46vh,340px);overflow-y:auto;margin:12px 0;text-align:left;overscroll-behavior:contain}.fp-row{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#14123f;cursor:pointer}.fp-row input{width:20px;height:20px;flex:0 0 auto;accent-color:#ffc83d}.fp-row b{display:block;font-size:14px;overflow-wrap:anywhere}.fp-row small{color:var(--muted);font-size:11px}.ho-folders .chip{padding:7px 10px;font-size:12px}.ho-folder-title{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:6px 8px;border-radius:10px;background:#0b0a24;border:1px solid var(--line);color:var(--gold);font:900 12px var(--body);letter-spacing:.5px}.ho-folder-title small{color:var(--muted);font-weight:700;margin-left:auto}.ho-folder-label{color:var(--muted);font-weight:700}.ans.picked{border-color:var(--gold);box-shadow:0 0 0 4px #ffc83d55,0 6px 0 #0d0b30;transform:scale(1.015)}.ans:disabled{opacity:.82}#ans.locked{opacity:.82}.mp-status{margin:10px 0 0;padding:11px 14px;border-radius:15px;background:#12924b;color:#fff;font:800 13px/1.35 var(--body);text-align:center;box-shadow:0 8px 24px #0006;animation:pop .25s}.mp-status.warn{background:#9a5b00}.mp-status[hidden]{display:none}
@@ -341,7 +348,8 @@ body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:no
 .cf-consent span{min-width:0}
 .pw-box{margin:14px 0 4px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#14123fdd;text-align:left}
 .pw-lab{display:block;margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--muted)}
-.pw-box .in{width:100%;letter-spacing:2px}
+.pw-box .in{width:100%;height:52px;padding:0 12px;font:700 17px var(--body);letter-spacing:.4px;text-align:left}
+.pw-box .in::placeholder{font:800 11.5px var(--body);letter-spacing:.6px}
 .pw-box .pw-lab:nth-of-type(2){margin-top:12px}
 .pw-box .lnk{margin-top:10px}
 select.in{text-align:left;text-align-last:left;font:900 16px var(--body);letter-spacing:.4px;padding:0 14px;color:var(--gold);height:56px}
@@ -1128,6 +1136,20 @@ html body.ing .chat-panel{bottom:calc(var(--dkh,116px) + 12px)}
 @media(max-width:380px){
  #soloHome .solo-grid{grid-template-columns:1fr}
  .ho-actions{justify-content:flex-start}
+ #login.screen{padding-left:12px;padding-right:12px}
+ #login .st{padding-left:4px;padding-right:4px}
+ #login .box{padding:13px}
+ #login .logo{font-size:58px}
+ #login .tag{font-size:15px;line-height:1.35}
+ #login .in{font-size:19px;letter-spacing:2px}
+ #login select.in{font-size:14.5px;padding:0 10px}
+ #login .in::placeholder{font-size:11.5px;letter-spacing:1.5px}
+ #login .pw-box .in{font-size:15px;letter-spacing:.2px}
+ #login .pw-box .in::placeholder{font-size:10.5px;letter-spacing:.3px}
+ #login .cf-row{flex-direction:column;gap:2px}
+ #login .cf-row b{text-align:left}
+ #socialModal .color-dialog{padding-left:14px;padding-right:14px}
+ #socialTitle{font-size:20px;padding-right:28px}
 }
 /* Mobile: keep the create hub and lobby breathable */
 @media(max-width:420px){
@@ -1235,6 +1257,8 @@ html body.ing .chat-panel{bottom:calc(var(--dkh,116px) + 12px)}
 #verifyBox .reset-mask{margin:2px 0 4px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#0b0a24;font:900 18px var(--body);letter-spacing:4px;color:var(--gold);text-align:center}
 #verifyBox .reset-ok{margin:0 0 12px;padding:12px 14px;border:2px solid #2fe08a;border-radius:14px;background:#0e2b21;color:#bdf7d9;font:800 13.5px/1.5 var(--body)}
 #verifyBox .reset-ok b{color:#fff}
+#verifyBox .in{height:52px;padding:0 12px;font:700 17px var(--body);letter-spacing:.4px;text-align:left}
+#verifyBox .in::placeholder{font:800 11px var(--body);letter-spacing:1px}
 #verifyBox .pw-lab{color:#cfc8ff}
 @media (min-width:700px){
   #create.screen{padding:20px 20px 20px}
@@ -1739,7 +1763,7 @@ function schoolYear(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Ma
 function chips(o,which){o=o||R;o.grade=GRADE;o.yr=schoolYear();
   const prof=which==='prof',sel=$(prof?'#ps':'#cs'),gl=$(prof?'#pg':'#cg'),yl=$(prof?'#py':'#cy');
   if(o.strand&&!STRANDS.includes(o.strand))o.strand='';
-  if(sel)sel.innerHTML='<option value="">Choose your strand</option>'+STRANDS.map(v=>`<option value="${v}"${o.strand===v?' selected':''}>${v}</option>`).join('');
+  if(sel)sel.innerHTML='<option value="">Select strand</option>'+STRANDS.map(v=>`<option value="${v}"${o.strand===v?' selected':''}>${v}</option>`).join('');
   if(gl)gl.textContent='Grade '+GRADE;
   if(yl)yl.textContent=o.yr;
   return o}
@@ -4180,11 +4204,16 @@ $('#llist').innerHTML=LBR.length?`<div class="box">${LBR.map((p,i)=>`<div class=
 var PV=null,PVI=0;
 function friendList(){const fs=S&&S.x&&Array.isArray(S.x.friends)?S.x.friends:[];return fs.map(String).filter(Boolean).slice(0,100)}
 function friendHas(name){const n=String(name||'').trim().toLowerCase();return !!n&&friendList().some(x=>x.toLowerCase()===n)}
+function friendPresence(name){try{return window.RVCloud&&RVCloud.presenceFor?RVCloud.presenceFor(name):null}catch(e){return null}}
+function friendState(name){const p=friendPresence(name);return p?`<span class="friend-state ${p.playing?'playing':'on'}">${p.playing?'Playing':'Online'}</span>`:'<span class="friend-state off">Offline</span>'}
+function friendSocStatus(name){try{return window.RVSocial&&RVSocial.statusFor?RVSocial.statusFor(name):'none'}catch(e){return 'none'}}
 function friendAdd(name){
   const n=String(name||'').trim().slice(0,16);
   if(!n||!S||!S.x)return false;
   if(S.name&&n.toLowerCase()===S.name.toLowerCase()){toast('That is you!');return false}
   if(friendHas(n)){toast('Already friends with '+n);return false}
+  const socStatus=friendSocStatus(n);
+  if(socStatus==='outgoing'){toast('Friend request already pending');return false}
   if(window.RVSocial&&RVSocial.canUse()){
     RVSocial.add(n).catch(()=>{});
     return true;
@@ -4204,10 +4233,12 @@ function friendRemove(name){
 }
 function friendToggle(name){
   if(friendHas(name)){if(confirm('Remove '+name+' from your friends?'))friendRemove(name);return}
+  if(friendSocStatus(name)==='outgoing')return toast('Friend request already pending');
   friendAdd(name);
 }
 function friendTap(name){
   if(friendHas(name))return toast('Already friends with '+name);
+  if(friendSocStatus(name)==='outgoing')return toast('Friend request already pending');
   friendAdd(name);
 }
 function friendAv(p,color,tag){
@@ -4224,7 +4255,7 @@ function renderFriends(){
   const el=$('#friendsList');if(!el)return;
   const fs=friendList(),tabs=$('#friendTabs');
   if(tabs){tabs.innerHTML='';tabs.style.display='none'}
-  el.innerHTML=fs.length?fs.map(n=>`<span class="friend-chip"><button class="friend-name" onclick="friendOpen(decodeURIComponent('${encodeURIComponent(n)}'))">👤 ${soloEsc(n)}</button><button class="friend-x" onclick="friendRemove(decodeURIComponent('${encodeURIComponent(n)}'))" aria-label="Remove friend">✕</button></span>`).join(''):'<p class="hint">No friends yet. Tap another player’s icon or open their profile to add them.</p>';
+  el.innerHTML=fs.length?fs.map(n=>`<span class="friend-chip"><button class="friend-name" onclick="friendOpen(decodeURIComponent('${encodeURIComponent(n)}'))">👤 ${soloEsc(n)}</button>${friendState(n)}<button class="friend-x" onclick="friendRemove(decodeURIComponent('${encodeURIComponent(n)}'))" aria-label="Remove friend">✕</button></span>`).join(''):'<p class="hint">No friends yet. Tap another player’s icon or open their profile to add them.</p>';
 }
 function friendTab(k){FRF=k;renderFriends()}
 const BD_TABS=[['on','Unlocked'],['off','Locked'],['all','All'],['Easy','Easy'],['Medium','Medium'],['Hard','Hard'],['Legendary','Legendary']];
@@ -4243,10 +4274,10 @@ function bdInfo(id){
   el.innerHTML=`<div class="bd-head"><span class="bd-ico">${b[1]}</span><div><b>${b[2]}</b><span class="bd-tier">${b[5]}</span><br><small class="${on?'un':''}">${on?'Unlocked':'Locked'}</small></div></div><p>${b[3]}</p><small><b>How to unlock:</b> ${b[4]}</small>`;
 }
 function lbOpen(i){const p=LBR[i];if(!p)return;PV=null;if(!(S.name&&String(p.name).trim().toLowerCase()===S.name.trim().toLowerCase())){PV=p;PVI=i;const st=xst();st.views=(st.views|0)+1;awardBadges();save()}go('profile')}
-function viewProf(){const p=PV,g=p.games||0,w=p.wins||0,st=(k,v)=>`<div class="lbst"><b>${v}</b><small>${k}</small></div>`,bd=p.bd||[],isFriend=friendHas(p.name);const fb=$('#friendsBox');if(fb)fb.style.display='none';
+function viewProf(){const p=PV,g=p.games||0,w=p.wins||0,st=(k,v)=>`<div class="lbst"><b>${v}</b><small>${k}</small></div>`,bd=p.bd||[],socStatus=friendSocStatus(p.name),isFriend=friendHas(p.name)||socStatus==='friends',isPending=socStatus==='outgoing',isIncoming=socStatus==='incoming';const fb=$('#friendsBox');if(fb)fb.style.display='none';
 $('#profile').classList.add('view');$('#pfh').textContent=p.name;$('#pfsub').textContent='Level '+(p.lvl||1)+' · Rank #'+(PVI+1)+' · 🏅 '+bd.length+'/'+BD.length;$('#pvw').innerHTML=lbAv(p);
 const lv=p.lvl||1,xpn=lv*100,pct=Math.min(100,Math.round((p.xp||0)/xpn*100)),rk=['🥇','🥈','🥉'][PVI]||'#'+(PVI+1),pr=lbPresence(p),act=!!pr,status=pr?(pr.playing?'🟢 Playing '+(pr.mode||'now'):'🟢 Online'):'⚪ Offline';
-$('#pvstats').innerHTML=`<div class="pvbn">👀 Visiting <b>${lbEsc(p.name)}</b>'s profile</div><div class="pvchips"><span class="pvchip">${rk} Rank ${PVI+1}</span><span class="pvchip${act?' on':''}">${status}</span></div><div class="pvxp"><div><span>Lv ${lv}</span><span>${p.xp||0} / ${xpn} XP</span></div><i><b style="width:${pct}%"></b></i></div><h2>Stats</h2>${p.grade?`<p class="hint" style="margin:0 0 10px;text-align:center">Grade ${lbEsc(p.grade)} · ${lbEsc(p.strand||'')}</p>`:''}<div class="lbgrid">${st('Level','Lv '+(p.lvl||1))}${st('XP',p.xp||0)}${st('Total score',p.score||0)}${st('Games played',g)}${st('Wins',w)}${st('Win rate',(g?Math.round(w/g*100):0)+'%')}</div><p class="hint" style="margin-top:12px;text-align:center">${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.mode?' · '+lbEsc(p.mode):''}</p><div class="friend-actions"><button class="btn ${isFriend?'green':'yellow'}" onclick="friendToggle(decodeURIComponent('${encodeURIComponent(p.name)}'))">${isFriend?'✓ Friend':'➕ Add friend'}</button></div>`;
+$('#pvstats').innerHTML=`<div class="pvbn">👀 Visiting <b>${lbEsc(p.name)}</b>'s profile</div><div class="pvchips"><span class="pvchip">${rk} Rank ${PVI+1}</span><span class="pvchip${act?' on':''}">${status}</span></div><div class="pvxp"><div><span>Lv ${lv}</span><span>${p.xp||0} / ${xpn} XP</span></div><i><b style="width:${pct}%"></b></i></div><h2>Stats</h2>${p.grade?`<p class="hint" style="margin:0 0 10px;text-align:center">Grade ${lbEsc(p.grade)} · ${lbEsc(p.strand||'')}</p>`:''}<div class="lbgrid">${st('Level','Lv '+(p.lvl||1))}${st('XP',p.xp||0)}${st('Total score',p.score||0)}${st('Games played',g)}${st('Wins',w)}${st('Win rate',(g?Math.round(w/g*100):0)+'%')}</div><p class="hint" style="margin-top:12px;text-align:center">${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.mode?' · '+lbEsc(p.mode):''}</p><div class="friend-actions"><button class="btn ${isFriend?'green':isPending?'cyan':'yellow'}" ${isPending?'disabled':''} onclick="friendToggle(decodeURIComponent('${encodeURIComponent(p.name)}'))">${isFriend?'✓ Friend':isPending?'⏳ Request pending':isIncoming?'✅ Accept friend request':'➕ Add friend'}</button></div>`;
 BDF='on';renderBadges();$('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>'}
 const PRICE={h5:900,h6:1400,h7:1100,h8:1600,h9:2200,h10:2600,h11:3200,h12:4000,g3:800,g4:850,g5:1500,g6:2100,g7:2800,g8:3600,x3:1000,x4:1200,x5:1800,x6:2400,x7:3000,x8:3800,x9:5000,e3:900,e4:1300,e5:1800};
 const HE='<path d="M38 68C22 58 24 46 33 46C36 46 38 48 38 51C38 48 40 46 43 46C52 46 54 58 38 68Z" fill="#ff4f8b"/>',ST='<path d="M38 46l3.5 8h8.5l-7 5 2.7 8.5-7.7-5.2-7.7 5.2 2.7-8.5-7-5h8.5z" fill="#ffc83d" stroke="#c9951a" stroke-width="2"/>';
