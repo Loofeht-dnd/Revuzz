@@ -1,6 +1,6 @@
 # Revuzz Online — Supabase database + connected game
 
-This folder turns the standalone `Revuzz-preview.html` into a version backed by a
+This repository turns the standalone Revuzz game into a version backed by a
 real database (Supabase / PostgreSQL). Accounts, XP, coins, badges, the shop,
 themes, daily quests, streaks, custom questions, missed questions and match
 results are stored in the cloud instead of only in one browser.
@@ -8,51 +8,77 @@ results are stored in the cloud instead of only in one browser.
 The game still runs if the cloud is missing: it falls back to the old
 `localStorage` behaviour automatically.
 
+For a guided tour of the source, start with `CODE_MAP.md`. The short version:
+`index.html` is the game, `revuzz-cloud.js` is the browser bridge, `api/sb.js`
+is the Supabase proxy, and `supabase/` owns the database and server rules.
+
 ## Files
 
 ```
-revuzz-online/
+Revuzz/
   index.html              the game, served at the site root
+  config.js               same-origin /api/sb settings (no project URL or secret)
+  revuzz-cloud.js         browser bridge: auth, sync, leaderboard, AI, rooms,
+                          social features and teacher mode
+  theme-cinematic.css     animated theme styling
+  theme-cinematic.js      theme scene renderers
+  sw.js                   service worker (app shell cache, never API responses)
+  manifest.webmanifest    installable web-app metadata
   favicon.ico             multi-size tab icon (16/32/48)
   favicon.png             single 32px PNG icon
   icon-512.png            512px app icon (manifest + install prompt)
   icon-192.png            192px app icon (manifest + Android home screen)
   icon-180.png            Apple touch icon (iOS home screen)
   icon-32.png, icon-16.png  PNG favicons for browsers that prefer them
-  manifest.webmanifest    web app manifest (name, colours, icons)
-  config.js               same-origin /api/sb proxy settings (no project URL or key)
-  revuzz-cloud.js         the bridge: login, sync, leaderboard, match history,
-                          server-owned money, teacher mode
+  api/sb.js               same-origin Supabase proxy used by the browser
   supabase/
     01_schema.sql         tables and indexes
-    02_functions.sql      triggers, login lookup, all server-side RPCs
-    03_policies.sql       row-level security + leaderboard views
+    02_functions.sql      triggers, login lookup, account and economy RPCs
+    03_policies.sql       row-level security + first leaderboard views
     04_seed.sql           themes, badges, accessories
-    05_hardening.sql      clamps forged scores, stops free cosmetics, row caps
+    05_hardening.sql      score clamps, cosmetic guards, row caps
     06_rooms_chat.sql     rooms.difficulty + in-room chat (room_messages)
     07_admin.sql          claim-aware is_admin(), role changes, content unlock
     08_economy.sql        score recomputed from the answer list; grants
     09_password_reset.sql legacy temporary passwords (superseded by 17)
-    12_room_sync.sql      lockstep rooms: everyone answers each question together
-    13_shop_catalog.sql   complete theme and accessory catalog used by the shop
+    10_self_reset.sql     legacy approximate self-reset (removed by 17)
+    11_lesson_questions.sql handout question bank and AI quota tables
+    12_room_sync.sql      legacy per-player lockstep columns (superseded by 12_rooms_sync.sql)
+    12_rooms_sync.sql     server-authoritative rooms and mp_* RPCs
+    13_shop_catalog.sql   complete theme and accessory catalog
     14_shop_ownership_repair.sql restores paid items from the purchase ledger
     15_privacy.sql        minimises leaderboard/public-profile fields
+    16_room_privacy.sql   keeps room state, questions and chat inside the room
+    17_bmsh_restriction.sql keeps the BMSH2601 handout on the owner account
     17_recovery_codes.sql student recovery codes and admin one-time reset codes
+    18_admin_console.sql  teacher read models and moderation helpers
+    19_social_reports.sql friends, room invites and bug reports
     ALL.sql               every numbered file above, joined (paste once)
     verify.sql            read-only health check after setup
-    demo-reset.sql        demo-day helpers (fresh spin, admin role, delete)
     functions/
-      revuzz-ai/index.ts  the AI Edge Function (holds the model key server-side)
-  vendor/                 local PDF / DOCX / PPTX readers (no CDN needed)
+      revuzz-ai/index.ts  the AI Edge Function (model key stays server-side)
   tools/
-    live-test.mjs         end-to-end test against the real project (65 checks)
+    check-repo.mjs        checks files, assets, shell cache, SQL build and privacy rules
     build-sql.mjs         rebuilds ALL.sql from the numbered files
-    seed-demo.mjs         creates a populated demo class for the defense
+    apply-sql.mjs         applies one migration through the Supabase Management API
+    backup.mjs            private gzipped logical database export
+    live-test.mjs         end-to-end test against the real project
+    bmsh2601-test.js      temporary BMSH2601 content injector; not loaded by index.html
+  vendor/                 local PDF / DOCX / PPTX readers (no CDN needed)
+  .github/workflows/      apply-sql, database-backup and deploy-ai workflows
+  .editorconfig           shared whitespace / line-ending rules
+  .gitattributes          line-ending and binary-file rules
+  .gitignore              private demo files and database exports
+  .vercelignore           keeps repository-only files off the public site
   README.md               this file
-  SCHEMA.md               data dictionary + ER diagram (for the paper)
+  CODE_MAP.md             guided tour of the code and walkthrough order
+  SCHEMA.md               data dictionary + ER diagram
   PRIVACY.md              data privacy notice (Data Privacy Act framing)
-  DEFENSE.md              defense pack: demo script, Q&A, limitations
 ```
+
+Local-only files, excluded by `.gitignore` because they contain demo credentials
+or student data: `DEFENSE.md`, `tools/seed-demo.mjs`, `supabase/demo-reset.sql`
+and `backups/`. A fresh clone will not contain them.
 
 ## Database backups
 
@@ -107,7 +133,12 @@ Or run them one at a time:
 | 12 | `supabase/12_rooms_sync.sql` | server-authoritative multiplayer rooms and `mp_*` RPCs |
 | 13 | `supabase/13_shop_catalog.sql` | complete theme and accessory catalog used by the shop |
 | 14 | `supabase/14_shop_ownership_repair.sql` | restores paid ownership from the purchase ledger |
+| 15 | `supabase/15_privacy.sql` | minimises leaderboard and public-profile fields |
+| 16 | `supabase/16_room_privacy.sql` | keeps room state, questions and chat inside the room |
+| 17 | `supabase/17_bmsh_restriction.sql` | keeps the BMSH2601 handout on the owner account |
 | 17 | `supabase/17_recovery_codes.sql` | student recovery codes, admin one-time reset codes, attempt limits and audit |
+| 18 | `supabase/18_admin_console.sql` | teacher read models and moderation helpers |
+| 19 | `supabase/19_social_reports.sql` | friends, room invites and student bug reports |
 
 Each file is safe to run again. `05` is the first security pass: it re-creates
 `revuzz_save_account` and clamps the old result payload, adds the row caps and
@@ -546,7 +577,7 @@ exam items. A teacher should skim them before a class uses them.
 
 | Message | Fix |
 |---|---|
-| “The database is not set up yet” | Run the four SQL files, in order. |
+| “The database is not set up yet” | Run `supabase/ALL.sql`, or the numbered files in order. |
 | “Account created, but Supabase still asks for email confirmation” | Turn off **Confirm email**, then log in. The account already exists. |
 | Sign-up fails with `email_address_invalid` / 400 | GoTrue checks that the domain has an MX record while **Confirm email** is on. `students.revuzz.app` has none, so turn Confirm email off — the synthetic login address then bypasses the check. |
 | “Cloud not configured - offline mode” | Check that `/api/sb` is deployed and that `SUPABASE_URL` / `SUPABASE_ANON_KEY` are set in Vercel. |
@@ -602,10 +633,11 @@ or keep the repository private.
 ### Before a demo or a defense
 
 ```
-node tools/live-test.mjs        # 65 checks must pass
-node tools/seed-demo.mjs        # creates the demo class, prints the passwords
+node tools/check-repo.mjs      # local structure and SQL-build check
+node tools/live-test.mjs       # end-to-end checks against the real project
+node tools/seed-demo.mjs       # local-only; creates the demo class and prints passwords
 ```
 
 Then run option 2 in `supabase/demo-reset.sql` so the daily spin and quest are
 fresh for the presentation. `DEFENSE.md` has the rehearsal checklist and the
-demo script.
+demo script. Both files are local-only; see the note under **Files**.

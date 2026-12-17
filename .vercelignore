@@ -5,8 +5,11 @@ supabase/
 tools/
 DEFENSE.md
 README.md
+CODE_MAP.md
 SCHEMA.md
 PRIVACY.md
+.github/
+backups/
 *.ts
 *.sql
 *.mjs

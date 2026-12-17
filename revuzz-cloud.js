@@ -1828,7 +1828,7 @@
   };
 
   /* The questions written from one handout live on that handout row. They are
-     not part of the 40-question My quiz deck, so Flashcards keep working even
+     not part of the 40-question Generated Quiz deck, so Flashcards keep working even
      when the deck is full, and on another phone. */
   AI.lessonQuestions = function (id) {
     if (!state.online || !id) return Promise.resolve([]);
@@ -2563,7 +2563,7 @@
   };
 
   /* Generated questions join the student's deck, so they also appear in
-     "My quiz" for every game mode. The deck is capped at 40. */
+     "Generated Quiz" for every game mode. The deck is capped at 40. */
   AI.addToDeck = function (rows) {
     if (typeof S === 'undefined' || !S.x) return 0;
     var deck = S.x.quiz || [];
