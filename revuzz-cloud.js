@@ -3377,6 +3377,7 @@
 
   var MA = {
     tab: 'overview',
+    code: 'shell',
     data: null,
     students: [],
     reports: [],
@@ -3480,7 +3481,8 @@
     var title = document.getElementById('maTitle');
     if (title) title.textContent = ({
       overview: 'Overview', students: 'Students', rooms: 'Rooms',
-      content: 'Content', activity: 'Activity', reports: 'Bug reports', tools: 'Tools'
+      content: 'Content', activity: 'Activity', reports: 'Bug reports',
+      code: 'Code walkthrough', tools: 'Tools'
     })[MA.tab] || 'Overview';
   }
 
@@ -3669,6 +3671,60 @@
       '<div class="adm-note" style="margin-top:14px"><b>Server-owned actions:</b> coin grants, XP, roles, reset codes and room moderation all run through database functions. The browser cannot bypass the admin check.</div></div></div>';
   }
 
+
+  function maCodeItem(id) {
+    var items = (window.RVCODE && Array.isArray(window.RVCODE.items)) ? window.RVCODE.items : [];
+    var found = items.filter(function (x) { return x && x.id === id; })[0];
+    return found || items[0] || null;
+  }
+
+  function maCode() {
+    var data = window.RVCODE || {};
+    var items = Array.isArray(data.items) ? data.items : [];
+    var sel = maCodeItem(MA.code);
+    if (!sel) {
+      return '<div class="adm-card">' + maCardHead('Code reference', 'Short, precise walkthroughs of the source', 'Admin') +
+        maEmpty('Code reference did not load', 'admin-code.js is missing or blocked. Reload the page.') + '</div>';
+    }
+    MA.code = sel.id;
+    var list = items.map(function (item) {
+      return '<button class="admin-code-item' + (item.id === sel.id ? ' on' : '') + '" onclick="maCodePick(\'' + maEsc(item.id) + '\')">' +
+        '<b>' + maEsc(item.title) + '</b><small>' + maEsc(item.path) + '</small></button>';
+    }).join('');
+    var how = (sel.how || []).map(function (line) {
+      return '<li>' + maEsc(line) + '</li>';
+    }).join('');
+    var gh = 'https://github.com/Loofeht-dnd/Revuzz/blob/main/' + sel.path.split('/').map(encodeURIComponent).join('/');
+    return '<div class="admin-code">' +
+      '<div class="adm-card admin-code-side">' +
+        maCardHead('Code reference', items.length + ' short walkthroughs', 'Admin') +
+        '<div class="admin-code-list">' + list + '</div>' +
+        '<div class="adm-note" style="margin-top:12px"><b>Curated excerpts:</b> the path and symbol are authoritative. Open the full file on GitHub when you need every line. Updated ' + maEsc(data.updated || '—') + '.</div>' +
+      '</div>' +
+      '<div class="adm-card admin-code-view">' +
+        maCardHead(sel.title, sel.path + ' · ' + sel.lang, 'Excerpt') +
+        '<p class="admin-code-summary">' + maEsc(sel.summary) + '</p>' +
+        '<h3 class="admin-code-how-title">How it works</h3>' +
+        '<ul class="admin-code-how">' + how + '</ul>' +
+        '<pre class="admin-code-pre"><code>' + maEsc(sel.snippet) + '</code></pre>' +
+        '<div class="admin-code-actions">' +
+          '<button class="adm-btn gold" onclick="maCodeCopy()">Copy excerpt</button>' +
+          '<a class="adm-btn" href="' + gh + '" target="_blank" rel="noopener">Open file on GitHub</a>' +
+        '</div>' +
+        '<div class="adm-note"><b>Why excerpts?</b> This is a reading guide, not a second copy of the repository. The full source stays in the files and the GitHub link.</div>' +
+      '</div></div>';
+  }
+
+  function maCodePick(id) {
+    MA.code = String(id || '');
+    maRender();
+  }
+
+  function maCodeCopy() {
+    var item = maCodeItem(MA.code);
+    if (item) maCopy(item.snippet);
+  }
+
   function maStudentDrawer(d) {
     var p = d.profile || {};
     var a = d.auth || {};
@@ -3709,6 +3765,11 @@
     maPaintShell();
     var body = document.getElementById('maBody');
     if (!body) return;
+    if (MA.tab === 'code') {
+      body.innerHTML = maCode();
+      maRenderDrawer();
+      return;
+    }
     if (MA.error && !MA.data) return maErrorBox(MA.error);
     if (MA.loading && !MA.data) return maLoading();
     if (!MA.data) return maLoading();
@@ -3724,7 +3785,7 @@
   }
 
   function maTab(tab) {
-    if (['overview', 'students', 'rooms', 'content', 'activity', 'reports', 'tools'].indexOf(tab) < 0) return;
+    if (['overview', 'students', 'rooms', 'content', 'activity', 'reports', 'code', 'tools'].indexOf(tab) < 0) return;
     MA.tab = tab;
     if (tab !== 'students') maCloseStudent();
     maRender();
@@ -4131,6 +4192,8 @@
     window.maKickPlayer = maKickPlayer;
     window.maResolveBug = maResolveBug;
     window.maCopy = maCopy;
+    window.maCodePick = maCodePick;
+    window.maCodeCopy = maCodeCopy;
 
     function download(name, text) {
       try {

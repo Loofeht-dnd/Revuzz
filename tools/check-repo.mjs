@@ -20,6 +20,7 @@ const required = [
   'index.html',
   'config.js',
   'revuzz-cloud.js',
+  'admin-code.js',
   'theme-cinematic.css',
   'theme-cinematic.js',
   'sw.js',

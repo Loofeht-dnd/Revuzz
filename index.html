@@ -580,6 +580,28 @@ body.admin-wide #nav,body.admin-wide #mute{display:none!important}
 }
 @media(max-width:560px){.adm-kpis{grid-template-columns:1fr 1fr;gap:8px}.adm-content-grid{grid-template-columns:1fr 1fr}.adm-card{padding:13px}.adm-card-head h2{font-size:16px}.adm-bar small{display:none}.adm-table{min-width:650px}.admin-top-actions .admin-live{display:none}}
 
+/* Admin code reference */
+.admin-code{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
+.admin-code-side{padding:12px}
+.admin-code-side .adm-card-head{margin:4px 4px 12px}
+.admin-code-list{display:grid;gap:4px}
+.admin-code-item{display:block;width:100%;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#cbd4e8;text-align:left}
+.admin-code-item:hover{background:#ffffff08}
+.admin-code-item.on{background:#17233b;border-color:#ffffff14;box-shadow:inset 3px 0 0 #ffc83d}
+.admin-code-item b{display:block;font-size:11px}
+.admin-code-item small{display:block;margin-top:3px;color:#6f7b99;font:800 9px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-code-view{min-width:0}
+.admin-code-summary{margin:0 0 14px;color:#aab5cf;font-size:12px;line-height:1.6}
+.admin-code-how-title{margin:0 0 6px;color:#8e9ab7;font:900 9px var(--body);letter-spacing:1.1px;text-transform:uppercase}
+.admin-code-how{margin:0 0 14px;padding-left:18px;color:#9aa8c4;font-size:11px;line-height:1.65}
+.admin-code-how li{margin:3px 0}
+.admin-code-pre{margin:0 0 12px;padding:14px;border:1px solid #ffffff12;border-radius:12px;background:#070b14;color:#dce7ff;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;tab-size:2;white-space:pre}
+.admin-code-pre code{font:inherit;color:inherit}
+.admin-code-actions{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.admin-code-actions .adm-btn{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:900px){.admin-code{grid-template-columns:1fr}.admin-code-list{grid-template-columns:1fr 1fr}.admin-code-side{padding:10px}}
+@media(max-width:560px){.admin-code-list{grid-template-columns:1fr}.admin-code-pre{font-size:10px;padding:11px}}
+
 
 .boss-stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;color:var(--gold);font-size:12px}.boss-stats span{color:var(--muted)}.boss-log{margin-top:8px;padding:9px 11px;background:#14123f;border:2px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.4}.boss-pick,.boss-result{padding:14px;background:#14123f;border:3px solid var(--line);border-radius:18px;text-align:center}.boss-pick> b,.boss-result>b{font:400 20px var(--display);color:var(--gold)}.boss-pick p,.boss-result p{margin:7px 0;color:var(--muted)}.boss-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.boss-actions .btn{padding:12px 5px;font-size:13px}.boss-actions .red{background:#a92f48}.boss-actions .blue{background:#245ca6}.boss-actions .green{background:#237b50}.boss-result small{display:block;color:var(--muted);line-height:1.5}
 
@@ -1497,6 +1519,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
       <button data-tab="content" onclick="maTab('content')"><span>▥</span>Content</button>
       <button data-tab="activity" onclick="maTab('activity')"><span>∿</span>Activity</button>
       <button data-tab="reports" onclick="maTab('reports')">Reports</button>
+      <button data-tab="code" onclick="maTab('code')"><span>⌘</span>Code</button>
       <button data-tab="tools" onclick="maTab('tools')"><span>⚙</span>Tools</button>
     </nav>
     <div class="admin-side-foot"><button class="admin-back" onclick="go('menu')">← Back to game</button><small id="maSync">Loading live data…</small></div>
@@ -5349,7 +5372,8 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-16j"></script>
+<script src="revuzz-cloud.js?v=2026-12-17a"></script>
+<script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
