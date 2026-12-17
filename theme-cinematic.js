@@ -352,6 +352,78 @@
       '<rect x="13" y="24" width="4" height="6"/><polygon points="6,30 24,30 22,34 8,34"/><rect x="12" y="34" width="6" height="10"/><rect x="6" y="44" width="18" height="4"/></svg>';
   }
 
+
+  /* ---------- Sakura cinema ---------- */
+  // A blossoming cherry tree: tapered boughs plus clusters of blossoms. Static SVG, drawn once.
+  function blossomTree(depth, big) {
+    var wood = '', tips = [], tone = ['', '', '', '', ''], halo = '', i, k, tp, an, dd;
+    function limb(x, y, a, len, w, d) {
+      var x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len, b = a + r(-.28, .28), n, sp, j;
+      wood += '<path d="M' + f(x) + ' ' + f(y) + 'Q' + f(x + Math.cos(b) * len * .55) + ' ' + f(y + Math.sin(b) * len * .55) + ' ' + f(x2) + ' ' + f(y2) + '" stroke-width="' + f(Math.max(w, .8)) + '"/>';
+      if (d <= 0 || len < 12) { tips.push([x2, y2]); return; }
+      n = (d > 2 || R() < .45) ? 2 : 3; sp = r(.5, .85);
+      for (j = 0; j < n; j++) limb(x2, y2, a + (j - (n - 1) / 2) * sp + r(-.18, .18) - .04, len * r(.7, .82), w * .66, d - 1);
+      if (d <= 3 && R() < .6) tips.push([x2, y2]);
+    }
+    function disc(c, rad) {
+      return 'M' + f(c[0] - rad) + ' ' + f(c[1]) + 'a' + f(rad) + ' ' + f(rad) + ' 0 1 0 ' + f(rad * 2) + ' 0a' + f(rad) + ' ' + f(rad) + ' 0 1 0 ' + f(-rad * 2) + ' 0Z';
+    }
+    limb(60, 560, -1.38, big ? 170 : 150, big ? 20 : 15, depth);
+    for (i = 0; i < tips.length; i++) {
+      tp = tips[i];
+      halo += disc([tp[0] + r(-4, 4), tp[1] + r(-4, 4)], r(15, 24));
+      for (k = 0; k < (big ? 7 : 5); k++) {
+        an = R() * 6.283; dd = R() * 15;
+        tone[(R() * 5) | 0] += disc([tp[0] + Math.cos(an) * dd, tp[1] + Math.sin(an) * dd], r(4, 9.5));
+      }
+    }
+    return '<svg viewBox="0 0 420 560" preserveAspectRatio="xMinYMax meet"><g fill="none" stroke="#1a0711" stroke-linecap="round">' + wood + '</g>' +
+      '<path d="' + halo + '" fill="#ff9ec4" fill-opacity=".16"/>' +
+      ['#f77fae', '#ff9ec4', '#ffb7d5', '#ffd0e2', '#fff0f6'].map(function (c, n) {
+        return '<path d="' + tone[n] + '" fill="' + c + '" fill-opacity="' + (n < 3 ? '.88' : '.95') + '"/>';
+      }).join('') + '</svg>';
+  }
+  // Soft hazy ridge line (far hills); fades into the ground colour at the bottom.
+  function ridge(id, c0, c1, base, amp, n) {
+    var pts = [], i, d, mx;
+    for (i = 0; i <= n; i++) pts.push([i * 1000 / n, base + r(-amp, amp)]);
+    d = 'M0 200L0 ' + f(pts[0][1]);
+    for (i = 1; i <= n; i++) {
+      mx = (pts[i - 1][0] + pts[i][0]) / 2;
+      d += 'Q' + f(pts[i - 1][0]) + ' ' + f(pts[i - 1][1]) + ' ' + f(mx) + ' ' + f((pts[i - 1][1] + pts[i][1]) / 2);
+    }
+    d += 'L1000 ' + f(pts[n][1]) + 'L1000 200Z';
+    return '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c0 +
+      '"/><stop offset="1" stop-color="' + c1 + '"/></linearGradient></defs><path d="' + d + '" fill="url(#' + id + ')"/></svg>';
+  }
+  // A rope of festival lanterns sagging across the sky.
+  function festoon() {
+    var s = '', i, n = lite ? 5 : 8, t, x, y, cols = ['#ffd27a', '#ff8a5c', '#ffb7d5'];
+    for (i = 0; i < n; i++) {
+      t = (i + .7) / (n + .4);
+      x = (1 - t) * (1 - t) * -2 + 2 * t * (1 - t) * 50 + t * t * 102;
+      y = (1 - t) * (1 - t) * 10 + 2 * t * (1 - t) * 66 + t * t * 6;
+      s += '<b style="left:' + f(x) + '%;top:' + f(y) + '%;--c:' + cols[i % 3] + ';--dl:-' + f(i * .55) + 's"></b>';
+    }
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-2 10Q50 66 102 6" fill="none" stroke="#ffd0e2" stroke-opacity=".5" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>' + s;
+  }
+  function fireflies() {
+    var s = '', i, n = lite ? 5 : 11;
+    for (i = 0; i < n; i++) s += '<b style="left:' + f(r(4, 94)) + '%;top:' + f(r(46, 92)) + '%;--d:' + f(r(5, 9)) + 's;--dl:-' + f(r(0, 9)) + 's;--dx:' + f(r(-26, 26)) + 'px;--dy:' + f(r(-34, -8)) + 'px"></b>';
+    return s;
+  }
+  function swirl() {
+    var s = '', i;
+    if (lite) return s;
+    for (i = 0; i < 14; i++) s += '<b style="--o:' + f(r(-26, 26)) + 'px;--s:' + f(r(8, 14)) + 'px;--dl:' + f(3 + i * .13 + r(0, .25)) + 's"></b>';
+    return s;
+  }
+  function bokeh() {
+    var s = '', i, n = 7, tint = ['#ffd0e2', '#ffb7d5', '#ffe3a8'];
+    for (i = 0; i < n; i++) s += '<b style="--x:' + f(r(2, 92)) + '%;--y:' + f(r(6, 88)) + '%;--s:' + f(r(46, 120)) + 'px;--o:' + f(r(.25, .55)) + ';--t:' + tint[i % 3] + ';--d:' + f(r(14, 26)) + 's;--dl:-' + f(r(0, 14)) + 's;--dx:' + f(r(-30, 30)) + 'px;--dy:' + f(r(-34, 20)) + 'px"></b>';
+    return s;
+  }
+
   /* ---------- Matrix extras ---------- */
   function codeCols(n, step, off, fs0, dMin, dMax, rows) {
     var G = '01アイウエオカキクケコサシスセソ', cols = '', i, k, tail;
@@ -381,9 +453,16 @@
       var birds = '', sky = '';
       for (i = 0; i < (lite ? 2 : 4); i++) birds += '<b style="--y:' + f(r(8, 30)) + '%;--s:' + f(r(12, 20)) + 'px;--d:' + f(r(34, 52)) + 's;--dl:-' + f(r(0, 40)) + 's"></b>';
       for (i = 0; i < (lite ? 4 : 8); i++) sky += '<b style="--x:' + f(r(4, 94)) + '%;--s:' + f(r(9, 15)) + 'px;--d:' + f(r(34, 56)) + 's;--dl:-' + f(r(0, 50)) + 's;--dx:' + f(r(-60, 60)) + 'px"></b>';
-      html = '<div class="pm pm-sakura"><i class="pm-moon"></i><i class="pm-cloud"></i><i class="pm-cloud c2"></i><span class="pm-flock">' + birds + '</span><i class="pm-fuji"></i><i class="pm-pagoda">' + pagoda() + '</i><i class="pm-torii"></i>' +
-        '<i class="pm-toro">' + toro() + '</i><i class="pm-bridge">' + bridge() + '</i><i class="pm-branch"></i><i class="pm-branch b2"></i>' +
-        '<i class="pm-lantern l1"></i><i class="pm-lantern l2"></i><i class="pm-lantern l3"></i><span class="pm-skyl">' + sky + '</span><i class="pm-koi"></i><i class="pm-ripple"></i><i class="pm-ripple r2"></i><i class="pm-gust"></i></div>';
+      html = '<div class="pm pm-sakura"><i class="pm-moon"></i><i class="pm-mring"></i><i class="pm-streak"></i><i class="pm-rays"></i><i class="pm-shoot"></i>' +
+        '<i class="pm-cloud"></i><i class="pm-cloud c2"></i><span class="pm-flock">' + birds + '</span>' +
+        '<i class="pm-rdg">' + ridge('skg1', '#a0436d', '#4a1633', 70, 26, 7) + '</i><i class="pm-rdg rn">' + ridge('skg2', '#6a2447', '#2a0c1c', 78, 22, 9) + '</i>' +
+        '<i class="pm-fuji"></i><i class="pm-mist"></i><i class="pm-pagoda">' + pagoda() + '</i><i class="pm-mist m2"></i><i class="pm-torii"></i>' +
+        '<i class="pm-toro">' + toro() + '</i><i class="pm-bridge">' + bridge() + '</i>' +
+        '<i class="pm-pond"></i><i class="pm-mref"></i><i class="pm-glint"></i><i class="pm-wpet"></i>' +
+        '<i class="pm-fest">' + festoon() + '</i>' +
+        '<i class="pm-lantern l1"></i><i class="pm-lantern l2"></i><i class="pm-lantern l3"></i><span class="pm-skyl">' + sky + '</span>' +
+        '<i class="pm-koi"></i><i class="pm-koi k2"></i><i class="pm-ripple"></i><i class="pm-ripple r2"></i>' +
+        '<span class="pm-swirl">' + swirl() + '</span><span class="pm-ffl">' + fireflies() + '</span><i class="pm-gust"></i></div>';
     } else if (t === 'matrix') {
       var faces = '', term;
       for (i = 1; i <= 6; i++) faces += '<u class="c' + i + '"></u>';
@@ -459,7 +538,10 @@
         pines('d', 8, 85, 180, '#2a0c1c', 30, 4),
         ['e', '<div class="e"></div>'],
         ['f', '<div class="f"></div>'],
-        premiumScene('sakura')
+        premiumScene('sakura'),
+        ['sk2', lite ? '' : '<div class="sk-tree sk-tree2 lx" style="--k:4">' + blossomTree(5, false) + '</div>'],
+        ['sk1', '<div class="sk-tree lx" style="--k:7">' + blossomTree(6, true) + '</div>'],
+        ['skb', lite ? '' : '<div class="sk-bokeh lx" style="--k:14">' + bokeh() + '</div>']
       ];
       case 'matrix': return [
         ['d', '<div class="d"></div>'],
@@ -797,7 +879,7 @@
     aurora: ['Aurora', 'Light curtains, a constellation, a snowed-in cabin with chimney smoke, a mirror lake and shooting stars.'],
     lava:   ['Crystal', 'Glowing crystal caves, a spinning gem, light shafts and drifting shards.'],
     galaxy: ['Arcane', "A wizard's library: floating books and candles, a glowing rune circle, a moonlit window and a watchful owl."],
-    sakura: ['Sakura', 'Fuji at twilight, a pagoda, torii gate and moon bridge, sky lanterns, cranes, koi and falling petals.'],
+    sakura: ['Sakura', 'A blossoming cherry tree over a moonlit pond: Fuji, pagoda, torii and moon bridge, festival lanterns, cranes, koi, fireflies and petal storms.'],
     matrix: ['Matrix', 'Layered code rain, a radar sweep, a spinning wireframe cube, a live terminal and glitch pulses.'],
     storm:  ['Clockwork', 'Meshing brass gears, a giant clock, swinging pendulums and drifting steam.']
   };
