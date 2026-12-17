@@ -792,65 +792,125 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 
 /* ===== Card Clash: UNO-style question table ===== */
 body[data-m="Card Clash"] #bg::after{background:radial-gradient(circle at 50% 30%,#ff5a2a66,#1a0505e6 78%)}
-.cc{position:relative;min-height:calc(100dvh - 150px);padding:8px 7px 10px;border:3px solid #ffd15c;border-radius:26px;background:radial-gradient(ellipse at 50% 43%,#ff8a1f 0,#d62b12 44%,#6d0909 76%,#2a0303 100%);box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 50px #0009,0 10px 28px #0008;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.cc{--act:#e53935;--actA:#e5393866;position:relative;min-height:calc(100dvh - 150px);padding:8px 7px 10px;border:3px solid #ffd15c;border-radius:26px;background:radial-gradient(ellipse at 50% 43%,#ff8a1f 0,#d62b12 44%,#6d0909 76%,#2a0303 100%);box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 50px #0009,0 10px 28px #0008;display:flex;flex-direction:column;gap:5px;overflow:hidden}
 .cc:before{content:"";position:absolute;left:6%;right:6%;top:7%;bottom:20%;border:2px solid #ffd15c55;border-radius:50%;pointer-events:none;box-shadow:0 0 0 10px #ffd15c0d,0 0 60px #ffb02a22}
+.cc:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 42%,var(--actA),transparent 60%);transition:background .5s;animation:ccAmbient 3.6s ease-in-out infinite}
 .cc-head{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:5px;padding:2px 3px;color:#fff4cf;font:900 9px/1.2 var(--body);letter-spacing:.8px;text-transform:uppercase}
 .cc-head b{font:400 14px var(--display);color:#fff;letter-spacing:.3px;text-transform:none;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-head b.pop{animation:ccPop .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--el,0ms)}
 .cc-head span{flex:none}
+.cc-head .cc-title{background:linear-gradient(90deg,#fff 0,#ffd15c 30%,#fff 60%,#ffd15c 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ccShimmer 3.2s linear infinite}
+.cc-head .cc-col{display:inline-flex;align-items:center;gap:4px}
+.cc-head .cc-col i{width:10px;height:10px;border-radius:50%;background:var(--act);box-shadow:0 0 0 2px #fff,0 0 10px var(--act);transition:background .3s}
 .cc-table{position:relative;z-index:1;height:min(52vh,430px);min-height:330px;margin:1px 0 0}
-.cc-seat{position:absolute;z-index:3;transform:translate(-50%,-50%);width:58px;text-align:center;color:#fff;transition:.25s}
-.cc-seat .av{width:34px;height:34px;margin:0 auto;border:2px solid #ffffff99;border-radius:11px;background:#2a1010;box-shadow:0 3px 0 #0007;overflow:hidden}
+.cc.bad .cc-table{animation:ccShake .45s ease both;animation-delay:var(--el,0ms)}
+.cc.ok{animation:ccFlashOk .7s ease-out both;animation-delay:var(--el,0ms)}
+.cc.bad{animation:ccFlashBad .7s ease-out both;animation-delay:var(--el,0ms)}
+.cc-seat{position:absolute;z-index:3;transform:translate(-50%,-50%);width:58px;text-align:center;color:#fff;transition:opacity .25s,filter .25s}
+.cc-seat .avw{position:relative;width:34px;margin:0 auto}
+.cc-seat .av{width:34px;height:34px;margin:0 auto;border:2px solid #ffffff99;border-radius:11px;background:#2a1010;box-shadow:0 3px 0 #0007;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .cc-seat b{display:block;margin-top:2px;font:900 8px/1.1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
-.cc-seat em{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-top:1px;padding:0 4px;border-radius:6px;background:#fff;color:#431006;font:900 10px/1 var(--body);font-style:normal;box-shadow:0 2px 0 #0005}
+.cc-seat em{position:absolute;right:-8px;top:-7px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#fff;color:#431006;font:900 10px/1 var(--body);font-style:normal;box-shadow:0 2px 0 #0006;border:1.5px solid #ffd15c}
+.cc-seat.bump em{animation:ccBump .55s cubic-bezier(.2,1.8,.4,1) both;animation-delay:var(--el,0ms)}
+.cc-mini{display:flex;justify-content:center;align-items:flex-end;height:21px;margin-top:2px;padding-left:8px}
+.cc-mb{position:relative;width:13px;height:19px;margin-left:-8px;border-radius:3px;border:1.5px solid #fff;background:radial-gradient(circle at 50% 40%,#3b6cf0,#0b1450);box-shadow:0 1px 0 #0008;transform:rotate(var(--r,0deg));transform-origin:50% 120%}
+.cc-mb:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#ffd21f}
+.cc-seat.gain .cc-mini{animation:ccShake .4s ease both;animation-delay:var(--el,0ms)}
 .cc-seat.turn{z-index:5;filter:drop-shadow(0 0 10px #ffe36b)}
-.cc-seat.turn .av{border-color:#ffe36b;box-shadow:0 0 0 3px #ffe36b,0 0 18px #ffe36b}
+.cc-seat.turn .av{border-color:#ffe36b;animation:ccTurn 1.2s ease-in-out infinite}
 .cc-seat.turn b{color:#ffe36b}
 .cc-seat.done{opacity:.42;filter:grayscale(1)}
 .cc-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:190px;height:190px;display:grid;place-items:center;z-index:2}
+.cc-orbit{position:absolute;inset:-9px;border-radius:50%;border:2px dashed #ffe36b88;animation:ccSpin 9s linear infinite}
+.cc-orbit.ccw{animation-direction:reverse}
+.cc-orbit:before{content:"➤";position:absolute;top:-10px;left:50%;margin-left:-7px;font-size:14px;line-height:1;color:#ffe36b;text-shadow:0 0 8px #ffb02a}
+.cc-orbit.ccw:before{transform:scaleX(-1)}
 .cc-wheel{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0);opacity:.95;filter:saturate(1.1);box-shadow:0 0 0 6px #ffffff22,0 0 32px #ffb02a66;animation:ccSpin 18s linear infinite}
 .cc-wheel:after{content:"";position:absolute;inset:23%;border-radius:50%;background:#2a0808cc;box-shadow:inset 0 0 18px #000}
-.cc-wheel span{position:absolute;inset:42%;border-radius:50%;background:var(--active,#e53935);border:3px solid #fff;box-shadow:0 0 18px var(--active,#e53935);z-index:2}
-@keyframes ccSpin{to{transform:rotate(360deg)}}
-.cc-draw{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:46px;height:64px;border:3px solid #fff;border-radius:8px;background:#171717;color:#fff;box-shadow:0 4px 0 #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:4}
-.cc-draw span{font:900 12px/1 var(--display);color:#ffcf3d;transform:rotate(-12deg);text-shadow:1px 1px 0 #b51717}
-.cc-draw small{font:900 6px/1 var(--body);letter-spacing:.5px}
-.cc-draw b{font:400 13px/1 var(--display)}
-.cc-draw:disabled{opacity:.5}
-.cc-discard{position:absolute;right:7px;top:50%;transform:translateY(-50%) rotate(5deg);width:60px;height:86px;padding:5px;border:3px solid #fff;border-radius:9px;box-shadow:0 5px 0 #0007;z-index:4;display:flex;flex-direction:column;gap:2px;overflow:hidden;text-align:left;background:#e53935}
-.cc-discard.empty{background:#1b1010;border-style:dashed;opacity:.5}
-.cc-discard.red{background:linear-gradient(145deg,#ff5147,#b81717)}.cc-discard.yellow{background:linear-gradient(145deg,#ffd93d,#c28d00);color:#3b2600}.cc-discard.green{background:linear-gradient(145deg,#4bcf68,#167c30)}.cc-discard.blue{background:linear-gradient(145deg,#4a9cff,#1557b8)}.cc-discard.wild{background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0)}
-.cc-discard .cc-type,.cc-discard .cc-sym{font:900 7px/1.1 var(--body);letter-spacing:.3px;opacity:.9}
+.cc-wheel span{position:absolute;inset:42%;border-radius:50%;background:var(--act,#e53935);border:3px solid #fff;box-shadow:0 0 18px var(--act,#e53935);z-index:2;transition:background .3s,box-shadow .3s}
+.cc-ring{position:absolute;inset:36%;border-radius:50%;border:4px solid var(--act);z-index:1;opacity:0;pointer-events:none}
+.cc-ring.go{animation:ccRing .85s ease-out both;animation-delay:var(--el,0ms)}
+.cc-draw{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:46px;height:64px;padding:0;border:3px solid #fff;border-radius:8px;background:#0b1450;color:#fff;box-shadow:0 4px 0 #0007,0 8px 14px #0005;z-index:4;overflow:visible;transition:transform .15s}
+.cc-draw .cc-back{position:absolute;inset:0;border-radius:5px}
+.cc-draw .cc-stk{position:absolute;inset:0;border:3px solid #fff;border-radius:8px;background:#0b1450;box-shadow:0 2px 0 #0008}
+.cc-draw .s1{transform:translate(3px,3px)}.cc-draw .s2{transform:translate(6px,6px)}
+.cc-draw .cc-cnt{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);min-width:22px;padding:2px 5px;border-radius:99px;background:#fff;color:#14206b;font:900 10px/1 var(--body);box-shadow:0 2px 0 #0006;border:1.5px solid #ffd21f;z-index:3}
+.cc-draw small{position:absolute;left:0;right:0;top:-12px;text-align:center;font:900 7px/1 var(--body);letter-spacing:.6px;color:#fff4cf;text-shadow:0 1px 2px #000;z-index:3}
+.cc-draw:not(:disabled):active{transform:translateY(-50%) scale(.94)}
+.cc-draw.hint{animation:ccHint 1s ease-in-out infinite}
+.cc-draw:disabled{opacity:.6}
+.cc-discard,.cc-under{position:absolute;top:50%;width:60px;height:86px;border:3px solid #fff;border-radius:9px;box-shadow:0 5px 0 #0007,0 10px 16px #0005;background:#e53935}
+.cc-discard{right:7px;transform:translateY(-50%) rotate(5deg);padding:5px;z-index:4;display:flex;flex-direction:column;gap:2px;overflow:hidden;text-align:left;color:#fff}
+.cc-discard.land{animation:ccLand .5s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:var(--el,0ms)}
+.cc-discard:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff6 0,#fff0 42%,#0002 100%);pointer-events:none}
+.cc-under{right:14px;transform:translateY(-50%) rotate(-9deg);z-index:3;opacity:.9}
+.cc-discard.empty{background:#1b1010;border-style:dashed;opacity:.6;padding:0}
+.cc-discard.red,.cc-under.red{background:linear-gradient(145deg,#ff5147,#b81717)}.cc-discard.yellow,.cc-under.yellow{background:linear-gradient(145deg,#ffd93d,#c28d00)}.cc-discard.yellow{color:#3b2600}.cc-discard.green,.cc-under.green{background:linear-gradient(145deg,#4bcf68,#167c30)}.cc-discard.blue,.cc-under.blue{background:linear-gradient(145deg,#4a9cff,#1557b8)}.cc-discard.wild,.cc-under.wild{background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0)}
+.cc-discard .cc-type,.cc-discard .cc-sym{font:900 7px/1.1 var(--body);letter-spacing:.3px}
 .cc-discard b{font:400 10px/1.1 var(--display);word-break:break-word}
 .cc-discard small{font:900 6px/1.1 var(--body);opacity:.8}
 .cc-dir{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);z-index:4;text-align:center;font:400 24px/1 var(--display);color:#ffe36b;text-shadow:0 2px 6px #000}
 .cc-dir small{display:block;font:900 7px/1 var(--body);color:#fff4cf;letter-spacing:.3px}
+.cc-dir.flip{animation:ccFlip .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--el,0ms)}
+.cc-fx{position:absolute;left:50%;top:46%;z-index:9;pointer-events:none;white-space:nowrap;font:400 34px/1 var(--display);color:#fff;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:0 4px 0 #0009,0 0 24px var(--fx,#ffd21f);animation:ccFx 1s ease-out both;animation-delay:var(--el,0ms);transform:translate(-50%,-50%)}
 .cc-msg{position:relative;z-index:4;min-height:2.4em;padding:5px 8px;border-radius:10px;background:#2b0808cc;border:1px solid #ffffff22;text-align:center;font:900 10px/1.35 var(--body);color:#fff4cf}
+.cc-msg.pop{animation:ccMsg .4s ease-out both;animation-delay:var(--el,0ms)}
 .cc-me{position:relative;z-index:4;display:flex;align-items:center;gap:6px;padding:2px 3px;color:#fff;font:900 9px var(--body);letter-spacing:.5px}
 .cc-me span{padding:3px 7px;border-radius:99px;background:#ffcf3d;color:#4a1800;font-weight:900}
+.cc-me.go span{background:#fff;animation:ccYour 1s ease-in-out infinite;box-shadow:0 0 0 2px #ffcf3d,0 0 14px #ffcf3d}
 .cc-me b{font:400 13px var(--display)}
 .cc-me small{margin-left:auto;color:#ffd9a0;font:900 8px var(--body)}
-.cc-hand{position:relative;z-index:4;display:flex;justify-content:center;align-items:flex-end;min-height:104px;padding:7px 2px 2px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.cc-card{flex:0 0 62px;width:62px;height:92px;margin-left:-11px;padding:5px 4px;border:3px solid #fff;border-radius:9px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;scroll-snap-align:center;box-shadow:0 4px 0 #0007;overflow:hidden;transition:transform .12s,filter .12s,box-shadow .12s;transform:rotate(var(--rot,0deg));background:#e53935}
+.cc-hand{position:relative;z-index:4;display:flex;align-items:flex-end;min-height:116px;padding:16px 8px 6px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.cc-hand:before,.cc-hand:after{content:"";flex:1 0 0;min-width:0}
+.cc-card{position:relative;flex:0 0 62px;width:62px;height:92px;margin-left:-11px;padding:5px 4px;border:3px solid #fff;border-radius:9px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;scroll-snap-align:center;box-shadow:0 4px 0 #0007,0 8px 14px #0004;overflow:hidden;transition:transform .2s cubic-bezier(.3,1.4,.5,1),filter .15s,box-shadow .15s;transform:translateY(var(--dy,0px)) rotate(var(--rot,0deg));transform-origin:50% 130%;background:#e53935;--cc:#c4221a}
 .cc-card:first-child{margin-left:0}
-.cc-card:nth-child(2n){--rot:2deg}.cc-card:nth-child(2n+1){--rot:-2deg}
-.cc-card.red{background:linear-gradient(145deg,#ff5147,#b81717)}.cc-card.yellow{background:linear-gradient(145deg,#ffd93d,#c28d00);color:#3b2600}.cc-card.green{background:linear-gradient(145deg,#4bcf68,#167c30)}.cc-card.blue{background:linear-gradient(145deg,#4a9cff,#1557b8)}.cc-card.wild{background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0);color:#fff}
-.cc-card:not(:disabled){transform:rotate(var(--rot,0deg)) translateY(-4px);box-shadow:0 0 0 2px #ffe36b,0 8px 0 #0007;cursor:pointer}
-.cc-card:not(:disabled):active{transform:rotate(var(--rot,0deg)) translateY(1px) scale(.97)}
-.cc-card:disabled{opacity:.5;filter:grayscale(.45)}
-.cc-card .cc-type{font:900 6px/1.1 var(--body);letter-spacing:.2px;opacity:.9;text-transform:uppercase}
-.cc-card b{font:400 9px/1.12 var(--display);word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.cc-card small{margin-top:auto;font:900 6px/1.1 var(--body);opacity:.8}
-.cc-card .cc-sym{font:900 18px/1 var(--display);text-align:center;margin-top:6px}
-.cc-back{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:2px;border:2px solid #fff;border-radius:5px;background:#151515;color:#fff;text-align:center}
-.cc-back b{font:900 16px/1 var(--display);color:#ffcf3d;transform:rotate(-12deg);text-shadow:1px 1px 0 #b51717}
-.cc-back span{font:900 6px/1.2 var(--body);letter-spacing:.3px}
+.cc-card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff6 0,#fff0 42%,#0002 100%);pointer-events:none}
+.cc-card.red{background:linear-gradient(145deg,#ff5147,#b81717);--cc:#c4221a}.cc-card.yellow{background:linear-gradient(145deg,#ffd93d,#c28d00);color:#3b2600;--cc:#a87400}.cc-card.green{background:linear-gradient(145deg,#4bcf68,#167c30);--cc:#167c30}.cc-card.blue{background:linear-gradient(145deg,#4a9cff,#1557b8);--cc:#1557b8}.cc-card.wild{background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0);color:#fff;--cc:#222}
+.cc-card:not(:disabled){transform:translateY(calc(var(--dy,0px) - 9px)) rotate(var(--rot,0deg));box-shadow:0 0 0 2px #ffe36b,0 9px 0 #0006,0 0 16px #ffe36b99;cursor:pointer}
+.cc-card:not(:disabled):after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;box-shadow:inset 0 0 0 2px #ffe36b,inset 0 0 14px #fff8;animation:ccGlow 1.4s ease-in-out infinite}
+@media(hover:hover){.cc-card:not(:disabled):hover{transform:translateY(calc(var(--dy,0px) - 22px)) rotate(0deg) scale(1.1);z-index:8}}
+.cc-card:not(:disabled):active{transform:translateY(calc(var(--dy,0px) - 2px)) rotate(var(--rot,0deg)) scale(.95)}
+.cc-card:disabled{opacity:.55;filter:grayscale(.5) brightness(.8)}
+.cc.deal .cc-card{animation:ccDeal .6s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*65ms + var(--el,0ms))}
+.cc-card.new{animation:ccDrawIn .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:var(--el,0ms)}
+.cc-type{display:inline-block;align-self:flex-start;padding:1px 4px;border-radius:99px;background:#fff;color:var(--cc,#c4221a);font:900 6px/1.3 var(--body);letter-spacing:.3px;text-transform:uppercase;box-shadow:0 1px 0 #0004}
+.cc-discard .cc-type{background:#fff;color:#7a1010}
+.cc-card b{position:relative;font:400 9px/1.12 var(--display);word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 0 #0003}
+.cc-card small{position:relative;margin-top:auto;font:900 6px/1.1 var(--body);opacity:.85}
+.cc-sym{display:block;font:900 18px/1 var(--display);text-align:center;margin:5px 2px 0;padding:5px 0;border-radius:50%/62%;background:#fff;color:var(--cc,#c4221a);transform:rotate(-14deg);box-shadow:0 2px 0 #0004;text-shadow:none}
+.cc-discard .cc-sym{font-size:15px;padding:4px 0}
+.cc-back{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;width:100%;border-radius:6px;overflow:hidden;color:#ffd21f;text-align:center;background:radial-gradient(circle at 50% 38%,#3b6cf0 0,#1a3a9e 52%,#0b1450 100%)}
+.cc-back:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff14 0 4px,transparent 4px 9px)}
+.cc-back:after{content:"";position:absolute;inset:3px;border:1.5px solid #ffd21fa0;border-radius:4px}
+.cc-back i{position:relative;z-index:1;width:56%;aspect-ratio:1;border-radius:50%;background:#1a3a9e url(icon-192.png) center/cover;box-shadow:0 0 0 2px #fff,0 2px 6px #000a}
+.cc-back b{position:relative;z-index:1;font:400 7.5px/1 var(--display);letter-spacing:.9px;color:#ffd21f;text-shadow:0 1px 0 #000b}
 .cc-actions{position:relative;z-index:4;display:flex;gap:6px;flex-wrap:wrap}
 .cc-actions .btn{flex:1;min-width:96px;min-height:40px;margin:0;padding:8px 6px;font-size:11px}
-.cc-colors{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:8px;border-radius:14px;background:#2a0808;border:2px solid #ffe36b}
+.cc-colors{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:8px;border-radius:14px;background:#2a0808;border:2px solid #ffe36b;animation:ccPop .35s cubic-bezier(.2,1.5,.4,1) both}
 .cc-colors b{grid-column:1/-1;text-align:center;font:400 17px var(--display);color:#ffe36b}
 .cc-colors .btn{min-height:44px;margin:0;font-size:12px}
 .cc-colors .red{background:#e53935}.cc-colors .yellow{background:#f4c20d;color:#3b2600}.cc-colors .green{background:#2e9e44}.cc-colors .blue{background:#1e73d8}
-@media(max-width:380px){.cc{padding:6px 5px}.cc-table{min-height:300px;height:48vh}.cc-center{width:160px;height:160px}.cc-card{flex-basis:56px;width:56px;height:84px;margin-left:-12px}.cc-seat{width:52px}.cc-seat .av{width:30px;height:30px}.cc-head b{font-size:12px}.cc-head{font-size:8px}.cc-draw{width:40px;height:58px}.cc-discard{width:54px;height:78px}}
+@keyframes ccSpin{to{transform:rotate(360deg)}}
+@keyframes ccShimmer{to{background-position:-200% 0}}
+@keyframes ccAmbient{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes ccDeal{from{transform:translate(0,-320px) rotate(-220deg) scale(.3);opacity:0}}
+@keyframes ccDrawIn{from{transform:translate(-120px,-230px) rotate(-60deg) scale(.45);opacity:0}}
+@keyframes ccLand{0%{transform:translateY(-50%) translate(-12px,150px) rotate(-38deg) scale(1.7);opacity:0}55%{opacity:1}100%{transform:translateY(-50%) rotate(5deg) scale(1);opacity:1}}
+@keyframes ccRing{from{opacity:.95;transform:scale(1)}to{opacity:0;transform:scale(3.3)}}
+@keyframes ccFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-14deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(4deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-110%) scale(1.1)}}
+@keyframes ccPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes ccMsg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ccBump{0%{transform:scale(1)}40%{transform:scale(1.6)}100%{transform:scale(1)}}
+@keyframes ccTurn{0%,100%{box-shadow:0 0 0 3px #ffe36b,0 0 8px #ffe36b}50%{box-shadow:0 0 0 5px #ffe36b99,0 0 22px #ffe36b}}
+@keyframes ccYour{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes ccGlow{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes ccHint{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.12);box-shadow:0 4px 0 #0007,0 0 22px #ffe36b}}
+@keyframes ccFlip{0%{transform:translateX(-50%) rotateY(0)}100%{transform:translateX(-50%) rotateY(360deg)}}
+@keyframes ccShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes ccFlashOk{0%{box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 90px #3cff7acc,0 10px 28px #0008}100%{box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 50px #0009,0 10px 28px #0008}}
+@keyframes ccFlashBad{0%{box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 90px #ff2b2bdd,0 10px 28px #0008}100%{box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 50px #0009,0 10px 28px #0008}}
+body.rm .cc *,body.rm .cc,.rm .cc:after{animation:none!important}
+@media(max-width:380px){.cc{padding:6px 5px}.cc-table{min-height:300px;height:48vh}.cc-center{width:160px;height:160px}.cc-card{flex-basis:56px;width:56px;height:84px;margin-left:-12px}.cc-seat{width:52px}.cc-seat .av{width:30px;height:30px}.cc-seat .avw{width:30px}.cc-head b{font-size:12px}.cc-head{font-size:8px}.cc-draw{width:40px;height:58px}.cc-discard,.cc-under{width:54px;height:78px}}
 
 @keyframes gtKO{0%,40%{filter:none;opacity:1;border-color:var(--cline)}55%,100%{filter:grayscale(1);opacity:.35;border-color:var(--red)}}
 
@@ -2291,6 +2351,7 @@ function mpCard(){
     color:st.color||(st.last&&st.last.c&&st.last.c!=='wild'?st.last.c:'red'),
     active:st.active||null,answering:false,activeCard:null,activeIndex:-1,
     winner:st.winner|0,mp:true,over:!!st.over,drawn:-1,colorPick:-1};
+  if(!G.mpShown){G.ccPrev=null;G.ccAnim=null;G.ccUnder=''}
   G.mpShown=true;G.mpDone=false;G.mpRevealed=false;
   ccRender();board();mpBarOff();
   if(st.active&&String(st.active.uid)===String(me)){
@@ -4599,6 +4660,7 @@ function ccInit(){
   G.card={hands,deck,turn:0,dir:1,finish:[],msg:'Match the color. Play a card, answer its question.',last:top,
     color:top.c==='wild'?'red':top.c,active:null,answering:false,activeCard:null,activeIndex:-1,
     winner:-1,mp:false,over:0,drawn:-1,colorPick:-1};
+  G.ccPrev=null;G.ccAnim=null;G.ccUnder='';
   ccRender();
 }
 function ccStart(){const c=G.card;if(!c)return;c.msg='Your turn. Match '+ccColorName(c.color)+', or play an action card.';ccRender();if(c.turn!==ccSeatMe())setTimeout(ccBotTurn,650)}
@@ -4626,18 +4688,20 @@ function ccCardLabel(card){
   if(card.k==='q')return (G.qs&&G.qs[card.i]&&G.qs[card.i].q)||'Question';
   return (CC_ACTION[card.k]||['?','Card'])[1];
 }
+function ccTypeShort(t){return {mc:'MC',tf:'T / F',id:'ID',en:'ENUM'}[t]||'Q'}
+function ccBackHTML(){return '<div class="cc-back"><i></i><b>REVUZZ</b></div>'}
 function ccCardFace(card){
-  if(!card)return '<div class="cc-back"><b>UNO</b><span>QUESTION<br>CLASH</span></div>';
+  if(!card)return ccBackHTML();
   if(card.k==='q'){
     const q=(G.qs&&G.qs[card.i])||{};
-    return '<span class="cc-type">'+soloEsc(ccTypeName(q.t))+'</span><b>'+soloEsc(q.q||'Question')+'</b><small>Answer to play</small>';
+    return '<span class="cc-type" title="'+soloEsc(ccTypeName(q.t))+'">'+soloEsc(ccTypeShort(q.t))+'</span><b>'+soloEsc(q.q||'Question')+'</b><small>Answer to play</small>';
   }
   const a=CC_ACTION[card.k]||['?','Card'];
   return '<span class="cc-sym">'+a[0]+'</span><b>'+a[1]+'</b><small>Action card</small>';
 }
-function ccCardHTML(card,idx,disabled){
+function ccCardHTML(card,idx,disabled,extra,style){
   const cls=card?(ccIsWild(card)?'wild':card.c):'red';
-  return '<button class="cc-card '+cls+(card&&card.k==='q'?' q':'')+'" '+(disabled?'disabled':'')+' onclick="ccPlay('+idx+')" aria-label="'+soloEsc(ccCardLabel(card))+'">'+ccCardFace(card)+'</button>';
+  return '<button class="cc-card '+cls+(card&&card.k==='q'?' q':'')+(extra||'')+'" style="'+(style||'')+'" '+(disabled?'disabled':'')+' onclick="ccPlay('+idx+')" aria-label="'+soloEsc(ccCardLabel(card))+'">'+ccCardFace(card)+'</button>';
 }
 function ccSeatPositions(n){
   const map={
@@ -4651,31 +4715,68 @@ function ccSeatPositions(n){
   };
   return map[n]||map[7].slice(0,n);
 }
+/* What changed since the last render? Every render rebuilds the table, so the
+   change flags live for under a second and carry --el (time already played) so
+   a quick re-render continues an animation instead of restarting it. */
+function ccAnimState(c,me){
+  const now=Date.now(),mine=c.hands[me]||[];
+  const cur={mine:mine.length,last:c.last?[c.last.k,c.last.i,c.last.c].join('|'):'',color:c.color,turn:c.turn,msg:c.msg||'',dir:c.dir,
+    cnt:G.P.map((p,k)=>(c.hands[k]||[]).length),lc:c.last?(ccIsWild(c.last)?c.color:c.last.c):''};
+  const p=G.ccPrev;G.ccPrev=cur;
+  if(!p||p.cnt.length!==cur.cnt.length){G.ccUnder='';G.ccAnim={t:now,first:true};return G.ccAnim}
+  const a={t:now,gain:Math.max(0,cur.mine-p.mine),landed:cur.last!==p.last,color:cur.color!==p.color,turn:cur.turn!==p.turn,msg:cur.msg!==p.msg,dir:cur.dir!==p.dir,seat:cur.cnt.map((n,k)=>n!==p.cnt[k])};
+  if(a.landed)G.ccUnder=p.lc;
+  if(a.gain||a.landed||a.color||a.turn||a.msg||a.dir||a.seat.some(Boolean)){G.ccAnim=a;return a}
+  return(G.ccAnim&&now-G.ccAnim.t<900)?G.ccAnim:null;
+}
+const CC_FX={skip:['⊘ SKIP','#ffd21f'],rev:['⇄ REVERSE','#4ad2ff'],draw2:['+2','#ff8a3d'],wild:['★ WILD',''],wild4:['+4 WILD','#ff4fd8']};
 function ccRender(){
   const c=G.card,root=$('#ccGame');if(!c||!root)return;
   const me=ccSeatMe(),turn=G.P[c.turn],mine=c.hands[me]||[],ops=G.P.map((p,k)=>({p,k})).filter(x=>x.k!==me);
+  const A=ccAnimState(c,me),el=A?Math.min(900,Date.now()-A.t):0,first=!!(A&&A.first);
   const pos=ccSeatPositions(ops.length);
   const dir=c.dir>0?'↻':'↺';
+  const myTurn=c.turn===me&&!c.answering&&!c.over;
   const seatHTML=ops.map(({p,k},i)=>{
-    const xy=pos[i]||[50,50];
-    return '<div class="cc-seat'+(k===c.turn?' turn':'')+(ccDone(k)?' done':'')+'" style="left:'+xy[0]+'%;top:'+xy[1]+'%"><div class="av" style="--c:'+p.c+'">'+svg(p.a,p.mood)+'</div><b>'+soloEsc(p.n)+'</b><em>'+(ccDone(k)?'🏁':(c.hands[k]||[]).length)+'</em></div>';
+    const xy=pos[i]||[50,50],n=(c.hands[k]||[]).length,show=Math.min(n,6);
+    let mini='';for(let j=0;j<show;j++)mini+='<span class="cc-mb" style="--r:'+((j-(show-1)/2)*8)+'deg"></span>';
+    const sa=A&&A.seat&&A.seat[k]&&!first;
+    return '<div class="cc-seat'+(k===c.turn?' turn':'')+(ccDone(k)?' done':'')+(sa?' bump':'')+'" style="left:'+xy[0]+'%;top:'+xy[1]+'%;--el:-'+el+'ms"><div class="avw"><div class="av" style="--c:'+p.c+'">'+svg(p.a,p.mood)+'</div><em>'+(ccDone(k)?'🏁':n)+'</em></div><b>'+soloEsc(p.n)+'</b><div class="cc-mini">'+mini+'</div></div>';
   }).join('');
-  const legal=ccCanPlay(mine,c.color);
-  root.innerHTML='<div class="cc">'+
-    '<div class="cc-head"><span>🃏 CARD CLASH</span><b>'+soloEsc(turn?turn.n:'—')+'’s turn</b><span>'+dir+' '+ccColorName(c.color)+'</span></div>'+
+  const legal=ccCanPlay(mine,c.color),stuck=myTurn&&!legal;
+  const n=mine.length,mid=(n-1)/2,step=Math.min(3.4,24/Math.max(1,n));
+  const handHTML=mine.map((card,i)=>{
+    const rot=((i-mid)*step).toFixed(1),dy=(Math.pow(Math.abs(i-mid),2)*(n>9?.22:.5)).toFixed(1);
+    const isNew=A&&!first&&A.gain>0&&i>=n-A.gain;
+    return ccCardHTML(card,i,c.turn!==me||c.answering||c.over||!ccLegal(card,c.color),isNew?' new':'','--rot:'+rot+'deg;--dy:'+dy+'px;--i:'+i+';--el:-'+el+'ms');
+  }).join('');
+  let fx='';
+  if(A&&!first){
+    if(A.landed&&c.last&&c.last.k!=='q'){const f=CC_FX[c.last.k];if(f)fx=[f[0],f[1]||CC_HEX[c.color]||'#ffd21f']}
+    else if(A.msg){if(/^✅/.test(c.msg||''))fx=['✓ CORRECT','#43e07a'];else if(/^❌/.test(c.msg||''))fx=['✗ WRONG','#ff5147']}
+  }
+  const msgOk=A&&!first&&A.msg&&/^✅/.test(c.msg||''),msgBad=A&&!first&&A.msg&&/^❌/.test(c.msg||'');
+  const under=G.ccUnder&&c.last?'<div class="cc-under '+G.ccUnder+'"></div>':'';
+  root.innerHTML='<div class="cc'+(first?' deal':'')+(msgOk?' ok':'')+(msgBad?' bad':'')+'" style="--act:'+CC_HEX[c.color]+';--actA:'+CC_HEX[c.color]+'66;--el:-'+el+'ms">'+
+    '<div class="cc-head"><span class="cc-title">🃏 CARD CLASH</span><b class="'+(A&&A.turn?'pop':'')+'">'+soloEsc(turn?turn.n:'—')+'’s turn</b><span class="cc-col"><i></i>'+dir+' '+ccColorName(c.color)+'</span></div>'+
     '<div class="cc-table">'+seatHTML+
       '<div class="cc-center">'+
-        '<div class="cc-wheel" style="--active:'+CC_HEX[c.color]+'"><span></span></div>'+
-        '<button class="cc-draw" onclick="ccDrawCard()" '+(c.turn!==me||c.answering||c.over?'disabled':'')+'><span>UNO</span><small>DRAW</small><b>'+(c.deck||[]).length+'</b></button>'+
-        '<div class="cc-discard '+(c.last?(ccIsWild(c.last)?'wild':c.last.c):'empty')+'">'+ccCardFace(c.last)+'</div>'+
-        '<div class="cc-dir">'+dir+'<small>'+ccColorName(c.color)+'</small></div>'+
+        '<div class="cc-orbit'+(c.dir<0?' ccw':'')+'"></div>'+
+        '<div class="cc-wheel"><span></span></div>'+
+        '<div class="cc-ring'+(A&&A.color&&!first?' go':'')+'" style="--el:-'+el+'ms"></div>'+
+        '<button class="cc-draw'+(stuck?' hint':'')+'" onclick="ccDrawCard()" '+(c.turn!==me||c.answering||c.over?'disabled':'')+' aria-label="Draw a card"><i class="cc-stk s2"></i><i class="cc-stk s1"></i>'+ccBackHTML()+'<small>DRAW</small><span class="cc-cnt">'+(c.deck||[]).length+'</span></button>'+
+        under+
+        '<div class="cc-discard '+(c.last?(ccIsWild(c.last)?'wild':c.last.c):'empty')+(A&&A.landed&&!first?' land':'')+'" style="--el:-'+el+'ms">'+ccCardFace(c.last)+'</div>'+
+        '<div class="cc-dir'+(A&&A.dir&&!first?' flip':'')+'" style="--el:-'+el+'ms">'+dir+'<small>'+ccColorName(c.color)+'</small></div>'+
       '</div>'+
+      (fx?'<div class="cc-fx" style="--fx:'+fx[1]+';--el:-'+el+'ms">'+soloEsc(fx[0])+'</div>':'')+
     '</div>'+
-    '<div class="cc-msg">'+soloEsc(c.msg||'')+'</div>'+
-    '<div class="cc-me"><span>YOU</span><b>'+mine.length+' cards</b><small>'+ccColorName(c.color)+' is active</small></div>'+
-    '<div class="cc-hand">'+mine.map((card,i)=>ccCardHTML(card,i,c.turn!==me||c.answering||c.over||!ccLegal(card,c.color))).join('')+'</div>'+
-    '<div class="cc-actions">'+(c.turn===me&&!c.answering&&!c.over?'<button class="btn cyan" onclick="ccDrawCard()">🃏 Draw card</button><button class="btn yellow" onclick="ccHint()">💡 Hint</button>':'<button class="btn ghost" disabled>'+(legal?'Play a card':'No matching card — draw')+'</button>')+'</div>'+
+    '<div class="cc-msg'+(A&&A.msg?' pop':'')+'" style="--el:-'+el+'ms">'+soloEsc(c.msg||'')+'</div>'+
+    '<div class="cc-me'+(myTurn?' go':'')+'"><span>'+(myTurn?'YOUR TURN':'YOU')+'</span><b>'+mine.length+' cards</b><small>'+ccColorName(c.color)+' is active</small></div>'+
+    '<div class="cc-hand">'+handHTML+'</div>'+
+    '<div class="cc-actions">'+(myTurn?'<button class="btn cyan" onclick="ccDrawCard()">🃏 Draw card</button><button class="btn yellow" onclick="ccHint()">💡 Hint</button>':'<button class="btn ghost" disabled>'+(legal?'Play a card':'No matching card — draw')+'</button>')+'</div>'+
   '</div>';
+  if(A&&!first&&A.landed&&!G.ccSnd){G.ccSnd=1;try{snd('tap')}catch(e){}setTimeout(()=>{G.ccSnd=0},300)}
   const b=$('#box');if(b&&!c.answering&&!c.over)b.innerHTML='';
 }
 function ccHint(){const c=G.card;if(!c||c.turn!==ccSeatMe())return;const hand=c.hands[ccSeatMe()]||[];toast(ccCanPlay(hand,c.color)?'Play a card that matches '+ccColorName(c.color)+', or use a wild card.':'No matching card. Draw one.')}
