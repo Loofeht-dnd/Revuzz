@@ -227,7 +227,7 @@ create table if not exists public.lessons (
   constraint lessons_source_name_check check (length(source_name) <= 160),
   constraint lessons_source_kind_check
     check (source_kind in ('txt', 'md', 'pdf', 'docx', 'pptx', 'paste')),
-  constraint lessons_body_check check (length(body) between 20 and 120000),
+  constraint lessons_body_check check (length(body) between 20 and 300000),
   constraint lessons_chars_check check (chars >= 0)
 );
 

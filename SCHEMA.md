@@ -115,7 +115,7 @@ balance moved.
 ### `lessons` — a student's own handouts
 
 `title`, `source_name`, `source_kind` (`txt`/`md`/`pdf`/`docx`/`pptx`/`paste`),
-`body` (20–120,000 characters), `chars`, optional `summary`, timestamps. The
+`body` (20–300,000 characters), `chars`, optional `summary`, timestamps. The
 text is extracted **on the device**; only the text is stored. RLS is owner-only
 in both directions — there is deliberately no teacher/admin read policy, so a
 handout can never be opened from another account.

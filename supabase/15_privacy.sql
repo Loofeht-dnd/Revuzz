@@ -3,13 +3,13 @@
 -- Minimise what signed-in students can see about each other.
 --
 -- The leaderboard and public profile are display surfaces. They must
--- never expose a student number, UUID, email, grade, strand, coin
--- balance or private progress. Those fields stay in public.profiles,
--- which is already owner/admin-only.
+-- never expose a student number, UUID, email, grade, coin balance or
+-- private progress. Strand is shown on the leaderboard because students
+-- use it to find classmates in the same section.
 -- ============================================================
 
 -- ---------- Public profile card ----------
--- No id, grade, strand, coins or account timestamps.
+-- No id, grade, coins or account timestamps.
 drop view if exists public.public_profiles;
 create view public.public_profiles
 with (security_invoker = false) as
@@ -38,6 +38,7 @@ select
   p.avatar,
   p.level as lvl,
   p.xp,
+  p.strand,
   (p.id = auth.uid()) as is_me,
   p.created_at as joined,
   p.updated_at as updated,
