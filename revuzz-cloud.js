@@ -2849,20 +2849,6 @@
       .then(function (d) { return MP.sync(true).then(function () { return d; }); });
   };
 
-  /* UNO uses the same room state but a dedicated server function. The old
-     mp_card RPC stays available for rooms started before the UNO update. */
-  MP.unoInit = function () {
-    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
-    return mpRpc('mp_uno_init', { p_code: MP.room.code })
-      .then(function (d) { return MP.sync(true).then(function () { return d; }); });
-  };
-
-  MP.uno = function (payload) {
-    if (!mpReady() || !MP.room) return Promise.reject(mpError('offline'));
-    return mpRpc('mp_uno_play', { p_code: MP.room.code, p_action: payload || {} })
-      .then(function (d) { return MP.sync(true).then(function () { return d; }); });
-  };
-
   /* The private chest question: only the player who landed on the tile has
      this pending, and only their answer is accepted. */
   MP.chestAnswer = function (tile, answer) {
