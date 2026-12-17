@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dir = join(here, '..', 'supabase');
-const FILES = ['01_schema.sql', '02_functions.sql', '03_policies.sql', '04_seed.sql', '05_hardening.sql', '06_rooms_chat.sql', '07_admin.sql', '08_economy.sql', '09_password_reset.sql', '10_self_reset.sql', '11_lesson_questions.sql', '12_room_sync.sql', '12_rooms_sync.sql', '13_shop_catalog.sql', '14_shop_ownership_repair.sql', '15_privacy.sql', '16_room_privacy.sql', '17_bmsh_restriction.sql', '17_recovery_codes.sql', '18_admin_console.sql', '19_social_reports.sql', '20_presence.sql', '21_bug_report_media.sql', '23_card_clash_colors.sql'];
+const FILES = ['01_schema.sql', '02_functions.sql', '03_policies.sql', '04_seed.sql', '05_hardening.sql', '06_rooms_chat.sql', '07_admin.sql', '08_economy.sql', '09_password_reset.sql', '10_self_reset.sql', '11_lesson_questions.sql', '12_room_sync.sql', '12_rooms_sync.sql', '13_shop_catalog.sql', '14_shop_ownership_repair.sql', '15_privacy.sql', '16_room_privacy.sql', '17_bmsh_restriction.sql', '17_recovery_codes.sql', '18_admin_console.sql', '19_social_reports.sql', '20_presence.sql', '21_bug_report_media.sql', '23_card_clash_colors.sql', '24_top_strand.sql', '25_upload_limit.sql', '26_boss_reveal.sql'];
 const OUT = join(dir, 'ALL.sql');
 
 const parts = FILES.map((name) => {

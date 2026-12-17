@@ -375,7 +375,7 @@ the game is used for anything graded.
 
 ## AI: questions from a handout
 
-A student uploads their own notes (PDF, DOCX, PPTX, TXT or MD, up to 8 MB) on
+A student uploads their own notes (PDF, DOCX, PPTX, TXT or MD, up to 32 MB) on
 the **Solo** screen. The file is read **on the device** — `vendor/` holds the
 PDF, DOCX and PPTX parsers, so no CDN and no school-network proxy is involved —
 and only the extracted text is sent to the server.

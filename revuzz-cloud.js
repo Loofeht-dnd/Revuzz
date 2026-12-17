@@ -428,7 +428,7 @@
     S.first = acct.first || '';
     S.middle = acct.middle || '';
     S.grade = acct.grade || '';
-    S.strand = acct.strand || '';
+    S.strand = acct.strand === 'GAS' ? 'TOP' : (acct.strand || '');
     S.yr = acct.yr || '';
     S.xp = acct.xp || 0;
     S.lvl = acct.lvl || 1;
@@ -687,12 +687,13 @@
 
   function fetchLeaderboard() {
     return state.client.from('leaderboard')
-      .select('name,avatar,lvl,xp,score,games,wins,mode,joined,updated,last_played,bd,is_me')
+      .select('name,avatar,strand,lvl,xp,score,games,wins,mode,joined,updated,last_played,bd,is_me')
       .limit(200).then(function (res) {
       if (res.error) throw res.error;
       return dataOf(res).map(function (r) {
         return {
           name: r.name,
+          strand: r.strand || '',
           me: !!(r.is_me || (S.name && String(r.name || '').toLowerCase() === String(S.name).toLowerCase())),
           cloud: true,
           score: r.score || 0,
@@ -1444,7 +1445,7 @@
      ------------------------------------------------------------ */
 
   var AI_LS = 'rv_lesson';
-  var AI_MAX_TEXT = 120000;
+  var AI_MAX_TEXT = 300000;
   var AI_SCRIPT = {
     pdf: 'vendor/pdf.min.js',
     docx: 'vendor/mammoth.browser.min.js',
@@ -1756,8 +1757,8 @@
 
   AI.extractFile = function (file) {
     if (!file) return Promise.reject(aiError('read_failed', 'No file chosen.'));
-    if (file.size > 8 * 1024 * 1024) {
-      return Promise.reject(aiError('too_big', 'That file is larger than 8 MB. Try a smaller one.'));
+    if (file.size > 32 * 1024 * 1024) {
+      return Promise.reject(aiError('too_big', 'That file is larger than 32 MB. Try a smaller one.'));
     }
     var name = file.name || 'notes.txt';
     var ext = (name.split('.').pop() || '').toLowerCase();
@@ -2061,8 +2062,26 @@
      bridge trims anything the model sends that is too long to read. A multiple
      choice question whose correct option is obviously the longest is dropped:
      students learn to pick the longest string instead of reading. */
-  function shortText(s, n) {
-    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  /* Generated questions often arrive as "1. What is ..." or with wide gaps
+     copied from a PDF. Strip list numbering from the start, remove invisible
+     characters and collapse runs of spaces without touching the content. */
+  function cleanQText(s, stripNumber) {
+    var t = String(s == null ? '' : s)
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (stripNumber) {
+      t = t.replace(/^(?:question|q)\s*(?:no\.?\s*)?\d{1,3}\s*[.):\-–—]\s*/i, '');
+      t = t.replace(/^\(?\d{1,3}\)?\s*[.):\-–—]\s+/i, '');
+      t = t.replace(/^[ivxlcdm]{1,5}\s*[.)]\s+/i, '');
+      t = t.replace(/^[\u2022\u00b7*]\s+/, '');
+    }
+    return t.replace(/\s+([,.;:!?])/g, '$1').trim();
+  }
+
+  function shortText(s, n, stripNumber) {
+    var t = cleanQText(s, stripNumber);
     if (t.length <= n) return t;
     t = t.slice(0, n);
     var cut = t.lastIndexOf(' ');
@@ -2098,9 +2117,19 @@
     return out;
   }
 
+  function cleanQObj(q) {
+    if (!q) return q;
+    q.q = cleanQText(q.q, true);
+    if (Array.isArray(q.a)) q.a = q.a.map(function (x) { return cleanQText(x, true); });
+    if (Array.isArray(q.c)) q.c = q.c.map(function (x) { return cleanQText(x, true); });
+    else if (typeof q.c === 'string') q.c = cleanQText(q.c, true);
+    if (q.src) q.src = cleanQText(q.src, false);
+    return q;
+  }
+
   function toGameQuestion(r) {
     var type = String((r && r.type) || '').toLowerCase();
-    var prompt = shortText(stripMetaReference(r && r.prompt), PROMPT_MAX);
+    var prompt = shortText(stripMetaReference(r && r.prompt), PROMPT_MAX, true);
     if (prompt.length < 8) return null;
     if ((type === 'mc' || type === 'id' || type === 'en') && /^Fill in the blank:/i.test(prompt)) {
       prompt = prompt.replace(/^Fill in the blank:\s*/i, 'Which term completes this sentence? ');
@@ -2110,7 +2139,7 @@
     if (type === 'mc') {
       var seen = {};
       var choices = (Array.isArray(r.choices) ? r.choices : [])
-        .map(function (c) { return shortText(c, CHOICE_MAX); })
+        .map(function (c) { return shortText(c, CHOICE_MAX, true); })
         .filter(function (c) {
           if (!c || seen[c.toLowerCase()]) return false;
           seen[c.toLowerCase()] = 1;
@@ -2134,19 +2163,19 @@
       else return null;
     } else if (type === 'id') {
       var ids = (Array.isArray(r.answer) ? r.answer : [r.answer])
-        .map(function (a) { return shortText(a, 40); }).filter(Boolean);
+        .map(function (a) { return shortText(a, 40, true); }).filter(Boolean);
       if (!ids.length) return null;
       q.c = ids.slice(0, 4);
     } else if (type === 'en') {
       var items = (Array.isArray(r.answer) ? r.answer : [r.answer])
-        .map(function (a) { return shortText(a, 30); }).filter(Boolean);
+        .map(function (a) { return shortText(a, 30, true); }).filter(Boolean);
       if (items.length < 2) return null;
       q.c = items.slice(0, 4);
     } else {
       return null;
     }
-    if (r.topic) q.topic = shortText(r.topic, 60);
-    return q;
+    if (r.topic) q.topic = shortText(r.topic, 60, true);
+    return cleanQObj(q);
   }
 
   /* The AI function caps each reply at about 3,500 tokens, which fits roughly a
@@ -2653,7 +2682,7 @@
     });
     }
     var reworded = 0;
-    rows.forEach(function (q) { q.lang = lang; });
+    rows.forEach(function (q) { q.lang = lang; cleanQObj(q); });
     rows = dedupeQs(rows);
     if (rows.length && rows.length < want) {
       var more = AI.rephrase(rows, want - rows.length, kinds);

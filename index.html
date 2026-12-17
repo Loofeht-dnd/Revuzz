@@ -617,6 +617,7 @@ body.admin-wide #nav,body.admin-wide #mute{display:none!important}
 
 
 .boss-stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;color:var(--gold);font-size:12px}.boss-stats span{color:var(--muted)}.boss-log{margin-top:8px;padding:9px 11px;background:#14123f;border:2px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.4}.boss-pick,.boss-result{padding:14px;background:#14123f;border:3px solid var(--line);border-radius:18px;text-align:center}.boss-pick> b,.boss-result>b{font:400 20px var(--display);color:var(--gold)}.boss-pick p,.boss-result p{margin:7px 0;color:var(--muted)}.boss-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.boss-actions .btn{padding:12px 5px;font-size:13px}.boss-actions .red{background:#a92f48}.boss-actions .blue{background:#245ca6}.boss-actions .green{background:#237b50}.boss-result small{display:block;color:var(--muted);line-height:1.5}
+.boss-help{margin-top:8px;padding:9px 11px;border:1px solid #6f5bb8;border-radius:12px;background:#120f31;color:#cfc6ff;font-size:11px;line-height:1.45;text-align:left}.boss-help b{display:block;color:#ffd86b;font-size:12px;margin-bottom:2px}.boss-result.ok{border-color:#2fe08a;background:#0d2b24;box-shadow:0 0 0 1px #2fe08a55,0 0 24px #2fe08a22}.boss-result.bad{border-color:#ff4f6b;background:#2b101c;box-shadow:0 0 0 1px #ff4f6b55,0 0 24px #ff4f6b22}.boss-verdict{display:inline-block;margin-bottom:4px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900;letter-spacing:.6px}.boss-result.ok .boss-verdict{background:#2fe08a22;color:#8dffbd;border:1px solid #2fe08a88}.boss-result.bad .boss-verdict{background:#ff4f6b22;color:#ffb3c0;border:1px solid #ff4f6b88}.boss-answer{margin:7px 0!important;padding:7px 9px;border-radius:10px;background:#08061d66;color:#fff!important;font-weight:800;font-size:12px}.boss-result-pop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:#08061ddd;animation:pop .25s}.brp-card{width:min(440px,100%);max-height:88vh;overflow:auto;padding:18px;border:3px solid #ffd45f;border-radius:24px;background:radial-gradient(circle at 50% 0,#3a277c,#17113d 72%);box-shadow:0 22px 80px #000c;text-align:center;color:#fff}.brp-card>small{display:block;color:#cfc4ff;font-size:10px;font-weight:900;letter-spacing:1.1px}.brp-card>b{display:block;margin:5px 0 3px;color:#ffe27a;font:400 23px var(--display);letter-spacing:.4px}.brp-counts{margin:4px 0 10px;color:#e7e0ff;font-size:12px;font-weight:800}.brp-list{display:grid;gap:5px;margin:10px 0;text-align:left}.brp-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:7px;padding:6px 8px;border:1px solid #5d4e9c;border-radius:10px;background:#100d2e}.brp-row.miss{opacity:.62;border-color:#7b3c4d}.brp-av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#241b52;overflow:hidden}.brp-av svg{width:100%;height:100%}.brp-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.brp-row em{font-style:normal;font-size:10px;font-weight:900;color:#ffd86b;text-align:right}.brp-row.miss em{color:#ff9bad}.brp-note{margin:8px 0 0;color:#d8d0ff;font-size:11px;line-height:1.4}.brp-time{display:block;margin-top:9px;color:#a79bd8;font-size:10px}
 
 /* Territory Conquest: full 8-player hex strategy map */
 #mv .hex-wrap{background:#0c0a2a;border:3px solid var(--line);border-radius:18px;padding:7px;margin-bottom:10px;overflow:hidden}
@@ -659,7 +660,7 @@ body.ing{width:100%;max-width:none!important;margin:0;overflow-x:hidden}
 /* Solo study dashboard */
 .solo-current{border:2px solid #5540c4;background:#17113b;border-radius:25px;padding:18px;margin:12px 0 22px;color:#c7c1f3}.solo-current h3{margin:0 0 8px;color:#ffc83d;font-size:18px}.solo-current p{margin:0;line-height:1.55}.solo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.solo-card{border:0;border-radius:24px;min-height:155px;padding:18px;text-align:left;color:#17103b;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 0 #0003;font-weight:900}.solo-card .si{font-size:32px}.solo-card b{font-size:22px;line-height:1.1}.solo-card small{font-size:13px;color:#261b4d;font-weight:700}.solo-card.upload{grid-column:1/-1;min-height:160px;background:#ffc83d}.solo-card.summary{background:#20c9df}.solo-card.quiz{background:#ff4c91}.solo-card.flash{background:#28dc8c}.solo-card.ai{background:#9b7cff}.solo-content{margin-top:12px}.solo-back{margin-bottom:12px}.solo-demo{border-radius:20px;background:#21194b;border:1px solid #5540c4;padding:16px;margin:12px 0;color:#d6d0ff}.solo-demo h3{color:#ffc83d;margin-top:0}.solo-demo li{margin:6px 0}.solo-upload{display:block;width:100%;padding:15px;border-radius:16px;background:#ffc83d;color:#211443;font-weight:800}
 
-.lbrow{cursor:pointer;-webkit-tap-highlight-color:transparent}.lbl{display:flex;align-items:center;gap:10px;min-width:0}.lbrk{width:30px;text-align:center;font-weight:900;font-size:17px;flex:none}.lbav{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#1b1553;display:grid;place-items:center}.lbav svg{width:100%;height:100%}.lbav.big{width:96px;height:96px;margin:0 auto 6px;border-width:5px}.lbn{display:flex;flex-direction:column;min-width:0}.lbn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbn small,.lbs small{display:block;font-size:11px;opacity:.7;font-weight:700}.lbs{text-align:right;font-weight:900;flex:none}.lbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lbst{padding:10px 4px;border:2px solid var(--line);border-radius:12px}.lbst b{display:block;font-size:17px}.lbst small{font-size:11px;opacity:.7;font-weight:700}
+.lbrow{cursor:pointer;-webkit-tap-highlight-color:transparent}.lbl{display:flex;align-items:center;gap:10px;min-width:0}.lbrk{width:30px;text-align:center;font-weight:900;font-size:17px;flex:none}.lbav{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#1b1553;display:grid;place-items:center}.lbav svg{width:100%;height:100%}.lbav.big{width:96px;height:96px;margin:0 auto 6px;border-width:5px}.lbn{display:flex;flex-direction:column;min-width:0}.lbn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbstrand{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid #ffc83d88;border-radius:99px;color:#ffc83d;font-size:10px;font-weight:900;vertical-align:1px;letter-spacing:.4px}.lbn small,.lbs small{display:block;font-size:11px;opacity:.7;font-weight:700}.lbs{text-align:right;font-weight:900;flex:none}.lbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lbst{padding:10px 4px;border:2px solid var(--line);border-radius:12px}.lbst b{display:block;font-size:17px}.lbst small{font-size:11px;opacity:.7;font-weight:700}
 #pvback,#pvstats{display:none}#profile.view #pvback{display:block}#profile.view #pvstats{display:block}#profile.view #tabs,#profile.view #tiles,#profile.view #pvctl,#profile.view .box.pf{display:none!important}
 .sum-card .sum-h{margin:14px 0 6px;font:400 18px var(--display);color:var(--gold)}.sum-card .sum-h:first-child{margin-top:0}.sum-points{margin:0;padding-left:20px;line-height:1.5}.sum-points li{margin:0 0 6px}.sum-more,.sum-outline{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#14123f}.sum-more summary,.sum-outline summary{cursor:pointer;font-weight:900;color:#ffe28a}.sum-outline .sm-sec{margin-top:10px}.sm-h{font:400 18px var(--display);color:var(--gold);margin:12px 0 6px}.pf-edit{display:none}.pf-edit.on{display:block;animation:pop .25s}#profile.view .pf-edit-btn{display:none}@media (min-width:900px){#profile.screen{max-width:760px}#profile .pf-hero{padding:20px}}.pvbn{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#7b5cff33;border:2px solid #7b5cff;text-align:center;font-weight:800;font-size:13px;animation:pop .5s}.pvchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}.pvchip{padding:5px 12px;border-radius:99px;border:2px solid var(--line);font-weight:900;font-size:12px}.pvchip.on{border-color:var(--green);color:var(--green)}.pvxp{margin-bottom:14px}.pvxp div{display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-bottom:4px}.pvxp i{display:block;height:12px;border-radius:99px;background:#07061a;border:2px solid var(--line);overflow:hidden}.pvxp b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--gold));animation:pvgrow .9s ease-out}@keyframes pvgrow{from{width:0}}#profile.view #pvw{box-shadow:0 0 30px #ffc83d77;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both,bob 3s ease-in-out .6s infinite}
 
@@ -1907,9 +1908,9 @@ function streakMerge(){
 let R={};
 /* Revuzz only runs in Grade 12 and the school year follows the calendar, so the
    only thing a student chooses here is their strand. */
-const STRANDS=['STEM','ABM','HUMSS','ICT','GAS'],GRADE='12';
+const STRANDS=['STEM','ABM','HUMSS','ICT','TOP'],GRADE='12';
 function schoolYear(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',year:'numeric',month:'numeric'}).formatToParts(new Date()).reduce((a,x)=>(x.type!=='literal'&&(a[x.type]=x.value),a),{});const a=Number(p.month)>=6?Number(p.year):Number(p.year)-1;return a+'–'+(a+1)}
-function chips(o,which){o=o||R;o.grade=GRADE;o.yr=schoolYear();
+function chips(o,which){o=o||R;o.grade=GRADE;o.yr=schoolYear();if(o.strand==='GAS')o.strand='TOP';
   const prof=which==='prof',sel=$(prof?'#ps':'#cs'),gl=$(prof?'#pg':'#cg'),yl=$(prof?'#py':'#cy');
   if(o.strand&&!STRANDS.includes(o.strand))o.strand='';
   if(sel)sel.innerHTML='<option value="">Select strand</option>'+STRANDS.map(v=>`<option value="${v}"${o.strand===v?' selected':''}>${v}</option>`).join('');
@@ -2536,6 +2537,8 @@ function mpModeReveal(s){
     if(S.mode==='Boss Battle'&&st.boss){
       const b=st.boss;G.stage=b.stage||1;G.hp=b.hp|0;G.mhp=b.mhp|0;G.thp=b.thp|0;G.thmax=b.thmax||100;G.shield=!!b.shield;
       G.bossLog=b.log||'';G.warning=b.warning||'';G.lastActions=b.last||{attack:0,defend:0,heal:0};G.lastChoices=b.choices||[];
+      const a=G.lastActions||{}, key=(s.rev||s.revision||0)+':'+(s.q_index||0), total=(a.attack||0)+(a.defend||0)+(a.heal||0);
+      if(total>0&&G.bossResultKey!==key){G.bossResultKey=key;bossResultPopup(bossResultName(a),a,G.lastChoices,!!(s.mine&&s.mine.correct))}
     }else if(S.mode==='Sky Climb'&&st.sky){
       const pl=st.sky.players||{},sum=st.sky.summit||{};
       G.P.forEach(p=>{const r=pl[p.u]||{};p.raw=Number(r.raw)||0;p.str=r.str|0;p.summit=sum[p.u]?1:0;p.alt=Math.max(0,Math.min(SC_TOP,Math.round(p.raw)));p.s=Math.round(p.alt)+(p.summit?200:0)});
@@ -3157,7 +3160,7 @@ function mkQs(cfg){
     if(tf.every(q=>q.c))tf.forEach((q,i)=>{if(i%2)tfFalse(q)});
     else if(tf.every(q=>!q.c))tf.forEach((q,i)=>{if(i%2)tfTrue(q)});
   }
-  return r
+  return r.map(qClean)
 }
 function mkMatchQs(){
   const want=lobbyCfg().count,qs=mkQs(lobbyCfg());
@@ -3344,6 +3347,25 @@ function deckForLessons(ids){
    questions are only a silent last resort for an account with no questions yet,
    so a brand-new player can still start a match. */
 function qKey(q){return String((q&&q.q)||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function qCleanText(t,strip){
+  t=String(t==null?'':t).replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+  if(strip){
+    t=t.replace(/^(?:question|q)\s*(?:no\.?\s*)?\d{1,3}\s*[.):\-–—]\s*/i,'');
+    t=t.replace(/^\(?\d{1,3}\)?\s*[.):\-–—]\s+/i,'');
+    t=t.replace(/^[ivxlcdm]{1,5}\s*[.)]\s+/i,'');
+    t=t.replace(/^[\u2022\u00b7*]\s+/,'');
+  }
+  return t.replace(/\s+([,.;:!?])/g,'$1').trim();
+}
+function qClean(q){
+  if(!q)return q;
+  q.q=qCleanText(q.q,true);
+  if(Array.isArray(q.a))q.a=q.a.map(x=>qCleanText(x,true));
+  if(Array.isArray(q.c))q.c=q.c.map(x=>qCleanText(x,true));
+  else if(typeof q.c==='string')q.c=qCleanText(q.c,true);
+  if(q.src)q.src=qCleanText(q.src,false);
+  return q;
+}
 function qValid(q){
   if(!q||!q.q)return false;
   if(q.t!=='tf')return true;
@@ -3585,7 +3607,7 @@ function paintHandouts(){
 
 function soloUpload(keep,folder){
   pendingUploadFolder=keep===true?(folder||''):'';
-  soloPanel('Upload notes','Add a handout to study',`<div class="box"><h2>📤 Upload notes</h2>${pendingUploadFolder?'<p class="hint" style="color:var(--gold)">This file will be saved into 📁 '+soloEsc(pendingUploadFolder)+'.</p>':''}<p class="hint">PDF, DOCX, PPTX, TXT or MD, up to 8 MB. The file is read on this device; its text is saved to your account and sent to the AI service, which writes your practice questions.</p><input class="solo-upload" type="file" accept=".txt,.md,.pdf,.docx,.pptx" onchange="soloReadFile(this)"><div class="hint" id="soloUpStatus" style="margin-top:10px;min-height:18px"></div><button class="btn" style="margin-top:14px" onclick="soloHome()">Back to Create</button></div>`);
+  soloPanel('Upload notes','Add a handout to study',`<div class="box"><h2>📤 Upload notes</h2>${pendingUploadFolder?'<p class="hint" style="color:var(--gold)">This file will be saved into 📁 '+soloEsc(pendingUploadFolder)+'.</p>':''}<p class="hint">PDF, DOCX, PPTX, TXT or MD, up to 32 MB. The file is read on this device; its text is saved to your account and sent to the AI service, which writes your practice questions.</p><input class="solo-upload" type="file" accept=".txt,.md,.pdf,.docx,.pptx" onchange="soloReadFile(this)"><div class="hint" id="soloUpStatus" style="margin-top:10px;min-height:18px"></div><button class="btn" style="margin-top:14px" onclick="soloHome()">Back to Create</button></div>`);
 }
 
 function soloReadFile(inp){
@@ -4484,8 +4506,8 @@ function lbGet(){try{return JSON.parse(localStorage.getItem(LBKEY)||'[]')}catch(
 function lbSave(rows){try{if(window.RVCloud&&RVCloud.state&&RVCloud.state.online)return;localStorage.setItem(LBKEY,JSON.stringify(rows))}catch(e){}}
 function lbNm(x){return String(x==null?'':x).trim().toLowerCase()}
 function lbFind(rows,name){return rows.find(x=>lbNm(x.name)===lbNm(name))}
-function lbUpsert(rows,a){if(!a||!a.user||/^master$/i.test(a.user))return null;let e=lbFind(rows,a.user);if(!e){e={name:a.user,score:0,games:0,wins:0,mode:'',joined:Date.now(),updated:Date.now()};rows.push(e)}Object.assign(e,{name:a.user,bd:a.bd||(a.x&&a.x.bd)||e.bd||[],av:a.av||e.av,lvl:a.lvl||1,xp:a.xp||0});return e}
-function lbSync(){const rows=lbGet(),d=DB.get();Object.keys(d).forEach(sn=>lbUpsert(rows,d[sn]));if(S.sn&&S.sn!=='demo'&&!S.isMaster){const e=lbUpsert(rows,{user:S.name,av:S.av,bd:S.x&&S.x.bd,lvl:S.lvl,xp:S.xp});if(e)e.me=1}lbSave(rows);return rows}
+function lbUpsert(rows,a){if(!a||!a.user||/^master$/i.test(a.user))return null;let e=lbFind(rows,a.user);if(!e){e={name:a.user,score:0,games:0,wins:0,mode:'',joined:Date.now(),updated:Date.now()};rows.push(e)}Object.assign(e,{name:a.user,bd:a.bd||(a.x&&a.x.bd)||e.bd||[],av:a.av||e.av,lvl:a.lvl||1,xp:a.xp||0,strand:a.strand==='GAS'?'TOP':a.strand||e.strand||''});return e}
+function lbSync(){const rows=lbGet(),d=DB.get();Object.keys(d).forEach(sn=>lbUpsert(rows,d[sn]));if(S.sn&&S.sn!=='demo'&&!S.isMaster){const e=lbUpsert(rows,{user:S.name,av:S.av,bd:S.x&&S.x.bd,lvl:S.lvl,xp:S.xp,strand:S.strand});if(e)e.me=1}lbSave(rows);return rows}
 function lbCleanOld(){
   try{
     const key='rv_clean_20261214_keep7';
@@ -4513,7 +4535,7 @@ function lbStatus(p){
 function leadUI(){$('#ltabs').innerHTML='';
 const all=lbSync();
 LBR=all.filter(x=>x.name&&!/^master$/i.test(x.name)).sort((a,b)=>(b.score||0)-(a.score||0)||(b.lvl||1)-(a.lvl||1)||(b.xp||0)-(a.xp||0)||(a.joined||0)-(b.joined||0));const medal=['🥇','🥈','🥉'];
-$('#llist').innerHTML=LBR.length?`<div class="box">${LBR.map((p,i)=>`<div class="orow lbrow" role="button" tabindex="0" onclick="lbOpen(${i})" onkeydown="if(event.key==='Enter')lbOpen(${i})"><div class="lbl"><span class="lbrk">${medal[i]||i+1}</span><span class="lbav">${lbAv(p)}</span><div class="lbn"><b>${lbEsc(p.name)}</b><small>${lbEsc(lbStatus(p))}${p.me?' · You':''}</small></div></div><span class="lbs">${p.score||0} pts<small>${p.games||0} games</small></span></div>`).join('')}</div><p class="hint">Tap a player to view their profile</p>`:'<p class="tag">No players yet. Register an account to join the leaderboard!</p>'}
+$('#llist').innerHTML=LBR.length?`<div class="box">${LBR.map((p,i)=>`<div class="orow lbrow" role="button" tabindex="0" onclick="lbOpen(${i})" onkeydown="if(event.key==='Enter')lbOpen(${i})"><div class="lbl"><span class="lbrk">${medal[i]||i+1}</span><span class="lbav">${lbAv(p)}</span><div class="lbn"><b>${lbEsc(p.name)}${p.strand?'<span class="lbstrand">'+lbEsc(p.strand)+'</span>':''}</b><small>${lbEsc(lbStatus(p))}${p.me?' · You':''}</small></div></div><span class="lbs">${p.score||0} pts<small>${p.games||0} games</small></span></div>`).join('')}</div><p class="hint">Tap a player to view their profile</p>`:'<p class="tag">No players yet. Register an account to join the leaderboard!</p>'}
 var PV=null,PVI=0;
 function friendList(){const fs=S&&S.x&&Array.isArray(S.x.friends)?S.x.friends:[];return fs.map(String).filter(Boolean).slice(0,100)}
 function friendHas(name){const n=String(name||'').trim().toLowerCase();return !!n&&friendList().some(x=>x.toLowerCase()===n)}
@@ -5527,7 +5549,7 @@ function startGame(shared,matchDiff){
   S.matchDiff=(typeof matchDiff==='number')?matchDiff:(inRoom?(lobbyCfg().diff??S.diff):S.diff);
   let seats=inRoom?roomRoster():[{n:S.name,a:S.av,me:true},...BOT.map(([n,a])=>({n,a,me:false}))];
   if(srv){const ss=mpSeats();if(ss.length)seats=ss}
-  const qs=(Array.isArray(shared)&&shared.length?shared:mkQs());
+  const qs=(Array.isArray(shared)&&shared.length?shared:mkQs()).map(qClean);
   if(S.mode==='Territory Conquest')hexSetSize(qs.length,seats.length);
   if(!qs.length){toast(noTypeMsg());return}
   G={qs,i:0,gen:0,combo:0,right:0,missed:[],mp:srv?1:0,P:seats.map((p,k)=>({n:p.n,a:p.a,u:p.u||'',s:0,me:!!p.me,c:S.mode==='Territory Conquest'?HEX_COLORS[k%HEX_COLORS.length]:PC[k%PC.length]}))};
@@ -5546,7 +5568,7 @@ function clearGameOverlays(){
   try{chatClose()}catch(e){}
   if(document.body.classList.contains('cb-open'))cqSet(false);
 }
-function bossArenaHTML(){const avatars=G.P.map((p,k)=>`<div class="ba-player ${k===0?'human':''}" id="baP${k}"><span class="ba-avatar">${svg(p.a)}</span><b>${soloEsc(p.n)}</b><small id="baAct${k}">READY</small></div>`).join('');return `<section class="boss-arena"><header class="ba-top"><span>⚔️ CLASS RAID</span><b id="baStage">STAGE 1 / 3</b><span id="baTurn">ROUND 1</span></header><div class="ba-boss-zone"><div class="ba-boss-name" id="baName">THE WARDEN</div><div class="ba-boss" id="baBoss"><span class="be">🦠</span><div class="ba-aura"></div></div><div class="ba-boss-hp"><div class="ba-hp-label"><b id="baBossLabel">BOSS HP</b><span class="bn">300 / 300</span></div><div class="hpb"><i class="bi2"></i></div></div><div class="ba-warning" id="baWarning">The boss is watching your team…</div></div><div class="ba-team-grid">${avatars}</div><div class="ba-team-hp"><div><b>❤️ SHARED TEAM HP</b><strong id="baTeamLabel">100 / 100</strong></div><div class="hpb th"><i></i></div></div><div class="boss-stats" id="bossStats"></div><div class="boss-log" id="bossLog">Answer the question to coordinate your team's action.</div></section>`}
+function bossArenaHTML(){const avatars=G.P.map((p,k)=>`<div class="ba-player ${k===0?'human':''}" id="baP${k}"><span class="ba-avatar">${svg(p.a)}</span><b>${soloEsc(p.n)}</b><small id="baAct${k}">READY</small></div>`).join('');return `<section class="boss-arena"><header class="ba-top"><span>⚔️ CLASS RAID</span><b id="baStage">STAGE 1 / 3</b><span id="baTurn">ROUND 1</span></header><div class="ba-boss-zone"><div class="ba-boss-name" id="baName">THE WARDEN</div><div class="ba-boss" id="baBoss"><span class="be">🦠</span><div class="ba-aura"></div></div><div class="ba-boss-hp"><div class="ba-hp-label"><b id="baBossLabel">BOSS HP</b><span class="bn">300 / 300</span></div><div class="hpb"><i class="bi2"></i></div></div><div class="ba-warning" id="baWarning">The boss is watching your team…</div></div><div class="ba-team-grid">${avatars}</div><div class="ba-team-hp"><div><b>❤️ SHARED TEAM HP</b><strong id="baTeamLabel">100 / 100</strong></div><div class="hpb th"><i></i></div></div><div class="boss-stats" id="bossStats"></div><div class="boss-log" id="bossLog">Answer the question to coordinate your team's action.</div><div class="boss-help" id="bossHelp"><b>How a round works</b>Answer correctly to unlock an action: Attack damages the boss, Defend blocks its next hit, and Heal restores shared HP. A wrong answer skips your action for that round.</div></section>`}
 function mvInit(){const m=S.mode,o=$('#mv');G.cells=Array(16).fill(-1);G.rev=0;G.code=Array.from({length:4},()=>Math.random()*10|0);
 o.innerHTML=m==='Territory Conquest'?'<div id="hexGame"></div>':m==='Codebreaker'?'<div id="cbw"></div>':m==='Boss Battle'?bossArenaHTML():m==='Tower Defense'?'<div id="tdGame"></div>':m==='Sky Climb'?'<div id="scGame"></div>':m==='Quiz Royale'?'<div id="qrGame"></div>':m==='Card Clash'?'<div id="ccGame"></div>':'';
 Object.assign(G,{hp:300,mhp:300,stage:1,thp:100,thmax:100,shield:false,bossActions:null,bossLog:'Answer correctly, then choose your action',base:100,T:0,mine:0,botc:0,wave:0,over:0,win:0,dbl:0});if(m==='Tower Defense')tdInit();if(m==='Sky Climb')scInit();if(m==='Quiz Royale')qrInit();if(m==='Codebreaker')cbInit();if(m==='Territory Conquest')hexInit();if(m==='Card Clash')ccInit();o.hidden=!o.innerHTML;}
@@ -5564,7 +5586,46 @@ function bossChoose(action,btn){
   const p=G.bossPending;G.bossPending=null;
   setTimeout(function(){if(!G.over)bossResolve(p,action)},420);
 }
-function bossResolve(p,playerAction,acts){const actions={attack:0,defend:0,heal:0},choices=[];p.got.forEach((right,k)=>{let a=null;if(right){a=k===0?playerAction:(acts?(acts[k]||'attack'):['attack','defend','heal'][Math.random()*3|0]);if(actions[a]!==undefined)actions[a]++}choices[k]=a||'MISSED'});G.bossActions=actions;G.lastActions={...actions};G.lastChoices=choices;modeStep(p.got);G.P.forEach((pl,k)=>pl.mood=p.got[k]?'':'sad');if(G.combo>=3)G.P[0].mood='wow';const total=actions.attack+actions.defend+actions.heal;const result=actions.attack===total?'CRITICAL STRIKE!':actions.defend===total?'PERFECT DEFENSE!':actions.heal===total?'TEAM RECOVERY!':'COMBINED TEAM STRATEGY';$('#box').innerHTML='<div class="boss-result"><b>'+result+'</b><p>'+(playerAction?'You chose <b>'+bossActionLabel(playerAction)+'</b> · ':'')+'🗡️ '+actions.attack+' Attack · 🛡️ '+actions.defend+' Defend · 💚 '+actions.heal+' Heal</p><small>'+soloEsc(G.bossLog)+'</small></div>';board();$$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===p.k&&b.classList.add('no')});if(p.q.t==='id'||p.q.t==='en'){$('#ans')&&($('#ans').disabled=true);$('#box').insertAdjacentHTML('beforeend','<p class="note">'+(p.ok?'Correct!':'Answer: '+soloEsc(ans(p.q)))+'</p>')}setTimeout(()=>$('#qcard').classList.add('out'),2000);const bgen=p.gen;setTimeout(()=>{if(bgen!==G.bossGen)return;G.bossPending=null;G.i++;G.i<G.qs.length&&!G.over?showQ():finish()},3300)}
+function bossResultName(a){
+  const total=(a.attack||0)+(a.defend||0)+(a.heal||0);
+  return a.attack===total&&total?'CRITICAL STRIKE!':a.defend===total&&total?'PERFECT DEFENSE!':a.heal===total&&total?'TEAM RECOVERY!':'COMBINED TEAM STRATEGY';
+}
+function bossResultPopup(result,actions,choices,ok){
+  const old=document.getElementById('bossResultPop');if(old)old.remove();
+  if(!G||!G.P)return;
+  const rows=G.P.map((pl,k)=>{
+    const a=choices&&choices[k]||'MISSED';
+    const label=a==='MISSED'?'No action':bossActionLabel(a);
+    return '<div class="brp-row'+(a==='MISSED'?' miss':'')+'"><span class="brp-av">'+svg(pl.a)+'</span><b>'+soloEsc(pl.n)+'</b><em>'+label+'</em></div>';
+  }).join('');
+  const div=document.createElement('div');div.id='bossResultPop';div.className='boss-result-pop';
+  div.innerHTML='<div class="brp-card" role="dialog" aria-label="Team result"><small>ROUND '+(G.i+1)+' · '+(result==='COMBINED TEAM STRATEGY'?'COMBINED TEAM STRATEGY':'TEAM RESULT')+'</small><b>'+result+'</b><p class="brp-counts">🗡️ '+(actions.attack||0)+' Attack · 🛡️ '+(actions.defend||0)+' Defend · 💚 '+(actions.heal||0)+' Heal</p><div class="brp-list">'+rows+'</div><p class="brp-note">'+(ok?'Correct answer — your action counted.':'Wrong answer — this seat missed its action. The rest of the team still acted.')+'</p><small class="brp-time">Next round in 7 seconds · tap to close</small></div>';
+  div.addEventListener('click',()=>div.remove());
+  document.body.appendChild(div);
+  setTimeout(()=>{if(div.parentNode)div.remove()},6800);
+}
+function bossResolve(p,playerAction,acts){
+  const actions={attack:0,defend:0,heal:0},choices=[];
+  p.got.forEach((right,k)=>{
+    let a=null;
+    if(right){a=k===0?playerAction:(acts?(acts[k]||'attack'):['attack','defend','heal'][Math.random()*3|0]);if(actions[a]!==undefined)actions[a]++}
+    choices[k]=a||'MISSED';
+  });
+  G.bossActions=actions;G.lastActions={...actions};G.lastChoices=choices;
+  modeStep(p.got);
+  G.P.forEach((pl,k)=>pl.mood=p.got[k]?'':'sad');
+  if(G.combo>=3)G.P[0].mood='wow';
+  const result=bossResultName(actions),good=!!p.ok;
+  const answer=good?'Your answer was correct — your action counted.':'Correct answer: '+soloEsc(ans(p.q));
+  const explain=good?'Attack damages the boss, Defend reduces the incoming hit, and Heal restores shared HP.':'A wrong answer means this seat misses its action. The rest of the team still acts.';
+  $('#box').innerHTML='<div class="boss-result '+(good?'ok':'bad')+'"><div class="boss-verdict">'+(good?'✅ CORRECT ANSWER':'❌ INCORRECT ANSWER')+'</div><b>'+result+'</b><p>'+(playerAction?'You chose <b>'+bossActionLabel(playerAction)+'</b> · ':'')+'🗡️ '+actions.attack+' Attack · 🛡️ '+actions.defend+' Defend · 💚 '+actions.heal+' Heal</p><p class="boss-answer">'+answer+'</p><small>'+soloEsc(G.bossLog)+'<br>'+explain+'</small></div>';
+  bossResultPopup(result,actions,choices,good);
+  board();
+  $$('.ans').forEach((b,j)=>{b.disabled=true;G.o[j].ok?b.classList.add('ok'):j===p.k&&b.classList.add('no')});
+  setTimeout(()=>$('#qcard').classList.add('out'),2000);
+  const bgen=p.gen;
+  setTimeout(()=>{if(bgen!==G.bossGen)return;G.bossPending=null;G.i++;G.i<G.qs.length&&!G.over?showQ():finish()},7000);
+}
 // Hex map rules adapted from the supplied Revuzz React Territory Conquest mode.
 const HX=40, HD=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 function hexBuild(n=8,R=8){const a=[];for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++)if(Math.abs(q+r)<=R){const x=HX*Math.sqrt(3)*(q+r/2),y=HX*1.5*r;a.push({q,r,x,y,d:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r)),kind:'plain',home:-1,id:a.length})}const ring=d=>a.filter(h=>h.d===d).sort((x,y)=>Math.atan2(x.y,x.x)-Math.atan2(y.y,y.x));const seats=Math.max(2,Math.min(8,n|0)),rr=ring(R);const bases=Array.from({length:seats},(_,k)=>rr[Math.round(k*rr.length/seats)]);bases.forEach((h,p)=>{h.kind='base';h.home=p});[1,5,9,13,17,21,25,29].forEach(i=>{if(ring(4)[i])ring(4)[i].kind='town'});a.find(h=>h.d===0).kind='capital';[...ring(2).filter((h,i)=>i%5===1),...ring(R>=6?5:3).filter((h,i)=>i%4===2)].forEach(h=>h.kind='shrine');const used=new Set(a.filter(h=>h.kind!=='plain').map(h=>h.id));const pool=a.filter(h=>h.d>=2&&h.kind==='plain');const pick=(kind,n,offset)=>{for(let j=0;j<n;j++){const ix=(offset+j*7)%pool.length,h=pool[ix];if(h&&!used.has(h.id)){h.kind=kind;used.add(h.id)}}};pick('chest',7,3);pick('boost',8,11);pick('expand',7,19);pick('shield',6,27);pick('forge',5,37);const idx=new Map(a.map(h=>[h.q+','+h.r,h.id]));const nb=a.map(h=>HD.map(([dq,dr])=>idx.get((h.q+dq)+','+(h.r+dr))??-1));return{hexes:a,nb,radius:R,seats}}
@@ -6142,7 +6203,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-18e"></script>
+<script src="revuzz-cloud.js?v=2026-12-18f"></script>
 <script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-16k"></script>
 <script>

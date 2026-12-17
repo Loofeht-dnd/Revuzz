@@ -21,7 +21,7 @@
      AI_MODEL        openai/gpt-oss-20b
      AI_API_KEY      <key>
      AI_TIMEOUT_MS   60000      optional
-     AI_MAX_CHARS    14000      optional, lesson text sent to the model
+     AI_MAX_CHARS    30000      optional, lesson text sent to the model
      AI_GLOBAL_DAILY 400        optional, calls per day across the whole class
      AI_ALLOWED_ORIGIN *        optional, lock CORS to your site
 
@@ -45,7 +45,7 @@ const MODEL_FALLBACK = (Deno.env.get('AI_MODEL_FALLBACK') ?? (GEMINI ? 'gemini-3
 const AI_KEYS = keyList(Deno.env.get('AI_API_KEYS') ?? Deno.env.get('AI_API_KEY') ?? '')
 const AI_KEY = AI_KEYS[0] ?? ''
 const TIMEOUT_MS = intEnv('AI_TIMEOUT_MS', 60000, 5000, 120000)
-const MAX_CHARS = intEnv('AI_MAX_CHARS', 14000, 2000, 40000)
+const MAX_CHARS = intEnv('AI_MAX_CHARS', 30000, 2000, 60000)
 const GLOBAL_DAILY = intEnv('AI_GLOBAL_DAILY', 400, 0, 100000)
 const MAX_QUESTIONS = intEnv('AI_MAX_QUESTIONS', 50, 1, 50)
 const ALLOWED_ORIGIN = (Deno.env.get('AI_ALLOWED_ORIGIN') ?? '*').trim()
