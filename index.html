@@ -96,7 +96,7 @@ h2{margin:0 0 12px;font:400 24px var(--display)}
 small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase}
 .info2{display:flex;gap:10px;margin:14px 0 22px;padding:0;list-style:none}
 .info2 li{flex:1;padding:12px 14px;background:#14123fdd;border:3px solid var(--line);border-radius:18px}.info2 b{display:block;margin-top:4px;font-size:17px}
-.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.sh span{color:var(--muted)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.sh h2{line-height:1.2}.sh span{color:var(--muted);font:800 13px/1.2 var(--body)}
 #plist{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;text-align:center;margin-bottom:22px}
 #plist .av{width:100%;max-width:72px;height:auto;aspect-ratio:1;margin:0 auto 6px;font-size:32px}
 #plist .av.open{border:3px dashed var(--muted);color:var(--muted);background:none;animation:none}
@@ -173,6 +173,11 @@ small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:upperc
 .av.big{width:132px;height:132px;margin:0 auto 14px;border-width:6px;animation:bob 3s ease-in-out infinite}.boing{animation:boing .5s!important}@keyframes boing{40%{transform:scale(1.22) rotate(-7deg)}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;overflow:visible;padding:2px 2px 4px;margin-bottom:8px}.tabs .chip{white-space:nowrap;flex:none;padding:8px 12px;font-size:13px;border-width:2px}
 .subtabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 2px 7px;margin:0 0 8px;scroll-snap-type:x proximity}.subtabs::-webkit-scrollbar{display:none}.subtabs .chip{flex:0 0 auto;white-space:nowrap;padding:8px 11px;font-size:12.5px;border-width:2px;scroll-snap-align:start}.subtabs .chip small{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;background:#ffffff18;color:var(--muted);font:800 10px var(--body)}.subtabs .chip.sel small{background:#ffc83d33;color:#ffe28a}
+#tabs.subtabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:2px 0 4px}
+#tabs .chip{flex:0 0 auto;min-height:40px;padding:7px 10px;font-size:12px;line-height:1.1;text-align:center;white-space:nowrap}
+@media(max-width:350px){.lobby-src-tabs .chip{font-size:11px;padding:8px 4px}}
+#bdTabs.subtabs,#accTabs.subtabs{flex-wrap:wrap;overflow:visible;padding:2px 0 4px}
+#bdTabs .chip,#accTabs .chip{flex:0 0 auto}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px;margin-bottom:14px}
 .tile{padding:4px;aspect-ratio:1;background:#14123f;border:3px solid var(--line);border-radius:18px;transition:transform .15s;color:#fff}.tile.sel{border-color:var(--gold);transform:scale(1.07);box-shadow:0 0 14px #ffc83d66}.tile:hover{transform:translateY(-3px)}
 .pf small{display:block;margin:14px 0 8px;text-align:left}.pf .types{display:grid;gap:10px}#pg,#py{grid-template-columns:1fr 1fr}#ps{grid-template-columns:repeat(3,1fr)}.pf .chip{padding:12px 4px;text-align:center;font-size:15px}
@@ -198,13 +203,18 @@ body[data-m=Codebreaker] #bg::after{background:radial-gradient(circle at 50% 25%
 .qcard.out{animation:qout .35s forwards}@keyframes qout{to{opacity:0;transform:translateX(-60px) rotate(-2deg)}}
 .dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.dash>div{padding:12px;background:#14123fcc;border:3px solid var(--line);border-radius:18px}.dash .q{grid-column:1/-1}.dash b{display:block;margin-top:2px;font:400 19px var(--display)}.dash .xp{margin-top:8px}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;text-align:center;max-height:min(62vh,520px);overflow-y:auto;padding:6px 4px 10px;overscroll-behavior:contain}.bd{min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 6px;background:#14123f;border:3px solid var(--line);border-radius:16px;filter:grayscale(1) opacity(.45);overflow:hidden}.bd.on{filter:none;border-color:var(--gold);box-shadow:0 0 14px #ffc83d55}.bd span{display:block;font-size:30px;line-height:1.1}.bd small{display:block;margin-top:2px;font-size:11px;line-height:1.25;letter-spacing:0;overflow-wrap:anywhere;color:var(--muted)}.bd.on small{color:#fff}.bd{cursor:pointer}.bd-info{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#14123f;text-align:left}.bd-info .bd-head{display:flex;gap:12px;align-items:center}.bd-info .bd-ico{font-size:34px;line-height:1}.bd-info .bd-tier{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:#2b2455;color:#ffd76a;font-size:10px;text-transform:uppercase;letter-spacing:.6px}.bd-info p{margin:10px 0 4px;line-height:1.45}.bd-info small{color:#b9b2dd;line-height:1.45}.bd-info .un{color:#ffd76a;font-weight:800}.friend-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.friend-chip{display:inline-flex;align-items:center;gap:2px;background:#0b0a24;border:2px solid var(--line);border-radius:999px;padding:2px 4px 2px 0}.friend-name{border:0;background:none;color:#fff;font:800 13px var(--body);padding:7px 8px 7px 12px;border-radius:999px}.friend-state{display:inline-flex;align-items:center;padding:3px 6px;border-radius:999px;font:900 8px var(--body);letter-spacing:.2px;white-space:nowrap}.friend-state.on{background:#2fe08a18;color:#8cf0bc}.friend-state.playing{background:#22d3ee1c;color:#8ceaf7}.friend-state.off{background:#ffffff0b;color:#8f9ab8}.friend-x{border:0;background:#2b2455;color:#ffb3c1;width:24px;height:24px;border-radius:50%;font:900 11px var(--body)}.friend-actions{margin-top:12px;display:flex;justify-content:center}.friend-actions .btn{width:auto;display:inline-block;margin:0;height:46px;padding:0 24px;font-size:17px}
+#friendsList.friend-list{display:grid;grid-template-columns:1fr;gap:0;justify-content:stretch}
+#friendsList .profile-friend-row{margin:0 0 8px;padding:10px 12px}
+#friendsList .profile-friend-row:last-child{margin-bottom:0}
+#friendsList .profile-friend-row .social-actions{margin-top:0;flex:none;flex-wrap:nowrap}
+#friendsList .profile-friend-row .social-actions .btn{height:34px;padding:0 10px}
 .social-sec{margin:14px 0 6px;font:900 11px var(--body);letter-spacing:1px;text-transform:uppercase;color:var(--gold);text-align:left}
 .social-row{display:flex;gap:10px;align-items:center;padding:10px;border:2px solid var(--line);border-radius:14px;background:#14123f;margin:8px 0;text-align:left}
 .social-row .av{width:42px;height:42px;border-width:3px}
-.social-row .grow{flex:1;min-width:0}.social-row b{display:block;font-size:14px}.social-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.35}
+.social-row .grow{flex:1;min-width:0}.social-row b{display:block;font-size:14px}.social-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.35;letter-spacing:0;text-transform:none}
 .social-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.social-actions .btn{width:auto;height:34px;padding:0 12px;font-size:12px;margin:0}
 .social-empty{padding:14px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
-.social-state{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:2px 7px;border-radius:999px;font:900 9px var(--body);letter-spacing:.3px;vertical-align:1px;white-space:nowrap}
+.social-state{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:2px 7px;border-radius:999px;font:900 10px/1.25 var(--body);letter-spacing:.3px;vertical-align:0;white-space:nowrap}
 .social-state i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .social-state.on{background:#2fe08a18;color:#8cf0bc}
 .social-state.playing{background:#22d3ee1c;color:#8ceaf7}
@@ -999,6 +1009,25 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 #lobbySetup h3:first-child{margin-top:0}
 #lobbySetup .pick{margin-bottom:0}
 #lobbySetup .pick-btn{min-height:44px;padding:8px 12px;font-size:14px}
+.lobby-src-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.lobby-src-tabs .chip{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:8px 6px;text-align:center;line-height:1.2;white-space:nowrap;border-width:2px;font-size:12px}
+.lobby-src-tabs .chip.sel{transform:none}
+.lobby-count-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#0b0a24}
+.lobby-count-row>span{flex:1;min-width:0;color:#b9b2dd;font:800 13px/1.2 var(--body)}
+.lobby-count-row input{flex:none;width:78px;height:42px;padding:0 8px;border:2px solid var(--line);border-radius:12px;background:#15113b;color:#fff;text-align:center;font:400 20px/1 var(--display);letter-spacing:1px}
+.lobby-count-row small{flex:none;color:#8f88b8;font:800 10px/1.2 var(--body);letter-spacing:.4px;text-transform:uppercase}
+.lobby-quiz{border:2px solid var(--line);border-radius:14px;background:#0b0a24;overflow:hidden}
+.lobby-quiz-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2e275e;background:#14123f}
+.lobby-quiz-head b{font:800 13px/1.2 var(--body);min-width:0}
+.lobby-quiz-head small{margin-left:auto;color:var(--muted);font:800 10px/1.2 var(--body);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.lobby-quiz-head .lnk{margin:0 0 0 4px;padding:0;font-size:12px;white-space:nowrap}
+.lobby-quiz-list{max-height:200px;overflow-y:auto;overscroll-behavior:contain}
+.lobby-quiz-row{display:flex;gap:9px;align-items:flex-start;padding:9px 12px;border-top:1px solid #241f52;text-align:left}
+.lobby-quiz-row:first-child{border-top:0}
+.lobby-quiz-row>span{flex:none;width:22px;color:var(--gold);font:800 11px/1.5 var(--body);text-align:right}
+.lobby-quiz-row div{min-width:0}
+.lobby-quiz-row b{display:block;color:#fff;font:700 12px/1.35 var(--body);overflow-wrap:anywhere}
+.lobby-quiz-row small{display:block;margin-top:1px;color:var(--muted);font:800 9px/1.2 var(--body);letter-spacing:.5px;text-transform:uppercase}
 #lobby .foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
 #lobby .foot .btn{height:52px}
 .pick{position:relative;margin-bottom:2px}
@@ -1422,7 +1451,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
 </div></div></section>
 
 <section id="menu" class="screen"><div class="st">
-  <div class="prof" onclick="PV=null;go('profile')" style="cursor:pointer"><div class="av"><span id="pin"></span><span class="lv" id="plv"></span></div><div class="info"><b id="pnm"></b><small id="psub" style="display:block;margin-top:2px;letter-spacing:1px"></small><div class="xp"><i id="pxp"></i></div><small id="pxptext" style="display:block;margin-top:4px;color:#b9b2dd;font-weight:700"></small></div><span class="coin" id="pco"></span></div>
+  <div class="prof" onclick="PV=null;go('profile')" style="cursor:pointer"><div class="av"><span id="pin"></span><span class="lv" id="plv"></span></div><div class="info"><b id="pnm"></b><small id="psub" style="display:block;margin-top:2px;letter-spacing:1px"></small><div class="xp"><i id="pxp"></i></div><small id="pxptext" style="display:block;margin-top:4px;color:#b9b2dd;font-weight:700;font-size:11.5px;line-height:1.25;letter-spacing:.4px"></small></div><span class="coin" id="pco"></span></div>
   <h1 class="logo"></h1><p class="tag">Battle with your friends</p>
   <div class="dash"><div class="q"><small>🎯 Daily quest</small><b id="dq"></b><div class="xp"><i id="dqb"></i></div></div><div><small>🔥 Streak</small><b id="ds"></b></div><div><small>Last match</small><b id="dl"></b></div></div>
   <div class="box row join"><input class="in" id="jc" maxlength="6" placeholder="ROOM CODE" oninput="this.value=this.value.toUpperCase()"><button class="btn green" onclick="joinRoom()">Join</button></div>
@@ -1454,14 +1483,13 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
     <h3>Game mode</h3>
     <div class="pick" id="lobbyMode"></div>
     <h3>Questions</h3>
-    <div id="lobbySrc" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"></div>
+    <div id="lobbySrc" class="lobby-src-tabs" role="tablist" aria-label="Question source"></div>
     <div id="lobbyLes" class="lobby-ho"></div>
+    <div id="lobbyCount" class="lobby-count-row"></div>
     <h3>Difficulty</h3>
     <div class="pick" id="lobbyDiff"></div>
     <h3>Question types</h3>
     <div class="pick" id="lobbyTypes"></div>
-    <h3>How many questions</h3>
-    <div class="pick" id="lobbyCount"></div>
   </div>
   <div class="sh" style="margin-top:18px"><h2 style="margin:0">Players</h2><span id="cnt"></span></div><div id="plist"></div>
   <div class="foot">
@@ -1894,13 +1922,10 @@ function selectAllTypes(){
 function lobbyCountUI(){
   const box=$('#lobbyCount');if(!box)return;
   const c=lobbyCfg(),cur=c.count||lobbyDefaultCount(),ro=mpLive()&&!RVMP.host;
-  if(ro){
-    if(!box.querySelector('.lobby-count-guest'))box.innerHTML='<div class="lobby-count-guest" style="padding:6px 0;color:#b9b2dd;font-weight:700">The host chooses how many questions (1–50).</div>';
-    return;
-  }
+  if(ro){box.innerHTML='';return}
   let inp=box.querySelector('#lobbyCountInput');
   if(!inp){
-    box.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:4px 0"><input id="lobbyCountInput" type="number" min="1" max="50" step="1" value="${cur}" onchange="setLobbyCount(this.value)" aria-label="Number of questions" style="width:96px;height:46px;border-radius:12px;border:1px solid #514879;background:#15113b;color:#fff;text-align:center;font:800 20px var(--display)"><span style="color:#b9b2dd;font-weight:700">questions</span><small style="color:#8f88b8">max 50</small></div>`;
+    box.innerHTML=`<span>How many</span><input id="lobbyCountInput" type="number" min="1" max="50" step="1" value="${cur}" onchange="setLobbyCount(this.value)" aria-label="How many questions to generate"><small>1–50</small>`;
     inp=box.querySelector('#lobbyCountInput');
   } else if(document.activeElement!==inp){
     inp.value=cur;
@@ -1980,7 +2005,7 @@ function lobbySrcUI(){
   const box=$('#lobbySrc');if(!box)return;
   const c=lobbyCfg(),n=((S.x&&S.x.quiz)||[]).length,ro=mpLive()&&!RVMP.host;
   const b=(k,label)=>`<button class="chip${c.source===k?' sel':''}" role="tab" aria-selected="${c.source===k}" ${ro?'disabled':''} onclick="setLobbySrc('${k}')">${label}</button>`;
-  box.innerHTML=b('handouts','✨ Generate again')+b('generated','📝 Generated Quiz ('+n+')');
+  box.innerHTML=b('handouts','✨ Generate questions')+b('generated','📝 My Quiz ('+n+')');
 }
 function setLobbySrc(k){
   if(k!=='handouts'&&k!=='generated')return;
@@ -2042,9 +2067,10 @@ function paintLobby(){
   else if(!live||!hasReady){btn.textContent='▶ Start game';btn.disabled=false}
   else if(allReady){btn.textContent='▶ Start match';btn.disabled=false}
   else{btn.textContent='Waiting for players — '+readyN+'/'+seated+' ready';btn.disabled=true}
-  if(!pickOpen){dfUI();initTypes();lobbyModeUI();lobbyCountUI()}
+  if(!pickOpen){dfUI();initTypes();lobbyModeUI()}
   lobbySrcUI();
   lobbyLesUI();
+  {const c=lobbyCfg(),lc=$('#lobbyCount'),showCount=!!lc&&!guest&&(c.source||'handouts')==='handouts';if(lc)lc.style.display=showCount?'flex':'none';if(showCount)lobbyCountUI()}
   const rows=[];
   if(live){
     players.forEach((p,k)=>{
@@ -2419,7 +2445,7 @@ function lobbyStart(ready){
   if(ready!==true&&!guest){
     const b=$('#lobbyStartBtn'),busy=txt=>{if(b){b.disabled=!!txt;b.textContent=txt||'▶ Start game'}};
     if((lobbyCfg().source||'handouts')==='generated'){
-      if(!((S.x&&S.x.quiz)||[]).length){prepHide();toast('Generated Quiz is empty — generate questions in Create first.');return}
+      if(!((S.x&&S.x.quiz)||[]).length){prepHide();toast('My Quiz is empty — generate questions in Create first.');return}
     }else{
     /* Handouts exist but none is ticked: say so instead of quietly playing the
        sample questions. */
@@ -2827,9 +2853,12 @@ document.addEventListener('visibilitychange',()=>{if(!AC||!AMB.m)return;document
 function pulse(s,c){const e=$(s);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
 function mkQs(cfg){
   const c=cfg||null;
-  const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8);
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
-  const b=deckPool(),codes=selectedCodes(types);let p=b.filter(q=>codes.includes(q.t)&&qValid(q));
+  const b=deckPool(),codes=selectedCodes(types);
+  const n=(c&&c.source==='generated')
+    ? Math.max(1,b.filter(q=>codes.includes(q.t)&&qValid(q)).length)
+    : ((c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10}[S.mode]||8));
+  let p=b.filter(q=>codes.includes(q.t)&&qValid(q));
   const seenP=new Set();p=p.filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seenP.has(k))return false;seenP.add(k);return true});
   /* Real questions first (near-duplicates about the same fact removed). Only when
      there are fewer than asked for are the same questions reworded, with the same
@@ -2847,7 +2876,7 @@ function mkQs(cfg){
   return r
 }
 function mkMatchQs(){
-  const want=lobbyCfg().count,qs=mkQs(lobbyCfg());
+  const c=lobbyCfg(),qs=mkQs(c),want=c.source==='generated'?qs.length:c.count;
   if(qs.length&&qs.length<want)toast('Only '+qs.length+' unique questions of the chosen type could be made.');
   return qs;
 }
@@ -2864,8 +2893,13 @@ function lobbyLesUI(){
     return;
   }
   if((lobbyCfg().source||'handouts')==='generated'){
-    const n=((S.x&&S.x.quiz)||[]).length;
-    paint('<div class="ho-empty">Using your <b>Generated Quiz</b> — '+n+' question'+(n===1?'':'s')+'. <button class="lnk" onclick="go(\'create\');setTimeout(function(){soloQuiz(\'mine\')},350)">Edit in Create</button></div>');
+    const qs=(S.x&&S.x.quiz)||[],n=qs.length;
+    if(!n){
+      paint('<div class="ho-empty"><b>My Quiz is empty.</b> Write or generate questions in ✏️ Create, then come back here. <button class="lnk" onclick="go(\'create\');setTimeout(function(){soloQuiz(\'mine\')},350)">Open Create</button></div>');
+      return;
+    }
+    const rows=qs.map((q,i)=>'<div class="lobby-quiz-row"><span>'+(i+1)+'</span><div><b>'+soloEsc(String(q.q||'').trim())+'</b><small>'+soloEsc(QZ_TY[q.t]||'Question')+'</small></div></div>').join('');
+    paint('<div class="lobby-quiz"><div class="lobby-quiz-head"><b>📝 My Quiz</b><small>'+n+' question'+(n===1?'':'s')+'</small><button class="lnk" onclick="go(\'create\');setTimeout(function(){soloQuiz(\'mine\')},350)">Edit</button></div><div class="lobby-quiz-list">'+rows+'</div></div>');
     return;
   }
   if(!window.RVAI||!RVAI.canUse()){
@@ -4205,7 +4239,7 @@ var PV=null,PVI=0;
 function friendList(){const fs=S&&S.x&&Array.isArray(S.x.friends)?S.x.friends:[];return fs.map(String).filter(Boolean).slice(0,100)}
 function friendHas(name){const n=String(name||'').trim().toLowerCase();return !!n&&friendList().some(x=>x.toLowerCase()===n)}
 function friendPresence(name){try{return window.RVCloud&&RVCloud.presenceFor?RVCloud.presenceFor(name):null}catch(e){return null}}
-function friendState(name){const p=friendPresence(name);return p?`<span class="friend-state ${p.playing?'playing':'on'}">${p.playing?'Playing':'Online'}</span>`:'<span class="friend-state off">Offline</span>'}
+function friendState(name){const p=friendPresence(name);return p?`<span class="social-state ${p.playing?'playing':'on'}"><i></i>${p.playing?'Playing'+(p.mode?' · '+soloEsc(p.mode):''):'Online'}</span>`:'<span class="social-state off"><i></i>Offline</span>'}
 function friendSocStatus(name){try{return window.RVSocial&&RVSocial.statusFor?RVSocial.statusFor(name):'none'}catch(e){return 'none'}}
 function friendAdd(name){
   const n=String(name||'').trim().slice(0,16);
@@ -4255,7 +4289,18 @@ function renderFriends(){
   const el=$('#friendsList');if(!el)return;
   const fs=friendList(),tabs=$('#friendTabs');
   if(tabs){tabs.innerHTML='';tabs.style.display='none'}
-  el.innerHTML=fs.length?fs.map(n=>`<span class="friend-chip"><button class="friend-name" onclick="friendOpen(decodeURIComponent('${encodeURIComponent(n)}'))">👤 ${soloEsc(n)}</button>${friendState(n)}<button class="friend-x" onclick="friendRemove(decodeURIComponent('${encodeURIComponent(n)}'))" aria-label="Remove friend">✕</button></span>`).join(''):'<p class="hint">No friends yet. Tap another player’s icon or open their profile to add them.</p>';
+  const data=(window.RVSocial&&RVSocial.data)?RVSocial.data():null;
+  const known={};
+  ((data&&data.friends)||[]).forEach(f=>{const k=String((f&&f.username)||'').toLowerCase();if(k)known[k]=f});
+  el.innerHTML=fs.length?fs.map(n=>{
+    const f=known[String(n).toLowerCase()]||{},lvl=f.level?('Level '+f.level):'Friend';
+    return `<div class="social-row profile-friend-row">`+
+      `<div class="av" style="--c:#7b5cff">${(f.avatar||S.av)?svg(f.avatar||S.av):'🙂'}</div>`+
+      `<div class="grow"><b>${soloEsc(n)}</b><small>${lvl} ${friendState(n)}</small></div>`+
+      `<div class="social-actions"><button class="btn ghost" onclick="friendOpen(decodeURIComponent('${encodeURIComponent(n)}'))">View</button>`+
+      `<button class="btn ghost" onclick="friendRemove(decodeURIComponent('${encodeURIComponent(n)}'))" aria-label="Remove friend">Remove</button></div>`+
+    `</div>`;
+  }).join(''):'<p class="hint">No friends yet. Tap another player’s icon or open their profile to add them.</p>';
 }
 function friendTab(k){FRF=k;renderFriends()}
 const BD_TABS=[['on','Unlocked'],['off','Locked'],['all','All'],['Easy','Easy'],['Medium','Medium'],['Hard','Hard'],['Legendary','Legendary']];

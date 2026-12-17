@@ -1396,7 +1396,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17g',
+      build: '2026-12-17h',
       presenceFor: presenceFor,
       presenceStart: presenceStart,
       presenceTrack: presenceTrack,
@@ -3464,6 +3464,7 @@
     start: socStart,
     stop: socStop,
     refresh: socRefresh,
+    data: function () { return SOC.data; },
     open: function () { SOC.mode = 'list'; socOpen(); },
     openInvites: socOpenInvites,
     close: socClose,
