@@ -126,11 +126,11 @@ small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:upperc
 .qcard.slide{animation:slide .5s cubic-bezier(.2,1.2,.4,1)}@keyframes slide{from{opacity:0;transform:translateX(60px) rotate(2deg)}}
 .chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.chips .chip{padding:7px 12px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;border:0;background:#07061a}
 .c1{color:var(--cyan)}.c2{color:var(--gold)}.c3{color:var(--orange);animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
-#qtext{margin:0;font:400 26px/1.25 var(--display)}
+#qtext{margin:0;font:400 26px/1.25 var(--display);overflow-wrap:anywhere}
 .plus{position:absolute;right:16px;top:8px;font:400 30px var(--display);color:var(--green);text-shadow:0 2px 0 #0d3b2c;animation:up 1.2s forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-50px) scale(1.3);opacity:0}}
 #answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ans{min-height:118px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px;color:#fff;font:900 20px/1.2 var(--body);background:#14123fee;border:4px solid var(--line);border-radius:26px;box-shadow:0 6px 0 #0d0b30;animation:pop .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--k)*80ms);transition:transform .1s}
+.ans{min-width:0;min-height:118px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px;color:#fff;font:900 20px/1.2 var(--body);background:#14123fee;border:4px solid var(--line);border-radius:26px;box-shadow:0 6px 0 #0d0b30;animation:pop .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--k)*80ms);transition:transform .1s;overflow-wrap:anywhere;word-break:break-word}
 .ans .l{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font:400 26px var(--display);color:#1a1340}
 .ans:not(:disabled):hover{border-color:var(--soft);transform:translateY(-3px)}.ans:not(:disabled):active{transform:translateY(3px);box-shadow:none}
 .ans.ok{border-color:var(--green);background:#0d3b2c;animation:ok .6s}.ans.no{border-color:var(--red);background:#3b0d1a;animation:shake .5s}
@@ -331,7 +331,7 @@ body[data-m=Codebreaker] #qpop,body[data-m=Codebreaker] #emo{display:none!import
 .nf{background:#f6efd2;color:#8a7a3a}.nf::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--vc);transform:translateX(-50%)}.nb{background:var(--vc);color:#1a1340;transform:rotateY(180deg)}
 .note.risky .nf{background:#ffd6d6;color:#b8325a}.note small{font:900 10px var(--body);letter-spacing:0;color:inherit;opacity:.75}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:250px;margin:10px auto 0}.kp button{height:46px;border-radius:12px;border:3px solid var(--line);background:#14123f;color:#fff;font:400 22px var(--display)}
-#cq{position:fixed;inset:0;z-index:57;display:none;place-items:center;padding:24px;background:#0b0a24ee;overflow:auto}#cq.on{display:grid}#cq .box{width:100%;max-width:400px}
+#cq{position:fixed;inset:0;z-index:57;display:none;place-items:center;padding:24px;background:#0b0a24ee;overflow:hidden}#cq.on{display:grid}#cq .box{width:100%;max-width:400px;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 body.alarm::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;box-shadow:inset 0 0 90px 12px #ff4f6b55}
 
 .color-launch{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;gap:3px;box-shadow:0 3px 10px #0002}.color-launch span{width:19px;height:19px;border-radius:50%;border:2px solid #fff;display:inline-block;background:#7b5cff}.color-modal{display:none;position:fixed;inset:0;z-index:9999;background:#09051dcc;backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:18px}.color-modal.on{display:flex}.color-dialog{position:relative;width:min(390px,100%);padding:24px 18px 20px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 20px 70px #0008;text-align:center;color:#fff}.color-dialog h2{margin:0 0 16px}.color-dialog .hint{margin:10px 0 16px}.color-close{position:absolute;right:12px;top:10px;border:0;border-radius:50%;width:34px;height:34px;background:var(--line);color:#fff;font-size:17px}
@@ -882,11 +882,11 @@ html body.ing #emo{bottom:calc(var(--dkh,116px) + 12px);left:10px}
 
 body.cb-open #dock{z-index:58}
 body.cb-open #cq{padding-bottom:calc(var(--dkh,112px) + 16px)}
-body.cb-open #cq .box{max-width:min(400px,100%)}
+body.cb-open #cq .box{max-width:min(400px,100%);max-height:calc(100dvh - var(--dkh,112px) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 
 /* the clue card shrinks to a compact card while a dock panel is open, so both fit */
 body.cb-open.dk-open #cq{padding-bottom:calc(var(--dkh,112px) + 12px)}
-body.cb-open.dk-open #cq .box{padding:12px 13px;max-width:min(520px,100%)}
+body.cb-open.dk-open #cq .box{padding:12px 13px;max-width:min(520px,100%);max-height:calc(100dvh - var(--dkh,112px) - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 body.cb-open.dk-open #cqs{font-size:10px}
 body.cb-open.dk-open #cqt{font-size:clamp(15px,4.4vw,19px);line-height:1.2;margin:4px 0 10px!important}
 body.cb-open.dk-open #cqa #answers{gap:8px}
@@ -904,6 +904,24 @@ body.cb-open.dk-open #cqb{margin-top:6px;font-size:12px}
 .cb-racer i{height:5px;margin-top:4px}
 .cb-race small{font-size:9.5px;margin-top:8px}
 @media(max-width:520px){.cb-racers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Codebreaker clue card: keep long questions and answer choices inside the
+   card instead of letting two narrow columns grow past the viewport. */
+#cqs{display:block;line-height:1.35;overflow-wrap:anywhere}
+#cqt{font-size:clamp(18px,4.7vw,24px);line-height:1.25;overflow-wrap:anywhere}
+#cqa #answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cqa .ans{min-height:0;padding:10px 11px;font:900 15px/1.25 var(--body);border-width:3px;border-radius:16px;box-shadow:0 4px 0 #0d0b30}
+#cqa .ans .l{width:28px;height:28px;border-radius:9px;font-size:17px}
+#cqa .in{font-size:16px}
+@media(max-width:760px){
+  #cq{padding:10px 8px}
+  body.cb-open #cq{padding-bottom:calc(var(--dkh,112px) + 10px)}
+  #cq .box{padding:12px 13px}
+}
+@media(max-width:520px){
+  #cqa #answers{grid-template-columns:1fr}
+  #cqt{font-size:clamp(17px,4.8vw,21px)}
+}
 
 /* the pop-up keeps the floating controls out of the way */
 body.ing .btn::after{display:none!important}
@@ -953,6 +971,7 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
   .dk .di{font-size:17px}
   .dk-body{height:clamp(152px,26dvh,192px);padding:6px}
 }
+@media(max-width:600px){#answers.long{grid-template-columns:1fr}}
 
 /* lifeline rows inside the dock */
 .ll-row{display:flex;align-items:center;gap:9px;width:100%;margin:4px 0;padding:6px 9px;border:2px solid #241f5c;border-radius:12px;background:#14123f;color:#fff;text-align:left;font:900 12px/1.2 var(--body)}
@@ -1564,7 +1583,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
 <div id="codeModal" class="color-modal"><div class="color-dialog" role="dialog" aria-modal="true" aria-labelledby="codeTitle"><h2 id="codeTitle" style="margin-bottom:8px">Recovery code</h2><p class="hint" id="codeMeta" style="margin:0 0 12px"></p><div id="codeValue" tabindex="0" style="margin:0 0 16px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:#0b0a24;color:var(--gold);font:900 15px var(--body);line-height:1.5;letter-spacing:1px;word-break:break-all;text-align:center"></div><button class="btn yellow" style="margin:0 0 8px" onclick="copyRecoveryCode()">Copy code</button><button class="btn" style="margin:0" onclick="closeCodeModal()">Done</button></div></div>
 <div id="hw"><div class="box"><div class="tue" id="hwe"></div><h2 id="hwt"></h2><ul id="hwl"></ul><button class="btn yellow" style="margin:0" onclick="hwOk()">Got it</button></div></div>
 <div id="hoAll" onclick="if(event.target===this)hoAllClose()"><div class="box"><div class="ho-head"><h2>📚 All handouts</h2><button class="lnk" onclick="hoAllClose()">Close</button></div><div id="hoAllList" class="ho-list"></div><p class="hint">Tap the circle to include a handout in this match — pick more than one and the game mixes their questions.</p><button class="btn yellow" style="margin:0" onclick="hoAllClose()">Done</button></div></div>
-<div id="rv" onclick="if(event.target===this)rvClose()"><div class="box"><h2 id="rvTitle">Answer review</h2><div id="rvl"></div><div class="row" id="rvNav" style="margin:12px 0 0"><button class="chip" style="flex:1" onclick="rvStep(-1)">‹ Prev</button><span id="rvPos" style="align-self:center;flex:1;text-align:center"></span><button class="chip" style="flex:1" onclick="rvStep(1)">Next ›</button></div><button class="btn yellow" id="rvBack" style="margin:14px 0 0" onclick="rvClose()">Close</button></div></div>
+<div id="rv" onclick="if(event.target===this)rvClose()"><div class="box"><h2 id="rvTitle">Answer review</h2><div id="rvl"></div><div class="row" id="rvNav" style="margin:12px 0 0"><button class="chip" style="flex:1" onclick="rvStep(-1)">‹ Prev</button><span id="rvPos" style="align-self:center;flex:1;text-align:center"></span><button class="chip" style="flex:1" onclick="rvStep(1)">Next ›</button></div><button class="btn cyan" id="rvPdf" style="margin:12px 0 0" onclick="rvPdf()">📄 Save as PDF</button><button class="btn yellow" id="rvBack" style="margin:10px 0 0" onclick="rvClose()">Close</button></div></div>
 <div id="sc"><div class="box" style="text-align:center"><img id="scimg" alt="Result card" style="width:100%;border-radius:18px"><p class="hint">Press and hold the image to save it</p><button class="btn yellow" onclick="scShare()">Share / Save</button><button class="btn pink" style="margin:0" onclick="$('#sc').classList.remove('on')">Close</button></div></div>
 <div id="cq"><div class="box"><small id="cqs"></small><h2 id="cqt" style="margin:6px 0 14px"></h2><div id="cqa"></div><button class="lnk" id="cqb" onclick="cbClose()">Back to the wall</button></div></div>
 <div id="cd"></div><div id="wipe"></div>
@@ -4680,7 +4699,7 @@ function emote(e,bot){const s=document.createElement('span');s.className='fe';s.
 /* Post-game study: the questions you missed come back as flashcards, and the
    app opens them on its own after the result screen so nobody has to hunt for
    a review button. Questions you got right still get the plain answer list. */
-let rvDeck=[],rvI=0;
+let rvDeck=[],rvI=0,rvExport='all';
 function rvClose(){$('#rv').classList.remove('on')}
 function rvCardHTML(q){return `<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${soloEsc(q.q)}</div><div class="fb">${soloEsc(ans(q))}</div></div></div>`}
 function rvShow(){
@@ -4690,9 +4709,128 @@ function rvShow(){
   $('#rvPos').textContent=(rvI+1)+' / '+n;
 }
 function rvStep(d){const n=rvDeck.length;if(!n)return;rvI=(rvI+d+n)%n;rvShow();snd('ok')}
+function rvPdfRows(){
+  const missed=()=>rvDeck.map(q=>{
+    const hit=((G&&G.rv)||[]).find(r=>r.q===q.q);
+    return {q:q.q,my:hit?hit.my:'Missed',sk:hit?!!hit.sk:true,ok:hit?!!hit.ok:false,c:hit&&hit.c?hit.c:ans(q)};
+  });
+  if(rvExport==='missed'&&rvDeck.length)return missed();
+  const rows=((G&&G.rv)||[]).map(r=>({q:r.q,my:r.my,sk:!!r.sk,ok:!!r.ok,c:r.c||''}));
+  return rows.length?rows:missed();
+}
+function rvPdfClean(v){
+  return String(v==null?'':v)
+    .replace(/\r\n?/g,'\n')
+    .replace(/[\u2018\u2019\u201A\u201B]/g,"'")
+    .replace(/[\u201C\u201D\u201E\u201F]/g,'"')
+    .replace(/[\u2013\u2014]/g,'-')
+    .replace(/\u2026/g,'...')
+    .replace(/[\u2022\u25CF]/g,'-')
+    .replace(/\u2192/g,'->')
+    .replace(/\u20B1/g,'PHP ')
+    .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'?');
+}
+let rvPdfCtx=null;
+function rvPdfWidth(text,size,bold){
+  if(!rvPdfCtx){rvPdfCtx=document.createElement('canvas').getContext('2d')}
+  rvPdfCtx.font=(bold?'700 ':'')+size+'px Helvetica, Arial, sans-serif';
+  return rvPdfCtx.measureText(text).width;
+}
+function rvPdfWrap(text,size,bold,maxW){
+  const out=[];
+  String(text||'').split('\n').forEach(par=>{
+    const words=par.replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+    if(!words.length){out.push('');return}
+    let line='';
+    words.forEach(word=>{
+      let w=word;
+      while(w&&rvPdfWidth(w,size,bold)>maxW){
+        let lo=1,hi=w.length,best=1;
+        while(lo<=hi){const mid=(lo+hi)>>1;if(rvPdfWidth(w.slice(0,mid),size,bold)<=maxW){best=mid;lo=mid+1}else hi=mid-1}
+        if(line){out.push(line);line=''}
+        out.push(w.slice(0,best));w=w.slice(best);
+      }
+      if(!w)return;
+      const test=line?line+' '+w:w;
+      if(line&&rvPdfWidth(test,size,bold)>maxW){out.push(line);line=w}else line=test;
+    });
+    if(line)out.push(line);
+  });
+  return out.length?out:[''];
+}
+function rvPdf(){
+  const rows=rvPdfRows();
+  if(!rows.length)return toast('Nothing to save yet');
+  const W=595.28,H=841.89,M=46,CW=W-M*2;
+  const pages=[];let cur=[],y=H-M;
+  const flush=()=>{if(cur.length){pages.push(cur);cur=[]}};
+  const page=()=>{flush();y=H-M};
+  const esc=t=>String(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const line=(t,x,yy,size,bold,color)=>cur.push(`BT /${bold?'F2':'F1'} ${size} Tf ${color||'0.12 0.11 0.2'} rg 1 0 0 1 ${x.toFixed(2)} ${yy.toFixed(2)} Tm (${esc(t)}) Tj ET`);
+  const add=(raw,opts)=>{
+    opts=opts||{};
+    const size=opts.size||10.5,bold=!!opts.bold,indent=opts.indent||0,color=opts.color||'0.12 0.11 0.2';
+    rvPdfWrap(rvPdfClean(raw),size,bold,CW-indent).forEach(t=>{
+      if(y<M+30)page();
+      line(t,M+indent,y,size,bold,color);y-=size*1.35;
+    });
+    y-=opts.gap==null?2:opts.gap;
+  };
+  add('Revuzz - '+(rvExport==='missed'?'Missed questions':'Answer review'),{size:20,bold:true,color:'0.05 0.03 0.2',gap:5});
+  add('Mode: '+String(S.mode||'Match'),{size:11,gap:1});
+  add('Score: '+String((G&&G.P&&G.P[0]&&G.P[0].s)||0)+' pts - '+String((G&&G.right)||0)+'/'+String((G&&G.qs&&G.qs.length)||0)+' correct',{size:11,gap:1});
+  add('Questions in this review: '+rows.length,{size:11,gap:1});
+  add('Generated: '+new Date().toLocaleString(),{size:10,color:'0.42 0.42 0.52',gap:8});
+  const wrapped=(text,size,bold)=>rvPdfWrap(rvPdfClean(text),size,bold,CW).length;
+  const rowHeight=r=>11*1.35+1+
+    wrapped('Question: '+String(r.q||''),11,true)*11*1.35+1+
+    wrapped('Your answer: '+(r.sk?'Skipped':String(r.my==null?'-':r.my)),10.5,false)*10.5*1.35+1+
+    (!r.ok?wrapped('Correct answer: '+String(r.c||''),10.5,false)*10.5*1.35+1:0)+
+    9*1.35+4;
+  rows.forEach((r,i)=>{
+    if(y-rowHeight(r)<M+30&&y<H-M-10)page();
+    add(String(i+1)+'. '+(r.ok?'CORRECT':'INCORRECT'),{size:11,bold:true,color:r.ok?'0.08 0.5 0.3':'0.72 0.12 0.22',gap:1});
+    add('Question: '+String(r.q||''),{size:11,bold:true,gap:1});
+    add('Your answer: '+(r.sk?'Skipped':String(r.my==null?'-':r.my)),{size:10.5,gap:1});
+    if(!r.ok)add('Correct answer: '+String(r.c||''),{size:10.5,gap:1});
+    add('-'.repeat(76),{size:9,color:'0.65 0.65 0.7',gap:4});
+  });
+  flush();if(!pages.length)pages.push(cur);
+  pages.forEach((p,i)=>p.push(`BT /F1 8 Tf 0.45 0.45 0.55 rg 1 0 0 1 ${M} ${(M*0.55).toFixed(2)} Tm (Revuzz - page ${i+1} of ${pages.length}) Tj ET`));
+  const objects=[];
+  objects[0]='<< /Type /Catalog /Pages 2 0 R >>';
+  objects[2]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  const kids=[];
+  pages.forEach(p=>{
+    const stream=p.join('\n');
+    const cid=objects.length+1;
+    objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    const pid=objects.length+1;
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`);
+    kids.push(pid);
+  });
+  objects[1]=`<< /Type /Pages /Kids [${kids.map(id=>id+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out='%PDF-1.4\n';const offs=[0];
+  objects.forEach((body,i)=>{offs[i+1]=out.length;out+=`${i+1} 0 obj\n${body}\nendobj\n`});
+  const xref=out.length;
+  out+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=objects.length;i++)out+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  out+=`trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes=new Uint8Array(out.length);
+  for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+  const blob=new Blob([bytes],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='revuzz-review-'+String(S.mode||'match').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+new Date().toISOString().slice(0,10)+'.pdf';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);
+  toast('PDF saved');
+}
 function rvOpen(){
   const mq=(G.mq||[]).slice();
-  rvDeck=mq;rvI=0;
+  rvDeck=mq;rvI=0;rvExport=mq.length?'missed':'all';
   if(mq.length){
     $('#rvTitle').textContent='🃏 Missed questions';
     $('#rvNav').style.display='flex';
@@ -5056,7 +5194,9 @@ if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="i
      away so the keyboard has room. */
   $('#qpop').onclick=e=>{const t=e.target;if(t&&t.closest&&(t.closest('button')||t.closest('input')))return;const a=$('#ans');if(a)a.focus()};
   if(document.body.classList.contains('dk-open'))dkClose();}
-else{G.o=q.t==='mc'?sh(q.a.map((t,k)=>({t,ok:G.mp?false:!k}))):[{t:'True',ok:G.mp?false:q.c},{t:'False',ok:G.mp?false:!q.c}];$('#box').innerHTML='<div id="answers">'+G.o.map((o,k)=>`<button class="ans" style="--k:${k}" onclick="end(G.o[${k}].ok,${k},this)">${soloEsc(o.t)}</button>`).join('')+'</div>'}
+else{G.o=q.t==='mc'?sh(q.a.map((t,k)=>({t,ok:G.mp?false:!k}))):[{t:'True',ok:G.mp?false:q.c},{t:'False',ok:G.mp?false:!q.c}];$('#box').innerHTML='<div id="answers">'+G.o.map((o,k)=>`<button class="ans" style="--k:${k}" onclick="end(G.o[${k}].ok,${k},this)">${soloEsc(o.t)}</button>`).join('')+'</div>';
+  const ansBox=$('#answers');
+  if(ansBox)ansBox.classList.toggle('long',(q.q&&q.q.length>120)||G.o.some(o=>String(o.t).length>52))}
 
 if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick(keep);G.hintFor=null;llSync();qPop(true);if(q.t==='id'||q.t==='en')typedFocus();if(dkCurrent())dkRender()}
 
