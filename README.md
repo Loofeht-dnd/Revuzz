@@ -236,8 +236,8 @@ anti-cheat checks: money in a snapshot is ignored, match rewards are computed by
 the database, and a hand-written `PATCH` to `profiles` or `daily_activity` is
 refused with 403.
 
-**Card Clash** and **Blast Past** are admin previews. A non-admin account sees
-them as **SOON** in the picker and cannot create or join a room in either mode.
+**Card Clash** and **Blast Past** are open to every account. Card Clash supports
+solo and friends rooms; Blast Past is currently a solo free-for-all against bots.
 
 ## How the sync works
 
