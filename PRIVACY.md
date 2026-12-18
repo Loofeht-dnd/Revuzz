@@ -16,6 +16,7 @@ know exactly what is kept, who can see it, and how to get it removed.
 | Coin movements | so a balance can be explained | `coin_ledger` |
 | Handouts/notes a student uploads or pastes for Solo study | so the AI can summarise and make practice questions from their own lesson | `lessons` (private to that student) |
 | Number of AI calls used today | to keep one class from using up the AI budget | `ai_usage` (server-only) |
+| Questions submitted for peer review | so classmates can check whether a question is clear and its answer is correct | `peer_questions`, `peer_reviews` (server-only RPCs) |
 
 We do **not** collect: home address, birthdate, grades in other subjects,
 photos, device location, or anything from the phone. An uploaded file is read
@@ -28,6 +29,7 @@ text that was pulled out of it, and only to that student's own `lessons` rows.
 - **Other signed-in players** see the leaderboard only: username, avatar, level,
   XP, best score, games, wins and badges. No student number, real name, UUID,
   grade, strand or coin balance.
+- **Peer reviewers** see a submitted question's prompt, choices and answer. They do not see the author's name. The administrator can see the author and resolve the review.
 - **Players in the same room** see the room roster (username, avatar, score) and
   the room chat. Room rows, the frozen question deck and chat are readable only
   by members of that room; the host is the only account that can read the room
@@ -45,8 +47,8 @@ text that was pulled out of it, and only to that student's own `lessons` rows.
   anywhere should not upload them.
 - **Nobody else.** The publishable key is held by the server-side `/api/sb`
   proxy, not shipped in the browser. It is not a password: the database refuses
-  every row that does not belong to the caller. This is checked by 65 automated
-  tests, including attempts to read another student's row and to edit one's own
+  every row that does not belong to the caller. This is checked by 74 automated
+  live checks plus peer-review RPC checks, including attempts to read another student's row and to edit one's own
   coins, plus separate checks that one student cannot read another's lesson or
   spend another's AI quota.
 

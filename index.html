@@ -133,7 +133,7 @@ small{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:upperc
 .ans{min-width:0;min-height:118px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px;color:#fff;font:900 20px/1.2 var(--body);background:#14123fee;border:4px solid var(--line);border-radius:26px;box-shadow:0 6px 0 #0d0b30;animation:pop .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--k)*80ms);transition:transform .1s;overflow-wrap:anywhere;word-break:break-word}
 .ans .l{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font:400 26px var(--display);color:#1a1340}
 .ans:not(:disabled):hover{border-color:var(--soft);transform:translateY(-3px)}.ans:not(:disabled):active{transform:translateY(3px);box-shadow:none}
-.ans.ok{border-color:var(--green);background:#0d3b2c;animation:ok .6s}.ans.no{border-color:var(--red);background:#3b0d1a;animation:shake .5s}
+.ans.ok{border-color:var(--green);background:#0d3b2c;animation:ok .6s}.ans.no{border-color:var(--red);background:#3b0d1a;animation:shake .5s}.ans.ok::after{content:' ✓';font-size:.8em}.ans.no::after{content:' ✕';font-size:.8em}
 .ans:disabled{cursor:default}.ans:disabled:not(.ok):not(.no){opacity:.55}
 @keyframes ok{40%{transform:scale(1.08)}}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 #ans{height:60px;margin-bottom:12px}.note{margin:14px 0 0;text-align:center;color:var(--gold);font:400 22px var(--display);animation:pop .4s}
@@ -250,7 +250,7 @@ body[data-m="Boss Battle"] #bg::after{background:radial-gradient(circle at 50% 2
 .td-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.td-top small,.td-section small,.td-wave small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.td-res{display:flex;gap:8px;font-size:13px}.td-world{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:96px;padding:12px;margin:8px 0;background:linear-gradient(135deg,#123c48,#16204b 55%,#273b31);border:2px solid var(--line);border-radius:16px}.td-castle{font-size:48px}.td-buildings{display:flex;flex-wrap:wrap;gap:5px;flex:1;font-size:24px}.td-threat{text-align:center;font-size:22px}.td-threat small{display:block;font-size:10px;color:var(--muted)}.td-tabs,.td-players{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.td-tabs .chip.active{border-color:var(--cyan);background:#123c48}.td-section{padding:10px;background:#14123f;border:2px solid var(--line);border-radius:14px}.td-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.td-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px;border:2px solid var(--line);border-radius:12px;background:#0d0b2c;color:var(--text);text-align:left}.td-item:disabled{opacity:.38}.td-item span{font-size:22px}.td-item b{font-size:13px}.td-item small{font-size:10px;color:var(--muted)}.td-item em{font-style:normal;font-size:11px;color:var(--gold)}.td-log{margin-top:8px;color:var(--muted);font-size:11px;line-height:1.5}.td-wave{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px}
 .lrow{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:10px 14px;background:#14123fdd;border:3px solid var(--line);border-radius:18px;animation:pop .4s backwards;animation-delay:calc(min(var(--k),10)*38ms)}.lrow.me{border-color:var(--gold)}.lrow .rk{width:32px;font:400 22px var(--display);color:var(--gold)}.lrow .av{width:42px;height:42px;border-width:3px}.lrow .nm{flex:1;min-width:0}.lrow b{font:400 17px var(--display);color:var(--gold)}.lrow small{display:block;margin-top:2px;letter-spacing:0}
 .qi{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;background:#14123f;border:3px solid var(--line);border-radius:14px;font-size:14px}.qi button{background:none;border:0;color:var(--red);font:900 18px var(--body)}
-.fc{perspective:900px;margin:16px 0;height:220px;cursor:pointer}.fi{position:relative;height:100%;transition:transform .6s;transform-style:preserve-3d}.fc.flip .fi{transform:rotateY(180deg)}.ff,.fb{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;font:400 24px/1.25 var(--display);background:var(--card);border:4px solid var(--soft);border-radius:28px;backface-visibility:hidden}.fb{transform:rotateY(180deg);background:#0f3a2a;border-color:var(--green)}
+.fc{perspective:900px;margin:16px 0;height:220px;cursor:pointer}.fi{position:relative;height:100%;transition:transform .6s;transform-style:preserve-3d}.fc.flip .fi{transform:rotateY(180deg)}.ff,.fb{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;font:400 24px/1.25 var(--display);background:var(--card);border:4px solid var(--soft);border-radius:28px;backface-visibility:hidden}.fb{transform:rotateY(180deg);background:#0f3a2a;border-color:var(--green)}.fb .why{margin-top:10px;max-height:96px;overflow:auto;color:#bdf7d9;font:700 12px/1.35 var(--body)}.why-line{display:block;margin-top:5px;color:#bdf7d9;font:700 12px/1.35 var(--body)}
 body[data-t=neon]{--bg:#08001a;--panel:#14002e;--card:#1b0b3a;--line:#562099;--cline:#ff4f8b;--soft:#ff9dc0;--muted:#d9b8ff;--glow:#ff4f8b55;--surface:#190a38;--navbg:#08001af2}
 body[data-t=neon] #bg{background:linear-gradient(#ff4f8b14 1px,transparent 1px),linear-gradient(90deg,#22d3ee14 1px,transparent 1px),radial-gradient(600px 460px at 50% 0%,#7b1fff88,transparent 65%),radial-gradient(520px 420px at 90% 100%,#ff2f7a66,transparent 62%),#08001a;background-size:34px 34px,34px 34px,auto,auto,auto;filter:none}
 body[data-t=neon] #bg::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#22d3ee14 48%,transparent 62%);animation:neonSweep 7s linear infinite}
@@ -417,8 +417,8 @@ select.in{text-align:left;text-align-last:left;font:900 16px var(--body);letter-
 .fs-pick{margin:0 0 14px}
 .fs-opt{display:block;width:100%;margin:0 0 8px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#14123fdd;color:#fff;font:800 15px var(--body);text-align:left;line-height:1.3}
 .fs-opt:disabled{opacity:.9}
-.fs-opt.ok{border-color:#2fe08a;background:#0e2b21;color:#bdf7d9}
-.fs-opt.no{border-color:#ff5d7d;background:#2a0f18;color:#ffc3cf}
+.fs-opt.ok{border-color:#2fe08a;background:#0e2b21;color:#bdf7d9}.fs-opt.ok::after{content:' ✓';font-size:.85em}
+.fs-opt.no{border-color:#ff5d7d;background:#2a0f18;color:#ffc3cf}.fs-opt.no::after{content:' ✕';font-size:.85em}
 /* Room results: spectate list while the room finishes */
 .mp-wait{margin:14px 0 4px;padding:16px;text-align:center;border:2px dashed #7b5cff;border-radius:20px;background:#14123fcc}
 .mp-wait b{display:block;font-size:18px;margin-bottom:6px}
@@ -658,7 +658,27 @@ body.ing{width:100%;max-width:none!important;margin:0;overflow-x:hidden}
 .game-fullscreen{flex:none;width:44px;height:44px;padding:0;border:3px solid var(--line);border-radius:14px;background:var(--panel);color:#fff;font-size:25px;line-height:1}
 .game-fullscreen:hover{border-color:var(--cyan);background:#123c48}
 /* Solo study dashboard */
-.solo-current{border:2px solid #5540c4;background:#17113b;border-radius:25px;padding:18px;margin:12px 0 22px;color:#c7c1f3}.solo-current h3{margin:0 0 8px;color:#ffc83d;font-size:18px}.solo-current p{margin:0;line-height:1.55}.solo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.solo-card{border:0;border-radius:24px;min-height:155px;padding:18px;text-align:left;color:#17103b;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 0 #0003;font-weight:900}.solo-card .si{font-size:32px}.solo-card b{font-size:22px;line-height:1.1}.solo-card small{font-size:13px;color:#261b4d;font-weight:700}.solo-card.upload{grid-column:1/-1;min-height:160px;background:#ffc83d}.solo-card.summary{background:#20c9df}.solo-card.quiz{background:#ff4c91}.solo-card.flash{background:#28dc8c}.solo-card.ai{background:#9b7cff}.solo-content{margin-top:12px}.solo-back{margin-bottom:12px}.solo-demo{border-radius:20px;background:#21194b;border:1px solid #5540c4;padding:16px;margin:12px 0;color:#d6d0ff}.solo-demo h3{color:#ffc83d;margin-top:0}.solo-demo li{margin:6px 0}.solo-upload{display:block;width:100%;padding:15px;border-radius:16px;background:#ffc83d;color:#211443;font-weight:800}
+.solo-current{border:2px solid #5540c4;background:#17113b;border-radius:25px;padding:18px;margin:12px 0 22px;color:#c7c1f3}.solo-current h3{margin:0 0 8px;color:#ffc83d;font-size:18px}.solo-current p{margin:0;line-height:1.55}.solo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.solo-card{border:0;border-radius:24px;min-height:155px;padding:18px;text-align:left;color:#17103b;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 0 #0003;font-weight:900}.solo-card .si{font-size:32px}.solo-card b{font-size:22px;line-height:1.1}.solo-card small{font-size:13px;color:#261b4d;font-weight:700}.solo-card.upload{grid-column:1/-1;min-height:160px;background:#ffc83d}.solo-card.summary{background:#20c9df}.solo-card.quiz{background:#ff4c91}.solo-card.flash{background:#28dc8c}.solo-card.ai{background:#9b7cff}.solo-card.peer{background:#ffb347}.solo-card.mastery{background:#5ee0ff}
+/* Peer review and mastery panels */
+.peer-card{margin:12px 0;padding:12px;border:2px solid var(--line);border-radius:16px;background:#0b0a24}
+.peer-card.admin{border-color:#ffc83d}
+.peer-meta{display:block;color:#a9a1dd;font:900 10px var(--body);letter-spacing:.8px;text-transform:uppercase}
+.peer-q{margin:6px 0;color:#fff;font:800 15px/1.35 var(--body)}
+.peer-choices{margin:6px 0 8px;padding-left:22px;color:#d6d0ff;font:700 13px/1.4 var(--body)}
+.peer-answer{margin:6px 0 8px;color:#bdf7d9;font:700 13px/1.35 var(--body)}
+.peer-answer b{color:#fff}
+.peer-note{width:100%;min-height:48px;resize:vertical;padding:9px 10px;border:2px solid var(--line);border-radius:10px;background:#15113b;color:#fff;font:600 13px/1.35 var(--body)}
+.peer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.peer-actions .btn{flex:1;min-width:118px;height:auto;min-height:44px;padding:8px 10px;font-size:13px;line-height:1.2}
+.peer-mine{padding:10px 0;border-bottom:1px solid #ffffff18}
+.peer-mine:last-child{border-bottom:0}
+.peer-mine b{display:block;color:#fff;font:800 14px/1.35 var(--body)}
+.peer-mine small{display:block;margin-top:3px;color:#b9b2dd;font:700 11.5px/1.35 var(--body)}
+.mastery-row{display:grid;grid-template-columns:minmax(0,1fr) 72px 42px;align-items:center;gap:8px;margin:10px 0}
+.mastery-name{min-width:0}.mastery-name b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font:800 13px var(--body)}.mastery-name small{display:block;color:#b9b2dd;font:700 10.5px var(--body)}
+.mastery-bar{height:12px;border:2px solid var(--line);border-radius:99px;background:#07061a;overflow:hidden}.mastery-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--orange),var(--green))}
+.mastery-row strong{color:#fff;font:900 13px var(--body);text-align:right}
+@media(max-width:360px){.mastery-row{grid-template-columns:minmax(0,1fr) 52px 38px}.peer-actions .btn{min-width:100%}}.solo-content{margin-top:12px}.solo-back{margin-bottom:12px}.solo-demo{border-radius:20px;background:#21194b;border:1px solid #5540c4;padding:16px;margin:12px 0;color:#d6d0ff}.solo-demo h3{color:#ffc83d;margin-top:0}.solo-demo li{margin:6px 0}.solo-upload{display:block;width:100%;padding:15px;border-radius:16px;background:#ffc83d;color:#211443;font-weight:800}
 
 .lbrow{cursor:pointer;-webkit-tap-highlight-color:transparent}.lbl{display:flex;align-items:center;gap:10px;min-width:0}.lbrk{width:30px;text-align:center;font-weight:900;font-size:17px;flex:none}.lbav{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#1b1553;display:grid;place-items:center}.lbav svg{width:100%;height:100%}.lbav.big{width:96px;height:96px;margin:0 auto 6px;border-width:5px}.lbn{display:flex;flex-direction:column;min-width:0}.lbn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbstrand{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid #ffc83d88;border-radius:99px;color:#ffc83d;font-size:10px;font-weight:900;vertical-align:1px;letter-spacing:.4px}.lbn small,.lbs small{display:block;font-size:11px;opacity:.7;font-weight:700}.lbs{text-align:right;font-weight:900;flex:none}.lbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lbst{padding:10px 4px;border:2px solid var(--line);border-radius:12px}.lbst b{display:block;font-size:17px}.lbst small{font-size:11px;opacity:.7;font-weight:700}
 #pvback,#pvstats{display:none}#profile.view #pvback{display:block}#profile.view #pvstats{display:block}#profile.view #tabs,#profile.view #tiles,#profile.view #pvctl,#profile.view .box.pf{display:none!important}
@@ -1894,8 +1914,8 @@ function closeConfirmProf(){$('#confirmModal').classList.remove('on')}
 function confirmProf(){closeConfirmProf();const l=$('#pln').value.trim(),f=$('#pfn').value.trim(),m=$('#pmn').value.trim(),u=$('#pu').value.trim();
 {const rows=lbGet(),e=lbFind(rows,S.name);if(e)lbSave(rows)}Object.assign(S,{name:u,last:l,first:f,middle:m,full:l+', '+f+(m?' '+m:''),grade:E.grade,strand:E.strand,yr:E.yr});save();er(4,'');profileEditToggle(false);toast('Profile saved ✓');snd('ok');vib(30)}
 const GM=[['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1],['Card Clash','pink','🃏',1],['Blast Past','red','💣',1]];
-/* Card Clash is open to everyone: question cards plus action cards. */
-function ccOpen(){return true}
+/* Card Clash and Blast Past are admin previews until their live pass. */
+function ccOpen(){return !!(typeof S!=='undefined'&&S.isMaster)}
 /* Blast Past is an admin preview until its live multiplayer pass. */
 function hpbOpen(){return !!(typeof S!=='undefined'&&S.isMaster)}
 
@@ -2618,7 +2638,7 @@ function mpReveal(){
   if(G.mpRevealed){mpApplyPlayers(s.players);return}
   G.mpRevealed=true;mpStatusClear();clearInterval(G.tick);mpBarOff();
   mpApplyPlayers(s.players);
-  const q=G.qs[G.i]||{},mine=s.mine||{},key=s.key;if(q.q)(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!mine.correct,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!mine.submitted,my:String(mine.answer||mine.text||'—'),c:ans(q),qt:q.t});
+  const q=G.qs[G.i]||{},mine=s.mine||{},key=s.key;if(q.q)(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!mine.correct,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!mine.submitted,my:String(mine.answer||mine.text||'—'),c:ans(q),qt:q.t,topic:q.topic||''});
   const correctText=key==null?null:String(key);
   if(correctText!=null){
     $$('.ans').forEach(b=>{b.disabled=true;b.classList.remove('picked');if((b.textContent||'').trim()===correctText)b.classList.add('ok')});
@@ -3097,6 +3117,42 @@ const BD=[
 ],TH=[['cosmic','Cosmic',0],['ocean','Ocean',500],['sunset','Sunset',800],['forest','Forest',1100],['neon','Neon',1500],['candy','Candy',2000],['aurora','Aurora',2600],['lava','Crystal',3200],['galaxy','Arcane',3800],['sakura','Sakura',4500],['matrix','Matrix',5200],['storm','Clockwork',6000]];
 const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.','Card Clash: match the active color, then answer the question to discard it.','Card Clash action cards work like UNO: Skip, Reverse, Draw Two, Wild, and Wild Draw Four.','Blast Past: answer correctly to pass the bomb before the hidden fuse runs out.'];let ti=0;
 function xst(){const x=S&&S.x;if(!x)return{};x.st=x.st||{};if(x.st.correct==null&&x.tot)x.st.correct=x.tot;if(!x.st.modes&&Array.isArray(x.seen)&&x.seen.length){x.st.modes={};x.seen.forEach(m=>x.st.modes[m]=1)}return x.st}
+/* Topic mastery is kept in the existing profile stats blob, so it follows the
+   student to another device without a new table. A topic only appears after a
+   real answer; no topic means no guesswork. */
+function masteryUpdate(){
+  const st=xst(),m=st.mst=st.mst||{};
+  (G.rv||[]).forEach(r=>{
+    let topic=String(r.topic||'').trim();
+    if(!topic){const q=(G.qs||[])[r.i];if(q)topic=String(q.topic||'').trim()}
+    if(!topic)return;
+    const t=m[topic]||{a:0,c:0};t.a=(t.a|0)+1;if(r.ok)t.c=(t.c|0)+1;t.last=Date.now();m[topic]=t;
+  });
+  const keys=Object.keys(m);
+  if(keys.length>40){keys.sort((a,b)=>(m[a].last|0)-(m[b].last|0)).slice(0,keys.length-40).forEach(k=>delete m[k])}
+}
+function masteryRows(){
+  const m=(S.x&&S.x.st&&S.x.st.mst)||{};
+  return Object.keys(m).map(k=>{
+    const t=m[k]||{},a=t.a|0,c=t.c|0;
+    return {topic:k,a,c,pct:a?Math.round(c/a*100):0,last:t.last|0};
+  }).filter(x=>x.a>0).sort((a,b)=>a.pct-b.pct||b.a-a.a).slice(0,12);
+}
+function soloMastery(){
+  const rows=masteryRows();
+  const due=rows.filter(r=>!r.last||Date.now()-r.last>7*86400000).length;
+  const body=rows.length
+    ? rows.map(r=>`<div class="mastery-row"><div class="mastery-name"><b>${soloEsc(r.topic)}</b><small>${r.c} / ${r.a} correct${r.pct<60?' · needs review':''}</small></div><div class="mastery-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><strong>${r.pct}%</strong></div>`).join('')
+    : '<p class="hint">No topic data yet. Play a match whose questions have a topic, then come back.</p>';
+  soloPanel('Mastery','Your weakest topics first',
+    '<div class="box"><h2>📈 Topic mastery</h2>'+
+    '<p class="hint">'+(rows.length?('Lowest accuracy first.'+(due?' '+due+' topic'+(due>1?'s':'')+' have not been reviewed in a week.':'')):'Answers are grouped by the question topic.')+'</p>'+
+    body+
+    '<button class="btn cyan" style="margin-top:14px" onclick="soloFlash(\'review\')">🃏 Review missed questions</button>'+
+    '<button class="btn ghost" style="margin-top:8px" onclick="soloQuiz()">✍️ Open Generated Quiz</button></div>');
+  soloView='mastery';
+}
+
 function qToday(){const x=S&&S.x;if(!x)return{d:td(),n:0,done:0};if(!x.q||typeof x.q!=='object')x.q={d:'',n:0,done:0};if(x.q.d!==td())x.q={d:td(),n:0,done:0};return x.q}
 function awardBadges(ctx){
   if(!S||!S.x)return[];
@@ -3578,9 +3634,114 @@ function soloHome(){
       '<button class="solo-card quiz" onclick="soloQuiz()"><span class="si">✍️</span><b>Questions</b><span class="solo-count">'+deckN+'</span><small>Write or generate</small></button>'+
       '<button class="solo-card flash" onclick="soloFlash()"><span class="si">🃏</span><b>Flashcards</b><small>Review + study</small></button>'+
       '<button class="solo-card ai" onclick="soloAI()"><span class="si">✨</span><b>AI review</b><small>Ask about a handout</small></button>'+
+      '<button class="solo-card peer" onclick="soloPeer()"><span class="si">🤝</span><b>Peer review</b><small>Check each other’s questions</small></button>'+
+      '<button class="solo-card mastery" onclick="soloMastery()"><span class="si">📈</span><b>Mastery</b><small>Your weakest topics</small></button>'+
     '</div>'+
     '<p class="hint" style="margin:12px 0 0;text-align:center">'+soloEsc(sum)+'</p>';
   if(!lessonsLoaded&&!lessonsBusy)soloLoadLessons();
+}
+
+
+/* ---------- Peer question review ----------
+   Students review each other's questions. A question needs two clean peer
+   approvals; two "needs work" votes send it back. The administrator can
+   resolve any item directly, but there is no teacher role in the loop. */
+let peerQueue=[],peerMine=[],peerAdmin=[];
+function soloPeer(){
+  soloPanel('Peer review','Students check each other’s questions','<div id="peerBody"><p class="hint">Loading peer review…</p></div>');
+  soloView='peer';
+  peerLoad();
+}
+function peerLoad(){
+  const b=$('#peerBody');if(!b)return;
+  if(!window.RVPeer||!RVPeer.canUse()){
+    b.innerHTML='<div class="box"><h2>🤝 Peer review</h2><p class="hint">Peer review needs internet and a login.</p></div>';
+    return;
+  }
+  b.innerHTML='<p class="hint">Loading peer review…</p>';
+  const jobs=[RVPeer.queue(6),RVPeer.mine()];
+  jobs.push(S.isMaster?RVPeer.adminQueue('pending').catch(()=>[]):Promise.resolve([]));
+  Promise.all(jobs).then(([q,m,a])=>{
+    peerQueue=q||[];peerMine=m||[];peerAdmin=a||[];
+    peerPaint();
+  }).catch(e=>{
+    b.innerHTML='<div class="box"><h2>🤝 Peer review</h2><p class="hint">'+soloEsc(RVPeer.friendly(e))+'</p></div>';
+  });
+}
+function peerAnsText(q){
+  const a=q&&q.answer;
+  if(q&&q.type==='mc')return String(a==null?'—':a);
+  if(q&&q.type==='tf')return a===true?'True':a===false?'False':'—';
+  if(Array.isArray(a))return a.join(', ');
+  return a==null?'—':String(a);
+}
+function peerCardHTML(q){
+  const id=String(q.id||''),choices=Array.isArray(q.choices)?q.choices:[];
+  return '<div class="peer-card" data-peer-id="'+soloEsc(id)+'">'+
+    '<small class="peer-meta">'+soloEsc(QZ_TY[q.type]||'Question')+(q.topic?' · '+soloEsc(q.topic):'')+'</small>'+
+    '<p class="peer-q">'+soloEsc(q.prompt)+'</p>'+
+    (choices.length?'<ol class="peer-choices">'+choices.map(c=>'<li>'+soloEsc(c)+'</li>').join('')+'</ol>':'')+
+    '<p class="peer-answer">Answer: <b>'+soloEsc(peerAnsText(q))+'</b></p>'+
+    '<textarea class="peer-note" data-peer-note="'+soloEsc(id)+'" maxlength="280" placeholder="Optional note — what needs fixing?"></textarea>'+
+    '<div class="peer-actions"><button class="btn green" onclick="peerVote(\''+soloEsc(id)+'\',1)">👍 Looks right</button>'+
+    '<button class="btn ghost" onclick="peerVote(\''+soloEsc(id)+'\',-1)">✏️ Needs work</button></div></div>';
+}
+function peerMineHTML(q){
+  const labels={pending:'Waiting for peers',approved:'Approved',changes:'Needs changes',rejected:'Rejected'};
+  return '<div class="peer-mine"><b>'+soloEsc(q.prompt)+'</b><small>'+soloEsc(labels[q.status]||q.status)+' · 👍 '+Number(q.upvotes||0)+' · ✏️ '+Number(q.downvotes||0)+(q.admin_note?' · '+soloEsc(q.admin_note):'')+'</small></div>';
+}
+function peerAdminHTML(q){
+  const id=String(q.id||''),qq=q.question||{},choices=Array.isArray(qq.a)?qq.a:[];
+  const ans=qq.t==='mc'?(qq.a&&qq.a[0]):qq.t==='tf'?(qq.c?'True':'False'):qq.c;
+  return '<div class="peer-card admin"><small class="peer-meta">'+soloEsc(QZ_TY[qq.t]||'Question')+' · by '+soloEsc(q.author||'Student')+'</small>'+
+    '<p class="peer-q">'+soloEsc(q.prompt)+'</p>'+
+    (choices.length?'<ol class="peer-choices">'+choices.map(c=>'<li>'+soloEsc(c)+'</li>').join('')+'</ol>':'')+
+    '<p class="peer-answer">Answer: <b>'+soloEsc(Array.isArray(ans)?ans.join(', '):(ans==null?'—':String(ans)))+'</b></p>'+
+    '<textarea class="peer-note" data-peer-note="'+soloEsc(id)+'" maxlength="280" placeholder="Optional note for the author"></textarea>'+
+    '<div class="peer-actions"><button class="btn green" onclick="peerAdminResolve(\''+soloEsc(id)+'\',\'approved\')">Approve</button>'+
+    '<button class="btn ghost" onclick="peerAdminResolve(\''+soloEsc(id)+'\',\'changes\')">Needs changes</button>'+
+    '<button class="btn ghost" onclick="peerAdminResolve(\''+soloEsc(id)+'\',\'rejected\')">Reject</button></div></div>';
+}
+function peerPaint(){
+  const b=$('#peerBody');if(!b)return;
+  const queue=peerQueue.length?peerQueue.map(peerCardHTML).join(''):'<p class="hint">No questions waiting for you. Check back after a classmate submits one.</p>';
+  const mine=peerMine.length?peerMine.map(peerMineHTML).join(''):'<p class="hint">You have not submitted a question yet.</p>';
+  const admin=S.isMaster?'<div class="box"><h2>🛡️ Admin queue</h2><p class="hint">Resolve anything the peer votes cannot settle.</p>'+(peerAdmin.length?peerAdmin.map(peerAdminHTML).join(''):'<p class="hint">No pending peer questions.</p>')+'</div>':'';
+  b.innerHTML='<div class="box"><h2>🤝 Peer review</h2><p class="hint">Read the question, check the answer, and vote. Two clean approvals publish it; two “needs work” votes send it back.</p>'+queue+
+    '<button class="btn cyan" style="margin-top:12px" onclick="peerSubmitPick()">📤 Submit one of my questions</button></div>'+
+    '<div class="box"><h2>Your submissions</h2>'+mine+'</div>'+admin;
+}
+function peerVote(id,vote){
+  if(!window.RVPeer)return;
+  const note=document.querySelector('[data-peer-note="'+id+'"]')?.value||'';
+  RVPeer.vote(id,vote,note).then(r=>{
+    toast(r&&r.status==='approved'?'Peer approved ✓':r&&r.status==='changes'?'Sent back for changes':'Vote saved ✓');
+    peerLoad();
+  }).catch(e=>toast(RVPeer.friendly(e)));
+}
+function peerAdminResolve(id,status){
+  if(!window.RVPeer)return;
+  const note=document.querySelector('[data-peer-note="'+id+'"]')?.value||'';
+  RVPeer.adminResolve(id,status,note).then(()=>{toast('Peer review updated ✓');peerLoad()}).catch(e=>toast(RVPeer.friendly(e)));
+}
+function peerSubmitPick(){
+  const qs=S.x.quiz||[];
+  if(!qs.length)return toast('Write or generate a question first');
+  soloPanel('Peer review','Choose a question to submit',
+    '<div class="box"><label class="hint" for="peerPick">Question from Generated Quiz</label>'+
+    '<select class="in" id="peerPick">'+qs.map((q,i)=>'<option value="'+i+'">'+soloEsc(qzLabel(q,i))+'</option>').join('')+'</select>'+
+    '<p class="hint">A classmate will see the question and its answer. Your name is not shown in the queue.</p>'+
+    '<button class="btn yellow" onclick="peerSubmit()">Submit for peer review</button>'+
+    '<button class="btn ghost" onclick="soloPeer()">Cancel</button></div>');
+  soloView='peer';
+}
+function peerSubmit(){
+  const q=(S.x.quiz||[])[+($('#peerPick')?.value||0)];
+  if(!q)return toast('That question is no longer available');
+  RVPeer.submit({t:q.t,q:q.q,a:q.a||[],c:q.c,topic:q.topic||''}).then(r=>{
+    toast(r&&r.resubmitted?'Sent for peer review ✓':'Already submitted');
+    soloPeer();
+  }).catch(e=>toast(RVPeer.friendly(e)));
 }
 
 /* Loads the saved handouts once per visit; the hub and the handouts panel are
@@ -4562,7 +4723,7 @@ function fsUI(){
   const q=d[fsI];
   if(fsMode==='review'){
     $('#cbody').innerHTML='<div class="box">'+pick+
-      '<div class="fc" onclick="this.classList.toggle(\'flip\')"><div class="fi"><div class="ff">'+soloEsc(q.q)+'</div><div class="fb">'+soloEsc(ans(q))+'</div></div></div>'+
+      '<div class="fc" onclick="this.classList.toggle(\'flip\')"><div class="fi"><div class="ff">'+soloEsc(q.q)+'</div><div class="fb"><div>'+soloEsc(ans(q))+'</div>'+(qWhy(q)?'<div class="why">'+soloEsc(qWhy(q))+'</div>':'')+'</div></div></div>'+
       '<p class="hint" style="text-align:center;margin:0">Tap the card to flip it</p>'+
       fsNav(N)+'</div>';
     return;
@@ -4590,7 +4751,7 @@ function fsPaintFeedback(q){
   const box=$('#fsFeed');if(!box)return;
   const ok=fsPicked==='ok';
   box.className='fs-feed '+(ok?'ok':'no');
-  box.innerHTML='<b>'+(ok?'✅ Correct!':'❌ Not quite.')+'</b> <span>Answer: <b>'+soloEsc(ans(q))+'</b></span>'+
+  box.innerHTML='<b>'+(ok?'✅ Correct!':'❌ Not quite.')+'</b> <span>Answer: <b>'+soloEsc(ans(q))+'</b></span>'+(qWhy(q)?'<div class="why-line">'+soloEsc(qWhy(q))+'</div>':'')+
     '<button class="chip" onclick="fsNext()">Next card ›</button>';
 }
 function fsStudyPick(btn,ok){
@@ -5172,13 +5333,13 @@ function hpbResolve(ok,bot,elapsed,q){
     p.s+=10+(elapsed<3?5:0);h.streak=(h.streak||0)+1;
     if(!bot&&h.streak%3===0)hpbGrant();
     h.msg='✅ '+p.n+' answered correctly.';
-    if(!bot)(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:true,t:elapsed,my:'Correct',c:ans(q),qt:q.t});
+    if(!bot)(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:true,t:elapsed,my:'Correct',c:ans(q),qt:q.t,topic:q.topic||''});
     hpbRender();board();
     setTimeout(()=>hpbAfterCorrect(bot),550);
   }else{
     h.streak=0;h.fuse=Math.max(0,h.fuse-1-Math.floor(Math.random()*2));
     h.msg='❌ Wrong — the fuse just got shorter.';
-    if(!bot){(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:false,t:elapsed,my:G.typed||'No answer',c:ans(q),qt:q.t});(G.mq=G.mq||[]).push(q)}
+    if(!bot){(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:false,t:elapsed,my:G.typed||'No answer',c:ans(q),qt:q.t,topic:q.topic||''});(G.mq=G.mq||[]).push(q)}
     hpbRender();
     setTimeout(()=>{h.busy=false;if(h.fuse<=0)hpbExplode();else hpbNextQuestion()},650);
   }
@@ -5661,7 +5822,8 @@ function emote(e,bot){const s=document.createElement('span');s.className='fe';s.
    a review button. Questions you got right still get the plain answer list. */
 let rvDeck=[],rvI=0;
 function rvClose(){$('#rv').classList.remove('on')}
-function rvCardHTML(q){return `<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${soloEsc(q.q)}</div><div class="fb">${soloEsc(ans(q))}</div></div></div>`}
+function qWhy(q){const s=String((q&&(q.src||q.exp))||'').replace(/\s+/g,' ').trim();return s.length>240?s.slice(0,237)+'…':s}
+function rvCardHTML(q){const why=qWhy(q);return `<div class="fc" onclick="this.classList.toggle('flip')"><div class="fi"><div class="ff">${soloEsc(q.q)}</div><div class="fb"><div>${soloEsc(ans(q))}</div>${why?`<div class="why">${soloEsc(why)}</div>`:''}</div></div></div>`}
 function rvShow(){
   const n=rvDeck.length;if(!n)return;
   if(rvI>=n)rvI=0;
@@ -5676,7 +5838,7 @@ function rvPdfRows(){
   return qs.map((q,i)=>{
     let hit=rv.find(r=>r.i===i)||rv.find(r=>!used.has(r)&&r.q===q.q);
     if(hit)used.add(hit);
-    return {q:q.q,my:hit?hit.my:'Not answered',sk:hit?!!hit.sk:false,na:!hit,ok:hit?!!hit.ok:false,c:(hit&&hit.c)||ans(q)};
+    return {q:q.q,my:hit?hit.my:'Not answered',sk:hit?!!hit.sk:false,na:!hit,ok:hit?!!hit.ok:false,c:(hit&&hit.c)||ans(q),why:qWhy(q)};
   });
 }
 function rvPdfClean(v){
@@ -5800,7 +5962,7 @@ function rvOpen(){
   }else{
     $('#rvTitle').textContent='Answer review';
     $('#rvNav').style.display='none';
-    $('#rvl').innerHTML=rvPdfRows().map((r,i)=>`<div class="rvi ${r.ok?'ok':'no'}"><b>${i+1}. ${soloEsc(r.q)}</b><span>Your answer: ${r.na?'Not answered':(r.sk?'Skipped':soloEsc(r.my))}</span><span>Correct: ${soloEsc(r.c)}</span></div>`).join('')||'<p class="hint" style="margin:0">Nothing to review.</p>';
+    $('#rvl').innerHTML=rvPdfRows().map((r,i)=>`<div class="rvi ${r.ok?'ok':'no'}"><b>${i+1}. ${soloEsc(r.q)}</b><span>Your answer: ${r.na?'Not answered':(r.sk?'Skipped':soloEsc(r.my))}</span><span>Correct: ${soloEsc(r.c)}</span>${r.why?'<span class="why-line">Why: '+soloEsc(r.why)+'</span>':''}</div>`).join('')||'<p class="hint" style="margin:0">Nothing to review.</p>';
     $('#rvBack').textContent='Close';
   }
   $('#rv').classList.add('on');
@@ -5904,7 +6066,7 @@ const cbi=$('#cbi');if(cbi){cbi.onkeydown=e=>{if(e.key==='Enter')cbId()};try{cbi
 cqSet(true)}
 function cbId(){const v=$('#cbi').value.trim();v&&cbAns(answerOK(G.cbq.n.q,v),v)}
 function cbAns(ok,my){if(!G.cbq||G.over)return;const{v,n}=G.cbq,q=n.q;G.cbq=null;cqSet(false);
-(G.rv=G.rv||[]).push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:false,my:my||'—',c:ans(q),qt:q.t});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
+(G.rv=G.rv||[]).push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:false,my:my||'—',c:ans(q),qt:q.t,topic:q.topic||''});G.combo=ok?G.combo+1:0;G.maxc=Math.max(G.maxc||0,G.combo);
 if(ok){n.got=1;v.fresh=n.pos;G.right++;G.P[0].s+=50;snd('ok');vib(40);flash('#2fe08a66');burst(innerWidth/2,300,24);
 if(n.risky){const rest=v.notes.filter(x=>!x.got);if(rest.length){rest[Math.random()*rest.length|0].got=1;G.P[0].s+=25;toast('⚠️ Risk paid off: bonus digit!')}}
 if(v.notes.every(x=>x.got))toast('All digits found! Turn the dial 🔓');
@@ -6316,7 +6478,7 @@ function undoTyped(){
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
-function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Blast Past')return hpbAnswer(ok,el);if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
+function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Blast Past')return hpbAnswer(ok,el);if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t,topic:q.topic||''});
 if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);if(!G.rm){flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p)}
 if(el&&!G.rm){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
 if(G.combo>1&&!G.rm){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
@@ -6548,7 +6710,7 @@ function submitBugReport(){
     $('#bugErr').textContent=(e&&e.message)||'Could not send the report.';
   });
 }
-function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q),qt:q.t})})}if(!G.mp&&!S.prac&&window.RVMP&&RVMP.reportGame){const rr=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pp=rr.findIndex(p=>p.me)+1,mm=rr[pp-1];RVMP.reportGame({mode:S.mode,score:mm?mm.s:0,correct:G.right,total:G.qs.length,won:pp===1,types:S.types}).catch(()=>{})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),bonus=S.prac?0:30+Math.floor(Math.random()*21),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1)+bonus;let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();
+function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q),qt:q.t,topic:q.topic||''})})}if(!G.mp&&!S.prac&&window.RVMP&&RVMP.reportGame){const rr=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pp=rr.findIndex(p=>p.me)+1,mm=rr[pp-1];RVMP.reportGame({mode:S.mode,score:mm?mm.s:0,correct:G.right,total:G.qs.length,won:pp===1,types:S.types}).catch(()=>{})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),bonus=S.prac?0:30+Math.floor(Math.random()*21),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1)+bonus;let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();
 if(!S.prac){
   const q=qToday(),wasDone=!!q.done;q.n+=G.right;
   let qxp=0;
@@ -6576,6 +6738,7 @@ if(!S.prac){
   x.mq=[...(G.mq||[]),...x.mq].filter((q,i,a)=>a.findIndex(z=>z.q===q.q)===i).slice(0,30);
   x.rec={mode:S.mode,pos,pts:m.s};
   awardBadges({mode:S.mode,pos,win:pos===1,right:G.right,total:G.qs.length,mp:!!G.mp,players:G.P.length,maxc:G.maxc||0});
+  masteryUpdate();
   save()
 }
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${soloEsc(p.n)} · ${p.s}</div><div class="block">${c[1]}</div></div>`;
@@ -6604,7 +6767,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-18g"></script>
+<script src="revuzz-cloud.js?v=2026-12-18h"></script>
 <script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-17l"></script>
 <script>

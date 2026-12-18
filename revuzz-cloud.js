@@ -1397,7 +1397,7 @@
     window.RVCloud = {
       /* Bump when the bridge changes, so "did the browser really reload the
          file?" is answerable from the console. */
-      build: '2026-12-17g',
+      build: '2026-12-18k',
       presenceFor: presenceFor,
       presenceStart: presenceStart,
       presenceTrack: presenceTrack,
@@ -2732,6 +2732,66 @@
     }
     return added;
   };
+
+  /* ---------------- peer question review ----------------
+     Students submit a question snapshot, review other students' questions,
+     and get a verdict from two clean peer votes. The admin can resolve any
+     submission directly. The peer tables have no browser grants; every call
+     below goes through a security-definer RPC. */
+  var Peer = {};
+
+  function peerReady() { return !!(state.online && state.user && state.client); }
+
+  function peerRpc(name, args) {
+    if (!peerReady()) return Promise.reject(new Error('offline'));
+    return state.client.rpc(name, args || {}).then(function (res) {
+      if (res && res.error) throw res.error;
+      return res && res.data;
+    });
+  }
+
+  Peer.canUse = peerReady;
+
+  Peer.friendly = function (e) {
+    var m = String((e && e.message) || e || '');
+    if (/offline/.test(m)) return 'Peer review needs internet and a login.';
+    if (/not_authenticated|JWT/i.test(m)) return 'Please log in again.';
+    if (/own_question/.test(m)) return 'You cannot review your own question.';
+    if (/review_closed/.test(m)) return 'That review is already closed.';
+    if (/question_not_found/.test(m)) return 'That question is no longer available.';
+    if (/bad_question/.test(m)) return 'That question is not complete enough to review.';
+    if (/bad_vote/.test(m)) return 'Choose Looks right or Needs work.';
+    if (/not_admin/.test(m)) return 'Only the administrator can resolve this.';
+    if (/relation .* does not exist|schema cache/i.test(m)) {
+      return 'Peer review needs the database update. Run supabase/ALL.sql.';
+    }
+    return m || 'Peer review failed. Try again.';
+  };
+
+  Peer.submit = function (q) {
+    return peerRpc('revuzz_peer_submit', { p: q });
+  };
+  Peer.queue = function (limit) {
+    return peerRpc('revuzz_peer_queue', { p_limit: limit || 6 });
+  };
+  Peer.vote = function (id, vote, note) {
+    return peerRpc('revuzz_peer_vote', {
+      p_id: String(id), p_vote: vote | 0, p_note: String(note || '')
+    });
+  };
+  Peer.mine = function () {
+    return peerRpc('revuzz_peer_mine', {});
+  };
+  Peer.adminQueue = function (status) {
+    return peerRpc('revuzz_admin_peer_queue', { p_status: String(status || 'pending') });
+  };
+  Peer.adminResolve = function (id, status, note) {
+    return peerRpc('revuzz_admin_peer_resolve', {
+      p_id: String(id), p_status: String(status), p_note: String(note || '')
+    });
+  };
+
+  window.RVPeer = Peer;
 
   window.RVAI = AI;
 
