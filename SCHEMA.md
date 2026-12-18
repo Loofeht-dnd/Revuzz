@@ -36,7 +36,25 @@ erDiagram
     PROFILES ||--o{ ROOM_INVITES : sends/receives
     ROOMS ||--o{ ROOM_INVITES : invites
     PROFILES ||--o{ BUG_REPORTS : files
+    PROFILES ||--o{ PEER_QUESTIONS : submits
+    PEER_QUESTIONS ||--o{ PEER_REVIEWS : reviewed
+    PROFILES ||--o{ PEER_REVIEWS : writes
 ```
+
+### `peer_questions` / `peer_reviews` — student question review
+
+`peer_questions` holds one snapshot per submitted question: `author_id`,
+`prompt`, `question` (the same `{t,q,a,c,topic}` shape the game uses),
+`status` (`pending`, `approved`, `changes`, `rejected`), vote counts and an
+optional `admin_note`. `peer_reviews` stores one vote per reviewer per question
+with an optional 280-character note.
+
+Neither table has a browser grant or a select policy. Students reach them only
+through `revuzz_peer_submit`, `revuzz_peer_queue`, `revuzz_peer_vote` and
+`revuzz_peer_mine`; the administrator uses `revuzz_admin_peer_queue` and
+`revuzz_admin_peer_resolve`. The queue excludes the author's own questions and
+anything the caller already reviewed. Two clean approvals publish a question;
+two “needs work” votes return it to the author.
 
 ## Data dictionary
 

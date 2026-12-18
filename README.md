@@ -231,10 +231,13 @@ now calls the same-origin `/api/sb` proxy, so the project URL and publishable ke
 are not in `config.js` or the browser network tab. Use a `sb_publishable_` key in
 `SUPABASE_ANON_KEY`; legacy anon keys work but Supabase retires them in early 2027.
 
-`node tools/live-test.mjs` passes **65/65** against that project, including the
+`node tools/live-test.mjs` passes **74/74** against that project, including the
 anti-cheat checks: money in a snapshot is ignored, match rewards are computed by
 the database, and a hand-written `PATCH` to `profiles` or `daily_activity` is
 refused with 403.
+
+**Card Clash** and **Blast Past** are admin previews. A non-admin account sees
+them as **SOON** in the picker and cannot create or join a room in either mode.
 
 ## How the sync works
 
@@ -447,6 +450,27 @@ question can be skipped only once, so there is no "skip twice to finish" trick.
 Codebreaker has no question queue, so it shows no skip button. In a live room
 each device plays its own queue; the room board still waits for every player to
 finish before it unlocks.
+
+## Peer question review
+
+**Create → 🤝 Peer review** is for students, not teachers. A student submits a
+question from **Generated Quiz**; classmates see the prompt, the choices and the
+answer, and vote **👍 Looks right** or **✏️ Needs work**. The author's name is
+not shown in the queue.
+
+- A question needs **two clean approvals** to be published.
+- **Two “needs work” votes** send it back to the author, who can correct and
+  submit it again. Old votes do not carry over to the corrected version.
+- The author sees the status of their own submissions.
+- The administrator sees a separate queue and can approve, request changes or
+  reject anything the peer votes cannot settle.
+- `peer_questions` and `peer_reviews` have **no browser grants**. Every action
+  goes through a security-definer RPC, so a student cannot browse the queue
+  directly or edit someone else's review.
+
+Only the question snapshot is shared: the handout text and the author's identity
+stay private. The answer is visible to reviewers because checking it is the
+point of the review.
 
 ## Review after a game
 
