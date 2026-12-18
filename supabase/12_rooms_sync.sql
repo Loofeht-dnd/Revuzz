@@ -960,6 +960,13 @@ begin
      where a.room_code = p_code and a.q_index = v_idx
        and a.user_id = p.user_id and a.correct
        and coalesce((st->'royale'->'players'->(p.user_id::text)->>'out')::int, 0) = 0;
+  elsif v_mode not in ('Sky Climb', 'Territory Conquest', 'Card Clash') then
+    /* Race/Classic and any future additive mode: the server owns the points. */
+    update public.room_players p
+       set score = p.score + a.points
+      from public.room_answers a
+     where a.room_code = p_code and a.q_index = v_idx
+       and a.user_id = p.user_id and a.correct;
   end if;
 
   if v_mode = 'Boss Battle' then
@@ -1328,7 +1335,8 @@ begin
   );
 end $$;
 
-grant execute on function public.record_game_result(text, int, int, int, boolean, text[]) to authenticated;
+-- Legacy writer: no browser grant. revuzz_record_game is the verified path.
+-- 16_room_privacy.sql and 28_security_cleanup.sql also revoke it.
 
 create or replace function public._mp_next(p_code text)
 returns void

@@ -73,8 +73,10 @@ delete one handout themselves on the Solo screen without deleting the account.
 
 ## Honest limitations (say these before a panel finds them)
 
-- The server trusts the score the game reports, so a student who edits the
-  page could claim a higher score and gain XP. It cannot invent coins, change a
+- The server recomputes score and rewards from the answer results the game
+  sends, and clamps them to a real round. A student who edits the page could
+  still claim that an answer was correct, because the server does not receive
+  the question bank with the result. They cannot invent coins, change a stored
   balance, or touch another account.
 - Playing without an internet connection works, but earns no coins or XP.
 - The daily quest and spin reset at **midnight Philippine time**.

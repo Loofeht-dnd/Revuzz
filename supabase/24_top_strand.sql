@@ -49,3 +49,7 @@ left join lateral (
 where p.role = 'student';
 
 grant select on public.leaderboard to authenticated;
+
+-- Recreating a view restores Supabase's default broad grants. Keep only the
+-- display read grant; 28_security_cleanup.sql repeats this for live projects.
+revoke truncate, references, trigger on public.leaderboard from anon, authenticated;

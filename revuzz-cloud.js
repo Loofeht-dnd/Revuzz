@@ -584,7 +584,8 @@
           types: S.types || [],
           pos: pos,
           answers: answers,
-          practice: false
+          practice: false,
+          mp: !!(typeof G !== 'undefined' && G && G.mp)
         }
       }).then(function (res) {
         if (res && res.error) throw res.error;
@@ -3284,21 +3285,7 @@
     });
   };
 
-  MP.reportGame = function (p) {
-    p = p || {};
-    if (!state.client || !state.user) return Promise.resolve(null);
-    return state.client.rpc('record_game_result', {
-      p_mode: String(p.mode || 'Solo').slice(0, 60),
-      p_score: Math.max(0, Math.round(Number(p.score) || 0)),
-      p_correct: Math.max(0, Math.round(Number(p.correct) || 0)),
-      p_total: Math.max(0, Math.round(Number(p.total) || 0)),
-      p_won: !!p.won,
-      p_types: Array.isArray(p.types) ? p.types.map(String) : []
-    }).then(function (res) {
-      if (res.error) throw res.error;
-      return true;
-    });
-  };
+  /* Legacy score reporter removed: revuzz_record_game is the only writer. */
 
   /* ---- room chat ---- */
   MP.sendChat = function (body) {

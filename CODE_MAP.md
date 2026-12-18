@@ -48,6 +48,7 @@ flowchart LR
 | `README.md` | Setup, architecture and operations | Yes |
 | `SCHEMA.md` | Database dictionary and ER diagram | Yes |
 | `PRIVACY.md` | Student data notice | Yes |
+| `SECURITY.md` | Reporting, secret and backup policy | Yes |
 
 ### Intentionally local-only
 
@@ -161,6 +162,14 @@ numbered source and rebuild the generated file.
 | `17_recovery_codes.sql` | Recovery codes and admin one-time resets |
 | `18_admin_console.sql` | Teacher read models and moderation helpers |
 | `19_social_reports.sql` | Friends, room invites and bug reports |
+| `20_presence.sql` | Online/playing presence heartbeat |
+| `21_bug_report_media.sql` | Bug-report screenshot and location fields |
+| `23_card_clash_colors.sql` | Card Clash colour data and room actions |
+| `24_top_strand.sql` | GAS-to-TOP rename and leaderboard refresh |
+| `25_upload_limit.sql` | Handout upload cap |
+| `26_boss_reveal.sql` | Boss Battle reveal timing |
+| `27_peer_review.sql` | Peer question review and moderation |
+| `28_security_cleanup.sql` | Revokes the legacy score writer and broad view grants |
 | `ALL.sql` | Generated join of every numbered file above |
 | `verify.sql` | Read-only health check after setup |
 

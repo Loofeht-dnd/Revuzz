@@ -100,12 +100,18 @@ private and copy them somewhere outside the repository. A manual export is a
 logical backup; for point-in-time recovery use Supabase database backups or
 `pg_dump` against a read-only database role.
 
-The `Database backup` GitHub Actions workflow runs daily at 03:17 UTC and keeps
-each export as a private repository artifact for 30 days. To enable it, add a
-repository secret named `SUPABASE_ACCESS_TOKEN` under **Settings -> Secrets and
-variables -> Actions**. Without that secret the workflow skips the export and
-records a warning instead of failing. Backups contain student data and auth
-password hashes, so treat the artifacts as sensitive.
+The `Database backup` GitHub Actions workflow runs daily at 03:17 UTC. It
+encrypts each export with AES-256 (`openssl enc -pbkdf2`) before uploading the
+`.enc` file as a repository artifact for 30 days. Add both repository secrets
+under **Settings -> Secrets and variables -> Actions**:
+
+- `SUPABASE_ACCESS_TOKEN` - lets the workflow read the project.
+- `BACKUP_PASSPHRASE` - encrypts the export. Keep a copy somewhere safe; losing
+  it makes the artifact unrecoverable.
+
+If either secret is missing, the workflow records a warning and uploads nothing.
+Never upload an unencrypted `backups/*.json.gz`: the repository is public, and
+the export contains student records and auth password hashes.
 
 ## Setup (about 10 minutes)
 
@@ -144,6 +150,14 @@ Or run them one at a time:
 | 17 | `supabase/17_recovery_codes.sql` | student recovery codes, admin one-time reset codes, attempt limits and audit |
 | 18 | `supabase/18_admin_console.sql` | teacher read models and moderation helpers |
 | 19 | `supabase/19_social_reports.sql` | friends, room invites and student bug reports |
+| 20 | `supabase/20_presence.sql` | online/playing presence heartbeat |
+| 21 | `supabase/21_bug_report_media.sql` | bug-report screenshot and location fields |
+| 23 | `supabase/23_card_clash_colors.sql` | Card Clash colour data and room actions |
+| 24 | `supabase/24_top_strand.sql` | renames GAS to TOP and refreshes the leaderboard view |
+| 25 | `supabase/25_upload_limit.sql` | handout upload cap |
+| 26 | `supabase/26_boss_reveal.sql` | Boss Battle reveal timing |
+| 27 | `supabase/27_peer_review.sql` | peer question review and moderation |
+| 28 | `supabase/28_security_cleanup.sql` | revokes the legacy score writer and strips broad view grants |
 
 Each file is safe to run again. `05` is the first security pass: it re-creates
 `revuzz_save_account` and clamps the old result payload, adds the row caps and
@@ -231,7 +245,7 @@ now calls the same-origin `/api/sb` proxy, so the project URL and publishable ke
 are not in `config.js` or the browser network tab. Use a `sb_publishable_` key in
 `SUPABASE_ANON_KEY`; legacy anon keys work but Supabase retires them in early 2027.
 
-`node tools/live-test.mjs` passes **74/74** against that project, including the
+`node tools/live-test.mjs` passes **75/75** against that project, including the
 anti-cheat checks: money in a snapshot is ignored, match rewards are computed by
 the database, and a hand-written `PATCH` to `profiles` or `daily_activity` is
 refused with 403.
@@ -581,11 +595,12 @@ exam items. A teacher should skim them before a class uses them.
 - `role` and `student_number` cannot be changed by a student; a trigger restores
   them. Only SQL/dashboard changes can create an admin.
 - **Rewards are computed in the database** (see *Money is server-owned* above).
-  The client can no longer invent coins or XP, and it cannot patch the balance
-  table directly because it has no write grant on `profiles`. What a determined
-  student can still do is play a match and set their own score in the request —
-  the server trusts the reported score, since it never sees the questions. For
-  fully cheat-proof scoring the questions must move server-side too.
+  The client sends answer results, not a trusted score; `revuzz_record_game`
+  recomputes the correct count and clamps XP/coins. The legacy
+  `record_game_result` writer is revoked by `28_security_cleanup.sql`. A
+  modified client can still claim that an answer was correct because the server
+  does not receive the question bank with the result. For fully cheat-proof
+  scoring the questions must move server-side too.
 - **Master Control has two modes.** Signed in as an account whose database role
   is `admin`, it lists every student from the server and writes coin/XP changes
   through `revuzz_admin_grant` (the RPC re-checks the role, so the panel is not

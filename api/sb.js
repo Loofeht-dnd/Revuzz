@@ -19,6 +19,8 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://qizdndshzwtklxipnsgr.
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpemRuZHNoend0a2x4aXBuc2dyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxODEwNzAsImV4cCI6MjExMDc1NzA3MH0.jAdy6GjuMbg_4G_HC8cloceIpZP70NAXzLtezAz9ATk';
 
+const MAX_BODY_BYTES = 8_000_000;
+
 const FORWARD_HEADERS = [
   'authorization',
   'content-type',
@@ -126,6 +128,14 @@ module.exports = async function handler(req, res) {
       return;
     }
 
+    const declared = Number(req.headers['content-length'] || 0);
+    if (declared > MAX_BODY_BYTES) {
+      res.statusCode = 413;
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ error: 'payload_too_large', message: 'That request is too large.' }));
+      return;
+    }
+
     const method = String(req.method || 'GET').toUpperCase();
     if (!['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'].includes(method)) {
       res.statusCode = 405;
@@ -146,7 +156,8 @@ module.exports = async function handler(req, res) {
 
     const target = new URL(SUPABASE_URL + path);
     incoming.searchParams.forEach((value, key) => {
-      if (key !== 'path') target.searchParams.append(key, value);
+      /* The browser placeholder key is replaced by the header below. */
+      if (key !== 'path' && key !== 'apikey') target.searchParams.append(key, value);
     });
 
     const headers = new Headers();
