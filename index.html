@@ -1280,6 +1280,8 @@ body:not(.terr) #dock .dk[data-dk=q]{display:none}
 #lobby.screen{padding-bottom:170px}
 #lobby .lobby-code{display:none}
 #lobby.live .lobby-code{display:block}
+#lobby.live #lobbySetup{display:none}
+#lobbyReadyBtn.ready-on{transform:translateY(3px);box-shadow:none;filter:brightness(.9)}
 #lobbySetup{padding:14px}
 #lobbySetup h3{margin:10px 0 4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
 #lobbySetup h3:first-child{margin-top:0}
@@ -1755,7 +1757,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
   <div class="foot">
     <button class="btn cyan" id="lobbyOnlineBtn" onclick="lobbyGoOnline()" style="width:100%;margin-bottom:10px">🌐 Generate multiplayer code</button>
     <div id="lobbyReadyWrap" style="display:none;margin-bottom:10px">
-      <button class="btn cyan" id="lobbyReadyBtn" onclick="lobbyReady()" style="width:100%">I'm ready</button>
+      <button class="btn cyan" id="lobbyReadyBtn" onclick="lobbyReady()" style="width:100%" aria-pressed="false">Ready</button>
       <p class="hint" id="lobbyReadyHint" style="margin:8px 0 0;text-align:center"></p>
     </div>
     <button class="btn yellow glow" id="lobbyStartBtn" onclick="lobbyStart()">▶ Start game</button>
@@ -2113,7 +2115,7 @@ function joinRoom(){
       S.mp='';
       return toast('Blast Past is coming soon');
     }
-    S.code=room.code;S.mp='guest';S.solo=false;
+    S.code=room.code;S.mp=RVMP.host?'host':'guest';S.solo=false;
     if(room.mode)S.mode=room.mode;
     const c=lobbyCfg();
     if(Array.isArray(room.types)&&room.types.length)c.types=room.types;
@@ -2149,7 +2151,7 @@ function initPick(){
 /* ---------- Play chooser: two ways to play, inline on Create ---------- */
 function choosePlay(kind){
   if(kind==='solo'){S.solo=true;S.mp='';if(window.RVMP&&RVMP.room)RVMP.leave()}
-  else{S.solo=false;S.mp='';S.code=rc()}
+  else{S.solo=false;S.mp='';S.code=''}
   go('pick');
 }
 function hostFriends(){choosePlay('friends')}
@@ -2231,7 +2233,7 @@ function lobbySeatsUI(){
   const box=$('#lobbySeats'),head=$('#lobbySeatsH');if(!box||!head)return;
   const on=S.mode==='Blast Past';
   head.style.display=on?'':'none';box.style.display=on?'':'none';
-  const online=$('#lobbyOnlineBtn');if(online)online.style.display=on?'none':'';
+  const online=$('#lobbyOnlineBtn');if(online)online.style.display=(on||mpLive()||S.mp==='guest')?'none':'block';
   if(!on)return;
   const cur=(lobbyCfg().seats|0)||8;
   box.innerHTML=`<button class="pick-btn" onclick="togglePick('lobbySeats')" aria-haspopup="true" aria-expanded="${box.classList.contains('open')}"><span class="pick-val">${cur} players</span><span class="pick-caret">▾</span></button>`+
@@ -2249,8 +2251,8 @@ function selectedCodes(types){return ((types&&types.length)?types:(S.lobby&&S.lo
 function noTypeMsg(){const t=(S.lobby&&S.lobby.types&&S.lobby.types.length)?S.lobby.types:(S.types&&S.types.length?S.types:[S.type]);return 'No '+t.join(' / ')+' questions could be made. Pick another question type, or use a longer handout.'}
 function pickFriends(){
   if(!(window.RVMP&&RVMP.canUse()))return toast('Multiplayer needs internet and a login');
-  S.solo=false;S.mp='';S.code=rc();initPick();
-  toast('Friends mode — pick a game to generate the room code');
+  S.solo=false;S.mp='';S.code='';initPick();
+  toast('Friends mode — pick a game to set up the room');
 }
 function pickGame(m,ok){
   if(m==='Card Clash'&&!ccOpen())return toast('Card Clash is coming soon');
@@ -2293,30 +2295,48 @@ function initLobby(){
   if(S.mode==='Card Clash'&&!ccOpen()){S.mode='Boss Battle';S.lobby=null;toast('Card Clash is coming soon')}
   if(S.mode==='Blast Past'&&!hpbOpen()){S.mode='Boss Battle';S.lobby=null;toast('Blast Past is coming soon')}
   closePicks();
-  S.code=(S.code||rc()).toUpperCase();lobbyTries=0;
+  lobbyTries=0;
   if(S.solo){
     if(window.RVMP&&RVMP.room)RVMP.leave();
-    S.mp='';paintLobby();return;
+    S.mp='';S.code='';paintLobby();return;
   }
   paintLobby();
   if(!(window.RVMP&&RVMP.canUse()))return;
   const room=RVMP.room;
-  if(room&&room.code===S.code&&room.mode===S.mode){RVMP.watch(onRoomUpdate);paintLobby();return}
+  if(S.mp==='guest'){
+    if(room){RVMP.watch(onRoomUpdate);paintLobby()}
+    return;
+  }
+  if(S.mp==='host'){
+    S.code=(S.code||rc()).toUpperCase();
+    if(room&&room.code===S.code&&room.mode===S.mode){RVMP.watch(onRoomUpdate);paintLobby();return}
+    if(room)RVMP.leave();
+    createHostRoom();
+    return;
+  }
   if(room)RVMP.leave();
+}
+function createHostRoom(){
+  if(!(window.RVMP&&RVMP.canUse()))return toast('Multiplayer needs internet and a login');
+  if(mpLive())return;
+  if(S.mp==='guest')return toast('Only the host can generate the room code');
+  S.solo=false;S.mp='host';S.code=(S.code||rc()).toUpperCase();
+  const btn=$('#lobbyOnlineBtn');if(btn){btn.disabled=true;btn.textContent='Generating code…'}
   RVMP.create(S.code,S.mode,lobbyCfg().types||[S.type],lobbyCfg().diff??df()).then(()=>{
+    if(btn)btn.disabled=false;
     S.mp='host';RVMP.watch(onRoomUpdate);paintLobby();try{chatSync()}catch(e){}
   }).catch(e=>{
-    if(e&&e.code==='code_taken'&&lobbyTries++<4){S.code=rc();return initLobby()}
-    toast(RVMP.friendly(e));paintLobby();
+    if(btn){btn.disabled=false;btn.textContent='🌐 Generate room code'}
+    if(e&&e.code==='code_taken'&&lobbyTries++<4){S.code=rc();return createHostRoom()}
+    S.mp='';toast(RVMP.friendly(e));paintLobby();
   });
 }
-
 /* Lobby-only names. The pick screen keeps the original mode names. */
 const MODE_TITLES={'Sky Climb':'Sky Climber'};
 const LOBBY_MODES=['Boss Battle','Territory Conquest','Sky Climb','Quiz Royale','Codebreaker','Tower Defense','Card Clash','Blast Past'];
 function lobbyModeList(){return LOBBY_MODES.filter(m=>(m!=='Card Clash'||ccOpen())&&(m!=='Blast Past'||hpbOpen()))}
 function lobbySetupVisibility(){
-  const show=true;
+  const show=!mpLive();
   [['#lobbySrc',1],['#lobbyLes',0],['#lobbyDiff',1],['#lobbyTypes',1],['#lobbyCount',1]].forEach(([sel,head])=>{
     const e=$(sel);if(!e)return;
     e.style.display=show?'':'none';
@@ -2355,9 +2375,11 @@ function setLobbyMode(m){
 }
 function lobbyGoOnline(){
   if(mpLive())return;
+  if(S.mp==='guest')return toast('Only the host can generate the room code');
   if(S.mode==='Blast Past')return toast('Blast Past is a free-for-all vs bots for now');
   if(!(window.RVMP&&RVMP.canUse()))return toast('Multiplayer needs internet and a login');
-  S.solo=false;S.mp='';S.code=rc();initLobby();
+  S.solo=false;S.mp='host';S.code=rc();
+  createHostRoom();
 }
 
 function paintLobby(){
@@ -2376,23 +2398,35 @@ function paintLobby(){
   $('#lobbyTitle').textContent=MODE_TITLES[mode]||mode||'Game lobby';
   $('#lobbySub').textContent=live
     ?(RVMP.host?'You are the host · '+readyN+'/'+seated+' ready':'Room '+room.code+' · '+readyN+'/'+seated+' ready')
-    :'Solo match · bots join when you start';
-  $('#lobbyShare').textContent=live&&RVMP.host?'Share this code — classmates type it under 🔑 Join a room on their own device.':'';
+    :(S.solo?'Solo match · bots join when you start':'Set up the match, then generate the room code');
+  $('#lobbyShare').textContent=live&&RVMP.host
+    ?('Share this code — classmates type it under 🔑 Join a room on their own device.'+
+      (hasReady&&!allReady&&missing.length?' Waiting for '+missing.join(', ')+'.':hasReady&&allReady?' Everyone is ready — start the match.':''))
+    :'';
   const ib=$('#lobbyInviteBtn');if(ib)ib.style.display=live?'inline-block':'none';
   const guest=live&&!RVMP.host,btn=$('#lobbyStartBtn');
-  const ob=$('#lobbyOnlineBtn');if(ob)ob.style.display=live?'none':'block';
+  const ob=$('#lobbyOnlineBtn');if(ob){ob.style.display=(live||S.mp==='guest')?'none':'block';ob.textContent=S.solo?'🌐 Generate multiplayer code':'🌐 Generate room code';ob.disabled=false}
   const rw=$('#lobbyReadyWrap'),rb=$('#lobbyReadyBtn'),rh=$('#lobbyReadyHint');
-  if(rw)rw.style.display=(live&&snap&&hasReady&&!RVMP.host)?'block':'none';
-  if(rb){rb.textContent=youReady?'✓ Ready — tap to cancel':"I'm ready";rb.classList.toggle('cyan',!youReady);rb.classList.toggle('yellow',youReady)}
-  if(rh)rh.textContent=(live&&snap&&hasReady)?(
-    RVMP.host
-      ?(allReady?'Everyone is ready — press Start':'Waiting for '+(missing.join(', ')||'the others'))
-      :(allReady?'Everyone is ready — waiting for the host':(youReady?'Waiting for the host':'Tap Ready when you are set. The match starts together.'))
+  if(rw)rw.style.display=guest?'block':'none';
+  if(rb){
+    rb.textContent=youReady?'✓ Ready':'Ready';
+    rb.classList.toggle('cyan',!youReady);rb.classList.toggle('yellow',youReady);
+    rb.classList.toggle('ready-on',youReady);
+    rb.setAttribute('aria-pressed',youReady?'true':'false');
+    rb.disabled=!hasReady;
+  }
+  if(rh)rh.textContent=guest?(
+    hasReady?(allReady?'Everyone is ready.':youReady?'You are ready.':'Tap Ready when you are set.'):'Ready will work after the server update.'
   ):'';
-  if(guest){btn.textContent='Waiting for the host…';btn.disabled=true}
-  else if(!live||!hasReady){btn.textContent='▶ Start game';btn.disabled=false}
-  else if(allReady){btn.textContent='▶ Start match';btn.disabled=false}
-  else{btn.textContent='Waiting for players — '+readyN+'/'+seated+' ready';btn.disabled=true}
+  if(guest){btn.style.display='none';btn.disabled=true}
+  else{
+    btn.style.display=(!live&&!S.solo)?'none':'';
+    if(!live){btn.textContent='▶ Start game';btn.disabled=false}
+    else if(!snap){btn.textContent='Waiting for players…';btn.disabled=true}
+    else if(!hasReady){btn.textContent='▶ Start game';btn.disabled=false}
+    else if(allReady){btn.textContent='▶ Start match';btn.disabled=false}
+    else{btn.textContent='Waiting for players — '+readyN+'/'+seated+' ready';btn.disabled=true}
+  }
   if(!pickOpen){dfUI();initTypes();lobbyModeUI();lobbyCountUI();lobbySeatsUI()}
   lobbySetupVisibility();
   lobbySrcUI();
@@ -2913,7 +2947,7 @@ function lobbyStart(ready){
     }
   }
   if(!mpLive()){prepHide();return startGame(mkMatchQs(),lobbyCfg().diff)}
-  if(!RVMP.host){prepHide();return toast('Waiting for the host to start…')}
+  if(!RVMP.host){prepHide();return toast('Only the host can start the match.')}
   syncRoomMeta();
   if(S.mode==='Territory Conquest')hexSetSeats((RVMP.players||[]).length);
   const qs=mkMatchQs(),btn=$('#lobbyStartBtn');
@@ -4899,7 +4933,7 @@ function lbOpen(i){const p=LBR[i];if(!p)return;PV=null;if(!(S.name&&String(p.nam
 function viewProf(){const p=PV,g=p.games||0,w=p.wins||0,st=(k,v)=>`<div class="lbst"><b>${v}</b><small>${k}</small></div>`,bd=p.bd||[],socStatus=friendSocStatus(p.name),isFriend=friendHas(p.name)||socStatus==='friends',isPending=socStatus==='outgoing',isIncoming=socStatus==='incoming';const fb=$('#friendsBox');if(fb)fb.style.display='none';
 $('#profile').classList.add('view');$('#pfh').textContent=p.name;$('#pfsub').textContent='Level '+(p.lvl||1)+' · Rank #'+(PVI+1)+' · 🏅 '+bd.length+'/'+BD.length;$('#pvw').innerHTML=lbAv(p);
 const lv=p.lvl||1,xpn=lv*100,pct=Math.min(100,Math.round((p.xp||0)/xpn*100)),rk=['🥇','🥈','🥉'][PVI]||'#'+(PVI+1),pr=lbPresence(p),act=!!pr,status=pr?(pr.playing?'🟢 Playing '+(pr.mode||'now'):'🟢 Online'):'⚪ Offline';
-$('#pvstats').innerHTML=`<div class="pvbn">👀 Visiting <b>${lbEsc(p.name)}</b>'s profile</div><div class="pvchips"><span class="pvchip">${rk} Rank ${PVI+1}</span><span class="pvchip${act?' on':''}">${status}</span></div><div class="pvxp"><div><span>Lv ${lv}</span><span>${p.xp||0} / ${xpn} XP</span></div><i><b style="width:${pct}%"></b></i></div><h2>Stats</h2>${p.grade?`<p class="hint" style="margin:0 0 10px;text-align:center">Grade ${lbEsc(p.grade)} · ${lbEsc(p.strand||'')}</p>`:''}<div class="lbgrid">${st('Level','Lv '+(p.lvl||1))}${st('XP',p.xp||0)}${st('Total score',p.score||0)}${st('Games played',g)}${st('Wins',w)}${st('Win rate',(g?Math.round(w/g*100):0)+'%')}</div><p class="hint" style="margin-top:12px;text-align:center">${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.mode?' · '+lbEsc(p.mode):''}</p><div class="friend-actions"><button class="btn ${isFriend?'green':isPending?'cyan':'yellow'}" ${isPending?'disabled':''} onclick="friendToggle(decodeURIComponent('${encodeURIComponent(p.name)}'))">${isFriend?'✓ Friend':isPending?'⏳ Request pending':isIncoming?'✅ Accept friend request':'➕ Add friend'}</button></div>`;
+$('#pvstats').innerHTML=`<div class="pvbn">👀 Visiting <b>${lbEsc(p.name)}</b>'s profile</div><div class="pvchips"><span class="pvchip">${rk} Rank ${PVI+1}</span>${p.strand?`<span class="pvchip">${lbEsc(p.strand)}</span>`:''}<span class="pvchip${act?' on':''}">${status}</span></div><div class="pvxp"><div><span>Lv ${lv}</span><span>${p.xp||0} / ${xpn} XP</span></div><i><b style="width:${pct}%"></b></i></div><h2>Stats</h2>${(p.grade||p.strand)?`<p class="hint" style="margin:0 0 10px;text-align:center">${p.grade?'Grade '+lbEsc(p.grade):''}${p.grade&&p.strand?' · ':''}${p.strand?lbEsc(p.strand):''}</p>`:''}<div class="lbgrid">${st('Level','Lv '+(p.lvl||1))}${st('XP',p.xp||0)}${st('Total score',p.score||0)}${st('Games played',g)}${st('Wins',w)}${st('Win rate',(g?Math.round(w/g*100):0)+'%')}</div><p class="hint" style="margin-top:12px;text-align:center">${p.last?'Last played: '+lbAgo(p.last):'Joined '+lbAgo(p.joined||p.updated)}${p.mode?' · '+lbEsc(p.mode):''}</p><div class="friend-actions"><button class="btn ${isFriend?'green':isPending?'cyan':'yellow'}" ${isPending?'disabled':''} onclick="friendToggle(decodeURIComponent('${encodeURIComponent(p.name)}'))">${isFriend?'✓ Friend':isPending?'⏳ Request pending':isIncoming?'✅ Accept friend request':'➕ Add friend'}</button></div>`;
 BDF='on';renderBadges();$('#bdInfo').innerHTML='<p class="hint">Tap a badge to see its description and unlock condition.</p>'}
 const PRICE={h5:900,h6:1400,h7:1100,h8:1600,h9:2200,h10:2600,h11:3200,h12:4000,g3:800,g4:850,g5:1500,g6:2100,g7:2800,g8:3600,x3:1000,x4:1200,x5:1800,x6:2400,x7:3000,x8:3800,x9:5000,e3:900,e4:1300,e5:1800};
 const HE='<path d="M38 68C22 58 24 46 33 46C36 46 38 48 38 51C38 48 40 46 43 46C52 46 54 58 38 68Z" fill="#ff4f8b"/>',ST='<path d="M38 46l3.5 8h8.5l-7 5 2.7 8.5-7.7-5.2-7.7 5.2 2.7-8.5-7-5h8.5z" fill="#ffc83d" stroke="#c9951a" stroke-width="2"/>';
@@ -6862,7 +6896,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-18k"></script>
+<script src="revuzz-cloud.js?v=2026-12-18p"></script>
 <script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-17l"></script>
 <script>

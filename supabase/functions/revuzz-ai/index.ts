@@ -397,6 +397,7 @@ const SYSTEM_CLASSIC = [
   'You are a careful quiz writer for Revuzz, a Philippine high-school review game.',
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
+  'Write the question itself, not a task instruction. Never start with "Based from this sentence", "In this sentence", "Make the sentence full", "Complete the sentence", "Fill in the blank", "Using this sentence", "From this sentence", "According to this sentence", or any similar phrase. Never refer to the sentence, statement, passage, text, handout, lesson, notes, reading, module, or source in the question.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
   'Write in the same language as the lesson (English, Filipino or Taglish), following the LESSON LANGUAGE instruction exactly.',
   'When the same fact appears more than once, rewrite the whole question and answer wording so it is genuinely different, not the same prompt with a prefix. Keep the same correct answer.',
@@ -411,6 +412,7 @@ const SYSTEM_TEST = [
   'You write formal exam items in the style of a college pre-test, post-test, summative quiz, or long quiz. The user lists the allowed question types (multiple choice, true or false, identification, enumeration); write ONLY those types, never any other, and share the questions out as evenly as you can among the allowed types.',
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
+  'Write the question itself, not a task instruction. Never start with "Based from this sentence", "In this sentence", "Make the sentence full", "Complete the sentence", "Fill in the blank", "Using this sentence", "From this sentence", "According to this sentence", or any similar phrase. Never refer to the sentence, statement, passage, text, handout, lesson, notes, reading, module, or source in the question.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
   'Write in the same language as the lesson (English, Filipino or Taglish), following the LESSON LANGUAGE instruction exactly.',
   'When the same fact appears more than once, rewrite the whole question and answer wording so it is genuinely different, not the same prompt with a prefix. Keep the same correct answer.',
@@ -552,7 +554,8 @@ function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
     `- id: one short answer (1-4 words), up to 3 accepted spellings in "answer".\n` +
     `- en: the question must ask for 2-4 specific items; "answer" lists exactly those items, 1-3 words each.\n` +
     `- Spread the questions across the whole lesson, not just the first paragraph.\n` +
-    `- Do not repeat a question. Do not use "all of the above" or joke options.\n\n` +
+    `- Do not repeat a question. Do not use "all of the above" or joke options.\n` +
+    `- Ask the content directly. Do not start with "Based from this sentence", "In this sentence", "Make the sentence full", "Complete the sentence", "Fill in the blank", or any reference to the sentence, statement, passage, or text.\n\n` +
     `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
 }
 
@@ -575,7 +578,8 @@ function testPrompt(lesson: Lesson, count: number, types: QType[]): string {
     `- en: the question asks for 2-4 specific items; \"answer\" lists exactly those items, 1-3 words each.\n` +
     `- Cover the whole lesson, not just the first paragraph. Do not repeat a question or test the same fact twice.\n` +
     `- Never mention the handout, lesson, notes, text, reading, module, or source in the question or choices. Never write \"According to the handout\", \"Based from the handout\", \"Based on the handout\", \"From the lesson\", \"In the text\", or anything similar. Ask the content directly.\n` +
-    `- Do not use \"all of the above\", \"none of the above\", \"both A and B\" or joke options.\n\n` +
+    `- Do not use \"all of the above\", \"none of the above\", \"both A and B\" or joke options.\n` +
+    `- Ask the content directly. Do not start with \"Based from this sentence\", \"In this sentence\", \"Make the sentence full\", \"Complete the sentence\", \"Fill in the blank\", or any reference to the sentence, statement, passage, or text.\n\n` +
     `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
 }
 
@@ -672,8 +676,21 @@ function normalizeAll(raw: unknown[], types: QType[], count: number): Row[] {
 
 function stripMetaReference(text: string): string {
   let out = String(text ?? '')
-    .replace(/^\s*(?:according to|based (?:from|on)|from|in|as (?:discussed|presented|shown|stated) in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[,;:—–-]?\s*/i, '')
-    .replace(/\b(?:according to|based (?:from|on)|from|in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?\b\s*[,;:—–-]?\s*/ig, '')
+    .replace(/^\s*(?:according to|based (?:from|on)|base (?:from|on)|from|in|using|given|as (?:discussed|presented|shown|stated) in)\s+(?:this|the|the given|the following)?\s*(?:handout|lesson|notes?|text|reading|module|material|source|sentence|statement|passage|paragraph|selection|quote)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:make|complete|finish|fill(?:\s+in)?|supply|write)\s+(?:the|this)?\s*(?:sentence|statement|passage|paragraph)\s*(?:full|complete)?\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:identify|name|find|state|give|write|supply|select|choose|pick|answer|list)\s+(?:the|this)?\s*(?:missing|correct|best)?\s*(?:term|word|answer|option|choice|item|items|terms|words)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:which|what)\s+(?:term|word|option|choice|answer)\s+(?:correctly\s+)?(?:completes|fits|is\s+missing|is\s+correct|is\s+the\s+answer)\b(?:\s+(?:this|that|it|the)(?:\s+(?:sentence|statement|question|passage))?)?\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:what|which)\s+(?:term|word|concept|idea|item)\s+(?:is|are)\s+(?:being\s+)?(?:described|defined|referred\s+to|shown|meant)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:what|which)\s+(?:is|are)\s+(?:the\s+)?(?:term|word|answer|correct\s+answer)\s*(?:being\s+)?(?:described|defined|asked\s+for)?\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:is|are)\s+(?:this|the)\s+(?:statement|sentence|answer)\s+(?:true|correct|right)\s*(?:or\s+(?:false|wrong))?\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:mark|check|judge|decide)\s+(?:this|the)\s+(?:statement|sentence|answer)\s+(?:as\s+)?(?:true|false|correct|wrong|right)(?:\s+or\s+(?:false|wrong|true|correct))?\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:judge|check|mark|decide)\s+(?:this|the)\s+(?:statement|sentence|answer)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:is|are)\s+(?:this|that|it)\s+(?:correct|right|true|false|wrong)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:what|which)\s+(?:is|are)\s+(?:the\s+)?(?:missing|correct|best)\s+(?:term|word|answer|option|choice|item|items|terms|words)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:complete|finish|fill(?:\s+in)?)\s+(?:the\s+)?blank\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:determine|state|decide|check|mark|judge)\s+(?:whether|if)\s+(?:this|the|it)?\s*(?:statement|sentence|answer)?\s*(?:is\s+)?(?:true|correct|right)\s*(?:or\s+(?:false|wrong))?\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:true\s+or\s+false|tama\s+ba\s+o\s+mali)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/\b(?:according to|based (?:from|on)|base (?:from|on))\s+(?:this|the)\s+(?:sentence|statement|passage|paragraph|text|reading|handout|lesson)\b\s*[.,;:!?—–-]*\s*/ig, '')
     .trim()
   if (out && /^[a-z]/.test(out)) out = out[0].toUpperCase() + out.slice(1)
   return out

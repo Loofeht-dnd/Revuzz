@@ -2110,8 +2110,21 @@
 
   function stripMetaReference(s) {
     var out = String(s == null ? '' : s)
-      .replace(/^\s*(?:according to|based (?:from|on)|from|in|as (?:discussed|presented|shown|stated) in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[,;:—–-]?\s*/i, '')
-      .replace(/\b(?:according to|based (?:from|on)|from|in)\s+(?:the\s+)?(?:handout|lesson|notes?|text|reading|module|material|source)(?:['’]s)?\b\s*[,;:—–-]?\s*/ig, '')
+      .replace(/^\s*(?:according to|based (?:from|on)|base (?:from|on)|from|in|using|given|as (?:discussed|presented|shown|stated) in)\s+(?:this|the|the given|the following)?\s*(?:handout|lesson|notes?|text|reading|module|material|source|sentence|statement|passage|paragraph|selection|quote)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:make|complete|finish|fill(?:\s+in)?|supply|write)\s+(?:the|this)?\s*(?:sentence|statement|passage|paragraph)\s*(?:full|complete)?\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:identify|name|find|state|give|write|supply|select|choose|pick|answer|list)\s+(?:the|this)?\s*(?:missing|correct|best)?\s*(?:term|word|answer|option|choice|item|items|terms|words)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:which|what)\s+(?:term|word|option|choice|answer)\s+(?:correctly\s+)?(?:completes|fits|is\s+missing|is\s+correct|is\s+the\s+answer)\b(?:\s+(?:this|that|it|the)(?:\s+(?:sentence|statement|question|passage))?)?\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:what|which)\s+(?:term|word|concept|idea|item)\s+(?:is|are)\s+(?:being\s+)?(?:described|defined|referred\s+to|shown|meant)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:what|which)\s+(?:is|are)\s+(?:the\s+)?(?:term|word|answer|correct\s+answer)\s*(?:being\s+)?(?:described|defined|asked\s+for)?\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:is|are)\s+(?:this|the)\s+(?:statement|sentence|answer)\s+(?:true|correct|right)\s*(?:or\s+(?:false|wrong))?\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:mark|check|judge|decide)\s+(?:this|the)\s+(?:statement|sentence|answer)\s+(?:as\s+)?(?:true|false|correct|wrong|right)(?:\s+or\s+(?:false|wrong|true|correct))?\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:judge|check|mark|decide)\s+(?:this|the)\s+(?:statement|sentence|answer)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:is|are)\s+(?:this|that|it)\s+(?:correct|right|true|false|wrong)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:what|which)\s+(?:is|are)\s+(?:the\s+)?(?:missing|correct|best)\s+(?:term|word|answer|option|choice|item|items|terms|words)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:complete|finish|fill(?:\s+in)?)\s+(?:the\s+)?blank\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:determine|state|decide|check|mark|judge)\s+(?:whether|if)\s+(?:this|the|it)?\s*(?:statement|sentence|answer)?\s*(?:is\s+)?(?:true|correct|right)\s*(?:or\s+(?:false|wrong))?\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:true\s+or\s+false|tama\s+ba\s+o\s+mali)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/\b(?:according to|based (?:from|on)|base (?:from|on))\s+(?:this|the)\s+(?:sentence|statement|passage|paragraph|text|reading|handout|lesson)\b\s*[.,;:!?—–-]*\s*/ig, '')
       .trim();
     if (out && /^[a-z]/.test(out)) out = out[0].toUpperCase() + out.slice(1);
     return out;
@@ -2119,7 +2132,7 @@
 
   function cleanQObj(q) {
     if (!q) return q;
-    q.q = cleanQText(q.q, true);
+    q.q = stripMetaReference(cleanQText(q.q, true));
     if (Array.isArray(q.a)) q.a = q.a.map(function (x) { return cleanQText(x, true); });
     if (Array.isArray(q.c)) q.c = q.c.map(function (x) { return cleanQText(x, true); });
     else if (typeof q.c === 'string') q.c = cleanQText(q.c, true);
@@ -2131,9 +2144,7 @@
     var type = String((r && r.type) || '').toLowerCase();
     var prompt = shortText(stripMetaReference(r && r.prompt), PROMPT_MAX, true);
     if (prompt.length < 8) return null;
-    if ((type === 'mc' || type === 'id' || type === 'en') && /^Fill in the blank:/i.test(prompt)) {
-      prompt = prompt.replace(/^Fill in the blank:\s*/i, 'Which term completes this sentence? ');
-    }
+    if (/^(?:based|according)\b/i.test(prompt) || /^(?:make|complete|finish|fill)\s+(?:the|this)?\s*(?:sentence|statement|passage)\b/i.test(prompt)) return null;
     var q = { t: type, q: prompt };
     if (r && (r.source || r.quote || r.fact || r.evidence)) q.src = shortText(r.source || r.quote || r.fact || r.evidence, 400);
     if (type === 'mc') {
@@ -2543,6 +2554,8 @@
         var v = build(q, target, made[mk] || 0);
         made[mk] = (made[mk] || 0) + 1;
         if (!v) continue;
+        v.q = stripMetaReference(v.q);
+        if (!v.q || v.q.length < 8) continue;
         if (q.topic) v.topic = q.topic;
         v.lang = lang;
         v.rw = r + 1;
