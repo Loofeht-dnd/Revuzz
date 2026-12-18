@@ -2111,6 +2111,11 @@
   function stripMetaReference(s) {
     var out = String(s == null ? '' : s)
       .replace(/^\s*(?:according to|based (?:from|on)|base (?:from|on)|from|in|using|given|as (?:discussed|presented|shown|stated) in)\s+(?:this|the|the given|the following)?\s*(?:handout|lesson|notes?|text|reading|module|material|source|sentence|statement|passage|paragraph|selection|quote)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:which|what)\s+(?:choice|option|answer|response)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|true)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:select|choose|pick)\s+(?:the\s+)?(?:best|correct|right|appropriate|most\s+appropriate)\s+(?:answer|option|choice|response)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:which|what)\s+of\s+(?:these|the\s+following)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|true)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:identify|name|state|give)\s+(?:the\s+)?(?:correct|best|right)\s+(?:answer|option|choice|term|word)\b\s*[.,;:!?—–-]*\s*/i, '')
+      .replace(/^\s*(?:answer|respond\s+to)\s+(?:the\s+following|this)\b\s*[.,;:!?—–-]*\s*/i, '')
       .replace(/^\s*(?:make|complete|finish|fill(?:\s+in)?|supply|write)\s+(?:the|this)?\s*(?:sentence|statement|passage|paragraph)\s*(?:full|complete)?\b\s*[.,;:!?—–-]*\s*/i, '')
       .replace(/^\s*(?:identify|name|find|state|give|write|supply|select|choose|pick|answer|list)\s+(?:the|this)?\s*(?:missing|correct|best)?\s*(?:term|word|answer|option|choice|item|items|terms|words)\b\s*[.,;:!?—–-]*\s*/i, '')
       .replace(/^\s*(?:which|what)\s+(?:term|word|option|choice|answer)\s+(?:correctly\s+)?(?:completes|fits|is\s+missing|is\s+correct|is\s+the\s+answer)\b(?:\s+(?:this|that|it|the)(?:\s+(?:sentence|statement|question|passage))?)?\s*[.,;:!?—–-]*\s*/i, '')
@@ -2250,26 +2255,36 @@
     var a = q.t === 'mc' ? (q.a && q.a[0]) : (Array.isArray(q.c) ? q.c.join(',') : q.c);
     return String(a == null ? '' : a).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
-  function isDupQ(a, b) {
+  function isDupQ(a, b, loose) {
     var ta = a.__tk || (a.__tk = dupTokens(a)), tb = b.__tk || (b.__tk = dupTokens(b));
     if (!ta.length || !tb.length) return qKeyOf(a) === qKeyOf(b);
     /* A real paraphrase can share the source fact but must keep its own
        wording. Only compare source overlap when the prompts are close. */
     var pa = a.__pk || (a.__pk = promptTokens(a)), pb = b.__pk || (b.__pk = promptTokens(b));
     var pj = jaccard(pa, pb);
-    if (a.t === b.t && pj < 0.58) return false;
+    if (a.t === b.t) {
+      if (loose) {
+        /* Reworded questions may share the source fact and answer. Treat them
+           as duplicates only when the question wording is nearly the same. */
+        if (pj >= 0.86) return true;
+        if (jaccard(ta, tb) >= 0.92) return true;
+        var lx1 = dupAnswer(a), lx2 = dupAnswer(b);
+        return !!(lx1 && lx1 === lx2 && pj >= 0.8);
+      }
+      if (pj < 0.58) return false;
+    }
     var j = jaccard(ta, tb);
     if (a.t !== b.t) return j >= 0.85;
     if (j >= 0.72) return true;
     var x1 = dupAnswer(a), x2 = dupAnswer(b);
     return !!(x1 && x1 === x2 && j >= 0.4);
   }
-  function dedupeQs(rows, existing) {
+  function dedupeQs(rows, existing, loose) {
     var kept = [], base = (existing || []).filter(Boolean);
     (rows || []).forEach(function (q) {
       if (!q || !q.q) return;
-      for (var i = 0; i < base.length; i++) if (isDupQ(q, base[i])) return;
-      for (var k = 0; k < kept.length; k++) if (isDupQ(q, kept[k])) return;
+      for (var i = 0; i < base.length; i++) if (isDupQ(q, base[i], loose)) return;
+      for (var k = 0; k < kept.length; k++) if (isDupQ(q, kept[k], loose)) return;
       kept.push(q);
     });
     kept.forEach(function (q) { try { delete q.__tk; delete q.__pk; } catch (e) {} });
@@ -2320,6 +2335,31 @@
     });
   }
 
+  /* Ask the AI for a genuinely different wording of questions that are
+     already in the match. The edge function keeps the same answers. */
+  function genReword(t, count, rows, lessonId) {
+    var payload = (rows || []).map(function (q) {
+      var answer = q.t === 'mc'
+        ? (q.a && q.a[0])
+        : q.t === 'tf'
+          ? (typeof q.c === 'boolean' ? q.c : true)
+          : (q.c != null ? q.c : (q.a && q.a[0]));
+      return {
+        type: q.t,
+        prompt: q.q,
+        choices: q.a || [],
+        answer: answer
+      };
+    });
+    return aiPost({
+      action: 'reword',
+      lesson_id: lessonId,
+      count: Math.min(count + 2, 12),
+      types: [t],
+      questions: payload
+    }).then(function (d) { return [d]; });
+  }
+
   AI.questions = function (opts) {
     opts = opts || {};
     if (!AI.lesson || !AI.lesson.id) {
@@ -2361,56 +2401,50 @@
       out = dedupeQs(out);
       out.forEach(function (q) { q.lang = AI.lang; });
       /* A type that came up short is topped up with reworded copies of its OWN
-         questions (same answers), never with another type. */
+         questions (same answers), never with another type. Try the local
+         reworder first; if it cannot make enough, ask the AI for new wording. */
+      var pending = [];
       types.forEach(function (t) {
         var have = out.filter(function (q) { return q.t === t; });
         var need = quota[t] - have.length;
-        if (need > 0 && have.length) {
-          var more = AI.rephrase(have, need, [t]);
+        /* If this type came back empty, build it from the facts the other
+           types already found instead of leaving the match short. */
+        var pool = have.length ? have : out.map(function (q) {
+          var copy = {};
+          for (var k in q) if (Object.prototype.hasOwnProperty.call(q, k)) copy[k] = q[k];
+          copy.t = t;
+          return copy;
+        });
+        if (need > 0 && pool.length) {
+          var more = AI.rephrase(pool, need, [t]);
           out = out.concat(more); reworded += more.length;
+          have = out.filter(function (q) { return q.t === t; });
+          need = quota[t] - have.length;
         }
+        if (need > 0 && pool.length) pending.push({ t: t, need: need, have: pool });
       });
-      return { mode: lastDoc && lastDoc.mode, note: (lastDoc && lastDoc.note) || '', quota: lastDoc && lastDoc.quota, rows: out, reworded: reworded };
+      function finish() {
+        return { mode: lastDoc && lastDoc.mode, note: (lastDoc && lastDoc.note) || '', quota: lastDoc && lastDoc.quota, rows: out, reworded: reworded };
+      }
+      if (!pending.length) return finish();
+      return Promise.all(pending.map(function (p) {
+        return genReword(p.t, p.need, p.have, lessonId).then(function (docs) {
+          var extra = [];
+          docs.forEach(function (d) {
+            (d.questions || []).map(toGameQuestion).filter(Boolean).forEach(function (q) { extra.push(q); });
+          });
+          extra = dedupeQs(extra, out, true).filter(function (q) { return q.t === p.t; }).slice(0, p.need);
+          extra.forEach(function (q) { q.lang = AI.lang; });
+          out = out.concat(extra); reworded += extra.length;
+        }, function (e) { firstErr = firstErr || e; });
+      })).then(finish);
     });
   };
 
-  /* Same question, different wording, SAME answer. Used to reach the number of
-     questions asked for when a short handout cannot support that many distinct
-     ones. Works on any question (AI or offline). Multiple choice keeps its
-     correct option and only reorders the wrong ones; the game shuffles them. */
-  var REPHRASE = {
-    cloze: ['Complete the sentence: {q}', 'Which word is missing? {q}', 'Supply the missing word: {q}',
-            'Fill in the missing term: {q}', 'What belongs in the blank? {q}',
-            'Finish this statement: {q}', 'Which term completes this? {q}', 'Find the missing word: {q}'],
-    mc: ['Which option correctly completes this? {q}', 'Select the best answer: {q}', 'Which choice is correct? {q}',
-         'Choose the correct option: {q}', 'Which answer fits? {q}',
-         'What is the correct answer? {q}', 'Pick the best option: {q}', 'Which of these is correct? {q}'],
-    id: ['Identify the term: {q}', 'What term is being described? {q}', 'Which term is described? {q}',
-         'State the term: {q}', 'Name the term: {q}',
-         'What is the term? {q}', 'Which term completes this? {q}', 'Give the term: {q}'],
-    tf: ['Determine whether this is true or false: {q}', 'State whether this is true or false: {q}', 'Is this statement true or false? {q}',
-         'Decide if this statement is true: {q}', 'Mark this statement true or false: {q}',
-         'Is this correct? {q}', 'Judge this statement: {q}', 'Check whether this is true: {q}'],
-    en: ['List the missing terms: {q}', 'Name the missing terms: {q}', 'State all missing terms: {q}', 'Provide the missing terms: {q}', 'Which terms are missing? {q}',
-         'Give all missing terms: {q}', 'Write the missing terms: {q}', 'Identify all missing terms: {q}']
-  };
-  var REPHRASE_FIL = {
-    cloze: ['Kumpletuhin ang pangungusap: {q}', 'Aling salita ang kulang? {q}', 'Isulat ang nawawalang salita: {q}',
-            'Anong salita ang dapat ilagay? {q}', 'Tapusin ang pahayag: {q}',
-            'Hanapin ang nawawalang salita: {q}', 'Aling termino ang bubuo dito? {q}'],
-    mc: ['Aling opsyon ang tamang sagot? {q}', 'Piliin ang pinakamahusay na sagot: {q}', 'Aling pagpipilian ang tama? {q}',
-         'Pumili ng tamang sagot: {q}', 'Aling sagot ang bagay? {q}',
-         'Ano ang tamang sagot? {q}', 'Piliin ang pinakamagandang opsyon: {q}'],
-    id: ['Tukuyin ang termino: {q}', 'Anong termino ang inilalarawan? {q}', 'Aling termino ang tinutukoy? {q}',
-         'Sabihin ang termino: {q}', 'Pangalanan ang termino: {q}',
-         'Ano ang termino? {q}', 'Ibigay ang termino: {q}'],
-    tf: ['Sabihin kung tama o mali: {q}', 'Tama ba o mali ang pahayag? {q}', 'Tukuyin kung tama ang pahayag: {q}',
-         'Suriin ang pahayag: {q}', 'Markahan ang pahayag na tama o mali: {q}',
-         'Tama ba ito? {q}'],
-    en: ['Isa-isahin ang nawawalang termino: {q}', 'Pangalanan ang mga nawawalang termino: {q}',
-         'Isulat ang lahat ng nawawalang termino: {q}', 'Ibigay ang mga nawawalang termino: {q}',
-         'Aling mga termino ang kulang? {q}', 'Isulat ang mga nawawalang termino: {q}']
-  };
+  /* Reword a question without putting a generic instruction in front of it.
+     Direct forms come from the source sentence and the answer: a definition
+     question, a reverse question, or a cloze sentence. If none can be made,
+     the caller keeps fewer questions instead of repeating one. */
   AI.rephrase = function (rows, need, types, alsoSeen) {
     var out = [], seen = {};
     var base = (rows || []).filter(function (q) { return q && q.q; });
@@ -2423,26 +2457,125 @@
       if (guessed !== 'English') lang = guessed;
     }
     var T = function (en, fil) { return lang === 'English' ? en : fil; };
-    var set = lang === 'English' ? REPHRASE : REPHRASE_FIL;
+
     function answerOf(q) {
       if (!q) return '';
       if (q.t === 'mc') return String((q.a && q.a[0]) || '');
       if (q.t === 'tf') return q.c ? 'True' : 'False';
       if (q.t === 'en') return (q.c || []).join(', ');
-      return String((q.c && q.c[0]) || q.c || '');
+      if (q.c != null) return String((q.c && q.c[0]) || q.c || '');
+      return String((q.a && q.a[0]) || '');
     }
     function answerList(q) {
       if (!q) return [];
       if (q.t === 'mc' || q.t === 'tf') return [answerOf(q)].filter(Boolean);
-      var list = Array.isArray(q.c) ? q.c : [q.c];
+      var list = Array.isArray(q.c) ? q.c : (q.c != null ? [q.c] : [(q.a && q.a[0])]);
       return list.filter(function (x) { return x != null && String(x).trim(); }).map(String);
     }
-    function clean(text) {
-      var cloze = /^(Fill in the blank|Which term completes this sentence\?|Identify the missing term|Name the missing term|Name the missing items?|List the missing items?|Complete the sentence|Which word is missing\?|Supply the missing word|Fill in the missing term|What belongs in the blank\?|Finish this statement|Which term completes this\?|Find the missing word):?\s*/i;
-      var tagalog = /^(Kumpletuhin ang pangungusap|Aling salita ang kulang\?|Isulat ang nawawalang salita|Anong salita ang dapat ilagay\?|Tapusin ang pahayag|Hanapin ang nawawalang salita|Aling termino ang bubuo dito\?|Tukuyin ang termino|Anong termino ang inilalarawan\?|Aling termino ang tinutukoy\?|Sabihin ang termino|Pangalanan ang termino|Ano ang termino\?|Ibigay ang termino|Sabihin kung tama o mali|Tama ba o mali ang pahayag\?|Tukuyin kung tama ang pahayag|Suriin ang pahayag|Markahan ang pahayag na tama o mali\?|Tama ba ito\?|Isa-isahin ang nawawalang termino|Pangalanan ang mga nawawalang termino|Isulat ang lahat ng nawawalang termino|Ibigay ang mga nawawalang termino|Aling mga termino ang kulang\?|Isulat ang mga nawawalang termino):?\s*/i;
-      return String(text).replace(cloze, '')
-        .replace(/^(Choose the best answer|Which option is correct\?|Pick the right answer|Select the correct choice|Answer this|Identify|Give the answer|What is being described\?|Type the answer|Name it|True or false|Is this statement true or false\?|Decide if this is correct|Right or wrong\?|Judge this statement|Is this correct\?|Check this statement|True or false, study it|Recall all|Name each one|Provide the full list|Which of these fits\?|Pick one|What is the correct answer\?|What is the answer\?|Recall it|Write the answer|List them|Enumerate|Name them all|Give every answer|Write all of these|Which option correctly completes this\?|Select the best answer|Which choice is correct\?|Choose the correct option|Which answer fits\?|Pick the best option|Which of these is correct\?|Identify the term|What term is being described\?|Which term is described\?|State the term|Name the term|Give the term|List the missing terms|Name the missing terms|State all missing terms|Provide the missing terms|Which terms are missing\?|Give all missing terms|Write the missing terms|Identify all missing terms|Determine whether this is true or false|State whether this is true or false|Decide if this statement is true|Mark this statement true or false|Check whether this is true):?\s*/i, '')
-        .replace(tagalog, '');
+    function sourceOf(q) {
+      if (!q) return '';
+      if (q.t === 'tf') return String(q.src || q.source || q.q || '');
+      var text = String(q.src || q.source || q.fact || q.quote || '');
+      if (text) return text;
+      text = String(q.q || '');
+      return /_____/.test(text) ? text.replace(/_____/g, answerOf(q)) : '';
+    }
+    function blankOf(q) {
+      var src = sourceOf(q), ans = answerOf(q);
+      if (src && ans) {
+        var re = new RegExp('\\b' + escapeRe(ans) + '\\b', 'i');
+        if (re.test(src)) return src.replace(re, '_____');
+      }
+      var text = String(q.q || '');
+      return /_____/.test(text) ? text : '';
+    }
+    function escapeRe(x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function baseVerb(v) {
+      v = String(v || '').toLowerCase();
+      if (/ies$/.test(v)) return v.slice(0, -3) + 'y';
+      if (/(?:ches|shes|sses|xes|zes)$/.test(v)) return v.slice(0, -2);
+      if (/s$/.test(v) && !/ss$/.test(v)) return v.slice(0, -1);
+      if (/ied$/.test(v)) return v.slice(0, -3) + 'y';
+      if (/ed$/.test(v)) return v.slice(0, -2);
+      return v;
+    }
+    function auxFor(v) {
+      if (/ied$|ed$/.test(String(v || ''))) return 'did';
+      if (/s$/.test(String(v || '')) && !/ss$/.test(String(v || ''))) return 'does';
+      return 'do';
+    }
+    function definitionOf(q) {
+      var src = sourceOf(q), ans = answerOf(q);
+      if (!src || !ans) return '';
+      var person = /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(ans);
+      var who = person ? 'Who' : 'What';
+      var m = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+(is|are|was|were)\\s+(.+)$', 'i'));
+      if (m) return T(who + ' ' + m[1].toLowerCase() + ' ' + m[2].replace(/[.!?]+$/, '') + '?',
+        (person ? 'Sino' : 'Ano') + ' ang ' + m[2].replace(/[.!?]+$/, '') + '?');
+      var m2 = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+([a-z]+s)\\s+(.+)$', 'i'));
+      if (m2) return T(who + ' ' + m2[1].toLowerCase() + ' ' + m2[2].replace(/[.!?]+$/, '') + '?',
+        (person ? 'Sino' : 'Ano') + ' ang ' + m2[2].replace(/[.!?]+$/, '') + '?');
+      return '';
+    }
+    function lcFirst(x) { x = String(x || ''); return x ? x.charAt(0).toLowerCase() + x.slice(1) : x; }
+    function sourceQuestion(q) {
+      var blank = blankOf(q), ans = answerOf(q);
+      if (!blank || !ans) return '';
+      var b = blank.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+      var person = /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(ans) || /^(who|whom|whose)$/i.test(ans);
+      var who = person ? 'Who' : 'What';
+      var m = b.match(/^_____\s+(is|are|was|were)\s+(.+)$/i);
+      if (m) {
+        var be = m[1].toLowerCase(), tail = m[2].replace(/[.!?]+$/, '');
+        return T(who + ' ' + be + ' ' + tail + '?', (person ? 'Sino' : 'Ano') + ' ang ' + tail + '?');
+      }
+      m = b.match(/^_____\s+([a-z]+)\s+(.+)$/i);
+      if (m && !/^(and|or|of|to|in|on|for|with|by|from|as|that|which|who)$/i.test(m[1])) {
+        var verb0 = m[1], rest0 = m[2].replace(/[.!?]+$/, '');
+        return T(who + ' ' + verb0 + ' ' + rest0 + '?', (person ? 'Sino' : 'Aling termino') + ' ang ' + verb0 + ' ' + rest0 + '?');
+      }
+      m = b.match(/^(.+?)\s+(is|are|was|were)\s+_____$/i);
+      if (m) {
+        var subj0 = lcFirst(m[1].replace(/[.!?]+$/, '')), link = m[2].toLowerCase();
+        return T('What ' + link + ' ' + subj0 + '?', 'Ano ang ' + subj0 + '?');
+      }
+      m = b.match(/^(.+?)\s+([a-z]+)\s+.*?\b(in|on|at|from|to|by|with|through)\s+_____$/i);
+      if (m && !/\b(?:is|are|was|were|be|been|being)\b/i.test(m[1]) && !/^(?:is|are|was|were|be|been|being|the|a|an|of|to|in|on|at|by|with|from|through|and|or)$/i.test(m[2])) {
+        var subj1 = lcFirst(m[1]), verb1 = m[2], prep = m[3].toLowerCase();
+        return T('Where ' + auxFor(verb1) + ' ' + subj1 + ' ' + baseVerb(verb1) + ' ' + prep + '?',
+          'Saan ' + baseVerb(verb1) + ' ang ' + subj1 + ' ' + prep + '?');
+      }
+      m = b.match(/^(.+?)\s+([a-z]+)\s+_____\s*(.*)$/i);
+      if (m && !/\b(?:is|are|was|were|be|been|being)\b/i.test(m[1]) && !/^(?:is|are|was|were|be|been|being|the|a|an|of|to|in|on|at|by|with|from|through|and|or)$/i.test(m[2])) {
+        var subj2 = lcFirst(m[1]), verb2 = m[2], rest2 = m[3].replace(/[.!?]+$/, '');
+        return T('What ' + auxFor(verb2) + ' ' + subj2 + ' ' + baseVerb(verb2) + (rest2 ? ' ' + rest2 : '') + '?',
+          'Ano ang ' + baseVerb(verb2) + ' ng ' + subj2 + (rest2 ? ' ' + rest2 : '') + '?');
+      }
+      return '';
+    }
+    function variantsOf(q, target) {
+      var list = [], text = String(q.q || '').trim(), src = sourceOf(q), blank = blankOf(q), def = definitionOf(q);
+      function add(x) {
+        x = stripMetaReference(String(x || '').trim());
+        if (!x || x.length < 8) return;
+        if (list.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) return;
+        list.push(x);
+      }
+      if (target === 'tf') {
+        add(text);
+        if (src && !/\?$/.test(src)) add(src);
+        return list;
+      }
+      if (target === 'en') {
+        if (blank && /_____/.test(blank)) add(blank);
+        add(text);
+        return list;
+      }
+      add(def);
+      add(sourceQuestion(q));
+      if (blank && /_____/.test(blank)) add(blank);
+      add(text);
+      return list;
     }
     function distractors(q, n) {
       var correct = answerOf(q).toLowerCase(), out = [];
@@ -2457,108 +2590,38 @@
       while (out.length < n) { add(T('Option ', 'Opsyon ') + i); i++; if (i > 20) break; }
       return out.slice(0, n);
     }
-    function escapeRe(x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-    function sourceOf(q) {
-      if (!q) return '';
-      if (q.t === 'tf') return clean(q.q);
-      var text = String(q.src || q.source || q.fact || q.quote || '');
-      if (text) return text;
-      text = clean(q.q);
-      return /_____/.test(text) ? text.replace(/_____/g, answerOf(q)) : '';
-    }
-    function blankOf(q) {
-      var src = sourceOf(q), ans = answerOf(q);
-      if (src && ans) {
-        var re = new RegExp('\\b' + escapeRe(ans) + '\\b', 'i');
-        if (re.test(src)) return src.replace(re, '_____');
-      }
-      var text = clean(q.q);
-      return /_____/.test(text) ? text : '';
-    }
-    function definitionOf(q) {
-      var src = sourceOf(q), ans = answerOf(q);
-      if (!src || !ans) return '';
-      var person = /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(ans);
-      var who = person ? 'Who' : 'What';
-      var m = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+(is|are|was|were)\\s+(.+)$', 'i'));
-      if (m) return T(who + ' ' + m[1].toLowerCase() + ' ' + m[2].replace(/[.!?]+$/, '') + '?', (person ? 'Sino' : 'Ano') + ' ang ' + m[2].replace(/[.!?]+$/, '') + '?');
-      var m2 = src.match(new RegExp('^\\s*' + escapeRe(ans) + '\\s+([a-z]+s)\\s+(.+)$', 'i'));
-      if (m2) return T(who + ' ' + m2[1].toLowerCase() + ' ' + m2[2].replace(/[.!?]+$/, '') + '?', (person ? 'Sino' : 'Ano') + ' ang ' + m2[2].replace(/[.!?]+$/, '') + '?');
-      return '';
-    }
-    /* Turn the source sentence into a different question form instead of
-       putting a new label in front of the same sentence. */
-    function sourceQuestion(q) {
-      var blank = blankOf(q), ans = answerOf(q);
-      if (!blank || !ans) return '';
-      var b = blank.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
-      var person = /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(ans) || /^(who|whom|whose)$/i.test(ans);
-      var who = person ? 'Who' : 'What';
-      var m = b.match(/^_____\s+(is|are|was|were)\s+(.+)$/i);
-      if (m) {
-        var be = m[1].toLowerCase(), tail = m[2].replace(/[.!?]+$/, '');
-        return T(who + ' ' + be + ' ' + tail + '?', (person ? 'Sino' : 'Ano') + ' ang ' + tail + '?');
-      }
-      m = b.match(/^_____\s+([a-z]+)\s+(.+)$/i);
-      if (m && !/^(and|or|of|to|in|on|for|with|by|from|as|that|which|who)$/i.test(m[1])) {
-        var verb = m[1], rest = m[2].replace(/[.!?]+$/, '');
-        return T(who + ' ' + verb + ' ' + rest + '?', (person ? 'Sino' : 'Aling termino') + ' ang ' + verb + ' ' + rest + '?');
-      }
-      m = b.match(/^(.+?)\s+(is|are|was|were)\s+_____$/i);
-      if (m) {
-        var subj = m[1].replace(/[.!?]+$/, ''), link = m[2].toLowerCase();
-        return T('What ' + link + ' ' + subj + '?', 'Ano ang ' + subj + '?');
-      }
-      return '';
-    }
-    function build(q, target, r) {
-      var text = clean(q.q), answer = answerOf(q), src = sourceOf(q), blank = blankOf(q), def = definitionOf(q);
+    function makeVariant(q, target, stem) {
       if (target === 'mc') {
-        var opts;
-        if (q.t === 'mc' && q.a && q.a.length >= 2) opts = [q.a[0]].concat(q.a.slice(1).reverse());
-        else opts = [answer].concat(distractors(q, 3));
-        if (!answer || opts.length < 2) return null;
-        var alt = r > 0 ? sourceQuestion(q) : '';
-        var core = def || (blank && /_____/.test(blank) ? blank : text);
-        var first = def || (blank && /_____/.test(blank) ? T('Which term completes this sentence? ', 'Aling salita ang bubuo sa pangungusap? ') + blank : text);
-        var stem = alt || (r === 0 ? first : (set.mc[r % set.mc.length]).replace('{q}', core));
+        var answer = answerOf(q);
+        if (!answer) return null;
+        var opts = q.t === 'mc' && q.a && q.a.length >= 2
+          ? [q.a[0]].concat(q.a.slice(1).reverse())
+          : [answer].concat(distractors(q, 3));
+        if (opts.length < 2) return null;
         return { t: 'mc', q: stem, a: opts };
       }
       if (target === 'tf') {
-        var tfCore;
-        if (q.t === 'tf') tfCore = text;
-        else if (src && !/\?$/.test(src)) tfCore = src;
-        else if (answer) tfCore = text + T(' — the correct answer is ', ' — ang tamang sagot ay ') + answer + '.';
-        else return null;
-        if (!isStatement(tfCore)) return null;
-        var tfStem = r === 0 ? tfCore : (set.tf[r % set.tf.length]).replace('{q}', tfCore);
-        return { t: 'tf', q: tfStem, c: q.t === 'tf' ? !!q.c : true };
+        if (!isStatement(stem)) return null;
+        return { t: 'tf', q: stem, c: typeof q.c === 'boolean' ? q.c : true };
       }
       var list = answerList(q);
       if (!list.length) return null;
-      var hasBlank = !!(blank && /_____/.test(blank));
-      var base2 = hasBlank ? blank : (def || text);
-      var alt2 = r > 0 && target === 'id' ? sourceQuestion(q) : '';
-      var first2 = hasBlank ? ((target === 'en' ? T('Name the missing term: ', 'Isa-isahin ang nawawalang termino: ') : T('Identify the missing term: ', 'Tukuyin ang nawawalang termino: ')) + blank) : (target === 'en' ? T('List: ', 'Ilista: ') + text : T('Identify: ', 'Tukuyin: ') + text);
-      var pool = target === 'en' ? set.en : set.id;
-      var stem2 = alt2 || (r === 0 ? first2 : pool[r % pool.length].replace('{q}', base2));
-      return { t: target, q: stem2, c: target === 'en' && r > 0 && list.length > 1 ? list.slice().reverse() : list };
+      return { t: target, q: stem, c: list };
     }
-    var made = {};
-    for (var r = 0; r < 24 && out.length < need && base.length; r++) {
+    var cache = {};
+    for (var round = 0; round < 4 && out.length < need; round++) {
       for (var bi = 0; bi < base.length && out.length < need; bi++) {
         var q = base[bi];
         if (allowed.length && allowed.indexOf(q.t) < 0) continue;
-        var target = q.t;
-        var mk = String(q.q);
-        var v = build(q, target, made[mk] || 0);
-        made[mk] = (made[mk] || 0) + 1;
+        var mk = qKeyOf(q);
+        var forms = cache[mk] || (cache[mk] = variantsOf(q, q.t));
+        var stem = forms[round];
+        if (!stem) continue;
+        var v = makeVariant(q, q.t, stem);
         if (!v) continue;
-        v.q = stripMetaReference(v.q);
-        if (!v.q || v.q.length < 8) continue;
         if (q.topic) v.topic = q.topic;
         v.lang = lang;
-        v.rw = r + 1;
+        v.rw = round + 1;
         if (q.src) v.src = q.src; else { var sv = sourceOf(q); if (sv) v.src = sv; }
         var key = qKeyOf(v);
         if (seen[key]) continue;
@@ -2568,6 +2631,7 @@
     }
     return out;
   };
+
   /* Offline question writer. When the AI is not set up, out of quota, or the
      network drops, a handout must still turn into a playable match built from
      ITS OWN text - never the sample questions. It is rule-based, so the
@@ -3361,7 +3425,6 @@
     if (/location_too_long/.test(m)) return 'Keep the location under 300 characters.';
     if (/bad_image/.test(m)) return 'That picture format is not supported. Use PNG, JPG, or WebP.';
     if (/image_too_large/.test(m)) return 'That picture is too large. Try a smaller screenshot.';
-    if (/too_many_reports/.test(m)) return 'You have sent enough reports today. Try again tomorrow.';
     if (/not_authenticated|JWT/i.test(m)) return 'Please log in again.';
     return m || 'Something went wrong. Try again.';
   }
