@@ -988,6 +988,64 @@ body[data-m="Blast Past"] #timer,body[data-m="Blast Past"] #tbar{display:none}
 @keyframes hpbHolder{0%,100%{box-shadow:0 0 0 4px #ff5a3d55,0 0 18px #ff5a3d}50%{box-shadow:0 0 0 7px #ff5a3d22,0 0 30px #ff5a3d}}
 @keyframes hpbPass{0%{transform:translate(-50%,-50%) scale(.7) rotate(-18deg)}55%{transform:translate(-50%,-50%) scale(1.5) rotate(12deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @media(max-width:380px){.hpb-ring{height:38vh;min-height:235px}.hpb-p{width:58px}.hpb-av{width:36px;height:36px}.hpb-p b{font-size:8px}.hpb-bomb{font-size:25px}.hpb-msg{font-size:10px}.hpb-tool b{font-size:7px}}
+/* ===== Blast Past: enhanced animations & visuals ===== */
+.hotpot::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.85;background:radial-gradient(2px 2px at 12% 82%,#ffb35c,transparent),radial-gradient(1.5px 1.5px at 28% 40%,#ff7a3d,transparent),radial-gradient(2px 2px at 47% 68%,#ffd15c,transparent),radial-gradient(1.5px 1.5px at 63% 22%,#ff5a3d,transparent),radial-gradient(2px 2px at 78% 76%,#ffb35c,transparent),radial-gradient(1.5px 1.5px at 90% 36%,#ffd15c,transparent);background-size:100% 260px;background-repeat:repeat-y;animation:hpbEmber 7s linear infinite}
+@keyframes hpbEmber{to{background-position:0 -260px}}
+.hpb-ring::before{content:'';position:absolute;left:8%;right:8%;top:8%;bottom:8%;z-index:0;border-radius:50%;border:2px dashed #ff8a3d55;background:radial-gradient(circle,#ff5a3d26 0,#ff5a3d0d 52%,transparent 72%);box-shadow:inset 0 0 40px #ff5a3d22;pointer-events:none;animation:hpbRingPulse 2.6s ease-in-out infinite}
+@keyframes hpbRingPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.04);opacity:1}}
+.hotpot.hot{border-color:#ff4f3d;animation:hpbDanger .55s ease-in-out infinite alternate}
+.hotpot.hot .hpb-ring::before{border-color:#ff4f3dbb;background:radial-gradient(circle,#ff2a1a44 0,#ff2a1a14 55%,transparent 74%);animation-duration:.55s}
+@keyframes hpbDanger{from{box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 50px #0009,0 10px 28px #0008}to{box-shadow:inset 0 0 0 3px #b3281a,inset 0 0 64px #ff2a1a66,0 0 30px #ff3d2a88}}
+.hotpot.frozen{border-color:#6fe6ff}
+.hotpot.frozen::after{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 45%,#6fe6ff44 100%);box-shadow:inset 0 0 60px #6fe6ff77;animation:hpbFrost 1.2s ease-in-out infinite alternate}
+@keyframes hpbFrost{from{opacity:.55}to{opacity:1}}
+.hotpot.blast{animation:hpbBlast .65s ease-out}
+@keyframes hpbBlast{0%{filter:brightness(2.6) saturate(1.6)}100%{filter:none}}
+.hpb-bomb{width:36px;height:42px;font-size:0;line-height:0}
+.hpb-bomb svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 72%;animation:hpbWob 1.4s ease-in-out infinite}
+.hotpot.hot .hpb-bomb svg{animation-duration:.24s}
+.hpb-bomb .sp{transform-box:fill-box;transform-origin:center;animation:hpbSparkle .18s steps(2) infinite alternate}
+.hpb-bomb .em{opacity:0;animation:hpbEmberUp 1s ease-out infinite}.hpb-bomb .e2{animation-delay:.33s}.hpb-bomb .e3{animation-delay:.66s}
+@keyframes hpbWob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-2px)}}
+@keyframes hpbSparkle{from{transform:scale(.6) rotate(0)}to{transform:scale(1.25) rotate(45deg)}}
+@keyframes hpbEmberUp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(6px,-16px)}}
+.hpb-bomb.hpb-fly{transition:none;z-index:6;filter:drop-shadow(0 0 12px #ffb35c)}
+.hpb-trail{position:absolute;z-index:3;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(circle,#ffe36b,#ff5a3d 60%,transparent 72%);animation:hpbTrail .5s ease-out forwards}
+@keyframes hpbTrail{to{transform:translate(-50%,-50%) scale(.1);opacity:0}}
+.hpb-p{animation:hpbIn .5s backwards;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes hpbIn{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+.hotpot.hot .hpb-p.holder .hpb-av{animation:hpbHolder 1s ease-in-out infinite,hpbJit .16s linear infinite}
+@keyframes hpbJit{0%,100%{translate:0 0}25%{translate:-1.5px 1px}50%{translate:1.5px -1px}75%{translate:-1px -1.5px}}
+.hpb-p.hit .hpb-av{animation:hpbHit .45s}
+@keyframes hpbHit{0%,100%{translate:0 0}20%{translate:-5px 0;border-color:#ff4f6b;box-shadow:0 0 18px #ff4f6b}40%{translate:5px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+.hpb-p.catch .hpb-av{animation:hpbCatch .5s ease-out}
+@keyframes hpbCatch{0%{scale:1}35%{scale:1.38;box-shadow:0 0 0 8px #ffd15c88,0 0 26px #ffd15c}100%{scale:1}}
+.hpb-p.ko .hpb-av{animation:hpbKO .9s ease-out}
+@keyframes hpbKO{0%{scale:1;filter:brightness(1)}20%{scale:1.5;rotate:-20deg;filter:brightness(3)}60%{scale:.8;rotate:25deg;filter:brightness(1.4)}100%{scale:1;rotate:0deg;filter:none}}
+.hpb-p.shielded::before{content:'';position:absolute;left:50%;top:23px;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #8de9ff;background:radial-gradient(circle,#8de9ff11 40%,#8de9ff55);box-shadow:0 0 14px #8de9ff99;pointer-events:none;animation:hpbBubble 1.6s ease-in-out infinite}
+.hpb-p.shieldpop::before{content:'';position:absolute;left:50%;top:23px;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #8de9ff;pointer-events:none;animation:hpbShieldPop .6s ease-out forwards}
+@keyframes hpbBubble{0%,100%{scale:1;opacity:.85}50%{scale:1.1;opacity:1}}
+@keyframes hpbShieldPop{to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+.hpb-pop{position:absolute;z-index:8;padding:2px 8px;border-radius:99px;font:400 15px var(--display);color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 2px 0 #0009,0 0 10px #000a;animation:hpbPop 1.15s ease-out forwards}
+.hpb-pop.good{color:#8dffbd}.hpb-pop.bad{color:#ff8fa3}.hpb-pop.pow{color:#ffe27a}
+@keyframes hpbPop{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}15%{opacity:1;transform:translate(-50%,-90%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}
+.hpb-boom{position:absolute;z-index:7;width:0;height:0;pointer-events:none}
+.hpb-boom i{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%)}
+.hpb-boom .core{width:96px;height:96px;background:radial-gradient(circle,#fff 0,#ffe36b 22%,#ff8a3d 48%,#ff3d2a 70%,transparent 71%);animation:hpbCore .7s ease-out forwards}
+.hpb-boom .wave{width:40px;height:40px;border:3px solid #ffd15c;animation:hpbWave .85s ease-out forwards}
+.hpb-boom .w2{border-color:#ff5a3d;animation-delay:.12s;opacity:0}
+.hpb-boom .smoke{width:64px;height:64px;background:radial-gradient(circle,#4a2f4acc,transparent 70%);animation:hpbSmoke 1.3s ease-out forwards}
+.hpb-boom .sp{width:var(--s);height:var(--s);background:var(--c);box-shadow:0 0 8px var(--c);animation:hpbSp .8s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes hpbCore{0%{transform:translate(-50%,-50%) scale(.1);opacity:1}45%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+@keyframes hpbWave{0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}100%{transform:translate(-50%,-50%) scale(5);opacity:0}}
+@keyframes hpbSmoke{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-190%) scale(2.6);opacity:0}}
+@keyframes hpbSp{0%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 24px)) scale(.2);opacity:0}}
+.hpb-msg.in{animation:hpbMsg .35s ease-out}
+@keyframes hpbMsg{0%{opacity:0;transform:translateY(7px);border-color:#ffd15c}100%{opacity:1;transform:none}}
+.hpb-target{animation:hpbIn .3s backwards;animation-delay:calc(var(--j,0)*55ms);transition:transform .12s,border-color .12s,background .12s}
+.hpb-target:hover{border-color:#ffd15c;background:#1c1546}.hpb-target:active{transform:scale(.95)}
+.hpb-tool:not(:disabled){border-color:#ffd15c;animation:hpbPulse 1.3s ease-in-out infinite}
+@media(max-width:380px){.hpb-bomb{width:30px;height:35px}.hpb-p.shielded::before,.hpb-p.shieldpop::before{top:20px;width:50px;height:50px}}
 body[data-m="Blast Past"].q-open #arena{flex-direction:column;overflow-y:auto}
 body[data-m="Blast Past"].q-open #arena>#mv{flex:0 0 auto;min-height:0;overflow:visible}
 body[data-m="Blast Past"].q-open .hpb-ring{height:min(30vh,240px);min-height:205px}
@@ -5176,15 +5234,16 @@ const HPB_POWER={
   freeze:{e:'❄️',name:'Freeze',hint:'Pause the fuse for 5 seconds'}
 };
 const HPB_KEYS=['shield','skip','reverse','freeze'];
+const HPB_BOMB='<svg viewBox="0 0 48 56" aria-hidden="true"><circle cx="24" cy="35" r="19" fill="#141526"/><circle cx="22" cy="33" r="17" fill="#25273d"/><ellipse cx="16.5" cy="26" rx="5.5" ry="3.5" fill="#fff" opacity=".28" transform="rotate(-32 16.5 26)"/><rect x="19" y="10" width="12" height="9" rx="2.5" fill="#6a6f8c"/><rect x="19" y="14" width="12" height="2" fill="#3b3e57"/><path d="M27 10C27 4 35 5 37 1" stroke="#d9a65a" stroke-width="2.6" fill="none" stroke-linecap="round"/><g class="sp"><path d="M37-5L38.6-.6 43 1 38.6 2.6 37 7 35.4 2.6 31 1 35.4-.6Z" fill="#ffe36b"/><circle cx="37" cy="1" r="2" fill="#fff"/></g><circle class="em" cx="37" cy="1" r="1.6" fill="#ff8a3d"/><circle class="em e2" cx="36" cy="0" r="1.3" fill="#ffd15c"/><circle class="em e3" cx="38" cy="2" r="1.2" fill="#ff5a3d"/></svg>';
 function hpbArenaHTML(){
-  const ps=G.P.map((p,k)=>`<div class="hpb-p" id="hpbP${k}"><span class="hpb-av">${svg(p.a)}</span><b>${soloEsc(p.n)}</b><em id="hpbTag${k}">${p.me?'YOU':''}</em></div>`).join('');
+  const ps=G.P.map((p,k)=>`<div class="hpb-p" id="hpbP${k}" style="--i:${k}"><span class="hpb-av">${svg(p.a)}</span><b>${soloEsc(p.n)}</b><em id="hpbTag${k}">${p.me?'YOU':''}</em></div>`).join('');
   return `<div class="hotpot" id="hpb">
     <div class="hpb-top"><span>ROUND <b id="hpbRound">1</b></span><span><b id="hpbAlive">${G.P.length}</b>/<span id="hpbTotal">${G.P.length}</span> LEFT</span><span class="hpb-fuse" id="hpbFuse" aria-label="Hidden fuse">💣<i></i></span></div>
     <div class="hpb-duel" id="hpbDuel"></div>
     <div class="hpb-ring" id="hpbRing">
       <svg class="hpb-arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="hpbArrowHead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ffd15c"></path></marker></defs><line id="hpbLine" x1="0" y1="0" x2="0" y2="0" stroke="#ffd15c" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#hpbArrowHead)" opacity="0"></line></svg>
       ${ps}
-      <div class="hpb-bomb" id="hpbBomb">💣</div>
+      <div class="hpb-bomb" id="hpbBomb">${HPB_BOMB}</div>
       <div class="hpb-center" id="hpbCenter">HIDDEN FUSE</div>
     </div>
     <div class="hpb-msg" id="hpbMsg">The bomb is looking for its first victim…</div>
@@ -5214,6 +5273,7 @@ function hpbRender(){
   $('#hpbTotal').textContent=G.P.length;
   $('#hpbDuel').textContent=h.duelMatch?'DUEL · '+(h.duelWins[0]||0)+'–'+(h.duelWins[1]||0):'';
   $('#hpbRing').classList.toggle('duel',duel);
+  {const frz=Date.now()<h.freezeUntil;root.classList.toggle('hot',!G.over&&!frz&&h.status==='question'&&h.fuse>0&&h.fuse<=10);root.classList.toggle('frozen',frz&&!G.over)}
   G.P.forEach((p,k)=>{
     const el=$('#hpbP'+k);if(!el)return;
     const visible=!duel||!p.out;
@@ -5223,6 +5283,7 @@ function hpbRender(){
     el.style.left=x+'%';el.style.top=y+'%';
     el.classList.toggle('out',!!p.out);
     el.classList.toggle('me',!!p.me);
+    el.classList.toggle('shielded',k===0&&!!h.shield&&!p.out);
     el.classList.toggle('holder',!p.out&&k===h.holder);
     const tag=$('#hpbTag'+k);
     if(tag)tag.textContent=p.out?'OUT':(k===h.holder?'HOLDER':(p.me?'YOU':''));
@@ -5232,7 +5293,7 @@ function hpbRender(){
     const hp=G.P[h.holder];
     if(hp&&!hp.out&&!G.over){
       const [x,y]=hpbPos(h.holder,duel,alive);
-      bomb.style.display='';bomb.style.left=x+'%';bomb.style.top=y+'%';
+      bomb.style.display='';bomb.style.visibility=(h.flyUntil||0)>Date.now()?'hidden':'';bomb.style.left=x+'%';bomb.style.top=y+'%';
       bomb.classList.toggle('passing',!!(h.arrow&&Date.now()<h.arrow.until));
     }else bomb.style.display='none';
   }
@@ -5246,7 +5307,7 @@ function hpbRender(){
   }
   const fuse=$('#hpbFuse');
   if(fuse){fuse.classList.toggle('frozen',Date.now()<h.freezeUntil);fuse.classList.toggle('hot',h.fuse<=10);fuse.classList.toggle('off',!!G.over);}
-  $('#hpbMsg').textContent=h.msg||'';
+  {const m=$('#hpbMsg'),t=h.msg||'';if(m&&m.dataset.t!==t){m.dataset.t=t;m.textContent=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in')}}
   const holderMe=!G.P[0].out&&h.holder===0&&h.status==='question'&&!G.over;
   const pw=h.power||[];
   const slot=i=>pw[i]?`<button class="hpb-tool" onclick="hpbUse('${pw[i]}')" ${holderMe?'':'disabled'} title="${HPB_POWER[pw[i]].hint}"><span>${HPB_POWER[pw[i]].e}</span><b>${HPB_POWER[pw[i]].name}</b></button>`:'<span class="hpb-slot empty">＋</span>';
@@ -5333,12 +5394,14 @@ function hpbResolve(ok,bot,elapsed,q){
     p.s+=10+(elapsed<3?5:0);h.streak=(h.streak||0)+1;
     if(!bot&&h.streak%3===0)hpbGrant();
     h.msg='✅ '+p.n+' answered correctly.';
+    hpbPop(h.holder,'+'+(10+(elapsed<3?5:0))+(elapsed<3?' FAST':''),'good');if(!bot)snd('ok');
     if(!bot)(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:true,t:elapsed,my:'Correct',c:ans(q),qt:q.t,topic:q.topic||''});
     hpbRender();board();
     setTimeout(()=>hpbAfterCorrect(bot),550);
   }else{
     h.streak=0;h.fuse=Math.max(0,h.fuse-1-Math.floor(Math.random()*2));
     h.msg='❌ Wrong — the fuse just got shorter.';
+    hpbPop(h.holder,'FUSE −','bad');hpbHit(h.holder,'hit');if(!bot)snd('no');
     if(!bot){(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:false,t:elapsed,my:G.typed||'No answer',c:ans(q),qt:q.t,topic:q.topic||''});(G.mq=G.mq||[]).push(q)}
     hpbRender();
     setTimeout(()=>{h.busy=false;if(h.fuse<=0)hpbExplode();else hpbNextQuestion()},650);
@@ -5364,7 +5427,7 @@ function hpbAfterCorrect(bot){
   }
   const targets=alive.filter(k=>k!==h.holder&&(alive.length<=3||k!==h.from));
   h.busy=false;
-  $('#box').innerHTML='<div class="hpb-pass"><b>Correct! Who gets the bomb?</b><p>Choose carefully — the fuse is still running.</p><div class="hpb-targets">'+targets.map(k=>`<button class="hpb-target" onclick="hpbPassTo(${k})"><span>${svg(G.P[k].a)}</span><b>${soloEsc(G.P[k].n)}</b></button>`).join('')+'</div></div>';
+  $('#box').innerHTML='<div class="hpb-pass"><b>Correct! Who gets the bomb?</b><p>Choose carefully — the fuse is still running.</p><div class="hpb-targets">'+targets.map((k,j)=>`<button class="hpb-target" style="--j:${j}" onclick="hpbPassTo(${k})"><span>${svg(G.P[k].a)}</span><b>${soloEsc(G.P[k].n)}</b></button>`).join('')+'</div></div>';
   hpbRender();
 }
 function hpbPassTo(target){
@@ -5372,22 +5435,22 @@ function hpbPassTo(target){
   const old=h.holder;h.from=old;h.holder=target;h.arrow={from:old,to:target,until:Date.now()+1100};
   h.status='question';h.busy=false;
   if(G.P.filter(p=>!p.out).length===2)h.fuse=Math.min(h.fuse,10+Math.floor(Math.random()*8));
-  h.msg='💣 Passed to '+G.P[target].n+'!';hpbBegin();
+  h.msg='💣 Passed to '+G.P[target].n+'!';hpbFly(old,target);hpbBegin();
 }
 function hpbGrant(){
   const h=G.hpb;if(!h)return;
   const open=HPB_KEYS.filter(k=>!(h.power||[]).includes(k));
   if(!open.length||h.power.length>=2)return;
   const k=open[Math.floor(Math.random()*open.length)];h.power.push(k);
-  h.msg='⚡ 3-answer streak — '+HPB_POWER[k].name+' earned!';toast('⚡ '+HPB_POWER[k].name+' earned');snd('win');
+  h.msg='⚡ 3-answer streak — '+HPB_POWER[k].name+' earned!';hpbPop(0,'⚡ '+HPB_POWER[k].name,'pow');toast('⚡ '+HPB_POWER[k].name+' earned');snd('win');
 }
 function hpbUse(k){
   const h=G.hpb;if(!h||G.over||h.holder!==0||G.P[0].out)return toast('Only the bomb holder can use that');
   const i=(h.power||[]).indexOf(k);if(i<0)return;
-  if(k==='shield'){h.power.splice(i,1);h.shield=1;h.msg='🛡️ Shield ready — the next explosion will not eliminate you.'}
+  if(k==='shield'){h.power.splice(i,1);h.shield=1;h.msg='🛡️ Shield ready — the next explosion will not eliminate you.';hpbPop(0,'🛡️ SHIELD','pow');hpbSfx('shield')}
   else if(k==='skip'){if(h.status!=='question')return;h.power.splice(i,1);h.msg='⏭️ Question skipped.';hpbNextQuestion()}
-  else if(k==='reverse'){if(h.from<0||G.P[h.from].out)return toast('No one to reverse to');h.power.splice(i,1);h.msg='↩️ Reverse! The bomb goes back.';hpbPassTo(h.from)}
-  else if(k==='freeze'){h.power.splice(i,1);h.freezeUntil=Date.now()+5000;h.msg='❄️ Fuse frozen for 5 seconds.'}
+  else if(k==='reverse'){if(h.from<0||G.P[h.from].out)return toast('No one to reverse to');h.power.splice(i,1);h.msg='↩️ Reverse! The bomb goes back.';hpbPop(0,'↩️ REVERSE','pow');hpbPassTo(h.from)}
+  else if(k==='freeze'){h.power.splice(i,1);h.freezeUntil=Date.now()+5000;h.msg='❄️ Fuse frozen for 5 seconds.';hpbPop(0,'❄️ FROZEN','pow');hpbSfx('freeze')}
   hpbRender();board();
 }
 function hpbTick(){
@@ -5396,6 +5459,7 @@ function hpbTick(){
   if(!h.busy){
     h.fuse=Math.max(0,(h.fuse||0)-1);
     if(h.fuse<=0){hpbExplode();return}
+    if(h.fuse<=5)snd('tick');
   }
   if(h.status==='question'&&h.holder===0&&!G.P[0].out&&!h.busy){
     h.answerLeft=Math.max(0,(h.answerLeft||0)-1);
@@ -5423,8 +5487,9 @@ function hpbExplode(){
   }
   if(h.holder===0&&h.shield){
     h.shield=0;h.fuse=15;h.busy=false;h.msg='🛡️ Shield saved you from the blast!';
-    flash('#ffd15c66');snd('win');hpbRender();board();setTimeout(()=>hpbNextQuestion(),600);return;
+    flash('#ffd15c66');snd('win');hpbSfx('shield');hpbPop(0,'🛡️ SAVED!','pow');hpbHit(0,'shieldpop',650);hpbRender();board();setTimeout(()=>hpbNextQuestion(),600);return;
   }
+  hpbBoom(h.holder);
   p.out=1;p.mood='sad';
   if(h.holder!==0&&!G.P[0].out)h.survived=(h.survived||0)+1;
   const scale=h.duelMatch?.5:1;
@@ -5452,7 +5517,71 @@ function hpbEnd(){
   order.forEach((p,i)=>{if(bonus[i])p.s+=Math.round(bonus[i]*scale)});
   G.win=winner&&winner.me?1:0;
   h.msg=winner?('👑 '+(winner.me?'You survived the bomb!':winner.n+' survived the bomb!')):'Game over';
+  {const wi=G.P.indexOf(winner);if(wi>=0){hpbRender();hpbPop(wi,'👑 WINNER','good');burst(innerWidth/2,innerHeight*.4,70);snd('win')}}
   hpbRender();board();setTimeout(finish,1300);
+}
+/* --- Blast Past: effects --- */
+function hpbPx(k){const alive=G.P.map((p,i)=>p.out?-1:i).filter(i=>i>=0);return hpbPos(k,alive.length===2,alive)}
+function hpbPop(k,txt,cls){
+  const ring=$('#hpbRing');if(!ring||!G.P[k])return;
+  const [x,y]=hpbPx(k),e=document.createElement('span');
+  e.className='hpb-pop '+(cls||'');e.textContent=txt;e.style.left=x+'%';e.style.top=y+'%';
+  ring.appendChild(e);setTimeout(()=>e.remove(),1300);
+}
+function hpbHit(k,cls,ms){
+  const el=$('#hpbP'+k);if(!el)return;
+  el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  setTimeout(()=>el.classList.remove(cls),ms||600);
+}
+function hpbFly(a,b){
+  const ring=$('#hpbRing'),h=G.hpb;
+  if(!ring||!h||!G.P[a]||!G.P[b])return;
+  hpbSfx('whoosh');
+  if(calmMotion()||!ring.animate){hpbHit(b,'catch');return}
+  const r=ring.getBoundingClientRect(),[x1,y1]=hpbPx(a),[x2,y2]=hpbPx(b);
+  const dx=(x2-x1)/100*r.width,dy=(y2-y1)/100*r.height,arc=-Math.min(70,Math.hypot(dx,dy)*.45);
+  const f=document.createElement('div');
+  f.className='hpb-bomb hpb-fly';f.innerHTML=HPB_BOMB;f.style.left=x1+'%';f.style.top=y1+'%';
+  ring.appendChild(f);h.flyUntil=Date.now()+700;
+  const T='translate(-50%,-50%) ';
+  const anim=f.animate([
+    {transform:T+'translate(0,0) scale(1) rotate(0deg)'},
+    {transform:T+`translate(${dx/2}px,${dy/2+arc}px) scale(1.55) rotate(200deg)`,offset:.5},
+    {transform:T+`translate(${dx}px,${dy}px) scale(1) rotate(400deg)`}
+  ],{duration:620,easing:'cubic-bezier(.3,.1,.3,1)'});
+  const tr=setInterval(()=>{
+    const q=f.getBoundingClientRect(),d=document.createElement('i');
+    d.className='hpb-trail';d.style.left=(q.left+q.width/2-r.left)+'px';d.style.top=(q.top+q.height/2-r.top)+'px';
+    ring.appendChild(d);setTimeout(()=>d.remove(),500);
+  },40);
+  let done=false;
+  const fin=()=>{if(done)return;done=true;clearInterval(tr);f.remove();h.flyUntil=0;hpbRender();hpbHit(b,'catch')};
+  anim.onfinish=fin;anim.oncancel=fin;setTimeout(fin,900);
+}
+function hpbBoom(k){
+  const ring=$('#hpbRing');if(!ring||!G.P[k])return;
+  hpbSfx('boom');
+  const root=$('#hpb');if(root){root.classList.add('blast');setTimeout(()=>root.classList.remove('blast'),700)}
+  hpbHit(k,'ko',1000);
+  if(calmMotion())return;
+  const [x,y]=hpbPx(k),b=document.createElement('div');
+  b.className='hpb-boom';b.style.left=x+'%';b.style.top=y+'%';
+  let s='<i class="core"></i><i class="wave"></i><i class="wave w2"></i><i class="smoke"></i>';
+  for(let i=0;i<14;i++){const a=Math.random()*6.283,d=40+Math.random()*70;s+=`<i class="sp" style="--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--s:${3+Math.random()*5}px;--c:${['#ffe36b','#ff8a3d','#ff4f3d','#fff'][i%4]}"></i>`}
+  b.innerHTML=s;ring.appendChild(b);setTimeout(()=>b.remove(),1400);
+}
+function hpbSfx(k){
+  if(mute)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const n=AC.currentTime;
+    const tone=(f1,f2,s,d,w,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(f1,n+s);o.frequency.exponentialRampToValueAtTime(f2,n+s+d);g.gain.setValueAtTime(v,n+s);g.gain.exponentialRampToValueAtTime(.001,n+s+d);o.connect(g);g.connect(AC.destination);o.start(n+s);o.stop(n+s+d)};
+    const noise=(d,f1,f2,v,type)=>{const len=Math.floor(AC.sampleRate*d),buf=AC.createBuffer(1,len,AC.sampleRate),a=buf.getChannelData(0);for(let i=0;i<len;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;fl.type=type;fl.frequency.setValueAtTime(f1,n);fl.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);src.connect(fl);fl.connect(g);g.connect(AC.destination);src.start(n)};
+    if(k==='boom'){noise(.9,1400,60,.5,'lowpass');tone(120,35,0,.7,'sine',.45)}
+    else if(k==='whoosh')noise(.38,500,2600,.2,'bandpass');
+    else if(k==='freeze')[1800,2400,3100].forEach((f,i)=>tone(f,f*1.02,i*.07,.25,'sine',.07));
+    else if(k==='shield'){tone(420,840,0,.3,'triangle',.13);tone(840,1260,.12,.3,'triangle',.09)}
+  }catch(e){}
 }
 function hpbStatsHTML(){
   const s=(G.hpb&&G.hpb.stats)||{answers:0,correct:0,fastest:null};
