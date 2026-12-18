@@ -386,10 +386,6 @@ begin
   if v_uid is null then raise exception 'not_authenticated'; end if;
   if length(v_msg) < 3 then raise exception 'report_too_short'; end if;
   if length(v_msg) > 2000 then raise exception 'report_too_long'; end if;
-  if (select count(*) from public.bug_reports
-       where user_id = v_uid and created_at > now() - interval '1 day') >= 10 then
-    raise exception 'too_many_reports';
-  end if;
 
   insert into public.bug_reports (user_id, message, page)
   values (v_uid, v_msg, left(coalesce(p_page, ''), 200))

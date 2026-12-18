@@ -153,6 +153,7 @@ Deno.serve(async (req: Request) => {
       case 'status': return await status(userClient)
       case 'summary':
       case 'questions':
+      case 'reword':
       case 'ask': break
       default: return fail('bad_request', 400, 'Unknown action.')
     }
@@ -173,10 +174,10 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const count = action === 'questions'
+    const count = action === 'questions' || action === 'reword'
       ? Math.min(Math.max(Number(body.count) || 8, 1), MAX_QUESTIONS)
       : 0
-    const types = action === 'questions' ? pickTypes(body.types) : []
+    const types = action === 'questions' || action === 'reword' ? pickTypes(body.types) : []
 
     /* Charge before the call: a request the provider rejects still cost a
        round trip, and charging first means two tabs cannot spend 2x. A
@@ -192,6 +193,7 @@ Deno.serve(async (req: Request) => {
     try {
       if (action === 'summary') payload = await doSummary(lesson)
       else if (action === 'questions') payload = await doQuestions(lesson, count, types)
+      else if (action === 'reword') payload = await doReword(lesson, count, types, body.questions)
       else payload = await doAsk(lesson, String(body.question ?? ''))
     } catch (e) {
       await refund(uid, 1, count)
@@ -553,9 +555,11 @@ function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
     `- tf balance: about half of the tf statements must be false. A false statement changes exactly one fact (swap two terms, a number, or a place) so it looks right at a glance. Never send a set of tf questions where almost every answer is true.\n` +
     `- id: one short answer (1-4 words), up to 3 accepted spellings in "answer".\n` +
     `- en: the question must ask for 2-4 specific items; "answer" lists exactly those items, 1-3 words each.\n` +
-    `- Spread the questions across the whole lesson, not just the first paragraph.\n` +
-    `- Do not repeat a question. Do not use "all of the above" or joke options.\n` +
-    `- Ask the content directly. Do not start with "Based from this sentence", "In this sentence", "Make the sentence full", "Complete the sentence", "Fill in the blank", or any reference to the sentence, statement, passage, or text.\n\n` +
+    `- Cover the entire lesson from beginning to end. Use every paragraph and section. Ask about each distinct fact, definition, example, number, person, process, or relationship before asking about the same fact again.\n` +
+    `- If the lesson has fewer distinct facts than the requested count, reword an existing question with a different sentence structure and keep the same answer. Never send the same question twice.\n` +
+    `- Do not use "all of the above" or joke options.\n` +
+    `- Never use generic instruction stems such as "Which choice is correct?", "Select the best answer", "Choose the correct option", "Identify the term", "What is the term?", "State whether...", "Mark this...", "Complete the sentence", or "Fill in the blank". Ask the content directly.\n` +
+    `- Do not start with "Based from this sentence", "In this sentence", "Make the sentence full", or any reference to the sentence, statement, passage, or text.\n\n` +
     `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
 }
 
@@ -576,10 +580,12 @@ function testPrompt(lesson: Lesson, count: number, types: QType[]): string {
     `- tf: a single statement (not a question), answer true or false; about half must be false, each changing exactly one fact.\n` +
     `- id: one short answer (1-4 words), up to 3 accepted spellings in \"answer\".\n` +
     `- en: the question asks for 2-4 specific items; \"answer\" lists exactly those items, 1-3 words each.\n` +
-    `- Cover the whole lesson, not just the first paragraph. Do not repeat a question or test the same fact twice.\n` +
+    `- Cover the entire lesson from beginning to end. Use every paragraph and section. Ask about each distinct fact, definition, example, number, person, process, or relationship before testing the same fact again.\n` +
+    `- If the lesson has fewer distinct facts than the requested count, reword an existing question with a different sentence structure and keep the same answer. Never send the same question twice.\n` +
     `- Never mention the handout, lesson, notes, text, reading, module, or source in the question or choices. Never write \"According to the handout\", \"Based from the handout\", \"Based on the handout\", \"From the lesson\", \"In the text\", or anything similar. Ask the content directly.\n` +
     `- Do not use \"all of the above\", \"none of the above\", \"both A and B\" or joke options.\n` +
-    `- Ask the content directly. Do not start with \"Based from this sentence\", \"In this sentence\", \"Make the sentence full\", \"Complete the sentence\", \"Fill in the blank\", or any reference to the sentence, statement, passage, or text.\n\n` +
+    `- Never use generic instruction stems such as \"Which choice is correct?\", \"Select the best answer\", \"Choose the correct option\", \"Identify the term\", \"What is the term?\", \"State whether...\", \"Mark this...\", \"Complete the sentence\", or \"Fill in the blank\". Ask the content directly.\n` +
+    `- Do not start with \"Based from this sentence\", \"In this sentence\", \"Make the sentence full\", or any reference to the sentence, statement, passage, or text.\n\n` +
     `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
 }
 
@@ -599,6 +605,80 @@ async function doQuestions(lesson: Lesson, count: number, types: QType[]): Promi
   const rows = normalizeAll(list, types, count)
   if (!rows.length) throw new Error('model returned no usable questions')
   return { questions: rows, requested: count, truncated: lesson.truncated }
+}
+
+function rewordPrompt(lesson: Lesson, count: number, types: QType[], originals: Row[]): string {
+  const lines = originals.slice(0, 40).map((q, i) => {
+    const answer = q.type === 'mc'
+      ? q.choices[0]
+      : q.type === 'tf'
+        ? (q.answer ? 'True' : 'False')
+        : Array.isArray(q.answer) ? q.answer.join(', ') : String(q.answer ?? '')
+    return `${i + 1}. [${q.type}] ${q.prompt} | answer: ${answer}`
+  }).join('\n')
+  return `Rewrite ${count} quiz questions from this lesson so each one asks the same fact in a genuinely different way.\n\n` +
+    `${languageRule(lesson)}\n` +
+    `Allowed types: ${types.join(', ')}. Return ONLY these types.\n` +
+    `Return JSON exactly like this:\n` +
+    `{"questions":[` +
+    `{"type":"mc","prompt":"...","choices":["correct answer","wrong","wrong","wrong"],"answer":"correct answer","topic":"..."},` +
+    `{"type":"tf","prompt":"...","answer":true,"topic":"..."},` +
+    `{"type":"id","prompt":"...","answer":["accepted answer"],"topic":"..."},` +
+    `{"type":"en","prompt":"Name the two ...","answer":["item one","item two"],"topic":"..."}]}\n\n` +
+    `Rules:\n` +
+    `- Keep the same answer and the same fact as the original. Do not invent new facts.\n` +
+    `- Use a different sentence structure from the original. A prefix such as "Which choice is correct?" is NOT a reword.\n` +
+    `- Every prompt must be a complete question that ends with a question mark. Do not send a fragment or a statement.\n` +
+    `- Never use generic instruction stems such as "Which choice is correct?", "Select the best answer", "Choose the correct option", "Identify the term", "What is the term?", "State whether...", "Mark this...", "Complete the sentence", or "Fill in the blank". Ask the content directly.\n` +
+    `- Do not mention the sentence, statement, passage, text, handout, lesson, notes, reading, module, or source.\n` +
+    `- Use the whole lesson. If a fact is not in the originals, prefer a fact from a different part of the lesson before reusing one.\n` +
+    `- mc: exactly 4 choices, only one correct, "answer" must be one of the choices. Keep choices short (1-3 words) and the correct choice must not be the longest.\n` +
+    `- tf: one short statement, answer true or false.\n` +
+    `- id: one short answer (1-4 words).\n` +
+    `- en: ask for 2-4 specific items; list exactly those items in "answer".\n\n` +
+    `ORIGINAL QUESTIONS:\n${lines}\n\n` +
+    `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
+}
+
+function incomingQuestions(raw: unknown): Row[] {
+  if (!Array.isArray(raw)) return []
+  const out: Row[] = []
+  for (const item of raw.slice(0, 40)) {
+    const o = (item ?? {}) as Record<string, unknown>
+    const type = String(o.type ?? o.t ?? '').toLowerCase() as QType
+    if (!TYPES.includes(type)) continue
+    const prompt = clean(stripMetaReference(String(o.prompt ?? o.q ?? '')), PROMPT_MAX)
+    if (prompt.length < 8) continue
+    const answer = o.answer ?? o.c ?? o.a
+    if (type === 'mc') {
+      const choices = Array.isArray(o.choices) ? o.choices : (Array.isArray(o.a) ? o.a : [])
+      const cleanChoices = choices.map((c) => clean(String(c), CHOICE_MAX + 20)).filter(Boolean).slice(0, 4)
+      if (cleanChoices.length < 2) continue
+      out.push({ type, prompt, choices: cleanChoices, answer: cleanChoices[0], topic: clean(String(o.topic ?? ''), 60) })
+    } else if (type === 'tf') {
+      out.push({ type, prompt, choices: [], answer: !!answer, topic: clean(String(o.topic ?? ''), 60) })
+    } else {
+      const list = Array.isArray(answer) ? answer.map((a) => clean(String(a), 60)).filter(Boolean) : [clean(String(answer ?? ''), 60)].filter(Boolean)
+      if (!list.length) continue
+      out.push({ type, prompt, choices: [], answer: list, topic: clean(String(o.topic ?? ''), 60) })
+    }
+  }
+  return out
+}
+
+async function doReword(lesson: Lesson, count: number, types: QType[], raw: unknown): Promise<Record<string, unknown>> {
+  const originals = incomingQuestions(raw)
+  if (!originals.length) throw new Error('no original questions')
+  if (MOCK) return { questions: originals.slice(0, count), requested: count, reworded: true }
+  const rawReply = await chat([
+    { role: 'system', content: SYSTEM },
+    { role: 'user', content: rewordPrompt(lesson, count, types, originals) },
+  ], Math.min(3500, 260 * count + 500))
+  const data = parseJsonLoose(rawReply)
+  const list = Array.isArray(data?.questions) ? (data!.questions as unknown[]) : []
+  const rows = normalizeAll(list, types, count).filter((q) => /\?\s*$/.test(q.prompt))
+  if (!rows.length) throw new Error('model returned no usable questions')
+  return { questions: rows, requested: count, reworded: true }
 }
 
 async function doAsk(lesson: Lesson, question: string): Promise<Record<string, unknown>> {
@@ -677,6 +757,11 @@ function normalizeAll(raw: unknown[], types: QType[], count: number): Row[] {
 function stripMetaReference(text: string): string {
   let out = String(text ?? '')
     .replace(/^\s*(?:according to|based (?:from|on)|base (?:from|on)|from|in|using|given|as (?:discussed|presented|shown|stated) in)\s+(?:this|the|the given|the following)?\s*(?:handout|lesson|notes?|text|reading|module|material|source|sentence|statement|passage|paragraph|selection|quote)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:which|what)\s+(?:choice|option|answer|response)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|true)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:select|choose|pick)\s+(?:the\s+)?(?:best|correct|right|appropriate|most\s+appropriate)\s+(?:answer|option|choice|response)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:which|what)\s+of\s+(?:these|the\s+following)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|true)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:identify|name|state|give)\s+(?:the\s+)?(?:correct|best|right)\s+(?:answer|option|choice|term|word)\b\s*[.,;:!?—–-]*\s*/i, '')
+    .replace(/^\s*(?:answer|respond\s+to)\s+(?:the\s+following|this)\b\s*[.,;:!?—–-]*\s*/i, '')
     .replace(/^\s*(?:make|complete|finish|fill(?:\s+in)?|supply|write)\s+(?:the|this)?\s*(?:sentence|statement|passage|paragraph)\s*(?:full|complete)?\b\s*[.,;:!?—–-]*\s*/i, '')
     .replace(/^\s*(?:identify|name|find|state|give|write|supply|select|choose|pick|answer|list)\s+(?:the|this)?\s*(?:missing|correct|best)?\s*(?:term|word|answer|option|choice|item|items|terms|words)\b\s*[.,;:!?—–-]*\s*/i, '')
     .replace(/^\s*(?:which|what)\s+(?:term|word|option|choice|answer)\s+(?:correctly\s+)?(?:completes|fits|is\s+missing|is\s+correct|is\s+the\s+answer)\b(?:\s+(?:this|that|it|the)(?:\s+(?:sentence|statement|question|passage))?)?\s*[.,;:!?—–-]*\s*/i, '')
