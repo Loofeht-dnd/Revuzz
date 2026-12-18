@@ -916,9 +916,9 @@ body.rm .cc *,body.rm .cc,.rm .cc:after{animation:none!important}
 @keyframes gtKO{0%,40%{filter:none;opacity:1;border-color:var(--cline)}55%,100%{filter:grayscale(1);opacity:.35;border-color:var(--red)}}
 
 
-/* ===== Hot Potato Bomb ===== */
-body[data-m="Hot Potato Bomb"] #bg::after{background:radial-gradient(circle at 50% 28%,#ff5a3d66,#1a0505e6 78%)}
-body[data-m="Hot Potato Bomb"] #timer,body[data-m="Hot Potato Bomb"] #tbar{display:none}
+/* ===== Blast Past ===== */
+body[data-m="Blast Past"] #bg::after{background:radial-gradient(circle at 50% 28%,#ff5a3d66,#1a0505e6 78%)}
+body[data-m="Blast Past"] #timer,body[data-m="Blast Past"] #tbar{display:none}
 .hotpot{position:relative;padding:10px 8px 8px;border:3px solid #ff8a3d;border-radius:26px;background:radial-gradient(circle at 50% 18%,#3a1740,#190a2b 62%,#0b0719);box-shadow:inset 0 0 0 3px #7d160e,inset 0 0 50px #0009,0 10px 28px #0008;overflow:hidden}
 .hpb-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 3px 4px;color:#ffe9cf;font:900 9px/1.2 var(--body);letter-spacing:.7px;text-transform:uppercase}
 .hpb-top b{font:400 15px var(--display);color:#fff;letter-spacing:.3px}
@@ -968,16 +968,16 @@ body[data-m="Hot Potato Bomb"] #timer,body[data-m="Hot Potato Bomb"] #tbar{displ
 @keyframes hpbHolder{0%,100%{box-shadow:0 0 0 4px #ff5a3d55,0 0 18px #ff5a3d}50%{box-shadow:0 0 0 7px #ff5a3d22,0 0 30px #ff5a3d}}
 @keyframes hpbPass{0%{transform:translate(-50%,-50%) scale(.7) rotate(-18deg)}55%{transform:translate(-50%,-50%) scale(1.5) rotate(12deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @media(max-width:380px){.hpb-ring{height:38vh;min-height:235px}.hpb-p{width:58px}.hpb-av{width:36px;height:36px}.hpb-p b{font-size:8px}.hpb-bomb{font-size:25px}.hpb-msg{font-size:10px}.hpb-tool b{font-size:7px}}
-body[data-m="Hot Potato Bomb"].q-open #arena{flex-direction:column;overflow-y:auto}
-body[data-m="Hot Potato Bomb"].q-open #arena>#mv{flex:0 0 auto;min-height:0;overflow:visible}
-body[data-m="Hot Potato Bomb"].q-open .hpb-ring{height:min(30vh,240px);min-height:205px}
-body[data-m="Hot Potato Bomb"].q-open #arena>#qpop{position:static;inset:auto;display:block;order:2!important;padding:0 8px 12px;background:none;overflow:visible}
-body[data-m="Hot Potato Bomb"].q-open #qpop .qp{width:100%;max-width:none;margin:0}
-body[data-m="Hot Potato Bomb"].q-open #qpop .qcard{margin:0 0 6px;padding:10px 12px;border-radius:16px}
-body[data-m="Hot Potato Bomb"].q-open #qpop #qtext{font-size:17px!important;line-height:1.22}
-body[data-m="Hot Potato Bomb"].q-open #qpop #answers{gap:6px;grid-template-columns:1fr 1fr}
-body[data-m="Hot Potato Bomb"].q-open #qpop .ans{min-height:52px;font-size:13px;border-radius:14px;border-width:2px;padding:7px 8px}
-body[data-m="Hot Potato Bomb"].q-open #qpop .chips{display:flex;gap:4px;margin-bottom:5px}body[data-m="Hot Potato Bomb"].q-open #qpop .chip{font-size:10px;padding:3px 8px}
+body[data-m="Blast Past"].q-open #arena{flex-direction:column;overflow-y:auto}
+body[data-m="Blast Past"].q-open #arena>#mv{flex:0 0 auto;min-height:0;overflow:visible}
+body[data-m="Blast Past"].q-open .hpb-ring{height:min(30vh,240px);min-height:205px}
+body[data-m="Blast Past"].q-open #arena>#qpop{position:static;inset:auto;display:block;order:2!important;padding:0 8px 12px;background:none;overflow:visible}
+body[data-m="Blast Past"].q-open #qpop .qp{width:100%;max-width:none;margin:0}
+body[data-m="Blast Past"].q-open #qpop .qcard{margin:0 0 6px;padding:10px 12px;border-radius:16px}
+body[data-m="Blast Past"].q-open #qpop #qtext{font-size:17px!important;line-height:1.22}
+body[data-m="Blast Past"].q-open #qpop #answers{gap:6px;grid-template-columns:1fr 1fr}
+body[data-m="Blast Past"].q-open #qpop .ans{min-height:52px;font-size:13px;border-radius:14px;border-width:2px;padding:7px 8px}
+body[data-m="Blast Past"].q-open #qpop .chips{display:flex;gap:4px;margin-bottom:5px}body[data-m="Blast Past"].q-open #qpop .chip{font-size:10px;padding:3px 8px}
 
 /* ===== Guided dashboard tour ===== */
 #gd{position:fixed;inset:0;z-index:70;display:none}
@@ -1893,10 +1893,10 @@ er(4,'');$('#cfSum').textContent='Username: '+u+' · '+l+', '+f+(m?' '+m:'');$('
 function closeConfirmProf(){$('#confirmModal').classList.remove('on')}
 function confirmProf(){closeConfirmProf();const l=$('#pln').value.trim(),f=$('#pfn').value.trim(),m=$('#pmn').value.trim(),u=$('#pu').value.trim();
 {const rows=lbGet(),e=lbFind(rows,S.name);if(e)lbSave(rows)}Object.assign(S,{name:u,last:l,first:f,middle:m,full:l+', '+f+(m?' '+m:''),grade:E.grade,strand:E.strand,yr:E.yr});save();er(4,'');profileEditToggle(false);toast('Profile saved ✓');snd('ok');vib(30)}
-const GM=[['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1],['Card Clash','pink','🃏',1],['Hot Potato Bomb','red','💣',1]];
+const GM=[['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1],['Card Clash','pink','🃏',1],['Blast Past','red','💣',1]];
 /* Card Clash is open to everyone: question cards plus action cards. */
 function ccOpen(){return true}
-/* Hot Potato Bomb is an admin preview until its live multiplayer pass. */
+/* Blast Past is an admin preview until its live multiplayer pass. */
 function hpbOpen(){return !!(typeof S!=='undefined'&&S.isMaster)}
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
@@ -1917,7 +1917,7 @@ function masterAllUsers(){masterUI();toast('Account list refreshed')}
 function masterToggleRole(){toast('Teacher roles need the cloud bridge, internet and a teacher account')}
 function masterLaunch(mode){S.mode=mode;S.solo=true;if(!S.x.seen.includes(mode)){S.x.seen.push(mode);save();how(mode,()=>startGame())}else startGame()}
 let lt=[];
-const MC={Codebreaker:'#ffc83d','Territory Conquest':'#31e08a','Boss Battle':'#7b5cff','Tower Defense':'#22d3ee','Sky Climb':'#ff4f8b','Quiz Royale':'#ff8a3d','Card Clash':'#ff5ca8','Hot Potato Bomb':'#ff5a3d'};
+const MC={Codebreaker:'#ffc83d','Territory Conquest':'#31e08a','Boss Battle':'#7b5cff','Tower Defense':'#22d3ee','Sky Climb':'#ff4f8b','Quiz Royale':'#ff8a3d','Card Clash':'#ff5ca8','Blast Past':'#ff5a3d'};
 let wipeTimer=0;
 const WIPE_COLORS={cosmic:['#7b5cff','#22d3ee'],ocean:['#0ea5e9','#22d3ee'],sunset:['#ff8a3d','#ff4f8b'],forest:['#31e08a','#0f766e'],neon:['#ff4f8b','#22d3ee'],candy:['#ff8ab3','#ffc83d'],aurora:['#5ef2c0','#a78bfa'],lava:['#c084fc','#67e8f9'],galaxy:['#f5c46b','#8b5cf6'],sakura:['#ff9ec4','#ffd0e2'],matrix:['#5ef2a0','#0b7a4a'],storm:['#f5b942','#2dd4bf']};
 function wipePair(n){const t=(S&&S.x&&S.x.t)||'cosmic',p=WIPE_COLORS[t]||WIPE_COLORS.cosmic;return n==='game'&&MC[S.mode]?[p[0],MC[S.mode]]:p}
@@ -2026,10 +2026,10 @@ function joinRoom(){
       S.mp='';
       return toast('Card Clash is coming soon');
     }
-    if(room.mode==='Hot Potato Bomb'&&!hpbOpen()){
+    if(room.mode==='Blast Past'&&!hpbOpen()){
       try{RVMP.leave()}catch(e){}
       S.mp='';
-      return toast('Hot Potato Bomb is coming soon');
+      return toast('Blast Past is coming soon');
     }
     S.code=room.code;S.mp='guest';S.solo=false;
     if(room.mode)S.mode=room.mode;
@@ -2049,16 +2049,16 @@ const GART={
 'Boss Battle':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".24"><path d="M48 78c0-16 14-26 32-26s32 10 32 26v10c0 12-14 20-32 20s-32-8-32-20z"/></g><g fill="currentColor" opacity=".6"><circle cx="66" cy="74" r="5"/><circle cx="94" cy="74" r="5"/></g><g fill="currentColor" opacity=".2"><rect x="34" y="124" width="92" height="9" rx="4.5"/></g><g fill="currentColor" opacity=".4"><rect x="34" y="124" width="56" height="9" rx="4.5"/></g></svg>',
 'Tower Defense':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" opacity=".16"><path d="M8 44h30c12 0 12 26 0 26H30c-12 0-12 26 0 26h44c12 0 12 26 0 26h34"/></g><g fill="currentColor" opacity=".34"><rect x="48" y="30" width="16" height="16" rx="4"/><rect x="86" y="66" width="16" height="16" rx="4"/><rect x="116" y="40" width="16" height="16" rx="4"/></g></svg>',
 'Card Clash':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".18"><rect x="20" y="46" width="38" height="58" rx="8" transform="rotate(-12 39 75)"/><rect x="60" y="38" width="40" height="62" rx="8" transform="rotate(4 80 69)"/><rect x="102" y="48" width="38" height="58" rx="8" transform="rotate(13 121 77)"/></g><g fill="currentColor" opacity=".42"><rect x="68" y="48" width="24" height="5" rx="2.5"/><rect x="68" y="60" width="18" height="5" rx="2.5"/><circle cx="80" cy="84" r="10"/></g></svg>',
-'Hot Potato Bomb':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".2"><circle cx="80" cy="86" r="36"/><path d="M92 46c9-10 21-12 30-7"/></g><g fill="currentColor" opacity=".55"><circle cx="80" cy="88" r="22"/><circle cx="112" cy="44" r="8"/><path d="M98 52l-12-12 10-9 12 12z"/></g><g fill="currentColor" opacity=".3"><circle cx="38" cy="58" r="12"/><circle cx="128" cy="112" r="14"/></g></svg>'
+'Blast Past':'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="currentColor" opacity=".2"><circle cx="80" cy="86" r="36"/><path d="M92 46c9-10 21-12 30-7"/></g><g fill="currentColor" opacity=".55"><circle cx="80" cy="88" r="22"/><circle cx="112" cy="44" r="8"/><path d="M98 52l-12-12 10-9 12 12z"/></g><g fill="currentColor" opacity=".3"><circle cx="38" cy="58" r="12"/><circle cx="128" cy="112" r="14"/></g></svg>'
 };
 function initPick(){
   syncTypesToDeck();
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
   const pb=$('#pickFriendsBtn');if(pb)pb.textContent=S.solo?'🌐 Play with friends':'✓ Friends mode — pick a game';
-  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves','Card Clash':'UNO-style color-and-question card battle','Hot Potato Bomb':'Pass the bomb or get caught in the blast'};
+  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves','Card Clash':'UNO-style color-and-question card battle','Blast Past':'Pass the bomb or get caught in the blast'};
   $('#games').innerHTML=GM.map(g=>{
-    const open=!!g[3]&&(g[0]!=='Card Clash'||ccOpen())&&(g[0]!=='Hot Potato Bomb'||hpbOpen());
+    const open=!!g[3]&&(g[0]!=='Card Clash'||ccOpen())&&(g[0]!=='Blast Past'||hpbOpen());
     return `<button class="game ${g[1]}${open?'':' soon'}" onclick="pickGame('${g[0]}',${open})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${open?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${open?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`;
   }).join('');
   if(window.RVAI&&RVAI.canUse()&&!lessonsLoaded)soloLoadLessons();
@@ -2147,7 +2147,7 @@ function setLobbyCount(n){
 }
 function lobbySeatsUI(){
   const box=$('#lobbySeats'),head=$('#lobbySeatsH');if(!box||!head)return;
-  const on=S.mode==='Hot Potato Bomb';
+  const on=S.mode==='Blast Past';
   head.style.display=on?'':'none';box.style.display=on?'':'none';
   const online=$('#lobbyOnlineBtn');if(online)online.style.display=on?'none':'';
   if(!on)return;
@@ -2158,7 +2158,7 @@ function lobbySeatsUI(){
     `</div>`;
 }
 function setLobbySeats(n){
-  if(S.mode!=='Hot Potato Bomb')return;
+  if(S.mode!=='Blast Past')return;
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the player count');
   lobbyCfg().seats=Math.max(2,Math.min(8,Number(n)||8));
   closePicks();paintLobby();
@@ -2172,7 +2172,7 @@ function pickFriends(){
 }
 function pickGame(m,ok){
   if(m==='Card Clash'&&!ccOpen())return toast('Card Clash is coming soon');
-  if(m==='Hot Potato Bomb'&&!hpbOpen())return toast('Hot Potato Bomb is coming soon');
+  if(m==='Blast Past'&&!hpbOpen())return toast('Blast Past is coming soon');
   if(!ok)return toast(m+' is coming soon');
   S.mode=m;
   const run=()=>go('lobby');
@@ -2187,7 +2187,7 @@ let lobbyTries=0;
 function mpLive(){return !!(window.RVMP&&RVMP.canUse&&RVMP.canUse()&&RVMP.room)}
 
 function inLobbyCtx(){const l=document.getElementById('lobby');return !!(l&&l.classList.contains('on'))}
-function lobbyDefaultCount(){return {'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10,'Card Clash':20,'Hot Potato Bomb':12}[S.mode]||8}
+function lobbyDefaultCount(){return {'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10,'Card Clash':20,'Blast Past':12}[S.mode]||8}
 function lobbyCfg(){
   if(!S.lobby||S.lobby.mode!==S.mode){
     S.lobby={mode:S.mode,
@@ -2209,7 +2209,7 @@ function syncRoomMeta(){
 
 function initLobby(){
   if(S.mode==='Card Clash'&&!ccOpen()){S.mode='Boss Battle';S.lobby=null;toast('Card Clash is coming soon')}
-  if(S.mode==='Hot Potato Bomb'&&!hpbOpen()){S.mode='Boss Battle';S.lobby=null;toast('Hot Potato Bomb is coming soon')}
+  if(S.mode==='Blast Past'&&!hpbOpen()){S.mode='Boss Battle';S.lobby=null;toast('Blast Past is coming soon')}
   closePicks();
   S.code=(S.code||rc()).toUpperCase();lobbyTries=0;
   if(S.solo){
@@ -2231,8 +2231,8 @@ function initLobby(){
 
 /* Lobby-only names. The pick screen keeps the original mode names. */
 const MODE_TITLES={'Sky Climb':'Sky Climber'};
-const LOBBY_MODES=['Boss Battle','Territory Conquest','Sky Climb','Quiz Royale','Codebreaker','Tower Defense','Card Clash','Hot Potato Bomb'];
-function lobbyModeList(){return LOBBY_MODES.filter(m=>(m!=='Card Clash'||ccOpen())&&(m!=='Hot Potato Bomb'||hpbOpen()))}
+const LOBBY_MODES=['Boss Battle','Territory Conquest','Sky Climb','Quiz Royale','Codebreaker','Tower Defense','Card Clash','Blast Past'];
+function lobbyModeList(){return LOBBY_MODES.filter(m=>(m!=='Card Clash'||ccOpen())&&(m!=='Blast Past'||hpbOpen()))}
 function lobbySetupVisibility(){
   const show=true;
   [['#lobbySrc',1],['#lobbyLes',0],['#lobbyDiff',1],['#lobbyTypes',1],['#lobbyCount',1]].forEach(([sel,head])=>{
@@ -2264,7 +2264,7 @@ function lobbyModeUI(){
 function setLobbyMode(m){
   if(!LOBBY_MODES.includes(m))return;
   if(m==='Card Clash'&&!ccOpen())return toast('Card Clash is coming soon');
-  if(m==='Hot Potato Bomb'&&!hpbOpen())return toast('Hot Potato Bomb is coming soon');
+  if(m==='Blast Past'&&!hpbOpen())return toast('Blast Past is coming soon');
   if(mpLive()&&!RVMP.host)return toast('Only the host can change the game mode');
   const c=lobbyCfg();
   S.mode=m;
@@ -2273,7 +2273,7 @@ function setLobbyMode(m){
 }
 function lobbyGoOnline(){
   if(mpLive())return;
-  if(S.mode==='Hot Potato Bomb')return toast('Hot Potato Bomb is a free-for-all vs bots for now');
+  if(S.mode==='Blast Past')return toast('Blast Past is a free-for-all vs bots for now');
   if(!(window.RVMP&&RVMP.canUse()))return toast('Multiplayer needs internet and a login');
   S.solo=false;S.mp='';S.code=rc();initLobby();
 }
@@ -2350,9 +2350,9 @@ function onRoomUpdate(room,players){
     try{RVMP.leave()}catch(e){}
     S.mp='';toast('Card Clash is coming soon');go('menu');return;
   }
-  if(!RVMP.host&&room.mode==='Hot Potato Bomb'&&!hpbOpen()){
+  if(!RVMP.host&&room.mode==='Blast Past'&&!hpbOpen()){
     try{RVMP.leave()}catch(e){}
-    S.mp='';toast('Hot Potato Bomb is coming soon');go('menu');return;
+    S.mp='';toast('Blast Past is coming soon');go('menu');return;
   }
   /* Guests follow the host's setup, so both devices play the same match. */
   if(!RVMP.host){
@@ -3095,7 +3095,7 @@ const BD=[
  ['quest30','🗓️','Quest Master','Complete 30 daily quests.','Complete the daily quest on 30 different days.','Legendary',(x,c)=>bdN(x,'quests')>=30],
  ['badge40','🏆','Completionist','Unlock 40 badges.','Collect 40 badges.','Legendary',(x,c)=>(x.bd||[]).length>=40]
 ],TH=[['cosmic','Cosmic',0],['ocean','Ocean',500],['sunset','Sunset',800],['forest','Forest',1100],['neon','Neon',1500],['candy','Candy',2000],['aurora','Aurora',2600],['lava','Crystal',3200],['galaxy','Arcane',3800],['sakura','Sakura',4500],['matrix','Matrix',5200],['storm','Clockwork',6000]];
-const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.','Card Clash: match the active color, then answer the question to discard it.','Card Clash action cards work like UNO: Skip, Reverse, Draw Two, Wild, and Wild Draw Four.','Hot Potato Bomb: answer correctly to pass the bomb before the hidden fuse runs out.'];let ti=0;
+const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.','Card Clash: match the active color, then answer the question to discard it.','Card Clash action cards work like UNO: Skip, Reverse, Draw Two, Wild, and Wild Draw Four.','Blast Past: answer correctly to pass the bomb before the hidden fuse runs out.'];let ti=0;
 function xst(){const x=S&&S.x;if(!x)return{};x.st=x.st||{};if(x.st.correct==null&&x.tot)x.st.correct=x.tot;if(!x.st.modes&&Array.isArray(x.seen)&&x.seen.length){x.st.modes={};x.seen.forEach(m=>x.st.modes[m]=1)}return x.st}
 function qToday(){const x=S&&S.x;if(!x)return{d:td(),n:0,done:0};if(!x.q||typeof x.q!=='object')x.q={d:'',n:0,done:0};if(x.q.d!==td())x.q={d:td(),n:0,done:0};return x.q}
 function awardBadges(ctx){
@@ -3178,7 +3178,7 @@ function loader(cb){const h=$('#ld h2');if(h)h.textContent='Preparing your game�
 function shake(){const g=$('#game');g.classList.remove('shk');void g.offsetWidth;g.classList.add('shk')}
 /* keep=true is used by Skip: the question changes but the clock keeps running,
    so the running interval is left alone instead of being restarted. */
-function runTick(keep){if(G.mp){if(S.mode==='Card Clash'){ccTick();return}mpRunTick();return}if(S.mode==='Hot Potato Bomb'){hpbTick();return}if(S.mode==='Codebreaker'){cbTick();return}if(S.prac){clearInterval(G.tick);$('#timer').textContent='∞';return}if(keep&&G.tick){return}clearInterval(G.tick);G.tick=setInterval(()=>{G.left--;clock();G.left<=0&&end(false,-1)},1000)}
+function runTick(keep){if(G.mp){if(S.mode==='Card Clash'){ccTick();return}mpRunTick();return}if(S.mode==='Blast Past'){hpbTick();return}if(S.mode==='Codebreaker'){cbTick();return}if(S.prac){clearInterval(G.tick);$('#timer').textContent='∞';return}if(keep&&G.tick){return}clearInterval(G.tick);G.tick=setInterval(()=>{G.left--;clock();G.left<=0&&end(false,-1)},1000)}
 function ccTick(){clearInterval(G.tick);G.tick=setInterval(()=>{G.left--;clock();if(G.left<=0){clearInterval(G.tick);end(false,-1)}},1000)}
 async function toggleGameFullscreen(){const target=$('#game');try{if(document.fullscreenElement){await document.exitFullscreen()}else if(target.requestFullscreen){await target.requestFullscreen()}else if(target.webkitRequestFullscreen){target.webkitRequestFullscreen()}else{toast('Your browser is already showing the full-screen game layout.')}}catch(e){toast('Full-screen is unavailable in this browser; the game will stay expanded to the screen.')}}
 function pauseGame(){if(G.done&&!G.rm)return;$('#mbtn').textContent='🎵 Music: '+(mus?'on':'off');if(!G.rm)clearInterval(G.tick);$('#pz').classList.add('on')}
@@ -3231,7 +3231,7 @@ function balancedHandoutPool(codes,want){
 }
 function mkQs(cfg){
   const c=cfg||null;
-  const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10,'Hot Potato Bomb':12}[S.mode]||8);
+  const n=(c&&c.count)||({'Boss Battle':12,'Tower Defense':10,'Sky Climb':12,'Quiz Royale':10,'Codebreaker':10,'Territory Conquest':10,'Blast Past':12}[S.mode]||8);
   const types=(c&&c.types&&c.types.length)?c.types:(S.types&&S.types.length?S.types:[S.type]);
   const codes=selectedCodes(types);
   const src=(c&&c.source)||(S.lobby&&S.lobby.source)||'handouts';
@@ -4724,7 +4724,7 @@ Codebreaker:['🔐',['Tap a paper note on the wall and answer it. A correct answ
 'Boss Battle':['👾',['Correct answers damage the boss. Wrong answers hurt your team.','Beat 3 stages: Minion, Mini-boss, FINAL BOSS.','The final boss has a shield, a 20-second timer, and heals when you miss.']],
 'Tower Defense':['🏰',['Each question sends a wave of monsters down the road.','Correct answers earn 🔩 parts. Tap the map to place towers, or tap a tower to upgrade it.','Faster and typed answers earn extra parts. Wrong answers make monsters surge. Survive every wave for +200.']],
 'Card Clash':['🃏',['Each player starts with seven colored question cards. Match the active color, then answer the question to discard it.','A correct answer discards the card. A wrong answer keeps it and draws one penalty card.','Use Skip, Reverse, Draw Two, Wild, and Wild Draw Four like UNO. Wild cards let you choose the next color.','If you cannot match the color, draw one card. If it matches, play it; otherwise the turn passes.','The first player to empty their hand wins. The table keeps playing until everyone has a rank.']],
-'Hot Potato Bomb':['💣',['One player holds the bomb. Answer correctly to choose who receives it next.','The fuse is hidden. When it runs out, the holder is eliminated — unless a Shield saves them.','Wrong answers and timeouts keep the bomb and shorten the fuse. The last player alive wins.','With 3 players left, passes become random. With 2 left, the bomb bounces automatically and the fuse is shorter.']]};
+'Blast Past':['💣',['One player holds the bomb. Answer correctly to choose who receives it next.','The fuse is hidden. When it runs out, the holder is eliminated — unless a Shield saves them.','Wrong answers and timeouts keep the bomb and shorten the fuse. The last player alive wins.','With 3 players left, passes become random. With 2 left, the bomb bounces automatically and the fuse is shorter.']]};
 
 /* ===== Sky Climb: everyone climbs the same mountain ===== */
 const SC_TOP=1000;
@@ -5007,7 +5007,7 @@ function ccBotTurn(){
 
 
 
-/* ===== Hot Potato Bomb: hidden-fuse free-for-all ===== */
+/* ===== Blast Past: hidden-fuse free-for-all ===== */
 const HPB_POWER={
   shield:{e:'🛡️',name:'Shield',hint:'Survive one explosion'},
   skip:{e:'⏭️',name:'Skip',hint:'Replace this question'},
@@ -5548,7 +5548,7 @@ function syncDock(){
   /* The shared room queue cannot be skipped or undone: the server owns the
      order, so hide the controls that only make sense for a solo deck. */
   const sk=d.querySelector('.dk[data-dk="skip"]');
-  if(sk)sk.style.display=(G&&G.mp)||S.mode==='Hot Potato Bomb'?'none':'';
+  if(sk)sk.style.display=(G&&G.mp)||S.mode==='Blast Past'?'none':'';
   if(G&&G.mp&&dkCurrent()==='skip')dkClose();
   const qb=d.querySelector('.dk[data-dk="q"]');
   if(qb)qb.classList.toggle('pend',!!(G&&G.qs&&G.qs.length&&!G.done&&!G.over&&!G.finished)&&!document.body.classList.contains('q-open'));
@@ -5806,7 +5806,7 @@ function rvOpen(){
   $('#rv').classList.add('on');
 }
 function scene(){const m=S.mode,w=G.win,z=(e,tx)=>`<div class="scene"><b>${e}</b>${tx}</div>`;
-return m==='Hot Potato Bomb'?(G.win?z('💣','You survived the bomb!'):z('💥','The bomb got you — you spectated the finish')):m==='Card Clash'?(G.card&&G.card.winner===0?z('🃏','You emptied your hand first!'):z('🃏','Card Clash complete')):m==='Sky Climb'?(G.skyTop?z('🏔️','Summit reached!'):z('🧗','You climbed '+Math.round(G.P[0].alt)+' m')):m==='Quiz Royale'?(G.P[0].out?z('💀','Knocked out in round '+G.P[0].out):z('👑','Last one standing!')):m==='Codebreaker'?(G.win?z('🔓','Master vault cracked!'):z('🔐','The vaults stayed locked')):m==='Territory Conquest'?z('🚩','You hold '+(G.hState?G.hState.own.filter(o=>o===0).length:0)+' hexes'):m==='Boss Battle'?(w?z('🐉','Boss defeated!'):z('☠️','Your team was defeated')):w?z('🏰','Base saved!'):z('🏰','The base fell')}
+return m==='Blast Past'?(G.win?z('💣','You survived the bomb!'):z('💥','The bomb got you — you spectated the finish')):m==='Card Clash'?(G.card&&G.card.winner===0?z('🃏','You emptied your hand first!'):z('🃏','Card Clash complete')):m==='Sky Climb'?(G.skyTop?z('🏔️','Summit reached!'):z('🧗','You climbed '+Math.round(G.P[0].alt)+' m')):m==='Quiz Royale'?(G.P[0].out?z('💀','Knocked out in round '+G.P[0].out):z('👑','Last one standing!')):m==='Codebreaker'?(G.win?z('🔓','Master vault cracked!'):z('🔐','The vaults stayed locked')):m==='Territory Conquest'?z('🚩','You hold '+(G.hState?G.hState.own.filter(o=>o===0).length:0)+' hexes'):m==='Boss Battle'?(w?z('🐉','Boss defeated!'):z('☠️','Your team was defeated')):w?z('🏰','Base saved!'):z('🏰','The base fell')}
 let scUrl='';
 function shareCard(){const c=document.createElement('canvas');c.width=900;c.height=1100;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,900,1100);g.addColorStop(0,'#2b2175');g.addColorStop(1,'#0b0a24');x.fillStyle=g;x.fillRect(0,0,900,1100);x.textAlign='center';x.fillStyle='#ffc83d';x.font='96px "Lilita One",Impact,sans-serif';x.fillText('Revuzz',450,150);
 const img=new Image(),r=G.res||{pos:1,pts:0};img.onload=()=>{x.save();x.beginPath();x.arc(450,430,170,0,7);x.clip();x.drawImage(img,280,260,340,340);x.restore();x.lineWidth=12;x.strokeStyle='#ffc83d';x.beginPath();x.arc(450,430,170,0,7);x.stroke();
@@ -5935,10 +5935,10 @@ function roomRoster(){
 }
 function startGame(shared,matchDiff){
   if(S.mode==='Card Clash'&&!ccOpen()){toast('Card Clash is coming soon');go('pick');return}
-  if(S.mode==='Hot Potato Bomb'&&!hpbOpen()){toast('Hot Potato Bomb is coming soon');go('pick');return}
+  if(S.mode==='Blast Past'&&!hpbOpen()){toast('Blast Past is coming soon');go('pick');return}
   /* The preview is a single-device free-for-all against bots. A live room
      would need its own authoritative bomb state, so keep it out of rooms. */
-  if(S.mode==='Hot Potato Bomb'&&S.mp){S.solo=true;S.mp='';try{if(window.RVMP&&RVMP.room)RVMP.leave()}catch(e){}}
+  if(S.mode==='Blast Past'&&S.mp){S.solo=true;S.mp='';try{if(window.RVMP&&RVMP.room)RVMP.leave()}catch(e){}}
   prepHide();
   lt.forEach(clearTimeout);
   const inRoom=!!(S.mp&&window.RVMP&&RVMP.room);
@@ -5948,7 +5948,7 @@ function startGame(shared,matchDiff){
   S.matchDiff=(typeof matchDiff==='number')?matchDiff:(inRoom?(lobbyCfg().diff??S.diff):S.diff);
   let seats=inRoom?roomRoster():[{n:S.name,a:S.av,me:true},...BOT.map(([n,a])=>({n,a,me:false}))];
   if(srv){const ss=mpSeats();if(ss.length)seats=ss}
-  if(S.mode==='Hot Potato Bomb')seats=seats.slice(0,Math.max(2,Math.min(8,(S.lobby&&S.lobby.seats)||8)));
+  if(S.mode==='Blast Past')seats=seats.slice(0,Math.max(2,Math.min(8,(S.lobby&&S.lobby.seats)||8)));
   const qs=(Array.isArray(shared)&&shared.length?shared:mkQs()).map(qClean);
   if(S.mode==='Territory Conquest')hexSetSize(qs.length,seats.length);
   if(!qs.length){toast(noTypeMsg());return}
@@ -5960,7 +5960,7 @@ function startGame(shared,matchDiff){
     G.rm={key:String(RVMP.room.started_at||''),s:0,log:[],cb:null,stage:-1};
     try{RVMP.setPoll(1000);RVMP.postRound(G.rm.key,0,[]).catch(()=>{})}catch(e){}
   }
-  go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;document.body.classList.toggle('terr',S.mode==='Territory Conquest');qPop(false);dkClose();cqSet(false);clearGameOverlays();$('#board').innerHTML='';board();syncDock();loader(()=>countdown(G.mp?(S.mode==='Card Clash'?mpCard:mpShowQ):(S.mode==='Hot Potato Bomb'?hpbStart:S.mode==='Codebreaker'?cbStart:S.mode==='Card Clash'?ccStart:showQ)))}
+  go('game');$('#gm').textContent=S.mode;mvInit();document.body.dataset.m=S.mode;document.body.classList.toggle('terr',S.mode==='Territory Conquest');qPop(false);dkClose();cqSet(false);clearGameOverlays();$('#board').innerHTML='';board();syncDock();loader(()=>countdown(G.mp?(S.mode==='Card Clash'?mpCard:mpShowQ):(S.mode==='Blast Past'?hpbStart:S.mode==='Codebreaker'?cbStart:S.mode==='Card Clash'?ccStart:showQ)))}
 /* Overlays whose .on class lives outside the screens, so go('game') never touched
    them. Left open, the fixed ones cover the board and the answer box. */
 function clearGameOverlays(){
@@ -5970,14 +5970,14 @@ function clearGameOverlays(){
 }
 function bossArenaHTML(){const avatars=G.P.map((p,k)=>`<div class="ba-player ${k===0?'human':''}" id="baP${k}"><span class="ba-avatar">${svg(p.a)}</span><b>${soloEsc(p.n)}</b><small id="baAct${k}">READY</small></div>`).join('');return `<section class="boss-arena"><header class="ba-top"><span>⚔️ CLASS RAID</span><b id="baStage">STAGE 1 / 3</b><span id="baTurn">ROUND 1</span></header><div class="ba-boss-zone"><div class="ba-boss-name" id="baName">THE WARDEN</div><div class="ba-boss" id="baBoss"><span class="be">🦠</span><div class="ba-aura"></div></div><div class="ba-boss-hp"><div class="ba-hp-label"><b id="baBossLabel">BOSS HP</b><span class="bn">300 / 300</span></div><div class="hpb"><i class="bi2"></i></div></div><div class="ba-warning" id="baWarning">The boss is watching your team…</div></div><div class="ba-team-grid">${avatars}</div><div class="ba-team-hp"><div><b>❤️ SHARED TEAM HP</b><strong id="baTeamLabel">100 / 100</strong></div><div class="hpb th"><i></i></div></div><div class="boss-stats" id="bossStats"></div><div class="boss-log" id="bossLog">Answer the question to coordinate your team's action.</div><div class="boss-help" id="bossHelp"><b>How a round works</b>Answer correctly to unlock an action: Attack damages the boss, Defend blocks its next hit, and Heal restores shared HP. A wrong answer skips your action for that round.</div></section>`}
 function mvInit(){const m=S.mode,o=$('#mv');G.cells=Array(16).fill(-1);G.rev=0;G.code=Array.from({length:4},()=>Math.random()*10|0);
-o.innerHTML=m==='Territory Conquest'?'<div id="hexGame"></div>':m==='Codebreaker'?'<div id="cbw"></div>':m==='Boss Battle'?bossArenaHTML():m==='Tower Defense'?'<div id="tdGame"></div>':m==='Sky Climb'?'<div id="scGame"></div>':m==='Quiz Royale'?'<div id="qrGame"></div>':m==='Card Clash'?'<div id="ccGame"></div>':m==='Hot Potato Bomb'?hpbArenaHTML():'';
-Object.assign(G,{hp:300,mhp:300,stage:1,thp:100,thmax:100,shield:false,bossActions:null,bossLog:'Answer correctly, then choose your action',base:100,T:0,mine:0,botc:0,wave:0,over:0,win:0,dbl:0});if(m==='Tower Defense')tdInit();if(m==='Sky Climb')scInit();if(m==='Quiz Royale')qrInit();if(m==='Codebreaker')cbInit();if(m==='Territory Conquest')hexInit();if(m==='Card Clash')ccInit();if(m==='Hot Potato Bomb')hpbInit();o.hidden=!o.innerHTML;}
+o.innerHTML=m==='Territory Conquest'?'<div id="hexGame"></div>':m==='Codebreaker'?'<div id="cbw"></div>':m==='Boss Battle'?bossArenaHTML():m==='Tower Defense'?'<div id="tdGame"></div>':m==='Sky Climb'?'<div id="scGame"></div>':m==='Quiz Royale'?'<div id="qrGame"></div>':m==='Card Clash'?'<div id="ccGame"></div>':m==='Blast Past'?hpbArenaHTML():'';
+Object.assign(G,{hp:300,mhp:300,stage:1,thp:100,thmax:100,shield:false,bossActions:null,bossLog:'Answer correctly, then choose your action',base:100,T:0,mine:0,botc:0,wave:0,over:0,win:0,dbl:0});if(m==='Tower Defense')tdInit();if(m==='Sky Climb')scInit();if(m==='Quiz Royale')qrInit();if(m==='Codebreaker')cbInit();if(m==='Territory Conquest')hexInit();if(m==='Card Clash')ccInit();if(m==='Blast Past')hpbInit();o.hidden=!o.innerHTML;}
 function mv(){const m=S.mode;
 
 if(m==='Territory Conquest')hexRender();
 if(m==='Codebreaker')$$('#mv .vault b').forEach((e,k)=>{const r=k<G.rev;e.textContent=r?G.code[k]:'?';e.classList.toggle('open',r)});
 if(m==='Boss Battle'){const N=['THE SLIME WARDEN','THE IRON COLOSSUS','THE ANCIENT DRAGON'];$('#mv').dataset.st=G.stage;$('#baStage').textContent='STAGE '+G.stage+' / 3';$('#baTurn').textContent='ROUND '+(G.i+1);$('#baName').textContent=N[G.stage-1];$('#mv .be').textContent=['🦠','👹','🐉'][G.stage-1]+(G.shield?'🛡️':'');$('#mv .bn').textContent=Math.max(0,G.hp)+' / '+G.mhp+' HP';$('#mv .bi2').style.width=Math.max(0,G.hp/G.mhp*100)+'%';$('#baTeamLabel').textContent=G.thp+' / '+G.thmax;$('#mv .th i').style.width=Math.max(0,G.thp/G.thmax*100)+'%';const st=$('#bossStats');if(st)st.innerHTML='<b>🗡️ '+(G.lastActions?.attack||0)+' Attack</b><span>🛡️ '+(G.lastActions?.defend||0)+' Defend</span><b>💚 '+(G.lastActions?.heal||0)+' Heal</b>';const lg=$('#bossLog');if(lg)lg.textContent=G.bossLog||'Answer the question to coordinate your team.';const warning=$('#baWarning');if(warning)warning.textContent=G.warning||['The Warden prepares a slime slam.','The Colossus is charging a crushing blow.','The Dragon is gathering its breath…'][G.stage-1];G.P.forEach((p,k)=>{const el=$('#baAct'+k);if(el)el.textContent=G.lastChoices?.[k]||'READY'})}
-if(m==='Tower Defense')tdRender();if(m==='Sky Climb')scRender();if(m==='Quiz Royale')qrRender();if(m==='Card Clash')ccRender();if(m==='Hot Potato Bomb')hpbRender()}
+if(m==='Tower Defense')tdRender();if(m==='Sky Climb')scRender();if(m==='Quiz Royale')qrRender();if(m==='Card Clash')ccRender();if(m==='Blast Past')hpbRender()}
 function bossChoose(action,btn){
   if(btn)bossMarkChoice(btn,action,'You chose '+bossActionLabel(action)+' — resolving…');
   if(G.rm&&G.rm.pickBoss){rmBossPick(action);return}
@@ -6211,7 +6211,7 @@ function board(){const b=$('#board'),old={};$$('.pl').forEach(e=>old[e.dataset.n
 b.innerHTML=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,c)=>c.s-a.s).map((p,k)=>`<div class="pl${p.me?' me':''}${k===0&&p.s>0?' lead':''}${p.out?' out':''}" data-n="${soloEsc(p.n)}" data-s="${p.s}"><span class="pos">#${k+1}</span>${friendAv(p,p.c)}<div class="n">${soloEsc(p.n)}</div><div class="s${old[p.n]!==undefined&&old[p.n]!==p.s?' bump':''}">${p.s}</div></div>`).join('');
 mv()}
 function clock(){G.left<=5&&G.left>0&&snd('tick');const tm=$('#timer');tm.style.setProperty('--p',G.left/(G.lim||15)*100);tm.style.setProperty('--rc',G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)');$('#timer').textContent=Math.floor(G.left/60)+':'+String(G.left%60).padStart(2,'0');$('#timer').classList.toggle('low',G.left<=5);const t=$('#tbar');t.style.width=G.left/(G.lim||15)*100+'%';t.style.background=G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)'}
-function showQ(keep){if(S.mode==='Hot Potato Bomb')return hpbShowQ(keep);if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(!G.mp&&S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
+function showQ(keep){if(S.mode==='Blast Past')return hpbShowQ(keep);if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(!G.mp&&S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();$('#qnum').textContent=`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=G.i/G.qs.length*100+'%';
 $('#qt').textContent=LB[q.t];$('#qtext').textContent=q.q;const c=$('#qcard');c.classList.remove('slide','out');void c.offsetWidth;c.classList.add('slide');
 if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false" placeholder="'+(q.t==='en'?'Answers, separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="typedSubmit()">Submit</button></div>';$('#ans').oninput=()=>{G.typed=$('#ans').value};$('#ans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typedSubmit()}};
   /* Tapping anywhere on the card puts the cursor in the box (the phone may not
@@ -6232,7 +6232,7 @@ if(S.mode==='Tower Defense'&&G.td)tdSpawn();runTick(keep);G.hintFor=null;llSync(
    Codebreaker has no question queue, so it never shows the button. */
 function canSkip(){
   if(G&&G.mp)return false;
-  if(S.mode==='Codebreaker'||S.mode==='Card Clash'||S.mode==='Hot Potato Bomb')return false;
+  if(S.mode==='Codebreaker'||S.mode==='Card Clash'||S.mode==='Blast Past')return false;
   /* In a room the queue is shared, so a skip is a pass: no points, and the round
      still waits for everyone. */
   if(G&&G.rm)return !G.done&&!G.over&&G.left>1&&G.qs&&G.i<G.qs.length;
@@ -6316,7 +6316,7 @@ function undoTyped(){
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
-function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Hot Potato Bomb')return hpbAnswer(ok,el);if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
+function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Blast Past')return hpbAnswer(ok,el);if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
 if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);if(!G.rm){flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p)}
 if(el&&!G.rm){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
 if(G.combo>1&&!G.rm){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
@@ -6579,14 +6579,14 @@ if(!S.prac){
   save()
 }
 const pd=(p,c,d,cr)=>`<div class="place ${c}" style="--d:${d}s">${cr?'<div class="crown">👑</div>':''}<div class="av" style="--c:${p.c}">${svg(p.a)}</div><div class="nm">${soloEsc(p.n)} · ${p.s}</div><div class="block">${c[1]}</div></div>`;
-const right=G.right,tot=S.mode==='Hot Potato Bomb'?((G.hpb&&G.hpb.stats&&G.hpb.stats.answers)||0):G.qs.length;G.res={pos,pts:m.s};
+const right=G.right,tot=S.mode==='Blast Past'?((G.hpb&&G.hpb.stats&&G.hpb.stats.answers)||0):G.qs.length;G.res={pos,pts:m.s};
 const inRoom=!!(window.RVMP&&RVMP.room);
 $('#victory').innerHTML=`<h1 class="title">${inRoom?'Match finished!':(pos===1?'Victory!':'Well played!')}</h1><p class="sub">${inRoom?((S.mode==='Codebreaker'||S.mode==='Tower Defense')?'You scored '+m.s+' pts. The room board shows the race as others finish.':'You scored '+m.s+' pts. The room board below unlocks when every player finishes.'):`You placed #${pos} with ${m.s} pts${S.prac?' (practice, no rewards)':''}`}</p>${S.mode==='Codebreaker'?`<p class="hint">${G.win?'You won the vault race!':(G.cbWinner&&G.cbWinner!=='Time ran out'?soloEsc(G.cbWinner)+' won the vault race.':'The vaults stayed locked.')}</p>`:''}${scene()}
 ${inRoom?'':`<div class="podium${r.length<3?' duo':''}">${r[1]?pd(r[1],'b2',.3):''}${pd(r[0],'b1',.9,1)}${r[2]?pd(r[2],'b3',.1):''}</div>
-${r[3]&&S.mode!=='Hot Potato Bomb'?`<div class="row4"><span class="rk">4</span><span class="av" style="--c:${r[3].c}">${svg(r[3].a)}</span><span class="nm">${soloEsc(r[3].n)}</span><b>${r[3].s}</b></div>`:''}`}
+${r[3]&&S.mode!=='Blast Past'?`<div class="row4"><span class="rk">4</span><span class="av" style="--c:${r[3].c}">${svg(r[3].a)}</span><span class="nm">${soloEsc(r[3].n)}</span><b>${r[3].s}</b></div>`:''}`}
 ${up?`<div class="lvlup">LEVEL UP! Lv ${S.lvl}</div>`:''}
 <div class="rewards"><div class="rw r1" style="--k:0">+<span data-n="${gain}">0</span> XP</div><div class="rw r2" style="--k:1">🪙 +<span data-n="${coins}">0</span></div><div class="rw r3" style="--k:2">${right+'/'+tot+' right'}</div></div>
-${S.mode==='Hot Potato Bomb'?hpbStatsHTML():''}
+${S.mode==='Blast Past'?hpbStatsHTML():''}
 <div class="review">${G.missed.length?G.missed.length+' missed — your flashcards open in a moment.':'No missed questions!'}</div>
 <div class="row" style="margin:12px 0"><button class="chip" style="flex:1" onclick="rvOpen()">${(G.mq&&G.mq.length)?'🃏 Study missed':'📋 Review answers'}</button><button class="chip" style="flex:1" onclick="shareCard()">📸 Share card</button></div>
 <div id="mpBoard"></div>
