@@ -31,6 +31,7 @@ const required = [
   'CODE_MAP.md',
   'SCHEMA.md',
   'PRIVACY.md',
+  'SECURITY.md',
   'supabase/ALL.sql',
   'supabase/verify.sql',
   'supabase/functions/revuzz-ai/index.ts',
@@ -134,6 +135,25 @@ if (exists('.gitignore') && !read('.gitignore').includes('backups/')) {
 const backups = spawnSync('git', ['ls-files', 'backups'], { cwd: root, encoding: 'utf8' });
 if (backups.status === 0 && backups.stdout.trim()) {
   problems.push('database backups must not be tracked by git');
+}
+
+/* The legacy score writer trusts the browser and must stay out of the client. */
+if (exists('revuzz-cloud.js')) {
+  const cloud = read('revuzz-cloud.js');
+  if (/record_game_result/.test(cloud) || /RVMP\.reportGame/.test(html)) {
+    problems.push('legacy score reporter is still wired in the browser');
+  }
+}
+
+/* Backups contain student data; never upload the plaintext export. */
+if (exists('.github/workflows/database-backup.yml')) {
+  const backup = read('.github/workflows/database-backup.yml');
+  if (/path:\s*backups\/\*\.json\.gz/.test(backup)) {
+    problems.push('database backup workflow uploads plaintext exports');
+  }
+  if (!/BACKUP_PASSPHRASE/.test(backup) || !/backups\/\*\.enc/.test(backup)) {
+    problems.push('database backup workflow must encrypt exports before upload');
+  }
 }
 
 /* This is intentionally archived, but it is not loaded by index.html. */

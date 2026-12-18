@@ -136,3 +136,29 @@ select student_number, username, role, level, xp, coins, created_at
 from public.profiles
 order by created_at
 limit 20;
+
+-- Security cleanup (28_security_cleanup.sql): the legacy score reporter must
+-- be closed, and browser roles must not hold DDL-style table privileges on the
+-- public display views. Every row should be true.
+select 'record_game_result not executable' as check_name,
+       not has_function_privilege('authenticated',
+         'public.record_game_result(text,integer,integer,integer,boolean,text[])', 'EXECUTE')
+       and not has_function_privilege('anon',
+         'public.record_game_result(text,integer,integer,integer,boolean,text[])', 'EXECUTE') as ok
+union all
+select 'leaderboard browser DDL privileges removed',
+       not has_table_privilege('authenticated', 'public.leaderboard', 'TRUNCATE')
+       and not has_table_privilege('authenticated', 'public.leaderboard', 'REFERENCES')
+       and not has_table_privilege('authenticated', 'public.leaderboard', 'TRIGGER')
+       and not has_table_privilege('anon', 'public.leaderboard', 'TRUNCATE')
+       and not has_table_privilege('anon', 'public.leaderboard', 'REFERENCES')
+       and not has_table_privilege('anon', 'public.leaderboard', 'TRIGGER')
+union all
+select 'public_profiles browser DDL privileges removed',
+       not has_table_privilege('authenticated', 'public.public_profiles', 'TRUNCATE')
+       and not has_table_privilege('authenticated', 'public.public_profiles', 'REFERENCES')
+       and not has_table_privilege('authenticated', 'public.public_profiles', 'TRIGGER')
+       and not has_table_privilege('anon', 'public.public_profiles', 'TRUNCATE')
+       and not has_table_privilege('anon', 'public.public_profiles', 'REFERENCES')
+       and not has_table_privilege('anon', 'public.public_profiles', 'TRIGGER')
+order by 1;

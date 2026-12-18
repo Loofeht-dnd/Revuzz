@@ -240,10 +240,14 @@ declare
   v_correct  int;
   v_wrong    int;
   v_attempts int;
+  v_answers  jsonb;
   v_practice boolean;
+  v_mp       boolean;
+  v_room     text;
   v_coins    int;
   v_xp       int;
   v_quest    int := 0;
+  v_quest_xp int := 0;
   v_today    date := public.revuzz_today();
   v_xp_now   int;
   v_lvl      int;
@@ -264,16 +268,72 @@ begin
   end if;
 
   v_practice := coalesce((p->>'practice')::boolean, false);
+  v_mp       := lower(coalesce(p->>'mp', 'false')) in ('true', '1', 'yes');
+  v_room     := left(coalesce(p->>'code', ''), 12);
 
-  -- Clamp first, then reason about the numbers. Order matters: correct can
-  -- never exceed attempts, and attempts can never exceed a real round.
+  -- The client sends answer results, not a trusted score. Rebuild the score
+  -- and the correct count from those answers. A room match may omit them
+  -- because the server already holds room_answers; solo matches may not.
+  v_answers := case
+    when jsonb_typeof(coalesce(p->'answers', 'null'::jsonb)) = 'array' then p->'answers'
+    else '[]'::jsonb
+  end;
+  if jsonb_array_length(v_answers) = 0 and not (v_mp and v_room <> '') then
+    raise exception 'no_answers';
+  end if;
+
   -- 120 is above the largest board (Codebreaker flattens every vault into
   -- G.qs); 6,000 points is above the best possible multi-vault run.
-  v_attempts := least(greatest(coalesce((p->>'attempts')::int, 0), 0), 120);
-  v_correct  := least(greatest(coalesce((p->>'correct')::int, 0), 0), v_attempts);
-  v_wrong    := least(greatest(coalesce((p->>'wrong')::int, 0), 0), v_attempts);
-  v_score    := least(greatest(coalesce((p->>'score')::int, 0), 0), 6000);
-  v_pos      := least(greatest(coalesce((p->>'pos')::int, 1), 1), 8);
+  v_attempts := least(jsonb_array_length(v_answers), 120);
+  if v_attempts > 0 then
+    select
+      count(*) filter (where coalesce((e->>'ok')::boolean, false))::int,
+      coalesce(sum(
+        case when coalesce((e->>'ok')::boolean, false)
+          then 100 + greatest(0, least(40, coalesce((e->>'t')::int, 0))) * 3
+          else 0
+        end
+      ), 0)::int
+      into v_correct, v_score
+      from jsonb_array_elements(v_answers) e;
+  else
+    v_correct := 0;
+    v_score   := 0;
+  end if;
+  v_correct := least(greatest(v_correct, 0), v_attempts);
+  v_wrong   := greatest(0, v_attempts - v_correct);
+  v_score   := least(greatest(v_score, 0), 6000);
+  v_pos     := least(greatest(coalesce((p->>'pos')::int, 1), 1), 8);
+
+  -- A room match already has one aggregate session written by _mp_finish().
+  -- Recompute this player's result from the server-held room rows, then update
+  -- that session instead of inserting a second, per-player match row.
+  if v_mp and v_room <> '' then
+    select count(*) filter (where correct), count(*)
+      into v_correct, v_attempts
+      from public.room_answers
+     where room_code = v_room and user_id = v_uid;
+
+    if v_attempts = 0 then
+      v_attempts := least(greatest(coalesce((p->>'attempts')::int, 0), 0), 120);
+      v_correct  := least(greatest(coalesce((p->>'correct')::int, 0), 0), v_attempts);
+    end if;
+    v_wrong := greatest(0, v_attempts - v_correct);
+
+    select rp.score, rp.rk
+      into v_score, v_pos
+      from (
+        select user_id, score,
+               row_number() over (order by score desc, joined_at asc)::int as rk
+          from public.room_players
+         where room_code = v_room
+      ) rp
+     where rp.user_id = v_uid;
+    if not found then
+      v_score := least(greatest(coalesce((p->>'score')::int, 0), 0), 6000);
+      v_pos   := least(greatest(coalesce((p->>'pos')::int, 1), 1), 8);
+    end if;
+  end if;
 
   -- Server-side reward table: same numbers the game shows (30/20/10/5/3/2/1/1).
   if v_practice then
@@ -305,28 +365,53 @@ begin
     v_xp    := least(v_xp,    greatest(0, 2000 - v_day_xp));
   end if;
 
-  insert into public.game_sessions (code, mode, question_types, host_id, started_at, ended_at)
-  values (
-    left(coalesce(p->>'code', ''), 12),
-    left(coalesce(nullif(p->>'mode', ''), 'Unknown'), 60),
-    coalesce(array(
-      select left(e.value, 40)
-      from jsonb_array_elements_text(coalesce(p->'types', '[]'::jsonb)) e
-    ), '{}'),
-    v_uid,
-    now(),
-    now()
-  )
-  returning id into v_sid;
+  if v_mp and v_room <> '' then
+    select gs.id into v_sid
+      from public.game_sessions gs
+     where gs.code = v_room
+     order by gs.ended_at desc nulls last, gs.started_at desc
+     limit 1;
+  end if;
 
-  insert into public.game_players (
-    session_id, user_id, name, avatar,
-    score, rank, won, correct, wrong, attempts, xp_gained, coins_gained, team
-  ) values (
-    v_sid, v_uid, v_name, v_avatar,
-    v_score, v_pos, v_pos = 1, v_correct, v_wrong, v_attempts,
-    v_xp, v_coins, nullif(left(coalesce(p->>'team', ''), 20), '')
-  );
+  if v_sid is null then
+    insert into public.game_sessions (code, mode, question_types, host_id, started_at, ended_at)
+    values (
+      v_room,
+      left(coalesce(nullif(p->>'mode', ''), 'Unknown'), 60),
+      coalesce(array(
+        select left(e.value, 40)
+        from jsonb_array_elements_text(coalesce(p->'types', '[]'::jsonb)) e
+      ), '{}'),
+      v_uid,
+      now(),
+      now()
+    )
+    returning id into v_sid;
+  end if;
+
+  update public.game_players
+     set name = v_name,
+         avatar = v_avatar,
+         score = v_score,
+         rank = v_pos,
+         won = (v_pos = 1),
+         correct = v_correct,
+         wrong = v_wrong,
+         attempts = v_attempts,
+         xp_gained = v_xp,
+         coins_gained = v_coins
+   where session_id = v_sid and user_id = v_uid;
+
+  if not found then
+    insert into public.game_players (
+      session_id, user_id, name, avatar,
+      score, rank, won, correct, wrong, attempts, xp_gained, coins_gained, team
+    ) values (
+      v_sid, v_uid, v_name, v_avatar,
+      v_score, v_pos, v_pos = 1, v_correct, v_wrong, v_attempts,
+      v_xp, v_coins, nullif(left(coalesce(p->>'team', ''), 20), '')
+    );
+  end if;
 
   if not v_practice then
     -- Daily quest: the server counts the answers, so "10 correct today" is real.
@@ -343,6 +428,7 @@ begin
                      where user_id = v_uid and activity_date = v_today), false)
        and coalesce(v_today_n, 0) >= 10 then
       v_quest := 50;
+      v_quest_xp := 25;
       update public.daily_activity set quest_completed = true
       where user_id = v_uid and activity_date = v_today;
     end if;
@@ -350,7 +436,7 @@ begin
     update public.profiles
        set coins         = greatest(0, coins + v_coins + v_quest),
            total_correct = total_correct + v_correct,
-           xp            = xp + v_xp
+           xp            = xp + v_xp + v_quest_xp
      where id = v_uid;
 
     -- Level-ups use the same 100-per-level curve as the game.

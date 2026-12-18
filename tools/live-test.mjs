@@ -148,6 +148,14 @@ const idA = upA.data?.user?.id;
 check('sign-up returned a session', !!tokenA, tokenA ? 'session issued' : 'no session (confirm email is probably on)');
 if (!tokenA) process.exit(1);
 
+/* 28_security_cleanup.sql closed the old reporter that trusted a score. */
+{
+  const legacy = await rpc('record_game_result', {
+    p_mode: 'Classic', p_score: 9999, p_correct: 10, p_total: 10, p_won: true, p_types: ['mc']
+  }, tokenA);
+  check('legacy score reporter is revoked', !legacy.ok, `HTTP ${legacy.status} ${errOf(legacy)}`);
+}
+
 {
   const p = await call(`/rest/v1/profiles?select=*&id=eq.${idA}`, { token: tokenA });
   const row = Array.isArray(p.data) ? p.data[0] : null;
@@ -272,7 +280,7 @@ const snapshot = {
   const r3 = await rpc('revuzz_record_game', {
     p: { mode: 'Classic', code: 'TEST3', types: ['mc'], pos: 3, answers: answers.map(a => ({ ...a, ok: false })), practice: false }
   }, tokenA);
-  check('quest bonus is not paid twice', (r3.data || {}).coins === 105, `coins ${(r3.data || {}).coins}`);
+  check('quest bonus is not paid twice', (r3.data || {}).coins === 110, `coins ${(r3.data || {}).coins}`);
 
   const r4 = await rpc('revuzz_record_game', {
     p: { mode: 'Classic', code: 'TEST4', types: ['mc'], pos: 1, score: 6000, correct: 99, attempts: 99, practice: false }
