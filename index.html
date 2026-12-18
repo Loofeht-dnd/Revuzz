@@ -1968,10 +1968,9 @@ function closeConfirmProf(){$('#confirmModal').classList.remove('on')}
 function confirmProf(){closeConfirmProf();const l=$('#pln').value.trim(),f=$('#pfn').value.trim(),m=$('#pmn').value.trim(),u=$('#pu').value.trim();
 {const rows=lbGet(),e=lbFind(rows,S.name);if(e)lbSave(rows)}Object.assign(S,{name:u,last:l,first:f,middle:m,full:l+', '+f+(m?' '+m:''),grade:E.grade,strand:E.strand,yr:E.yr});save();er(4,'');profileEditToggle(false);toast('Profile saved ✓');snd('ok');vib(30)}
 const GM=[['Sky Climb','pink','🧗',1],['Codebreaker','yellow','🔐',1],['Territory Conquest','green','🗺️',1],['Quiz Royale','orange','👑',1],['Boss Battle','purple','👾',1],['Tower Defense','cyan','🏰',1],['Card Clash','pink','🃏',1],['Blast Past','red','💣',1]];
-/* Card Clash and Blast Past are admin previews until their live pass. */
-function ccOpen(){return !!(typeof S!=='undefined'&&S.isMaster)}
-/* Blast Past is an admin preview until its live multiplayer pass. */
-function hpbOpen(){return !!(typeof S!=='undefined'&&S.isMaster)}
+/* Card Clash and Blast Past are open to everyone. Keep the switch in one place. */
+function ccOpen(){return true}
+function hpbOpen(){return true}
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function burst(x,y,n=24){const fr=document.createDocumentFragment(),els=[];for(let k=0;k<n;k++){const e=document.createElement('i'),a=Math.random()*6.28,d=60+Math.random()*130;e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;--r:${Math.random()*720-360}deg;background:${CF[k%6]}`;els.push(e);fr.appendChild(e)}document.body.appendChild(fr);setTimeout(()=>els.forEach(e=>e.remove()),1200)}
@@ -6854,7 +6853,7 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-18i"></script>
+<script src="revuzz-cloud.js?v=2026-12-18j"></script>
 <script src="admin-code.js?v=2026-12-17a"></script>
 <script src="theme-cinematic.js?v=2026-12-17l"></script>
 <script>
