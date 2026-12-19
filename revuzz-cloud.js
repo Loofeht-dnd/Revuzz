@@ -4108,18 +4108,29 @@
         maEmpty('Code reference did not load', 'admin-code.js is missing or blocked. Reload the page.') + '</div>';
     }
     MA.code = sel.id;
-    var list = items.map(function (item) {
+    var groups = (Array.isArray(data.groups) && data.groups.length) ? data.groups : [{ id: 'all', icon: '📁', label: 'All code' }];
+    var groupOf = data.groupOf || {};
+    var itemBtn = function (item) {
       return '<button class="admin-code-item' + (item.id === sel.id ? ' on' : '') + '" onclick="maCodePick(\'' + maEsc(item.id) + '\')">' +
         '<b>' + maEsc(item.title) + '</b><small>' + maEsc(item.path) + '</small></button>';
+    };
+    var list = groups.map(function (g) {
+      var rows = items.filter(function (item) { return (groupOf[item.id] || 'all') === g.id; });
+      if (!rows.length) return '';
+      var open = rows.some(function (item) { return item.id === sel.id; });
+      return '<details class="admin-code-folder"' + (open ? ' open' : '') + '><summary><span>' + maEsc(g.icon || '📁') + ' ' + maEsc(g.label || 'Code') + '</span><em>' + rows.length + '</em></summary>' +
+        '<div class="admin-code-list">' + rows.map(itemBtn).join('') + '</div></details>';
     }).join('');
+    var leftovers = items.filter(function (item) { return !groups.some(function (g) { return (groupOf[item.id] || 'all') === g.id; }); });
+    if (leftovers.length) list += '<details class="admin-code-folder"><summary><span>📁 Other</span><em>' + leftovers.length + '</em></summary><div class="admin-code-list">' + leftovers.map(itemBtn).join('') + '</div></details>';
     var how = (sel.how || []).map(function (line) {
       return '<li>' + maEsc(line) + '</li>';
     }).join('');
     var gh = 'https://github.com/Loofeht-dnd/Revuzz/blob/main/' + sel.path.split('/').map(encodeURIComponent).join('/');
     return '<div class="admin-code">' +
       '<div class="adm-card admin-code-side">' +
-        maCardHead('Code reference', items.length + ' short walkthroughs', 'Admin') +
-        '<div class="admin-code-list">' + list + '</div>' +
+        maCardHead('Code reference', items.length + ' walkthroughs in ' + groups.length + ' folders', 'Admin') +
+        list +
         '<div class="adm-note" style="margin-top:12px"><b>Curated excerpts:</b> the path and symbol are authoritative. Open the full file on GitHub when you need every line. Updated ' + maEsc(data.updated || '—') + '.</div>' +
       '</div>' +
       '<div class="adm-card admin-code-view">' +

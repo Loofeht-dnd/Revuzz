@@ -599,8 +599,16 @@ body.admin-wide #nav,body.admin-wide #mute{display:none!important}
 .admin-code{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
 .admin-code-side{padding:12px}
 .admin-code-side .adm-card-head{margin:4px 4px 12px}
-.admin-code-list{display:grid;gap:4px}
-.admin-code-item{display:block;width:100%;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#cbd4e8;text-align:left}
+.admin-code-folder{margin:0 0 6px;border:1px solid #ffffff10;border-radius:11px;background:#0b1220;overflow:hidden}
+.admin-code-folder>summary{display:flex;align-items:center;gap:6px;padding:9px 10px;color:#dbe5f8;font:900 10px var(--body);letter-spacing:.5px;text-transform:uppercase;cursor:pointer;list-style:none;user-select:none}
+.admin-code-folder>summary::-webkit-details-marker{display:none}
+.admin-code-folder>summary:before{content:'▸';color:#ffc83d;font-size:12px;line-height:1;transition:transform .18s}
+.admin-code-folder[open]>summary:before{transform:rotate(90deg)}
+.admin-code-folder>summary>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-code-folder>summary>em{flex:none;padding:2px 7px;border-radius:99px;background:#ffffff0d;color:#8e9ab7;font:900 9px var(--body);font-style:normal}
+.admin-code-folder[open]>summary{background:#111a2c;border-bottom:1px solid #ffffff0d}
+.admin-code-list{display:grid;gap:4px;padding:4px}
+.admin-code-item{display:block;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#cbd4e8;text-align:left}
 .admin-code-item:hover{background:#ffffff08}
 .admin-code-item.on{background:#17233b;border-color:#ffffff14;box-shadow:inset 3px 0 0 #ffc83d}
 .admin-code-item b{display:block;font-size:11px}
@@ -769,7 +777,7 @@ body[data-m="Quiz Royale"] #bg::after{background:radial-gradient(circle at 50% 2
 .sc{position:relative;border:4px solid var(--cline);border-radius:24px;overflow:hidden;background:linear-gradient(#141a5c,#4d3fb8 60%,#c0509f)}
 .sc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#0b0a2499;font:400 14px var(--display);letter-spacing:1px}
 .sc-view{position:relative;height:clamp(220px,42vh,300px);min-height:220px}
-.sc-peak{position:absolute;inset:0;background:linear-gradient(#f4f7ff 0,#cfd6ff 14%,#6a5ce0 40%,#2c2680 100%);clip-path:polygon(0 100%,9% 14%,50% 0,91% 14%,100% 100%);opacity:.95}
+.sc-peak{position:absolute;inset:0;background:linear-gradient(#ffffff 0,#eef1ff 9%,#a99df5 22%,#6a5ce0 46%,#2c2680 100%);clip-path:polygon(0 100%,9% 17%,50% 0,91% 17%,100% 100%);opacity:.95}
 .sc-ln{position:absolute;left:0;right:0;border-top:1px dashed #ffffff55;font:900 10px var(--body);color:#ffffffbb;padding-left:4px}
 .sc-flag{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:24px;z-index:3}
 .sc-cl{position:absolute;width:40px;margin-left:-20px;z-index:2;text-align:center;transition:bottom .9s cubic-bezier(.3,1.35,.5,1)}
@@ -911,6 +919,12 @@ body[data-m="Card Clash"] #bg::after{background:radial-gradient(circle at 50% 30
 .cc-colors b{grid-column:1/-1;text-align:center;font:400 17px var(--display);color:#ffe36b}
 .cc-colors .btn{min-height:44px;margin:0;font-size:12px}
 .cc-colors .red{background:#e53935}.cc-colors .yellow{background:#f4c20d;color:#3b2600}.cc-colors .green{background:#2e9e44}.cc-colors .blue{background:#1e73d8}
+.cc-preview{display:grid;gap:8px;margin:10px 0 0;padding:12px;border:2px solid #ffe36b;border-radius:16px;background:#2a0808e8;box-shadow:0 8px 22px #0006;text-align:center;animation:ccPop .3s cubic-bezier(.2,1.4,.4,1) both}
+.cc-preview b{color:#ffe36b;font:400 16px/1.2 var(--display)}
+.cc-preview small{color:#ffd9a0;font:800 11px/1.35 var(--body)}
+.cc-preview-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.cc-preview-actions .btn{min-height:42px;margin:0;padding:8px 6px;font-size:12px}
+@media(max-width:380px){.cc-preview-actions{grid-template-columns:1fr}}
 @keyframes ccSpin{to{transform:rotate(360deg)}}
 @keyframes ccShimmer{to{background-position:-200% 0}}
 @keyframes ccAmbient{0%,100%{opacity:.55}50%{opacity:1}}
@@ -948,10 +962,10 @@ body[data-m="Blast Past"] #timer,body[data-m="Blast Past"] #tbar{display:none}
 .hpb-fuse.hot{animation-duration:.55s;border-color:#ff4f6b}
 .hpb-fuse.off{opacity:.3;animation:none}
 .hpb-duel{position:relative;z-index:5;min-height:12px;text-align:center;color:#ffd15c;font:900 10px var(--body);letter-spacing:1.2px}
-.hpb-ring{position:relative;z-index:1;height:min(42vh,345px);min-height:260px;margin:0}
+.hpb-ring{--av:42px;position:relative;z-index:1;width:min(100%,480px);height:auto;aspect-ratio:1;min-height:0;margin:0 auto}
 .hpb-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#hpbLine{animation:hpbArrow .7s linear infinite}@keyframes hpbArrow{to{stroke-dashoffset:-10}}
 .hpb-p{position:absolute;z-index:2;width:68px;transform:translate(-50%,-50%);text-align:center;transition:left .35s,top .35s,opacity .25s;color:#fff}
-.hpb-av{display:block;width:42px;height:42px;margin:0 auto;border:2px solid #ffd15c;border-radius:50%;background:#24123d;overflow:hidden;box-shadow:0 4px 0 #0007}
+.hpb-av{display:block;width:var(--av);height:var(--av);margin:0 auto;border:2px solid #ffd15c;border-radius:50%;background:#24123d;overflow:hidden;box-shadow:0 4px 0 #0007}
 .hpb-av svg{width:100%;height:100%}
 .hpb-p b{display:block;margin-top:3px;font:900 9px/1.1 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
 .hpb-p em{display:block;min-height:10px;color:#ffb59e;font:900 7px var(--body);letter-spacing:.5px;font-style:normal}
@@ -994,11 +1008,11 @@ body[data-m="Blast Past"] #timer,body[data-m="Blast Past"] #tbar{display:none}
 @keyframes hpbSpark{from{opacity:.3;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
 @keyframes hpbHolder{0%,100%{box-shadow:0 0 0 4px #ff5a3d55,0 0 18px #ff5a3d}50%{box-shadow:0 0 0 7px #ff5a3d22,0 0 30px #ff5a3d}}
 @keyframes hpbPass{0%{transform:translate(-50%,-50%) scale(.7) rotate(-18deg)}55%{transform:translate(-50%,-50%) scale(1.5) rotate(12deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
-@media(max-width:380px){.hpb-ring{height:38vh;min-height:235px}.hpb-p{width:58px}.hpb-av{width:36px;height:36px}.hpb-p b{font-size:8px}.hpb-bomb{font-size:25px}.hpb-msg{font-size:10px}.hpb-tool b{font-size:7px}}
+@media(max-width:380px){.hpb-ring{--av:36px;width:min(100%,320px)}.hpb-p{width:58px}.hpb-p b{font-size:8px}.hpb-bomb{font-size:25px}.hpb-msg{font-size:10px}.hpb-tool b{font-size:7px}}
 /* ===== Blast Past: enhanced animations & visuals ===== */
 .hotpot::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.85;background:radial-gradient(2px 2px at 12% 82%,#ffb35c,transparent),radial-gradient(1.5px 1.5px at 28% 40%,#ff7a3d,transparent),radial-gradient(2px 2px at 47% 68%,#ffd15c,transparent),radial-gradient(1.5px 1.5px at 63% 22%,#ff5a3d,transparent),radial-gradient(2px 2px at 78% 76%,#ffb35c,transparent),radial-gradient(1.5px 1.5px at 90% 36%,#ffd15c,transparent);background-size:100% 260px;background-repeat:repeat-y;animation:hpbEmber 7s linear infinite}
 @keyframes hpbEmber{to{background-position:0 -260px}}
-.hpb-ring::before{content:'';position:absolute;left:8%;right:8%;top:8%;bottom:8%;z-index:0;border-radius:50%;border:2px dashed #ff8a3d55;background:radial-gradient(circle,#ff5a3d26 0,#ff5a3d0d 52%,transparent 72%);box-shadow:inset 0 0 40px #ff5a3d22;pointer-events:none;animation:hpbRingPulse 2.6s ease-in-out infinite}
+.hpb-ring::before{content:'';position:absolute;left:6%;right:6%;top:6%;bottom:6%;z-index:0;border-radius:50%;border:2px dashed #ff8a3d55;background:radial-gradient(circle,#ff5a3d26 0,#ff5a3d0d 52%,transparent 72%);box-shadow:inset 0 0 40px #ff5a3d22;pointer-events:none;animation:hpbRingPulse 2.6s ease-in-out infinite}
 @keyframes hpbRingPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.04);opacity:1}}
 .hotpot.hot{border-color:#ff4f3d;animation:hpbDanger .55s ease-in-out infinite alternate}
 .hotpot.hot .hpb-ring::before{border-color:#ff4f3dbb;background:radial-gradient(circle,#ff2a1a44 0,#ff2a1a14 55%,transparent 74%);animation-duration:.55s}
@@ -1030,8 +1044,8 @@ body[data-m="Blast Past"] #timer,body[data-m="Blast Past"] #tbar{display:none}
 @keyframes hpbCatch{0%{scale:1}35%{scale:1.38;box-shadow:0 0 0 8px #ffd15c88,0 0 26px #ffd15c}100%{scale:1}}
 .hpb-p.ko .hpb-av{animation:hpbKO .9s ease-out}
 @keyframes hpbKO{0%{scale:1;filter:brightness(1)}20%{scale:1.5;rotate:-20deg;filter:brightness(3)}60%{scale:.8;rotate:25deg;filter:brightness(1.4)}100%{scale:1;rotate:0deg;filter:none}}
-.hpb-p.shielded::before{content:'';position:absolute;left:50%;top:23px;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #8de9ff;background:radial-gradient(circle,#8de9ff11 40%,#8de9ff55);box-shadow:0 0 14px #8de9ff99;pointer-events:none;animation:hpbBubble 1.6s ease-in-out infinite}
-.hpb-p.shieldpop::before{content:'';position:absolute;left:50%;top:23px;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #8de9ff;pointer-events:none;animation:hpbShieldPop .6s ease-out forwards}
+.hpb-p.shielded::before{content:'';position:absolute;left:50%;top:calc(var(--av)/2);width:calc(var(--av) + 16px);height:calc(var(--av) + 16px);transform:translate(-50%,-50%);border-radius:50%;border:2px solid #8de9ff;background:radial-gradient(circle,#8de9ff11 40%,#8de9ff55);box-shadow:0 0 14px #8de9ff99;pointer-events:none;animation:hpbBubble 1.6s ease-in-out infinite}
+.hpb-p.shieldpop::before{content:'';position:absolute;left:50%;top:calc(var(--av)/2);width:calc(var(--av) + 16px);height:calc(var(--av) + 16px);transform:translate(-50%,-50%);border-radius:50%;border:3px solid #8de9ff;pointer-events:none;animation:hpbShieldPop .6s ease-out forwards}
 @keyframes hpbBubble{0%,100%{scale:1;opacity:.85}50%{scale:1.1;opacity:1}}
 @keyframes hpbShieldPop{to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
 .hpb-pop{position:absolute;z-index:8;padding:2px 8px;border-radius:99px;font:400 15px var(--display);color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 2px 0 #0009,0 0 10px #000a;animation:hpbPop 1.15s ease-out forwards}
@@ -1053,10 +1067,10 @@ body[data-m="Blast Past"] #timer,body[data-m="Blast Past"] #tbar{display:none}
 .hpb-target{animation:hpbIn .3s backwards;animation-delay:calc(var(--j,0)*55ms);transition:transform .12s,border-color .12s,background .12s}
 .hpb-target:hover{border-color:#ffd15c;background:#1c1546}.hpb-target:active{transform:scale(.95)}
 .hpb-tool:not(:disabled){border-color:#ffd15c;animation:hpbPulse 1.3s ease-in-out infinite}
-@media(max-width:380px){.hpb-bomb{width:30px;height:35px}.hpb-p.shielded::before,.hpb-p.shieldpop::before{top:20px;width:50px;height:50px}}
+@media(max-width:380px){.hpb-bomb{width:30px;height:35px}}
 body[data-m="Blast Past"].q-open #arena{flex-direction:column;overflow-y:auto}
 body[data-m="Blast Past"].q-open #arena>#mv{flex:0 0 auto;min-height:0;overflow:visible}
-body[data-m="Blast Past"].q-open .hpb-ring{height:min(30vh,240px);min-height:205px}
+body[data-m="Blast Past"].q-open .hpb-ring{width:min(100%,240px)}
 body[data-m="Blast Past"].q-open #arena>#qpop{position:static;inset:auto;display:block;order:2!important;padding:0 8px 12px;background:none;overflow:visible}
 body[data-m="Blast Past"].q-open #qpop .qp{width:100%;max-width:none;margin:0}
 body[data-m="Blast Past"].q-open #qpop .qcard{margin:0 0 6px;padding:10px 12px;border-radius:16px}
@@ -2629,7 +2643,7 @@ function mpCard(){
   if(!mpServer())return;
   const s=mpSnap();if(!s)return;
   if(s.status==='ended'||s.phase==='done'){mpDone();return}
-  if(G.card&&G.card.answering)return;
+  if(G.card&&(G.card.answering||G.card.previewing))return;
   clearInterval(G.tick);
   const st=s.state&&s.state.card;
   if(!st||!st.hands){mpBar('This room needs the Card Clash database update.','warn');return}
@@ -2638,7 +2652,7 @@ function mpCard(){
   const hands=G.P.map(p=>Array.isArray(st.hands&&st.hands[p.u])?st.hands[p.u]:[]);
   G.card={hands,deck:Array.isArray(st.deck)?st.deck:[],turn:st.turn|0,dir:st.dir|0||1,
     finish:Array.isArray(st.finish)?st.finish:[],msg:st.msg||'',last:st.last||null,
-    color:'',active:st.active||null,answering:false,activeCard:null,activeIndex:-1,
+    color:'',active:st.active||null,answering:false,previewing:false,activeCard:null,activeIndex:-1,
     winner:st.winner|0,mp:true,over:!!st.over,drawn:-1};
   if(!G.mpShown){G.ccPrev=null;G.ccAnim=null;G.ccUnder='';G.ccKey='mp:'+s.code+':'+(s.started_at||'')}
   G.mpShown=true;G.mpDone=false;G.mpRevealed=false;
@@ -2658,13 +2672,14 @@ function mpCardLock(msg){
 }
 function mpCardPlay(i){
   const c=G.card;if(!c||c.mp!==true)return ccPlay(i);
-  if(c.over||c.answering)return;
+  if(c.over||c.answering||c.previewing)return;
   const me=G.P.findIndex(p=>p.u&&String(p.u)===String(RVMP.me()));
   if(c.turn!==me)return toast('Wait for your turn');
   const card=(c.hands[me]||[])[i];if(!card)return;
   if(card.k==='q'){
-    c.answering=true;c.activeCard=card;c.activeIndex=i;c.active=null;G.i=card.i;
-    c.msg='Answer the question to discard this card.';ccRender();showQ();return;
+    c.previewing=true;c.activeCard=card;c.activeIndex=i;c.active=null;G.i=card.i;
+    c.msg='Preview the question. Play this card when ready, or change to another card.';
+    ccRender();showQ();ccPreviewPaint();return;
   }
   if(card.k==='type'){mpTypeMenu(i);return}
   mpCardSpecial(i);
@@ -5217,18 +5232,18 @@ const CC_FX={skip:['⊘ SKIP','#ffd21f'],rev:['⇄ REVERSE','#4ad2ff'],plus1:['+
 function ccRender(){
   const c=G.card,root=$('#ccGame');if(!c||!root)return;
   const me=ccSeatMe(),turn=G.P[c.turn],mine=c.hands[me]||[],ops=G.P.map((p,k)=>({p,k})).filter(x=>x.k!==me);
-  const key=[G.ccKey,c.turn,c.dir,c.msg,c.over,c.answering,c.activeIndex,c.active&&c.active.i,c.last&&[c.last.k,c.last.i,c.last.c].join('|'),c.finish.join(','),c.deck.length,mine.length,...G.P.map((p,k)=>(c.hands[k]||[]).length)].join('|');
-  if(root.__ccKey===key){if(!c.answering&&!c.over){const b=$('#box');if(b)b.innerHTML=''}return}
+  const key=[G.ccKey,c.turn,c.dir,c.msg,c.over,c.answering,c.previewing,c.activeIndex,c.active&&c.active.i,c.last&&[c.last.k,c.last.i,c.last.c].join('|'),c.finish.join(','),c.deck.length,mine.length,...G.P.map((p,k)=>(c.hands[k]||[]).length)].join('|');
+  if(root.__ccKey===key){if(!c.answering&&!c.previewing&&!c.over){const b=$('#box');if(b)b.innerHTML=''}return}
   root.__ccKey=key;
   {const qn=$('#qnum'),qb=$('#qbar'),tm=$('#timer');
-    if(qn)qn.textContent=c.over?'CARD CLASH':c.answering?'CARD CLASH · ANSWER TO PLAY':(c.turn===me?'CARD CLASH · YOUR TURN':'CARD CLASH · WAITING');
-    if(qb)qb.style.width=c.answering?'100%':'0%';
-    if(tm&&!c.answering)tm.textContent='—';
+    if(qn)qn.textContent=c.over?'CARD CLASH':c.previewing?'CARD CLASH · PREVIEW':c.answering?'CARD CLASH · ANSWER TO PLAY':(c.turn===me?'CARD CLASH · YOUR TURN':'CARD CLASH · WAITING');
+    if(qb)qb.style.width=(c.answering||c.previewing)?'100%':'0%';
+    if(tm&&!c.answering&&!c.previewing)tm.textContent='—';
   }
   const A=ccAnimState(c,me),el=A?Math.min(900,Date.now()-A.t):0,first=!!(A&&A.first);
   const pos=ccSeatPositions(ops.length);
   const dir=c.dir>0?'↻':'↺';
-  const myTurn=c.turn===me&&!c.answering&&!c.over;
+  const myTurn=c.turn===me&&!c.answering&&!c.previewing&&!c.over;
   const seatHTML=ops.map(({p,k},i)=>{
     const xy=pos[i]||[50,50],n=(c.hands[k]||[]).length,show=Math.min(n,6);
     let mini='';for(let j=0;j<show;j++)mini+='<span class="cc-mb" style="--r:'+((j-(show-1)/2)*8)+'deg"></span>';
@@ -5239,7 +5254,7 @@ function ccRender(){
   const handHTML=mine.map((card,i)=>{
     const rot=((i-mid)*step).toFixed(1),dy=(Math.pow(Math.abs(i-mid),2)*(n>9?.22:.5)).toFixed(1);
     const isNew=A&&!first&&A.gain>0&&i>=n-A.gain;
-    return ccCardHTML(card,i,c.turn!==me||c.answering||c.over,isNew?' new':'','--rot:'+rot+'deg;--dy:'+dy+'px;--i:'+i+';--el:-'+el+'ms');
+    return ccCardHTML(card,i,c.turn!==me||c.answering||c.previewing||c.over,isNew?' new':'','--rot:'+rot+'deg;--dy:'+dy+'px;--i:'+i+';--el:-'+el+'ms');
   }).join('');
   const swipe=mine.length>4?'<div class="cc-swipe">↔ Swipe to see all '+mine.length+' cards</div>':'';
   let fx='';
@@ -5270,19 +5285,50 @@ function ccRender(){
     '<div class="cc-actions">'+(myTurn?'<button class="btn yellow" onclick="ccHint()">💡 Hint</button>':'<button class="btn ghost" disabled>Waiting for '+soloEsc(turn?turn.n:'the table')+'</button>')+'</div>'+
   '</div>';
   if(A&&!first&&A.landed&&!G.ccSnd){G.ccSnd=1;try{snd('tap')}catch(e){}setTimeout(()=>{G.ccSnd=0},300)}
-  const b=$('#box');if(b&&!c.answering&&!c.over)b.innerHTML='';
+  const b=$('#box');if(b&&!c.answering&&!c.previewing&&!c.over)b.innerHTML='';
+  if(c.previewing)ccPreviewPaint();
 }
 function ccHint(){const c=G.card;if(!c||c.turn!==ccSeatMe())return;toast('Pick any card. Action cards resolve immediately.')}
+function ccPreviewStart(i){
+  const c=G.card;if(!c||c.over||c.answering||c.previewing)return;
+  const me=ccSeatMe();if(c.turn!==me)return toast('Wait for your turn');
+  const card=(c.hands[me]||[])[i];if(!card)return;
+  c.previewing=true;c.activeCard=card;c.activeIndex=i;c.active={i:card.i};G.i=card.i;
+  c.msg='Preview the question. Play this card when ready, or change to another card.';
+  clearInterval(G.tick);
+  ccRender();showQ();clearInterval(G.tick);ccPreviewPaint();
+}
+function ccPreviewPaint(){
+  const c=G.card;if(!c||!c.previewing)return;
+  $$('.ans').forEach(b=>b.disabled=true);
+  const a=$('#ans');if(a)a.disabled=true;
+  const sb=$('#box .btn.yellow');if(sb)sb.disabled=true;
+  const b=$('#box');if(!b)return;
+  const old=b.querySelector('.cc-preview');if(old)old.remove();
+  b.insertAdjacentHTML('beforeend','<div class="cc-preview"><b>👀 Preview only — card not played</b><small>Read the question and choices first. You can still change to another card.</small><div class="cc-preview-actions"><button class="btn yellow" onclick="ccPreviewPlay()">Play this card</button><button class="btn ghost" onclick="ccPreviewCancel()">Change card</button></div></div>');
+  const qn=$('#qnum');if(qn)qn.textContent='CARD CLASH · PREVIEW';
+}
+function ccPreviewPlay(){
+  const c=G.card;if(!c||!c.previewing)return;
+  c.previewing=false;c.answering=true;
+  c.msg='Answer the question to discard this card.';
+  ccRender();showQ();
+}
+function ccPreviewCancel(){
+  const c=G.card;if(!c||!c.previewing)return;
+  c.previewing=false;c.activeCard=null;c.activeIndex=-1;c.active=null;
+  c.msg='Preview closed — pick another card.';
+  clearInterval(G.tick);
+  try{qPop(false)}catch(e){}
+  ccRender();
+  if(c.mp)mpCard();
+}
 function ccPlay(i){
   const c=G.card;if(c&&c.mp)return mpCardPlay(i);
-  if(!c||c.over||c.answering)return;
+  if(!c||c.over||c.answering||c.previewing)return;
   if(c.turn!==ccSeatMe())return toast('Wait for your turn');
   const card=c.hands[ccSeatMe()][i];if(!card)return;
-  if(card.k==='q'){
-    c.answering=true;c.activeCard=card;c.activeIndex=i;c.active={i:card.i};G.i=card.i;
-    c.msg='Answer the question to discard this card.';
-    ccRender();showQ();return;
-  }
+  if(card.k==='q'){ccPreviewStart(i);return}
   if(card.k==='type'){toast('Type Change is a room-only card');return}
   ccAction(ccSeatMe(),i,card);
 }
@@ -5397,7 +5443,7 @@ function hpbInit(){
 function hpbPos(idx,duel,alive){
   if(duel){const j=alive.indexOf(idx);return [j===0?23:77,50];}
   const n=Math.max(1,G.P.length),a=(-90+idx*360/n)*Math.PI/180;
-  return [50+Math.cos(a)*37,50+Math.sin(a)*33];
+  return [50+Math.cos(a)*37,50+Math.sin(a)*37];
 }
 function hpbRender(){
   const h=G.hpb,root=$('#hpb');if(!h||!root)return;
@@ -6758,7 +6804,7 @@ function undoTyped(){
   try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   board();runTick();
 }
-function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Blast Past')return hpbAnswer(ok,el);if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
+function end(ok,k,el,sk){if(G.done)return;if(S.mode==='Card Clash'&&G.card&&G.card.previewing)return;if(S.mode==='Blast Past')return hpbAnswer(ok,el);if(S.mode==='Card Clash'&&G.card&&G.card.answering)return G.card.mp?mpCardSubmit(k,sk):ccAnswer(ok,k,el,sk);if(G.mp)return mpSubmit(k,sk);G.answerIndex=k;G.done=true;clearInterval(G.tick);try{llSync()}catch(e){}try{if(dkCurrent())dkRender()}catch(e){}const q=G.qs[G.i],me=G.P[0],s0=me.s;if(G.sk&&G.sk.length)G.sk=G.sk.filter(x=>x!==q);(G.rv=G.rv||[]).push({i:G.i,q:q.q,ok:!!ok,t:Math.max(0,Math.min(40,Number(G.left)||0)),sk:!!sk,my:(q.t==='id'||q.t==='en')?(G.typed||'—'):(k>=0&&G.o[k]?G.o[k].t:'No answer'),c:ans(q),qt:q.t});
 if(ok){const g=(100+G.left*3)*(G.dbl?2:1);G.dbl=0;me.s+=g;G.right++;G.combo++;G.maxc=Math.max(G.maxc||0,G.combo);if(!G.rm){flash('#2fe08a66');snd('ok');vib(40);const p=document.createElement('b');p.className='plus';p.textContent='+'+g;$('#qcard').append(p)}
 if(el&&!G.rm){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,G.combo>1?38:22)}
 if(G.combo>1&&!G.rm){const c=$('#combo');c.hidden=false;c.textContent='🔥 Combo x'+G.combo;c.style.animation='none';void c.offsetWidth;c.style.animation=''}}
@@ -7047,8 +7093,8 @@ go('login');
 </script>
 <script src="vendor/supabase-js-2.120.1.min.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"></script>
 <script src="config.js?v=2026-12-16e"></script>
-<script src="revuzz-cloud.js?v=2026-12-19a"></script>
-<script src="admin-code.js?v=2026-12-17a"></script>
+<script src="revuzz-cloud.js?v=2026-12-19b"></script>
+<script src="admin-code.js?v=2026-12-19a"></script>
 <script src="theme-cinematic.js?v=2026-12-17l"></script>
 <script>
 /* The manifest makes Revuzz installable; this worker makes it actually open
