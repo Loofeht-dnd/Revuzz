@@ -6876,6 +6876,8 @@ begin
     'id', b.id,
     'message', b.message,
     'page', b.page,
+    'location', b.location,
+    'image_data', b.image_data,
     'status', b.status,
     'created_at', b.created_at,
     'resolved_at', b.resolved_at,
