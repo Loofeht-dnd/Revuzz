@@ -3460,11 +3460,10 @@ function mkQs(cfg){
     if(tf.every(q=>q.c))tf.forEach((q,i)=>{if(i%2)tfFalse(q)});
     else if(tf.every(q=>!q.c))tf.forEach((q,i)=>{if(i%2)tfTrue(q)});
   }
-  const out=[],seenFinal=new Set(),allowed=new Set(codes);
-  for(const q of r.map(qClean)){
-    const k=qKey(q);
-    if(!k||seenFinal.has(k)||!allowed.has(q.t))continue;
-    seenFinal.add(k);out.push(q);
+  const out=[],allowed=new Set(codes);
+  for(const q of qDedupe(r.map(qClean))){
+    if(!allowed.has(q.t))continue;
+    out.push(q);
   }
   return out
 }
@@ -3640,12 +3639,9 @@ function setGameLes(id){setGameLesList(id?[String(id)]:[])}
 function gameHandout(){const id=gameLesIds()[0];return id?((soloLessons||[]).find(r=>String(r.id)===id)||null):null}
 function gameHandouts(){const ids=gameLesIds();return ids.map(id=>(soloLessons||[]).find(r=>String(r.id)===id)).filter(Boolean)}
 function deckForLessons(ids){
-  const seen=new Set(),out=[];
-  (ids||[]).forEach(id=>deckForLes(id).forEach(q=>{
-    const k=String(q.q||'').trim().toLowerCase();
-    if(!seen.has(k)){seen.add(k);out.push(q)}
-  }));
-  return out;
+  const out=[];
+  (ids||[]).forEach(id=>deckForLes(id).forEach(q=>out.push(q)));
+  return qDedupe(out);
 }
 
 /* The pool a match draws from. The account's own questions always win; ticking
@@ -3653,6 +3649,41 @@ function deckForLessons(ids){
    questions are only a silent last resort for an account with no questions yet,
    so a brand-new player can still start a match. */
 function qKey(q){return String((q&&q.q)||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+/* Generic instruction stems ask nothing about the lesson. Strip one when real
+   content follows it; reject the question when the stem is all there is. */
+const Q_GENERIC_STEM=/^(?:(?:which|what)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)\s+(?:answer|option|choice|response)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:which|what)\s+(?:answer|option|choice|response)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:pick|choose|select)\s+(?:an?|the)?\s*(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)?\s*(?:answer|option|choice|response)(?:\s+(?:that|which|is|are|suited?|suitable|appropriate|best|correct|right|fits?|suits?|suit|to|in|for|from|among|given|provided|below|above|this|the|question|following|options?|choices?))*|(?:identify|state|give|name)\s+(?:the\s+)?(?:correct|best|right|appropriate|suitable|suited)\s+(?:answer|option|choice|response)|(?:answer|respond\s+to)\s+(?:the\s+following|this)(?:\s+question)?|(?:what|which)\s+(?:is|are)\s+(?:the\s+)?(?:answer|correct\s+answer)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:identify|name|state|give|write|supply|select|choose|pick|answer|list)\s+(?:the|this)?\s*(?:missing|correct|best)?\s*(?:term|word|answer|option|choice|item|items|terms|words)|(?:which|what)\s+(?:term|word|option|choice|answer)\s+(?:correctly\s+)?(?:completes|fits|is\s+missing|is\s+correct|is\s+the\s+answer)(?:\s+(?:this|that|it|the)(?:\s+(?:sentence|statement|question|passage))?)?|(?:complete|finish|fill(?:\s+in)?)\s+(?:the\s+)?blank|(?:true\s+or\s+false|tama\s+ba\s+o\s+mali))\b/i;
+function qStripGeneric(t){
+  const s=String(t||'').replace(/\s+/g,' ').trim(),m=s.match(Q_GENERIC_STEM);
+  if(!m)return s;
+  const rest=s.slice(m[0].length).replace(/^[\s:;,.!?—–-]+/,'').trim();
+  /* "What is the correct answer to the equation x+2=4?" is a real question;
+     only strip the stem when what follows is filler, not new content. */
+  if(/^(?:to|for|of|about|on|in|regarding|concerning)\b/i.test(rest)&&!/^(?:to|for)\s+(?:this|the)\s+question\s*[?.!]*$/i.test(rest))return s;
+  return rest;
+}
+function qGenericPrompt(t){
+  const s=String(t||'').replace(/\s+/g,' ').trim();
+  if(!Q_GENERIC_STEM.test(s))return false;
+  const rest=s.replace(Q_GENERIC_STEM,'').replace(/^[\s:;,.!?—–-]+/,'').trim();
+  return !rest||/^(?:question|answer|option|choice|response|following|below|above|please|the|this|that|it|is|are|best|correct|right|appropriate|suitable|suited)[\s?.!]*$/i.test(rest);
+}
+/* Duplicate fingerprint: drop filler words and sort the remaining content
+   words, so "What is the capital of Japan?" and "Japan's capital is what?"
+   land on the same key while different facts stay apart. */
+function qDupKey(q){
+  const s=qStripGeneric(qCleanText(q&&q.q,true)).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  return [...new Set(s.split(' ').filter(w=>w&&!['the','a','an','is','are','was','were','what','which','who','whom','whose','when','where','why','how','of','to','in','on','for','with','from','by','as','that','this','these','those','it','its','be','been','being','does','do','did','can','could','should','would','will','has','have','had'].includes(w)))].sort().join(' ');
+}
+function qDedupe(rows,existing){
+  const seen=new Set((existing||[]).map(qDupKey).filter(Boolean)),out=[];
+  (rows||[]).forEach(q=>{
+    if(!q||!qValid(q))return;
+    const k=qDupKey(q);
+    if(!k||seen.has(k))return;
+    seen.add(k);out.push(q);
+  });
+  return out;
+}
 function qCleanText(t,strip){
   t=String(t==null?'':t).replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
   if(strip){
@@ -3665,7 +3696,7 @@ function qCleanText(t,strip){
 }
 function qClean(q){
   if(!q)return q;
-  q.q=qCleanText(q.q,true);
+  q.q=qStripGeneric(qCleanText(q.q,true));
   if(Array.isArray(q.a))q.a=q.a.map(x=>qCleanText(x,true));
   if(Array.isArray(q.c))q.c=q.c.map(x=>qCleanText(x,true));
   else if(typeof q.c==='string')q.c=qCleanText(q.c,true);
@@ -3674,6 +3705,7 @@ function qClean(q){
 }
 function qValid(q){
   if(!q||!q.q)return false;
+  if(qGenericPrompt(q.q))return false;
   if(q.t!=='tf')return true;
   const t=String(q.q).trim();
   if(/\?\s*$/.test(t))return false;
@@ -3746,12 +3778,12 @@ function deckPool(){
       const k=qKey(q);
       if(k&&qValid(q)&&!seen.has(k)){seen.add(k);sub.push(q)}
     }));
-    if(sub.length)return sub;
+    if(sub.length)return qDedupe(sub);
     /* Only reachable when a picked handout has no text to write questions
        from: lobbyStart already tried the AI and then the offline writer. */
   }
   if(!quiz.length)return Q;
-  return quiz;
+  return qDedupe(quiz);
 }
 
 let lessonsLoaded=false,lessonsBusy=false;
@@ -4419,6 +4451,7 @@ function generateQuiz(){
         }
         all=all.concat(mine);
       });
+      all=qDedupe(all);
       return {qs:sh(all).slice(0,count),topped,reworded};
     });
   };
@@ -4779,8 +4812,9 @@ function lesQs(id){
    the 40-question game deck or on this device's index. */
 function stashLessonQuestions(id,qs){
   if(!id)return;
-  const seen=new Set();
-  const clean=(qs||[]).filter(q=>{const k=qKey(q);if(!k||!qValid(q)||seen.has(k))return false;seen.add(k);return true}).slice(0,60);
+  const existing=(lesQs(id)||[]).map(qClean).filter(q=>qValid(q));
+  const incoming=(qs||[]).map(qClean);
+  const clean=existing.concat(qDedupe(incoming,existing)).slice(0,60);
   const r=(soloLessons||[]).find(function(x){return String(x.id)===String(id)});
   if(r)r.questions=clean;
   lesQCachePut(id,clean);

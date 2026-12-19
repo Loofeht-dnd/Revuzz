@@ -370,6 +370,11 @@
         var middle = p.middle_name || '';
         var full = [last, [first, middle].filter(Boolean).join(' ')]
           .filter(Boolean).join(', ');
+        var quiz = custom.map(function (q) {
+          if (q.type === 'mc') return { t: 'mc', q: q.prompt, a: q.choices || [] };
+          return { t: q.type, q: q.prompt, c: q.answer };
+        });
+        if (typeof window.qDedupe === 'function') quiz = window.qDedupe(quiz);
 
         return {
           sn: p.student_number,
@@ -403,10 +408,7 @@
             th: themes.length ? themes : ['cosmic'],
             t: p.active_theme || 'cosmic',
             tu: p.tour_done ? 1 : 0,
-            quiz: custom.map(function (q) {
-              if (q.type === 'mc') return { t: 'mc', q: q.prompt, a: q.choices || [] };
-              return { t: q.type, q: q.prompt, c: q.answer };
-            }),
+            quiz: quiz,
             mq: missed,
             own: accessories,
             seen: modes,
@@ -2109,8 +2111,20 @@
   var CHOICE_MAX = TEST_FORMAT ? 100 : 30;
   var MC_GAP = TEST_FORMAT ? 10 : 6;
 
+  var GENERIC_STEM = /^(?:(?:which|what)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)\s+(?:answer|option|choice|response)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:which|what)\s+(?:answer|option|choice|response)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:pick|choose|select)\s+(?:an?|the)?\s*(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)?\s*(?:answer|option|choice|response)(?:\s+(?:that|which|is|are|suited?|suitable|appropriate|best|correct|right|fits?|suits?|suit|to|in|for|from|among|given|provided|below|above|this|the|question|following|options?|choices?))*|(?:identify|state|give|name)\s+(?:the\s+)?(?:correct|best|right|appropriate|suitable|suited)\s+(?:answer|option|choice|response)|(?:answer|respond\s+to)\s+(?:the\s+following|this)(?:\s+question)?|(?:what|which)\s+(?:is|are)\s+(?:the\s+)?(?:answer|correct\s+answer)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:identify|name|state|give|write|supply|select|choose|pick|answer|list)\s+(?:the|this)?\s*(?:missing|correct|best)?\s*(?:term|word|answer|option|choice|item|items|terms|words)|(?:which|what)\s+(?:term|word|option|choice|answer)\s+(?:correctly\s+)?(?:completes|fits|is\s+missing|is\s+correct|is\s+the\s+answer)(?:\s+(?:this|that|it|the)(?:\s+(?:sentence|statement|question|passage))?)?|(?:complete|finish|fill(?:\s+in)?)\s+(?:the\s+)?blank|(?:true\s+or\s+false|tama\s+ba\s+o\s+mali))\b/i;
+  function isGenericPrompt(s) {
+    var t = cleanQText(s, true);
+    if (!GENERIC_STEM.test(t)) return false;
+    var rest = t.replace(GENERIC_STEM, '').replace(/^[\s:;,.!?—–-]+/, '').trim();
+    return !rest || /^(?:question|answer|option|choice|response|following|below|above|please|the|this|that|it|is|are|best|correct|right|appropriate|suitable|suited)[\s?.!]*$/i.test(rest);
+  }
   function stripMetaReference(s) {
-    var out = String(s == null ? '' : s)
+    var raw = String(s == null ? '' : s).trim(), out = raw;
+    if (GENERIC_STEM.test(raw)) {
+      var rest = raw.replace(GENERIC_STEM, '').replace(/^[\s:;,.!?—–-]+/, '').trim();
+      if (!/^(?:to|for|of|about|on|in|regarding|concerning)\b/i.test(rest) || /^(?:to|for)\s+(?:this|the)\s+question\s*[?.!]*$/i.test(rest)) out = rest;
+    }
+    out = out
       .replace(/^\s*(?:according to|based (?:from|on)|base (?:from|on)|from|in|using|given|as (?:discussed|presented|shown|stated) in)\s+(?:this|the|the given|the following)?\s*(?:handout|lesson|notes?|text|reading|module|material|source|sentence|statement|passage|paragraph|selection|quote)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[.,;:!?—–-]*\s*/i, '')
       .replace(/^\s*(?:which|what)\s+(?:choice|option|answer|response)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|true)\b\s*[.,;:!?—–-]*\s*/i, '')
       .replace(/^\s*(?:select|choose|pick)\s+(?:the\s+)?(?:best|correct|right|appropriate|most\s+appropriate)\s+(?:answer|option|choice|response)\b\s*[.,;:!?—–-]*\s*/i, '')
@@ -2149,7 +2163,7 @@
   function toGameQuestion(r) {
     var type = String((r && r.type) || '').toLowerCase();
     var prompt = shortText(stripMetaReference(r && r.prompt), PROMPT_MAX, true);
-    if (prompt.length < 8) return null;
+    if (prompt.length < 8 || isGenericPrompt(prompt)) return null;
     if (/^(?:based|according)\b/i.test(prompt) || /^(?:make|complete|finish|fill)\s+(?:the|this)?\s*(?:sentence|statement|passage)\b/i.test(prompt)) return null;
     var q = { t: type, q: prompt };
     if (r && (r.source || r.quote || r.fact || r.evidence)) q.src = shortText(r.source || r.quote || r.fact || r.evidence, 400);
@@ -2547,7 +2561,7 @@
           'Saan ' + baseVerb(verb1) + ' ang ' + subj1 + ' ' + prep + '?');
       }
       m = b.match(/^(.+?)\s+([a-z]+)\s+_____\s*(.*)$/i);
-      if (m && !/\b(?:is|are|was|were|be|been|being)\b/i.test(m[1]) && !/^(?:is|are|was|were|be|been|being|the|a|an|of|to|in|on|at|by|with|from|through|and|or)$/i.test(m[2])) {
+      if (m && !/\b(?:is|are|was|were|be|been|being)\b/i.test(m[1]) && !/^(?:the|a|an|this|that|these|those|each|every|some|many|most|all|no)$/i.test(m[1]) && !/^(?:is|are|was|were|be|been|being|the|a|an|of|to|in|on|at|by|with|from|through|and|or)$/i.test(m[2]) && !/[ui]s$/i.test(m[2])) {
         var subj2 = lcFirst(m[1]), verb2 = m[2], rest2 = m[3].replace(/[.!?]+$/, '');
         return T('What ' + auxFor(verb2) + ' ' + subj2 + ' ' + baseVerb(verb2) + (rest2 ? ' ' + rest2 : '') + '?',
           'Ano ang ' + baseVerb(verb2) + ' ng ' + subj2 + (rest2 ? ' ' + rest2 : '') + '?');
@@ -2558,7 +2572,7 @@
       var list = [], text = String(q.q || '').trim(), src = sourceOf(q), blank = blankOf(q), def = definitionOf(q);
       function add(x) {
         x = stripMetaReference(String(x || '').trim());
-        if (!x || x.length < 8) return;
+        if (!x || x.length < 8 || isGenericPrompt(x)) return;
         if (list.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) return;
         list.push(x);
       }
@@ -2657,6 +2671,13 @@
       'while where which whose these those their there other another first second third later earlier ' +
       'material crowded larger smaller higher lower greater using called known often usually mostly ' +
       'because since until either neither having being doing making taking getting every').split(' ');
+    /* A verb is a poor distractor for a noun answer: "Ribosomes build produce"
+       is not a useful true/false statement. Keep the swap to noun-like terms. */
+    var VERBISH = ('produce produces produced build builds built make makes made use uses used absorb absorbs absorbed ' +
+      'control controls controlled contain contains contained take takes took give gives gave provide provides provided ' +
+      'convert converts converted release releases released store stores stored transport transports transported ' +
+      'break breaks broke form forms formed create creates created include includes included consist consists consisted ' +
+      'occur occurs occurred carry carries carried move moves moved pass passes passed').split(' ');
     var freq = {};
     sents.forEach(function (s) {
       (s.toLowerCase().match(/[a-z][a-z'-]{4,}/g) || []).forEach(function (w) {
@@ -2689,7 +2710,7 @@
     }
     function others(it, n) {
       var me = it.term.toLowerCase(), pool = terms.filter(function (t) {
-        return t !== me && me.indexOf(t) < 0 && t.indexOf(me) < 0 && it.s.toLowerCase().indexOf(t) < 0;
+        return t !== me && me.indexOf(t) < 0 && t.indexOf(me) < 0 && it.s.toLowerCase().indexOf(t) < 0 && VERBISH.indexOf(t) < 0;
       });
       pool.sort(function (a, b) { return Math.abs(a.length - me.length) - Math.abs(b.length - me.length) || (a < b ? -1 : 1); });
       var near = pool.slice(0, Math.max(n * 3, n)), out = [];
@@ -2793,13 +2814,10 @@
   AI.addToDeck = function (rows) {
     if (typeof S === 'undefined' || !S.x) return 0;
     var deck = S.x.quiz || [];
-    var seen = {};
-    deck.forEach(function (q) { seen[qKeyOf(q)] = 1; });
+    var fresh = (typeof window.qDedupe === 'function') ? window.qDedupe(rows, deck) : dedupeQs(rows, deck, true);
     var added = 0;
-    (rows || []).forEach(function (q) {
-      var key = qKeyOf(q);
-      if (!key || seen[key] || deck.length >= 40) return;
-      seen[key] = 1;
+    fresh.forEach(function (q) {
+      if (deck.length >= 40) return;
       deck.push(q);
       added++;
     });

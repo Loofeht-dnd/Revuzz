@@ -400,6 +400,7 @@ const SYSTEM_CLASSIC = [
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
   'Write the question itself, not a task instruction. Never start with "Based from this sentence", "In this sentence", "Make the sentence full", "Complete the sentence", "Fill in the blank", "Using this sentence", "From this sentence", "According to this sentence", or any similar phrase. Never refer to the sentence, statement, passage, text, handout, lesson, notes, reading, module, or source in the question.',
+  'Never write a generic prompt such as "Which is the correct answer?", "What answer is the best?", "Pick an answer suited in this question", "Choose the best answer", "Select the correct option", "Which answer is correct?", or any wording that asks the student to pick an option instead of asking about the content. Every prompt must name the fact, term, event, person, process, or relationship being tested.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
   'Write in the same language as the lesson (English, Filipino or Taglish), following the LESSON LANGUAGE instruction exactly.',
   'When the same fact appears more than once, rewrite the whole question and answer wording so it is genuinely different, not the same prompt with a prefix. Keep the same correct answer.',
@@ -415,6 +416,7 @@ const SYSTEM_TEST = [
   'You work only from the lesson text the user provides.',
   'Never add facts that are not in the text, and never guess an answer.',
   'Write the question itself, not a task instruction. Never start with "Based from this sentence", "In this sentence", "Make the sentence full", "Complete the sentence", "Fill in the blank", "Using this sentence", "From this sentence", "According to this sentence", or any similar phrase. Never refer to the sentence, statement, passage, text, handout, lesson, notes, reading, module, or source in the question.',
+  'Never write a generic prompt such as "Which is the correct answer?", "What answer is the best?", "Pick an answer suited in this question", "Choose the best answer", "Select the correct option", "Which answer is correct?", or any wording that asks the student to pick an option instead of asking about the content. Every prompt must name the fact, term, event, person, process, or relationship being tested.',
   'If the text is too short or does not contain the requested material, say so in the JSON instead of inventing it.',
   'Write in the same language as the lesson (English, Filipino or Taglish), following the LESSON LANGUAGE instruction exactly.',
   'When the same fact appears more than once, rewrite the whole question and answer wording so it is genuinely different, not the same prompt with a prefix. Keep the same correct answer.',
@@ -559,6 +561,7 @@ function classicPrompt(lesson: Lesson, count: number, types: QType[]): string {
     `- If the lesson has fewer distinct facts than the requested count, reword an existing question with a different sentence structure and keep the same answer. Never send the same question twice.\n` +
     `- Do not use "all of the above" or joke options.\n` +
     `- Never use generic instruction stems such as "Which choice is correct?", "Select the best answer", "Choose the correct option", "Identify the term", "What is the term?", "State whether...", "Mark this...", "Complete the sentence", or "Fill in the blank". Ask the content directly.\n` +
+    `- Never write "Which is the correct answer?", "What answer is the best?", "Pick an answer suited in this question", "Which answer is correct?", or any other prompt that only asks the student to choose an option. Name the fact being tested.\n` +
     `- Do not start with "Based from this sentence", "In this sentence", "Make the sentence full", or any reference to the sentence, statement, passage, or text.\n\n` +
     `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
 }
@@ -585,6 +588,7 @@ function testPrompt(lesson: Lesson, count: number, types: QType[]): string {
     `- Never mention the handout, lesson, notes, text, reading, module, or source in the question or choices. Never write \"According to the handout\", \"Based from the handout\", \"Based on the handout\", \"From the lesson\", \"In the text\", or anything similar. Ask the content directly.\n` +
     `- Do not use \"all of the above\", \"none of the above\", \"both A and B\" or joke options.\n` +
     `- Never use generic instruction stems such as \"Which choice is correct?\", \"Select the best answer\", \"Choose the correct option\", \"Identify the term\", \"What is the term?\", \"State whether...\", \"Mark this...\", \"Complete the sentence\", or \"Fill in the blank\". Ask the content directly.\n` +
+    `- Never write \"Which is the correct answer?\", \"What answer is the best?\", \"Pick an answer suited in this question\", \"Which answer is correct?\", or any other prompt that only asks the student to choose an option. Name the fact being tested.\n` +
     `- Do not start with \"Based from this sentence\", \"In this sentence\", \"Make the sentence full\", or any reference to the sentence, statement, passage, or text.\n\n` +
     `LESSON TITLE: ${lesson.title}\n\nLESSON TEXT:\n${lesson.text}`
 }
@@ -630,6 +634,7 @@ function rewordPrompt(lesson: Lesson, count: number, types: QType[], originals: 
     `- Use a different sentence structure from the original. A prefix such as "Which choice is correct?" is NOT a reword.\n` +
     `- Every prompt must be a complete question that ends with a question mark. Do not send a fragment or a statement.\n` +
     `- Never use generic instruction stems such as "Which choice is correct?", "Select the best answer", "Choose the correct option", "Identify the term", "What is the term?", "State whether...", "Mark this...", "Complete the sentence", or "Fill in the blank". Ask the content directly.\n` +
+    `- Never write "Which is the correct answer?", "What answer is the best?", "Pick an answer suited in this question", or any other prompt that only asks the student to choose an option. Name the fact being tested.\n` +
     `- Do not mention the sentence, statement, passage, text, handout, lesson, notes, reading, module, or source.\n` +
     `- Use the whole lesson. If a fact is not in the originals, prefer a fact from a different part of the lesson before reusing one.\n` +
     `- mc: exactly 4 choices, only one correct, "answer" must be one of the choices. Keep choices short (1-3 words) and the correct choice must not be the longest.\n` +
@@ -648,7 +653,7 @@ function incomingQuestions(raw: unknown): Row[] {
     const type = String(o.type ?? o.t ?? '').toLowerCase() as QType
     if (!TYPES.includes(type)) continue
     const prompt = clean(stripMetaReference(String(o.prompt ?? o.q ?? '')), PROMPT_MAX)
-    if (prompt.length < 8) continue
+    if (prompt.length < 8 || isGenericPrompt(prompt)) continue
     const answer = o.answer ?? o.c ?? o.a
     if (type === 'mc') {
       const choices = Array.isArray(o.choices) ? o.choices : (Array.isArray(o.a) ? o.a : [])
@@ -739,15 +744,49 @@ type Row = {
   topic: string
 }
 
+const GENERIC_STEM = /^(?:(?:which|what)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)\s+(?:answer|option|choice|response)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:which|what)\s+(?:answer|option|choice|response)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:pick|choose|select)\s+(?:an?|the)?\s*(?:correct|best|right|most\s+appropriate|most\s+suitable|appropriate|suitable|suited)?\s*(?:answer|option|choice|response)(?:\s+(?:that|which|is|are|suited?|suitable|appropriate|best|correct|right|fits?|suits?|suit|to|in|for|from|among|given|provided|below|above|this|the|question|following|options?|choices?))*|(?:identify|state|give|name)\s+(?:the\s+)?(?:correct|best|right|appropriate|suitable|suited)\s+(?:answer|option|choice|response)|(?:answer|respond\s+to)\s+(?:the\s+following|this)(?:\s+question)?|(?:what|which)\s+(?:is|are)\s+(?:the\s+)?(?:answer|correct\s+answer)(?:\s+(?:to|for)\s+(?:this|the)\s+question)?|(?:identify|name|state|give|write|supply|select|choose|pick|answer|list)\s+(?:the|this)?\s*(?:missing|correct|best)?\s*(?:term|word|answer|option|choice|item|items|terms|words)|(?:which|what)\s+(?:term|word|option|choice|answer)\s+(?:correctly\s+)?(?:completes|fits|is\s+missing|is\s+correct|is\s+the\s+answer)(?:\s+(?:this|that|it|the)(?:\s+(?:sentence|statement|question|passage))?)?|(?:complete|finish|fill(?:\s+in)?)\s+(?:the\s+)?blank|(?:true\s+or\s+false|tama\s+ba\s+o\s+mali))\b/i
+
+function isGenericPrompt(text: string): boolean {
+  const t = String(text ?? '').replace(/\s+/g, ' ').trim()
+  if (!GENERIC_STEM.test(t)) return false
+  const rest = t.replace(GENERIC_STEM, '').replace(/^[\s:;,.!?—–-]+/, '').trim()
+  return !rest || /^(?:question|answer|option|choice|response|following|below|above|please|the|this|that|it|is|are|best|correct|right|appropriate|suitable|suited)[\s?.!]*$/i.test(rest)
+}
+
+const DUP_STOP = new Set(('the a an is are was were what which who whom whose when where why how of to in on for with from by as that this these those it its be been being does do did can could should would will has have had').split(' '))
+function dupTokens(text: string): string[] {
+  const words = String(text ?? '').toLowerCase().match(/[a-z0-9]{3,}/g) ?? []
+  return Array.from(new Set(words.filter((w) => !DUP_STOP.has(w))))
+}
+function jaccard(a: string[], b: string[]): number {
+  if (!a.length || !b.length) return 0
+  const set = new Set(a)
+  let inter = 0
+  b.forEach((w) => { if (set.has(w)) inter++ })
+  return inter / (a.length + b.length - inter)
+}
+function rowAnswer(row: Row): string {
+  if (row.type === 'mc') return String(row.choices[0] ?? '').toLowerCase()
+  if (row.type === 'tf') return row.answer ? 'true' : 'false'
+  return Array.isArray(row.answer) ? row.answer.join(' ').toLowerCase() : String(row.answer ?? '').toLowerCase()
+}
+function nearDuplicate(a: Row, b: Row): boolean {
+  const ka = a.prompt.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const kb = b.prompt.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  if (ka === kb) return true
+  const ta = dupTokens(a.prompt), tb = dupTokens(b.prompt)
+  const pj = jaccard(ta, tb)
+  if (pj >= 0.78) return true
+  const aa = rowAnswer(a), ab = rowAnswer(b)
+  return !!(aa && aa === ab && pj >= 0.45)
+}
+
 function normalizeAll(raw: unknown[], types: QType[], count: number): Row[] {
-  const seen = new Set<string>()
   const out: Row[] = []
   for (const item of raw) {
     const row = normalizeQuestion(item, types)
     if (!row) continue
-    const key = row.prompt.toLowerCase()
-    if (seen.has(key)) continue
-    seen.add(key)
+    if (out.some((kept) => nearDuplicate(row, kept))) continue
     out.push(row)
     if (out.length >= count) break
   }
@@ -755,7 +794,13 @@ function normalizeAll(raw: unknown[], types: QType[], count: number): Row[] {
 }
 
 function stripMetaReference(text: string): string {
-  let out = String(text ?? '')
+  const raw = String(text ?? '').trim()
+  let out = raw
+  if (GENERIC_STEM.test(raw)) {
+    const rest = raw.replace(GENERIC_STEM, '').replace(/^[\s:;,.!?—–-]+/, '').trim()
+    if (!/^(?:to|for|of|about|on|in|regarding|concerning)\b/i.test(rest) || /^(?:to|for)\s+(?:this|the)\s+question\s*[?.!]*$/i.test(rest)) out = rest
+  }
+  out = out
     .replace(/^\s*(?:according to|based (?:from|on)|base (?:from|on)|from|in|using|given|as (?:discussed|presented|shown|stated) in)\s+(?:this|the|the given|the following)?\s*(?:handout|lesson|notes?|text|reading|module|material|source|sentence|statement|passage|paragraph|selection|quote)(?:['’]s)?(?:\s+(?:comparison|description|discussion|explanation|definition|statement))?\b\s*[.,;:!?—–-]*\s*/i, '')
     .replace(/^\s*(?:which|what)\s+(?:choice|option|answer|response)\s+(?:is|are)\s+(?:the\s+)?(?:correct|best|right|true)\b\s*[.,;:!?—–-]*\s*/i, '')
     .replace(/^\s*(?:select|choose|pick)\s+(?:the\s+)?(?:best|correct|right|appropriate|most\s+appropriate)\s+(?:answer|option|choice|response)\b\s*[.,;:!?—–-]*\s*/i, '')
@@ -787,7 +832,7 @@ function normalizeQuestion(raw: unknown, types: QType[]): Row | null {
   if (!types.includes(type)) return null
   /* Short on purpose: a phone screen shows the prompt in a few lines. */
   const prompt = clean(stripMetaReference(String(o.prompt ?? '')), PROMPT_MAX)
-  if (prompt.length < 8) return null
+  if (prompt.length < 8 || isGenericPrompt(prompt)) return null
   const topic = clean(String(o.topic ?? ''), 60)
 
   if (type === 'mc') {
