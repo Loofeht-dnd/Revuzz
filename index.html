@@ -219,6 +219,8 @@ body[data-m=Codebreaker] #bg::after{background:radial-gradient(circle at 50% 25%
 .bug-loc{width:100%;margin:10px 0 0;padding:11px 12px;border:3px solid var(--line);border-radius:14px;background:#0b0a24;color:#fff;font:600 14px/1.4 var(--body);outline:none}
 .bug-loc:focus{border-color:var(--gold)}
 .friend-tap{cursor:pointer}.friend-tap:hover{transform:translateY(-2px)}.acc-group{grid-column:1/-1;margin:8px 0 0;padding:7px 10px;border-radius:12px;background:#0b0a24;border:2px solid var(--line);color:var(--gold);font:900 13px var(--body);letter-spacing:.7px;text-align:left}.ho-folders{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.ho-tabs{margin:4px 0 0;padding:2px 2px 0;border-bottom:3px solid var(--line);gap:4px}.ho-tabs .chip{border-radius:14px 14px 0 0;border-bottom:0;margin-bottom:-3px;padding:9px 13px;font-size:13px;background:#0b0a24}.ho-tabs .chip.sel{background:#2b2455;border-color:var(--gold);color:#fff}.ho-tabs .chip.add{border-style:dashed;color:var(--gold)}.ho-tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}.ho-tabbar .chip{padding:8px 12px;font-size:13px}.fp-list{display:grid;gap:8px;max-height:min(46vh,340px);overflow-y:auto;margin:12px 0;text-align:left;overscroll-behavior:contain}.fp-row{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#14123f;cursor:pointer}.fp-row input{width:20px;height:20px;flex:0 0 auto;accent-color:#ffc83d}.fp-row b{display:block;font-size:14px;overflow-wrap:anywhere}.fp-row small{color:var(--muted);font-size:11px}.ho-folders .chip{padding:7px 10px;font-size:12px}.ho-folder-title{display:flex;align-items:center;gap:8px;margin:12px 0 6px;padding:6px 8px;border-radius:10px;background:#0b0a24;border:1px solid var(--line);color:var(--gold);font:900 12px var(--body);letter-spacing:.5px}.ho-folder-title small{color:var(--muted);font-weight:700;margin-left:auto}.ho-folder-label{color:var(--muted);font-weight:700}.ans.picked{border-color:var(--gold);box-shadow:0 0 0 4px #ffc83d55,0 6px 0 #0d0b30;transform:scale(1.015)}.ans:disabled{opacity:.82}#ans.locked{opacity:.82}.mp-status{margin:10px 0 0;padding:11px 14px;border-radius:15px;background:#12924b;color:#fff;font:800 13px/1.35 var(--body);text-align:center;box-shadow:0 8px 24px #0006;animation:pop .25s}.mp-status.warn{background:#9a5b00}.mp-status[hidden]{display:none}
+.rejoin-bar{margin:10px 0 0;padding:10px 12px;border:2px solid #ffc83d;border-radius:14px;background:linear-gradient(135deg,#2b2455,#15113b);color:#fff;text-align:left;box-shadow:0 6px 18px #0005}
+.rejoin-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rejoin-in span{font:900 12px var(--body);color:#ffd15c;letter-spacing:.4px}.rejoin-in b{flex:1;min-width:120px;font:800 12px var(--body);color:#fff}.rejoin-in .btn{width:auto;height:38px;padding:0 14px;margin:0;font-size:13px}.rejoin-in .lnk{font-size:11px}
 #ths{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ths .chip{padding:12px 4px;text-align:center;font-size:14px}
 /* Themes: each one repaints the room - backdrop, surfaces, borders and glow. */
 body[data-t]{--surface:#14123f;--navbg:#0b0a24f2;--glow:#7b5cff44}
@@ -877,9 +879,9 @@ body[data-m="Card Clash"] #bg::after{background:radial-gradient(circle at 50% 30
 .cc-me.go span{background:#fff;animation:ccYour 1s ease-in-out infinite;box-shadow:0 0 0 2px #ffcf3d,0 0 14px #ffcf3d}
 .cc-me b{font:400 13px var(--display)}
 .cc-me small{margin-left:auto;color:#ffd9a0;font:900 8px var(--body)}
-.cc-hand{position:relative;z-index:4;display:flex;align-items:flex-end;min-height:116px;padding:16px 8px 6px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.cc-hand{position:relative;z-index:4;display:flex;align-items:flex-end;min-height:144px;padding:20px 8px 8px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .cc-hand:before,.cc-hand:after{content:"";flex:1 0 0;min-width:0}
-.cc-card{position:relative;flex:0 0 62px;width:62px;height:92px;margin-left:-11px;padding:5px 4px;border:3px solid #fff;border-radius:9px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;scroll-snap-align:center;box-shadow:0 4px 0 #0007,0 8px 14px #0004;overflow:hidden;transition:transform .2s cubic-bezier(.3,1.4,.5,1),filter .15s,box-shadow .15s;transform:translateY(var(--dy,0px)) rotate(var(--rot,0deg));transform-origin:50% 130%;background:#e53935;--cc:#c4221a}
+.cc-card{position:relative;flex:0 0 80px;width:80px;height:116px;margin-left:-12px;padding:6px 5px;border:3px solid #fff;border-radius:11px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;scroll-snap-align:center;box-shadow:0 4px 0 #0007,0 8px 14px #0004;overflow:hidden;transition:transform .2s cubic-bezier(.3,1.4,.5,1),filter .15s,box-shadow .15s;transform:translateY(var(--dy,0px)) rotate(var(--rot,0deg));transform-origin:50% 130%;background:#e53935;--cc:#c4221a}
 .cc-card:first-child{margin-left:0}
 .cc-card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff6 0,#fff0 42%,#0002 100%);pointer-events:none}
 .cc-card.red{background:linear-gradient(145deg,#ff5147,#b81717);--cc:#c4221a}.cc-card.yellow{background:linear-gradient(145deg,#ffd93d,#c28d00);color:#3b2600;--cc:#a87400}.cc-card.green{background:linear-gradient(145deg,#4bcf68,#167c30);--cc:#167c30}.cc-card.blue{background:linear-gradient(145deg,#4a9cff,#1557b8);--cc:#1557b8}.cc-card.wild{background:conic-gradient(#e53935 0 25%,#f4c20d 0 50%,#2e9e44 0 75%,#1e73d8 0);color:#fff;--cc:#222}
@@ -890,11 +892,11 @@ body[data-m="Card Clash"] #bg::after{background:radial-gradient(circle at 50% 30
 .cc-card:disabled{opacity:.55;filter:grayscale(.5) brightness(.8)}
 .cc.deal .cc-card{animation:ccDeal .6s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*65ms + var(--el,0ms))}
 .cc-card.new{animation:ccDrawIn .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:var(--el,0ms)}
-.cc-type{display:inline-block;align-self:flex-start;padding:1px 4px;border-radius:99px;background:#fff;color:var(--cc,#c4221a);font:900 6px/1.3 var(--body);letter-spacing:.3px;text-transform:uppercase;box-shadow:0 1px 0 #0004}
+.cc-type{display:inline-block;align-self:flex-start;padding:1px 5px;border-radius:99px;background:#fff;color:var(--cc,#c4221a);font:900 7px/1.3 var(--body);letter-spacing:.3px;text-transform:uppercase;box-shadow:0 1px 0 #0004}
 .cc-discard .cc-type{background:#fff;color:#7a1010}
-.cc-card b{position:relative;font:400 9px/1.12 var(--display);word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 0 #0003}
-.cc-card small{position:relative;margin-top:auto;font:900 6px/1.1 var(--body);opacity:.85}
-.cc-sym{display:block;font:900 18px/1 var(--display);text-align:center;margin:5px 2px 0;padding:5px 0;border-radius:50%/62%;background:#fff;color:var(--cc,#c4221a);transform:rotate(-14deg);box-shadow:0 2px 0 #0004;text-shadow:none}
+.cc-card b{position:relative;font:400 11px/1.12 var(--display);word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 0 #0003}
+.cc-card small{position:relative;margin-top:auto;font:900 7.5px/1.1 var(--body);opacity:.85}
+.cc-sym{display:block;font:900 22px/1 var(--display);text-align:center;margin:5px 2px 0;padding:6px 0;border-radius:50%/62%;background:#fff;color:var(--cc,#c4221a);transform:rotate(-14deg);box-shadow:0 2px 0 #0004;text-shadow:none}
 .cc-discard .cc-sym{font-size:15px;padding:4px 0}
 .cc-back{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;width:100%;border-radius:6px;overflow:hidden;color:#ffd21f;text-align:center;background:radial-gradient(circle at 50% 38%,#3b6cf0 0,#1a3a9e 52%,#0b1450 100%)}
 .cc-back:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff14 0 4px,transparent 4px 9px)}
@@ -962,6 +964,13 @@ body[data-m="Blast Past"] #timer,body[data-m="Blast Past"] #tbar{display:none}
 .hpb-bomb.passing{animation:hpbPass .75s ease-out}
 .hpb-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffd15c55;font:900 8px var(--body);letter-spacing:1.4px;text-align:center;pointer-events:none}
 .hpb-msg{position:relative;z-index:5;min-height:38px;margin:0 4px;padding:7px 10px;border:1px solid #6f3b72;border-radius:12px;background:#120a24cc;color:#ffe9cf;font:800 11px/1.35 var(--body);text-align:center}
+.hpb-wick{position:relative;z-index:5;display:flex;align-items:center;gap:8px;margin:5px 4px 0;padding:5px 9px;border:1px solid #6f3b72;border-radius:10px;background:#120a24cc;color:#ffe9cf;font:900 9px/1 var(--body);letter-spacing:.7px}
+.hpb-wick>i{position:relative;flex:1;height:8px;border-radius:99px;background:#3a1b2e;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff1a}
+.hpb-wick>i>b{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(1);border-radius:inherit;background:linear-gradient(90deg,#ffe36b,#ff8a3d 55%,#ff3d2e);box-shadow:0 0 10px #ff8a3d;transition:transform .25s linear}
+.hpb-wick em{min-width:34px;text-align:right;font-style:normal;font-size:11px;color:#ffd15c}
+.hpb-wick.frozen>i>b{background:linear-gradient(90deg,#9ff5ff,#22d3ee);box-shadow:0 0 10px #22d3ee}
+.hotpot.hot .hpb-wick>i>b{background:linear-gradient(90deg,#ff8a3d,#ff2a1a);animation:hpbWickPulse .5s ease-in-out infinite}
+@keyframes hpbWickPulse{50%{filter:brightness(1.55)}}
 .hpb-tools{position:relative;z-index:5;display:flex;align-items:stretch;gap:6px;margin:7px 2px 0}
 .hpb-tool,.hpb-emo,.hpb-slot{flex:1;min-height:44px;border:2px solid #6f3b72;border-radius:12px;background:#1a1030;color:#fff;font:800 10px var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px}
 .hpb-tool span{font-size:17px;line-height:1}
@@ -1717,6 +1726,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
   <h1 class="logo"></h1><p class="tag">Battle with your friends</p>
   <div class="dash"><div class="q"><small>🎯 Daily quest</small><b id="dq"></b><div class="xp"><i id="dqb"></i></div></div><div><small>🔥 Streak</small><b id="ds"></b></div><div><small>Last match</small><b id="dl"></b></div></div>
   <div class="box row join"><input class="in" id="jc" maxlength="6" placeholder="ROOM CODE" oninput="this.value=this.value.toUpperCase()"><button class="btn green" onclick="joinRoom()">Join</button></div>
+  <div id="rejoinMenu" class="rejoin-bar" hidden></div>
   <div class="menu-actions">
     <button class="btn yellow" onclick="go('create')">✏️ Create</button>
     <button class="btn orange" onclick="go('lead')">🏆 Leaderboard</button>
@@ -1735,6 +1745,7 @@ html.thx-eco .btn::after,html.thx-lite .btn::after{animation:none}
 <section id="pick" class="screen">
   <header class="top"><button class="back" onclick="go('create')" aria-label="Back">‹</button><div><h1>Pick your game</h1><p>Game modes</p></div></header>
   <div class="st" style="padding:0 0 10px;text-align:center"><button class="btn cyan" id="pickFriendsBtn" onclick="pickFriends()" style="width:auto;height:44px;padding:0 22px;font-size:17px">🌐 Play with friends</button></div>
+  <div class="st" style="padding:0 0 8px"><div id="rejoinPick" class="rejoin-bar" hidden></div></div>
   <div class="games st" id="games"></div>
 </section>
 
@@ -2038,7 +2049,7 @@ function go(n){
     }));
   },()=>{});
 }
-function goNow(n,quiet){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===n);s.classList.toggle('q',!!quiet&&s.id===n)});scrollTo(0,0);applyTheme();document.body.classList.toggle('admin-wide',n==='master');const nv=['menu','pick','profile','create','shop'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
+function goNow(n,quiet){if(n!=='profile')PV=null;lt.forEach(clearTimeout);if(!['game','victory'].includes(n))delete document.body.dataset.m;if(n==='game'&&typeof S!=='undefined'&&S&&S.mode)document.body.dataset.m=S.mode;document.body.classList.toggle('terr',n==='game'&&typeof S!=='undefined'&&S&&S.mode==='Territory Conquest');{const nb=$('#nav');if(nb)document.documentElement.style.setProperty('--navh',(nb.offsetHeight||84)+'px')}document.body.classList.remove('alarm');$$('.screen').forEach(s=>{s.classList.toggle('on',s.id===n);s.classList.toggle('q',!!quiet&&s.id===n)});scrollTo(0,0);applyTheme();document.body.classList.toggle('admin-wide',n==='master');const nv=['menu','pick','profile','create','shop'].includes(n);$('#nav').classList.toggle('on',nv);document.body.classList.toggle('nv',nv);document.body.classList.toggle('ing',n==='game');$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===n));{const mb=$('#nav button[data-s="master"]');if(mb)mb.style.display=S.isMaster?'':'none'}$$('.screen.on .st').forEach(p=>[...p.children].forEach((c,k)=>c.style.setProperty('--k',k)));INIT[n]&&INIT[n]();try{paintRejoin()}catch(e){}try{llSync()}catch(e){}try{if(n!=='game'){qPop(false);dkClose()}syncDock()}catch(e){}try{chatSync()}catch(e){}}
 const DB={get:()=>{try{return JSON.parse(localStorage.getItem('rv_users')||'{}')}catch(e){return{}}},set:o=>{try{localStorage.setItem('rv_users',JSON.stringify(o))}catch(e){}}};
 function save(){if(S.sn==='demo')return;
   /* Online, the cloud is the only account store. Writing names and progress to
@@ -2123,8 +2134,57 @@ function joinRoom(){
     const c=lobbyCfg();
     if(Array.isArray(room.types)&&room.types.length)c.types=room.types;
     if(typeof room.difficulty==='number')c.diff=room.difficulty;
+    rememberMpRoom(room.code,room.mode||S.mode,room.status);
     go('lobby');
   }).catch(e=>toast(RVMP.friendly(e)));
+}
+/* Remember the last live room on this device. A player who closes the tab,
+   loses the network, or leaves mid-match can come back from the menu or Play
+   tab instead of waiting for a new lobby. */
+function mpLastKey(){return 'rv_mp_last_'+(S&&S.sn?S.sn:'guest')}
+function mpLastRoom(){
+  let l=S.mpLast;
+  try{const raw=localStorage.getItem(mpLastKey());if(raw)l=JSON.parse(raw)||l}catch(e){}
+  if(!l||!l.code)return null;
+  if(Date.now()-(Number(l.at)||0)>6*60*60*1000){
+    try{localStorage.removeItem(mpLastKey())}catch(e){}
+    delete S.mpLast;return null;
+  }
+  return l;
+}
+function rememberMpRoom(code,mode,status){
+  if(!code)return;
+  const last={code:String(code).toUpperCase(),mode:mode||S.mode||'',status:status||'playing',at:Date.now()};
+  S.mpLast=last;
+  try{localStorage.setItem(mpLastKey(),JSON.stringify(last))}catch(e){}
+  save();paintRejoin();
+}
+function forgetMpRoom(){
+  if(S.mpLast)delete S.mpLast;
+  try{localStorage.removeItem(mpLastKey())}catch(e){}
+  save();paintRejoin();
+}
+function paintRejoin(){
+  const last=mpLastRoom();
+  const html=last?`<div class="rejoin-in"><span>🎮 Game still ongoing</span><b>Room ${soloEsc(last.code)} · ${soloEsc(last.mode||'Match')}</b><button class="btn green" onclick="rejoinLast()">Rejoin</button><button class="lnk" onclick="forgetMpRoom()">Dismiss</button></div>`:'';
+  ['#rejoinMenu','#rejoinPick'].forEach(sel=>{const e=$(sel);if(!e)return;e.hidden=!last;if(e.innerHTML!==html)e.innerHTML=html});
+}
+function rejoinLast(){
+  const last=mpLastRoom();if(!last)return;
+  if(!(window.RVMP&&RVMP.canUse()))return toast('Rejoin needs internet and a login');
+  if(mpLive()&&RVMP.room&&RVMP.room.code===last.code)return go('lobby');
+  if(mpLive())RVMP.leave();
+  S.solo=false;S.mp='guest';S.code=last.code;if(last.mode)S.mode=last.mode;
+  toast('Rejoining room '+last.code+'…');
+  RVMP.join(last.code).then(room=>{
+    S.mp=RVMP.host?'host':'guest';S.code=room.code;if(room.mode)S.mode=room.mode;
+    rememberMpRoom(room.code,room.mode||S.mode,room.status);
+    RVMP.watch(onRoomUpdate);
+    if(room.status==='playing'){
+      return RVMP.sync(true).then(()=>{S.mp=RVMP.host?'host':'guest';startGame(RVMP.questions||null)});
+    }
+    go('lobby');
+  }).catch(e=>{toast(RVMP.friendly(e));forgetMpRoom()});
 }
 /* Play-card scenes: a tiny drawing of each mode so the card shows what the
    game looks like before you tap it. Colour comes from the card text. */
@@ -2143,7 +2203,7 @@ function initPick(){
   $('#pick h1').textContent='Pick a game';
   $('#pick header p').textContent=S.solo?'You play against bots — tap ? on a game to see how it works':'Everyone in the room gets the same questions';
   const pb=$('#pickFriendsBtn');if(pb)pb.textContent=S.solo?'🌐 Play with friends':'✓ Friends mode — pick a game';
-  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves','Card Clash':'UNO-style color-and-question card battle','Blast Past':'Pass the bomb or get caught in the blast'};
+  const GM_SUB={'Sky Climb':'Every right answer carries you higher','Codebreaker':'Crack the vault codes before the clock','Territory Conquest':'Claim hexes and out-expand your rivals','Quiz Royale':'Answer fast, survive, be the last one in','Boss Battle':'3 stages · 1 boss','Tower Defense':'Build towers, hold the road, survive the waves','Card Clash':'Any card, any question — free-play card battle','Blast Past':'Pass the bomb or get caught in the blast'};
   $('#games').innerHTML=GM.map(g=>{
     const open=!!g[3]&&(g[0]!=='Card Clash'||ccOpen())&&(g[0]!=='Blast Past'||hpbOpen());
     return `<button class="game ${g[1]}${open?'':' soon'}" onclick="pickGame('${g[0]}',${open})"><span class="pv">${GART[g[0]]||''}</span><span class="ico">${g[2]}</span>${open?'':'<em>SOON</em>'}<span class="gt"><b>${g[0]}</b><small>${GM_SUB[g[0]]||''}</small></span>${open?`<span class="hq" onclick="event.stopPropagation();how(&quot;${g[0]}&quot;)">?</span>`:''}</button>`;
@@ -2328,7 +2388,7 @@ function createHostRoom(){
   const btn=$('#lobbyOnlineBtn');if(btn){btn.disabled=true;btn.textContent='Generating code…'}
   RVMP.create(S.code,S.mode,lobbyCfg().types||[S.type],lobbyCfg().diff??df()).then(()=>{
     if(btn)btn.disabled=false;
-    S.mp='host';RVMP.watch(onRoomUpdate);paintLobby();try{chatSync()}catch(e){}
+    S.mp='host';RVMP.watch(onRoomUpdate);rememberMpRoom(S.code,S.mode,'lobby');paintLobby();try{chatSync()}catch(e){}
   }).catch(e=>{
     if(btn){btn.disabled=false;btn.textContent='🌐 Generate room code'}
     if(e&&e.code==='code_taken'&&lobbyTries++<4){S.code=rc();return createHostRoom()}
@@ -2340,7 +2400,10 @@ const MODE_TITLES={'Sky Climb':'Sky Climber'};
 const LOBBY_MODES=['Boss Battle','Territory Conquest','Sky Climb','Quiz Royale','Codebreaker','Tower Defense','Card Clash','Blast Past'];
 function lobbyModeList(){return LOBBY_MODES.filter(m=>(m!=='Card Clash'||ccOpen())&&(m!=='Blast Past'||hpbOpen()))}
 function lobbySetupVisibility(){
-  const show=!mpLive();
+  /* The host keeps the setup controls after the room code exists; guests never
+     get them. The host owns the deck, so editing here only changes what this
+     device will send when Start is pressed. */
+  const show=!mpLive()||!!(window.RVMP&&RVMP.host);
   [['#lobbySrc',1],['#lobbyLes',0],['#lobbyDiff',1],['#lobbyTypes',1],['#lobbyCount',1]].forEach(([sel,head])=>{
     const e=$(sel);if(!e)return;
     e.style.display=show?'':'none';
@@ -2575,10 +2638,9 @@ function mpCard(){
   const hands=G.P.map(p=>Array.isArray(st.hands&&st.hands[p.u])?st.hands[p.u]:[]);
   G.card={hands,deck:Array.isArray(st.deck)?st.deck:[],turn:st.turn|0,dir:st.dir|0||1,
     finish:Array.isArray(st.finish)?st.finish:[],msg:st.msg||'',last:st.last||null,
-    color:st.color||(st.last&&st.last.c&&st.last.c!=='wild'?st.last.c:'red'),
-    active:st.active||null,answering:false,activeCard:null,activeIndex:-1,
-    winner:st.winner|0,mp:true,over:!!st.over,drawn:-1,colorPick:-1};
-  if(!G.mpShown){G.ccPrev=null;G.ccAnim=null;G.ccUnder=''}
+    color:'',active:st.active||null,answering:false,activeCard:null,activeIndex:-1,
+    winner:st.winner|0,mp:true,over:!!st.over,drawn:-1};
+  if(!G.mpShown){G.ccPrev=null;G.ccAnim=null;G.ccUnder='';G.ccKey='mp:'+s.code+':'+(s.started_at||'')}
   G.mpShown=true;G.mpDone=false;G.mpRevealed=false;
   ccRender();board();mpBarOff();
   if(st.active&&String(st.active.uid)===String(me)){
@@ -2600,24 +2662,34 @@ function mpCardPlay(i){
   const me=G.P.findIndex(p=>p.u&&String(p.u)===String(RVMP.me()));
   if(c.turn!==me)return toast('Wait for your turn');
   const card=(c.hands[me]||[])[i];if(!card)return;
-  if(!ccLegal(card,c.color))return toast('Match '+ccColorName(c.color)+' or play a wild card');
   if(card.k==='q'){
     c.answering=true;c.activeCard=card;c.activeIndex=i;c.active=null;G.i=card.i;
-    c.msg='Answer the '+ccColorName(card.c)+' question to discard it.';ccRender();showQ();return;
+    c.msg='Answer the question to discard this card.';ccRender();showQ();return;
   }
-  if(ccIsWild(card)){G.colorPick=i;ccColorMenu();return}
+  if(card.k==='type'){mpTypeMenu(i);return}
   mpCardSpecial(i);
 }
-function mpCardSpecial(i,color){
+function mpTypeMenu(i){
+  const b=$('#box');if(!b)return;
+  const types=(window.RVMP&&RVMP.room&&RVMP.room.types)||[];
+  const list=types.length?types:['mc','tf','id','en'];
+  const labels={mc:'Multiple choice',tf:'True / False',id:'Identification',en:'Enumeration'};
+  b.innerHTML='<div class="cc-colors"><b>Choose the next question type</b>'+list.map(t=>'<button class="btn cyan" onclick="mpCardSpecial('+i+',\''+t+'\')">'+labels[t]+'</button>').join('')+'</div>';
+  const qt=$('#qt'),qtext=$('#qtext');
+  if(qt)qt.textContent='🎚️ TYPE CHANGE';
+  if(qtext)qtext.textContent='Pick the next question type';
+  qPop(true);
+}
+function mpCardSpecial(i,type){
   if(!mpServer())return;
-  const payload={play:i};if(color)payload.color=color;
-  $('#box').innerHTML='';
+  const payload={play:i};if(type)payload.type=type;
+  $('#box').innerHTML='';try{qPop(false)}catch(e){}
   window.RVMP.card(payload).then(()=>mpCard()).catch(e=>{toast(window.RVMP.friendly(e));mpCard()});
 }
 function mpCardDraw(){
   if(!mpServer())return;
   const c=G.card;if(!c||c.over||c.answering)return;
-  window.RVMP.card({draw:true}).then(()=>mpCard()).catch(e=>{toast(window.RVMP.friendly(e));mpCard()});
+  toast('Any card can be played — pick one from your hand.');
 }
 function mpCardSubmit(k,sk){
   const c=G.card;if(!c||c.mp!==true||!c.answering||G.mpDone)return;
@@ -2976,7 +3048,9 @@ function lobbyStart(ready){
 
 function leaveLobby(){
   closePicks();
-  if(window.RVMP&&RVMP.room)RVMP.leave();
+  const room=window.RVMP&&RVMP.room,playing=!!(room&&room.status==='playing');
+  if(room)RVMP.leave();
+  if(!playing)forgetMpRoom();
   S.mp='';mpRunKey='';chatStop();go('create');
 }
 
@@ -3220,7 +3294,7 @@ const BD=[
  ['quest30','🗓️','Quest Master','Complete 30 daily quests.','Complete the daily quest on 30 different days.','Legendary',(x,c)=>bdN(x,'quests')>=30],
  ['badge40','🏆','Completionist','Unlock 40 badges.','Collect 40 badges.','Legendary',(x,c)=>(x.bd||[]).length>=40]
 ],TH=[['cosmic','Cosmic',0],['ocean','Ocean',500],['sunset','Sunset',800],['forest','Forest',1100],['neon','Neon',1500],['candy','Candy',2000],['aurora','Aurora',2600],['lava','Crystal',3200],['galaxy','Arcane',3800],['sakura','Sakura',4500],['matrix','Matrix',5200],['storm','Clockwork',6000]];
-const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.','Card Clash: match the active color, then answer the question to discard it.','Card Clash action cards work like UNO: Skip, Reverse, Draw Two, Wild, and Wild Draw Four.','Blast Past: answer correctly to pass the bomb before the hidden fuse runs out.'];let ti=0;
+const TU=[['🎯','Answer to power up','Correct answers fuel every game: move your car, claim land, crack the vault.'],['⚡','Speed counts','Faster answers earn bonus points. Chain correct answers for combos and boosts.'],['🏆','Climb the ranks','Earn XP and coins, level up and collect badges. Customize your avatar in Profile.']],TIPS=['Faster answers earn bonus points.','In Territory Conquest, the most squares wins.','Codebreaker: four correct answers open the vault.','Tap 🔊 to mute sounds any time.','Customize your avatar in Profile.','Boss Battle: the final boss has a shield. Break it first!','Tower Defense: more towers stop bigger waves.','Sky Climb: three correct answers in a row give a grapple-hook boost.','Quiz Royale: the weakest player is knocked out every round.','Card Clash: any card can be played — no color to match.','Card Clash action cards: Skip, Reverse, Draw One, Draw Two, and Type Change.','Blast Past: answer correctly to pass the bomb before the hidden fuse runs out.'];let ti=0;
 function xst(){const x=S&&S.x;if(!x)return{};x.st=x.st||{};if(x.st.correct==null&&x.tot)x.st.correct=x.tot;if(!x.st.modes&&Array.isArray(x.seen)&&x.seen.length){x.st.modes={};x.seen.forEach(m=>x.st.modes[m]=1)}return x.st}
 function qToday(){const x=S&&S.x;if(!x)return{d:td(),n:0,done:0};if(!x.q||typeof x.q!=='object')x.q={d:'',n:0,done:0};if(x.q.d!==td())x.q={d:td(),n:0,done:0};return x.q}
 function awardBadges(ctx){
@@ -3386,10 +3460,10 @@ function mkQs(cfg){
     if(tf.every(q=>q.c))tf.forEach((q,i)=>{if(i%2)tfFalse(q)});
     else if(tf.every(q=>!q.c))tf.forEach((q,i)=>{if(i%2)tfTrue(q)});
   }
-  const out=[],seenFinal=new Set();
+  const out=[],seenFinal=new Set(),allowed=new Set(codes);
   for(const q of r.map(qClean)){
     const k=qKey(q);
-    if(!k||seenFinal.has(k))continue;
+    if(!k||seenFinal.has(k)||!allowed.has(q.t))continue;
     seenFinal.add(k);out.push(q);
   }
   return out
@@ -4958,7 +5032,7 @@ Codebreaker:['🔐',['Tap a paper note on the wall and answer it. A correct answ
 
 'Boss Battle':['👾',['Correct answers damage the boss. Wrong answers hurt your team.','Beat 3 stages: Minion, Mini-boss, FINAL BOSS.','The final boss has a shield, a 20-second timer, and heals when you miss.']],
 'Tower Defense':['🏰',['Each question sends a wave of monsters down the road.','Correct answers earn 🔩 parts. Tap the map to place towers, or tap a tower to upgrade it.','Faster and typed answers earn extra parts. Wrong answers make monsters surge. Survive every wave for +200.']],
-'Card Clash':['🃏',['Each player starts with seven colored question cards. Match the active color, then answer the question to discard it.','A correct answer discards the card. A wrong answer keeps it and draws one penalty card.','Use Skip, Reverse, Draw Two, Wild, and Wild Draw Four like UNO. Wild cards let you choose the next color.','If you cannot match the color, draw one card. If it matches, play it; otherwise the turn passes.','The first player to empty their hand wins. The table keeps playing until everyone has a rank.']],
+'Card Clash':['🃏',['Each player starts with seven random question cards. There is no color to match — every card can be played on your turn.','Pick a question card, answer it, and it is discarded. A wrong answer keeps the card and draws one penalty card.','Action cards resolve immediately: Skip, Reverse, Draw One, Draw Two, and Type Change.','Type Change swaps the next question to another topic the host allowed.','The first player to empty their hand wins. The table keeps playing until everyone has a rank.']],
 'Blast Past':['💣',['One player holds the bomb. Answer correctly to choose who receives it next.','The fuse is hidden. When it runs out, the holder is eliminated — unless a Shield saves them.','Wrong answers and timeouts keep the bomb and shorten the fuse. The last player alive wins.','With 3 players left, passes become random. With 2 left, the bomb bounces automatically and the fuse is shorter.']]};
 
 /* ===== Sky Climb: everyone climbs the same mountain ===== */
@@ -4991,26 +5065,25 @@ if(left.length<=1){const w=left[0];if(w){w.s+=300;G.over=1;G.win=w.me?1:0;q.msg=
 function qrRender(){const root=$('#qrGame'),q=G.qr;if(!root||!q)return;const alive=G.P.filter(p=>!p.out).length,rd=q.res?q.round:q.round+1;
 root.innerHTML=`<div class="qr"><div class="qr-top"><span>👑 QUIZ ROYALE</span><b class="left">${alive} LEFT</b><span>ROUND ${Math.min(rd,99)}</span></div><div class="qr-grid">${G.P.map((p,k)=>{const r=q.res?q.res[k]:null,fresh=q.newOut.includes(p.n)&&q.res,st=p.out?'💀 OUT':r===true?'✅ SAFE':r===false?'⚠️ MISSED':'🟢 IN';return `<div class="qr-p${p.me?' me':''}${p.out?' out':''}${fresh?' newout':''}${r===true?' ok':r===false?' bad':''}"><div class="av" style="--c:${p.c}">${svg(p.a,p.mood)}</div><b>${p.me?'YOU':soloEsc(p.n)}</b><small>${st}</small></div>`}).join('')}</div><div class="qr-bar"><i style="width:${alive/G.P.length*100}%"></i></div><div class="qr-msg">${soloEsc(q.msg)}</div></div>`}
 
-/* ===== Card Clash: UNO-style question table =====
-   Colored question cards match the active color. Answer a question card
-   correctly to discard it; action cards work like UNO. */
+/* ===== Card Clash: free-play question table =====
+   There is no active colour and no colour choice. Every card in your hand can
+   be played. A question card opens its question; once you submit, the turn
+   moves on. Action cards resolve immediately. */
 const CC_COLORS=['red','yellow','green','blue'];
 const CC_HEX={red:'#e53935',yellow:'#f4c20d',green:'#2e9e44',blue:'#1e73d8'};
-const CC_ACTION={skip:['⊘','Skip'],rev:['⇄','Reverse'],draw2:['+2','Draw Two'],wild:['★','Wild'],wild4:['+4','Wild Draw Four']};
-const CC_ACTION_HINT={skip:'Next player loses a turn',rev:'Reverse the direction',draw2:'Next player draws 2',wild:'Choose the next color',wild4:'Choose a color; next player draws 4'};
-function ccColorName(c){return c==='wild'?'Wild':(c?c.charAt(0).toUpperCase()+c.slice(1):'—')}
+const CC_ACTION={skip:['⊘','Skip'],rev:['⇄','Reverse'],plus1:['+1','Draw One'],plus2:['+2','Draw Two'],type:['🎚️','Type Change']};
+const CC_ACTION_HINT={skip:'Next player loses a turn',rev:'Reverse the direction',plus1:'Next player draws 1 and loses a turn',plus2:'Next player draws 2 and loses a turn',type:'Switch the next question type'};
+function ccColorName(c){return c?c.charAt(0).toUpperCase()+c.slice(1):'—'}
 function ccSeatMe(){const k=G.P.findIndex(p=>p.me);return k<0?0:k}
-function ccIsWild(card){return !!card&&(card.k==='wild'||card.k==='wild4')}
+function ccIsWild(card){return false}
 function ccTypeName(t){return {mc:'Multiple choice',tf:'True / False',id:'Identification',en:'Enumeration'}[t]||'Question'}
 function ccDeck(){
   const qs=G.qs||[],n=Math.max(2,G.P.length),deck=[];
-  const copies=1;
-  qs.forEach((q,i)=>CC_COLORS.forEach(c=>{for(let k=0;k<copies;k++)deck.push({k:'q',i,c})}));
-  CC_COLORS.forEach(c=>{
-    for(let k=0;k<Math.max(2,Math.ceil(n/2));k++)deck.push({k:'skip',c},{k:'rev',c},{k:'draw2',c});
+  qs.forEach((q,i)=>{for(let k=0;k<2;k++)deck.push({k:'q',i,c:CC_COLORS[(i+k)%CC_COLORS.length]})});
+  ['skip','rev','plus1','plus2'].forEach((k,j)=>{
+    for(let x=0;x<Math.max(2,Math.ceil(n/2));x++)deck.push({k,c:CC_COLORS[(x+j)%CC_COLORS.length]});
   });
-  for(let k=0;k<Math.max(4,n);k++)deck.push({k:'wild',c:'wild'},{k:'wild4',c:'wild'});
-  while(deck.length<n*7+18)deck.push({k:'q',i:Math.floor(Math.random()*Math.max(1,qs.length)),c:CC_COLORS[Math.floor(Math.random()*4)]});
+  while(deck.length<n*7+12)deck.push({k:'q',i:Math.floor(Math.random()*Math.max(1,qs.length)),c:CC_COLORS[Math.floor(Math.random()*4)]});
   return sh(deck);
 }
 function ccInit(){
@@ -5027,14 +5100,15 @@ function ccInit(){
       if(swap.k==='q')seen.add(swap.i);
     });
   });
-  let top=deck.shift()||{k:'q',i:0,c:'red'};
-  G.card={hands,deck,turn:0,dir:1,finish:[],msg:'Match the color. Play a card, answer its question.',last:top,
-    color:top.c==='wild'?'red':top.c,active:null,answering:false,activeCard:null,activeIndex:-1,
-    winner:-1,mp:false,over:0,drawn:-1,colorPick:-1};
+  const top=deck.shift()||{k:'q',i:0,c:'red'};
+  G.ccKey=Date.now()+':'+Math.random();
+  G.card={hands,deck,turn:0,dir:1,finish:[],msg:'Pick any card to play. Action cards resolve immediately.',last:top,
+    color:'',active:null,answering:false,activeCard:null,activeIndex:-1,
+    winner:-1,mp:false,over:0,drawn:-1};
   G.ccPrev=null;G.ccAnim=null;G.ccUnder='';
   ccRender();
 }
-function ccStart(){const c=G.card;if(!c)return;c.msg='Your turn. Match '+ccColorName(c.color)+', or play an action card.';ccRender();if(c.turn!==ccSeatMe())setTimeout(ccBotTurn,650)}
+function ccStart(){const c=G.card;if(!c)return;c.msg='Your turn. Pick any card to play.';ccRender();if(c.turn!==ccSeatMe())setTimeout(ccBotTurn,650)}
 function ccDone(seat){return !!(G.card&&G.card.finish.includes(seat))}
 function ccNext(from,step=1){
   const c=G.card;if(!c)return -1;
@@ -5057,11 +5131,8 @@ function ccDraw(seat,n){
     if(card)hand.push(card);
   }
 }
-function ccLegal(card,color){
-  if(!card)return false;
-  return ccIsWild(card)||card.c===color;
-}
-function ccCanPlay(hand,color){return (hand||[]).some(card=>ccLegal(card,color))}
+function ccLegal(card){return !!card}
+function ccCanPlay(hand){return !!(hand&&hand.length)}
 function ccCardLabel(card){
   if(!card)return 'Card';
   if(card.k==='q')return (G.qs&&G.qs[card.i]&&G.qs[card.i].q)||'Question';
@@ -5079,7 +5150,7 @@ function ccCardFace(card){
   return '<span class="cc-sym">'+a[0]+'</span><b>'+a[1]+'</b><small>'+soloEsc(CC_ACTION_HINT[card.k]||'Action card')+'</small>';
 }
 function ccCardHTML(card,idx,disabled,extra,style){
-  const cls=card?(ccIsWild(card)?'wild':card.c):'red';
+  const cls=card?card.c:'red';
   return '<button class="cc-card '+cls+(card&&card.k==='q'?' q':'')+(extra||'')+'" style="'+(style||'')+'" '+(disabled?'disabled':'')+' onclick="ccPlay('+idx+')" aria-label="'+soloEsc(ccCardLabel(card))+'">'+ccCardFace(card)+'</button>';
 }
 function ccSeatPositions(n){
@@ -5099,19 +5170,27 @@ function ccSeatPositions(n){
    a quick re-render continues an animation instead of restarting it. */
 function ccAnimState(c,me){
   const now=Date.now(),mine=c.hands[me]||[];
-  const cur={mine:mine.length,last:c.last?[c.last.k,c.last.i,c.last.c].join('|'):'',color:c.color,turn:c.turn,msg:c.msg||'',dir:c.dir,
-    cnt:G.P.map((p,k)=>(c.hands[k]||[]).length),lc:c.last?(ccIsWild(c.last)?c.color:c.last.c):''};
+  const cur={mine:mine.length,last:c.last?[c.last.k,c.last.i,c.last.c].join('|'):'',turn:c.turn,msg:c.msg||'',dir:c.dir,
+    cnt:G.P.map((p,k)=>(c.hands[k]||[]).length),lc:c.last?c.last.c:''};
   const p=G.ccPrev;G.ccPrev=cur;
   if(!p||p.cnt.length!==cur.cnt.length){G.ccUnder='';G.ccAnim={t:now,first:true};return G.ccAnim}
-  const a={t:now,gain:Math.max(0,cur.mine-p.mine),landed:cur.last!==p.last,color:cur.color!==p.color,turn:cur.turn!==p.turn,msg:cur.msg!==p.msg,dir:cur.dir!==p.dir,seat:cur.cnt.map((n,k)=>n!==p.cnt[k])};
+  const a={t:now,gain:Math.max(0,cur.mine-p.mine),landed:cur.last!==p.last,turn:cur.turn!==p.turn,msg:cur.msg!==p.msg,dir:cur.dir!==p.dir,seat:cur.cnt.map((n,k)=>n!==p.cnt[k])};
   if(a.landed)G.ccUnder=p.lc;
-  if(a.gain||a.landed||a.color||a.turn||a.msg||a.dir||a.seat.some(Boolean)){G.ccAnim=a;return a}
+  if(a.gain||a.landed||a.turn||a.msg||a.dir||a.seat.some(Boolean)){G.ccAnim=a;return a}
   return(G.ccAnim&&now-G.ccAnim.t<900)?G.ccAnim:null;
 }
-const CC_FX={skip:['⊘ SKIP','#ffd21f'],rev:['⇄ REVERSE','#4ad2ff'],draw2:['+2','#ff8a3d'],wild:['★ WILD',''],wild4:['+4 WILD','#ff4fd8']};
+const CC_FX={skip:['⊘ SKIP','#ffd21f'],rev:['⇄ REVERSE','#4ad2ff'],plus1:['+1','#ff8a3d'],plus2:['+2','#ff8a3d'],type:['🎚️ TYPE','#4ad2ff']};
 function ccRender(){
   const c=G.card,root=$('#ccGame');if(!c||!root)return;
   const me=ccSeatMe(),turn=G.P[c.turn],mine=c.hands[me]||[],ops=G.P.map((p,k)=>({p,k})).filter(x=>x.k!==me);
+  const key=[G.ccKey,c.turn,c.dir,c.msg,c.over,c.answering,c.activeIndex,c.active&&c.active.i,c.last&&[c.last.k,c.last.i,c.last.c].join('|'),c.finish.join(','),c.deck.length,mine.length,...G.P.map((p,k)=>(c.hands[k]||[]).length)].join('|');
+  if(root.__ccKey===key){if(!c.answering&&!c.over){const b=$('#box');if(b)b.innerHTML=''}return}
+  root.__ccKey=key;
+  {const qn=$('#qnum'),qb=$('#qbar'),tm=$('#timer');
+    if(qn)qn.textContent=c.over?'CARD CLASH':c.answering?'CARD CLASH · ANSWER TO PLAY':(c.turn===me?'CARD CLASH · YOUR TURN':'CARD CLASH · WAITING');
+    if(qb)qb.style.width=c.answering?'100%':'0%';
+    if(tm&&!c.answering)tm.textContent='—';
+  }
   const A=ccAnimState(c,me),el=A?Math.min(900,Date.now()-A.t):0,first=!!(A&&A.first);
   const pos=ccSeatPositions(ops.length);
   const dir=c.dir>0?'↻':'↺';
@@ -5122,84 +5201,69 @@ function ccRender(){
     const sa=A&&A.seat&&A.seat[k]&&!first;
     return '<div class="cc-seat'+(k===c.turn?' turn':'')+(ccDone(k)?' done':'')+(sa?' bump':'')+'" style="left:'+xy[0]+'%;top:'+xy[1]+'%;--el:-'+el+'ms"><div class="avw"><div class="av" style="--c:'+p.c+'">'+svg(p.a,p.mood)+'</div><em>'+(ccDone(k)?'🏁':n)+'</em></div><b>'+soloEsc(p.n)+'</b><div class="cc-mini">'+mini+'</div></div>';
   }).join('');
-  const legal=ccCanPlay(mine,c.color),stuck=myTurn&&!legal;
   const n=mine.length,mid=(n-1)/2,step=Math.min(3.4,24/Math.max(1,n));
   const handHTML=mine.map((card,i)=>{
     const rot=((i-mid)*step).toFixed(1),dy=(Math.pow(Math.abs(i-mid),2)*(n>9?.22:.5)).toFixed(1);
     const isNew=A&&!first&&A.gain>0&&i>=n-A.gain;
-    return ccCardHTML(card,i,c.turn!==me||c.answering||c.over||!ccLegal(card,c.color),isNew?' new':'','--rot:'+rot+'deg;--dy:'+dy+'px;--i:'+i+';--el:-'+el+'ms');
+    return ccCardHTML(card,i,c.turn!==me||c.answering||c.over,isNew?' new':'','--rot:'+rot+'deg;--dy:'+dy+'px;--i:'+i+';--el:-'+el+'ms');
   }).join('');
   const swipe=mine.length>4?'<div class="cc-swipe">↔ Swipe to see all '+mine.length+' cards</div>':'';
   let fx='';
   if(A&&!first){
-    if(A.landed&&c.last&&c.last.k!=='q'){const f=CC_FX[c.last.k];if(f)fx=[f[0],f[1]||CC_HEX[c.color]||'#ffd21f']}
+    if(A.landed&&c.last&&c.last.k!=='q'){const f=CC_FX[c.last.k];if(f)fx=[f[0],f[1]||'#ffd21f']}
     else if(A.msg){if(/^✅/.test(c.msg||''))fx=['✓ CORRECT','#43e07a'];else if(/^❌/.test(c.msg||''))fx=['✗ WRONG','#ff5147']}
   }
   const msgOk=A&&!first&&A.msg&&/^✅/.test(c.msg||''),msgBad=A&&!first&&A.msg&&/^❌/.test(c.msg||'');
   const under=G.ccUnder&&c.last?'<div class="cc-under '+G.ccUnder+'"></div>':'';
-  root.innerHTML='<div class="cc'+(first?' deal':'')+(msgOk?' ok':'')+(msgBad?' bad':'')+'" style="--act:'+CC_HEX[c.color]+';--actA:'+CC_HEX[c.color]+'66;--el:-'+el+'ms">'+
-    '<div class="cc-head"><span class="cc-title">🃏 CARD CLASH</span><b class="'+(A&&A.turn?'pop':'')+'">'+soloEsc(turn?turn.n:'—')+'’s turn</b><span class="cc-col"><i></i>'+dir+' '+ccColorName(c.color)+'</span></div>'+
+  const drawBtn=c.mp?'':'<button class="cc-draw'+(myTurn?'':'')+'" onclick="ccDrawCard()" '+(myTurn?'':'disabled')+' aria-label="Draw a card"><i class="cc-stk s2"></i><i class="cc-stk s1"></i>'+ccBackHTML()+'<small>DRAW</small><span class="cc-cnt">'+(c.deck||[]).length+'</span></button>';
+  root.innerHTML='<div class="cc'+(first?' deal':'')+(msgOk?' ok':'')+(msgBad?' bad':'')+'" style="--el:-'+el+'ms">'+
+    '<div class="cc-head"><span class="cc-title">🃏 CARD CLASH</span><b class="'+(A&&A.turn?'pop':'')+'">'+soloEsc(turn?turn.n:'—')+'’s turn</b><span class="cc-col">🎴 FREE PLAY</span></div>'+
     '<div class="cc-table">'+seatHTML+
       '<div class="cc-center">'+
         '<div class="cc-orbit'+(c.dir<0?' ccw':'')+'"></div>'+
-        '<div class="cc-wheel"><span></span></div>'+
-        '<div class="cc-ring'+(A&&A.color&&!first?' go':'')+'" style="--el:-'+el+'ms"></div>'+
-        '<button class="cc-draw'+(stuck?' hint':'')+'" onclick="ccDrawCard()" '+(c.turn!==me||c.answering||c.over?'disabled':'')+' aria-label="Draw a card"><i class="cc-stk s2"></i><i class="cc-stk s1"></i>'+ccBackHTML()+'<small>DRAW</small><span class="cc-cnt">'+(c.deck||[]).length+'</span></button>'+
+        drawBtn+
         under+
-        '<div class="cc-discard '+(c.last?(ccIsWild(c.last)?'wild':c.last.c):'empty')+(A&&A.landed&&!first?' land':'')+'" style="--el:-'+el+'ms">'+ccCardFace(c.last)+'</div>'+
-        '<div class="cc-dir'+(A&&A.dir&&!first?' flip':'')+'" style="--el:-'+el+'ms">'+dir+'<small>'+ccColorName(c.color)+'</small></div>'+
+        '<div class="cc-discard '+(c.last?(c.last.c||'red'):'empty')+(A&&A.landed&&!first?' land':'')+'" style="--el:-'+el+'ms">'+ccCardFace(c.last)+'</div>'+
+        '<div class="cc-dir'+(A&&A.dir&&!first?' flip':'')+'" style="--el:-'+el+'ms">'+dir+'<small>ANY CARD</small></div>'+
       '</div>'+
       (fx?'<div class="cc-fx" style="--fx:'+fx[1]+';--el:-'+el+'ms">'+soloEsc(fx[0])+'</div>':'')+
     '</div>'+
     '<div class="cc-msg'+(A&&A.msg?' pop':'')+'" style="--el:-'+el+'ms">'+soloEsc(c.msg||'')+'</div>'+
-    '<div class="cc-me'+(myTurn?' go':'')+'"><span>'+(myTurn?'YOUR TURN':'YOU')+'</span><b>'+mine.length+' cards</b><small>'+ccColorName(c.color)+' is active</small></div>'+
+    '<div class="cc-me'+(myTurn?' go':'')+'"><span>'+(myTurn?'YOUR TURN':'YOU')+'</span><b>'+mine.length+' cards</b><small>'+(c.mp?'Server hand':'Pick any card')+'</small></div>'+
     swipe+
     '<div class="cc-hand">'+handHTML+'</div>'+
-    '<div class="cc-legend">Wild: pick a color · Wild +4: pick a color, next player draws 4</div>'+
-    '<div class="cc-actions">'+(myTurn?'<button class="btn cyan" onclick="ccDrawCard()">🃏 Draw card</button><button class="btn yellow" onclick="ccHint()">💡 Hint</button>':'<button class="btn ghost" disabled>'+(legal?'Play a card':'No matching card — draw')+'</button>')+'</div>'+
+    '<div class="cc-legend">Any card can be played · Skip / Reverse / +1 / +2 resolve instantly</div>'+
+    '<div class="cc-actions">'+(myTurn?'<button class="btn yellow" onclick="ccHint()">💡 Hint</button>':'<button class="btn ghost" disabled>Waiting for '+soloEsc(turn?turn.n:'the table')+'</button>')+'</div>'+
   '</div>';
   if(A&&!first&&A.landed&&!G.ccSnd){G.ccSnd=1;try{snd('tap')}catch(e){}setTimeout(()=>{G.ccSnd=0},300)}
   const b=$('#box');if(b&&!c.answering&&!c.over)b.innerHTML='';
 }
-function ccHint(){const c=G.card;if(!c||c.turn!==ccSeatMe())return;const hand=c.hands[ccSeatMe()]||[];toast(ccCanPlay(hand,c.color)?'Play a card that matches '+ccColorName(c.color)+', or use a wild card.':'No matching card. Draw one.')}
+function ccHint(){const c=G.card;if(!c||c.turn!==ccSeatMe())return;toast('Pick any card. Action cards resolve immediately.')}
 function ccPlay(i){
   const c=G.card;if(c&&c.mp)return mpCardPlay(i);
   if(!c||c.over||c.answering)return;
   if(c.turn!==ccSeatMe())return toast('Wait for your turn');
   const card=c.hands[ccSeatMe()][i];if(!card)return;
-  if(!ccLegal(card,c.color))return toast('Match '+ccColorName(c.color)+' or play a wild card');
   if(card.k==='q'){
     c.answering=true;c.activeCard=card;c.activeIndex=i;c.active={i:card.i};G.i=card.i;
-    c.msg='Answer the '+ccColorName(card.c)+' question to discard it.';
+    c.msg='Answer the question to discard this card.';
     ccRender();showQ();return;
   }
-  if(ccIsWild(card)){G.colorPick=i;ccColorMenu();return}
+  if(card.k==='type'){toast('Type Change is a room-only card');return}
   ccAction(ccSeatMe(),i,card);
 }
-function ccColorMenu(){
-  const b=$('#box');if(!b)return;
-  b.innerHTML='<div class="cc-colors"><b>Choose a color</b>'+CC_COLORS.map(c=>'<button class="btn '+c+'" onclick="ccPickColor(\''+c+'\')">'+ccColorName(c)+'</button>').join('')+'</div>';
-  const qt=$('#qt'),qtext=$('#qtext');
-  if(qt)qt.textContent='🃏 WILD CARD';
-  if(qtext)qtext.textContent='Pick the next color';
-  qPop(true);
-}
-function ccPickColor(color){
-  const c=G.card;if(!c)return;
-  const idx=G.colorPick;G.colorPick=-1;$('#box').innerHTML='';qPop(false);
-  if(c.mp)return mpCardSpecial(idx,color);
-  const card=c.hands[ccSeatMe()][idx];if(card)ccAction(ccSeatMe(),idx,card,color);
-}
-function ccAction(seat,idx,card,color){
+function ccColorMenu(){}
+function ccPickColor(){}
+function ccAction(seat,idx,card){
   const c=G.card;if(!c||!card)return;
-  c.hands[seat].splice(idx,1);c.last=card;c.color=ccIsWild(card)?(color||'red'):card.c;c.drawn=-1;
+  c.hands[seat].splice(idx,1);c.last=card;c.drawn=-1;
   if(card.k==='skip'){c.msg='⊘ Skip — the next player loses the turn.';if(ccFinishSeat(seat))return;ccAdvanceFrom(seat,2);return}
   if(card.k==='rev'){c.dir*=-1;c.msg='⇄ Direction reversed.';if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return}
-  if(card.k==='draw2'||card.k==='wild4'){
-    const n=card.k==='wild4'?4:2,target=ccNext(seat);
-    if(target>=0){ccDraw(target,n);c.msg=(card.k==='wild4'?'+4':'+2')+' — '+G.P[target].n+' draws '+n+' and loses the turn.';if(ccFinishSeat(seat))return;ccAdvanceFrom(target);return}
+  if(card.k==='plus1'||card.k==='plus2'||card.k==='draw2'){
+    const n=card.k==='plus1'?1:2,target=ccNext(seat);
+    if(target>=0){ccDraw(target,n);c.msg='+'+n+' — '+G.P[target].n+' draws '+n+' and loses the turn.';if(ccFinishSeat(seat))return;ccAdvanceFrom(target);return}
   }
-  c.msg=(ccIsWild(card)?'★ Wild — color is now '+ccColorName(c.color)+'.':'Played '+ccCardLabel(card)+'.');
+  c.msg='Played '+ccCardLabel(card)+'.';
   if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);
 }
 function ccAdvanceFrom(from,step=1){
@@ -5210,7 +5274,7 @@ function ccAdvanceFrom(from,step=1){
 }
 function ccAfterAnswer(seat,ok,card){
   const c=G.card;if(!c||c.over)return;
-  if(ok){c.last=card;c.color=card.c;c.msg='✅ Correct — '+ccColorName(card.c)+' card discarded.'}
+  if(ok){c.last=card;c.msg='✅ Correct — card discarded.'}
   else{c.msg='❌ Wrong — the card stays and you draw one.';ccDraw(seat,1)}
   if(ccFinishSeat(seat))return;
   ccAdvanceFrom(seat);
@@ -5227,10 +5291,7 @@ function ccAnswer(ok,k,el,sk){
 function ccDrawCard(){
   const c=G.card;if(c&&c.mp)return mpCardDraw();
   if(!c||c.over||c.answering||c.turn!==ccSeatMe())return;
-  ccDraw(ccSeatMe(),1);const me=ccSeatMe(),card=c.hands[me][c.hands[me].length-1];
-  c.drawn=c.hands[me].length-1;
-  if(card&&ccLegal(card,c.color)){c.msg='Drew a '+ccColorName(card.c)+' card. Play it or pass.';ccRender()}
-  else{c.msg='Drew a card — no match, turn passes.';ccAdvanceFrom(me)}
+  ccDraw(ccSeatMe(),1);c.msg='Drew a card — turn passes.';ccAdvanceFrom(ccSeatMe());
 }
 function ccFinishSeat(seat){
   const c=G.card;if(!c)return false;
@@ -5254,20 +5315,16 @@ function ccBotTurn(){
   const c=G.card;if(!c||c.mp||c.over)return;
   const seat=c.turn;if(seat===ccSeatMe()){ccRender();return}
   const hand=c.hands[seat]||[];if(!hand.length){if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return}
-  const i=hand.findIndex(card=>ccLegal(card,c.color));
-  if(i<0){ccDraw(seat,1);c.msg=G.P[seat].n+' drew a card.';ccAdvanceFrom(seat);return}
-  const card=hand[i];
+  const i=Math.floor(Math.random()*hand.length),card=hand[i];
   if(card.k==='q'){
     const acc=[.42,.58,.72][df()]||.6,ok=Math.random()<acc;
-    if(ok){hand.splice(i,1);c.last=card;c.color=card.c;c.msg='✅ '+G.P[seat].n+' answered and discarded.';G.right=(G.right||0)+1}
+    if(ok){hand.splice(i,1);c.last=card;c.msg='✅ '+G.P[seat].n+' answered and discarded.';G.right=(G.right||0)+1}
     else{c.msg='❌ '+G.P[seat].n+' missed and drew one.';ccDraw(seat,1)}
     if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return;
   }
-  const color=ccIsWild(card)?CC_COLORS[Math.floor(Math.random()*4)]:card.c;
-  ccAction(seat,i,card,color);
+  if(card.k==='type'){c.msg=G.P[seat].n+' skipped a Type Change card.';if(ccFinishSeat(seat))return;ccAdvanceFrom(seat);return}
+  ccAction(seat,i,card);
 }
-
-
 
 /* ===== Blast Past: hidden-fuse free-for-all ===== */
 const HPB_POWER={
@@ -5290,6 +5347,7 @@ function hpbArenaHTML(){
       <div class="hpb-center" id="hpbCenter">HIDDEN FUSE</div>
     </div>
     <div class="hpb-msg" id="hpbMsg">The bomb is looking for its first victim…</div>
+    <div class="hpb-wick" id="hpbWick" aria-label="Bomb fuse"><span>FUSE</span><i><b id="hpbWickFill"></b></i><em id="hpbWickSec">--</em></div>
     <div class="hpb-tools" id="hpbTools"></div>
   </div>`;
 }
@@ -5351,11 +5409,21 @@ function hpbRender(){
   }
   const fuse=$('#hpbFuse');
   if(fuse){fuse.classList.toggle('frozen',Date.now()<h.freezeUntil);fuse.classList.toggle('hot',h.fuse<=10);fuse.classList.toggle('off',!!G.over);}
+  const wick=$('#hpbWick'),wfill=$('#hpbWickFill'),wsec=$('#hpbWickSec');
+  if(wick){
+    const active=!G.over&&h.holder>=0&&!G.P[h.holder].out;
+    wick.style.display=active?'flex':'none';
+    wick.classList.toggle('frozen',Date.now()<h.freezeUntil);
+    const pct=active?Math.max(0,Math.min(1,(h.fuse||0)/Math.max(1,h.fuseMax||h.fuse||1))):0;
+    if(wfill)wfill.style.transform='scaleX('+pct.toFixed(3)+')';
+    if(wsec)wsec.textContent=active?(h.fuse|0)+'s':'--';
+  }
   {const m=$('#hpbMsg'),t=h.msg||'';if(m&&m.dataset.t!==t){m.dataset.t=t;m.textContent=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in')}}
   const holderMe=!G.P[0].out&&h.holder===0&&h.status==='question'&&!G.over;
   const pw=h.power||[];
   const slot=i=>pw[i]?`<button class="hpb-tool" onclick="hpbUse('${pw[i]}')" ${holderMe?'':'disabled'} title="${HPB_POWER[pw[i]].hint}"><span>${HPB_POWER[pw[i]].e}</span><b>${HPB_POWER[pw[i]].name}</b></button>`:'<span class="hpb-slot empty">＋</span>';
-  $('#hpbTools').innerHTML=slot(0)+slot(1)+`<button class="hpb-emo" onclick="emote('😮')" aria-label="Send an emoji">😮</button>`;
+  const tools=slot(0)+slot(1)+`<button class="hpb-emo" onclick="emote('😮')" aria-label="Send an emoji">😮</button>`;
+  const tb=$('#hpbTools');if(tb&&tb.__h!==tools){tb.innerHTML=tools;tb.__h=tools}
 }
 function hpbFuse(n){
   const base=20+Math.random()*20,factor=Math.max(.55,Math.min(1,.5+n*.065));
@@ -5365,7 +5433,9 @@ function hpbStart(){
   const h=G.hpb||{};
   G.P.forEach(p=>{p.out=0;p.mood='';p.s=0});
   Object.assign(h,{round:1,holder:-1,from:-1,fuse:0,fuseMax:0,answerLeft:8,status:'idle',busy:false,freezeUntil:0,power:[],shield:0,streak:0,stats:{answers:0,correct:0,fastest:null},survived:0,duelMatch:G.P.length===2,duelWins:[0,0],qIndex:0,qs:sh(G.qs.slice()),q:null,msg:'The bomb is looking for its first victim…',arrow:null,botAt:0});
-  G.hpb=h;clearInterval(G.tick);G.tick=setInterval(hpbTick,1000);hpbRender();setTimeout(()=>hpbNewBomb(),700);
+  G.hpb=h;clearInterval(G.tick);G.tick=setInterval(hpbTick,1000);
+  $('#qnum').textContent='BLAST PAST · WAITING';$('#qbar').style.width='0%';$('#timer').textContent='—';
+  hpbRender();setTimeout(()=>hpbNewBomb(),700);
 }
 function hpbNewBomb(exclude){
   const h=G.hpb;if(!h||G.over)return;
@@ -5385,6 +5455,7 @@ function hpbBegin(){
   h.answerLeft=8;h.qStart=Date.now();h.busy=false;h.status='question';
   if(h.holder===0&&!G.P[0].out){hpbShowQ();return}
   qPop(false);$('#box').innerHTML='';
+  $('#qnum').textContent='BLAST PAST · WAITING';$('#qbar').style.width='0%';$('#timer').textContent='—';
   h.botAt=Date.now()+(G.P[0].out?700:1200+Math.random()*2000);
   hpbRender();
 }
@@ -5397,7 +5468,7 @@ function hpbShowQ(){
   const h=G.hpb;if(!h||G.over||G.P[0].out)return;
   const q=hpbPickQ();if(!q)return hpbEnd();
   h.q=q;G.done=false;G.typed='';G.left=8;G.lim=8;
-  $('#qnum').textContent='BOMB HOLDER';$('#qbar').style.width='100%';
+  $('#qnum').textContent='BOMB HOLDER';$('#qbar').style.width='100%';$('#timer').textContent='0:08';
   $('#qt').textContent='💣 BOMB · 8s';$('#qtext').textContent=q.q;
   const card=$('#qcard');card.classList.remove('out','slide');void card.offsetWidth;card.classList.add('slide');
   if(q.t==='mc'){
@@ -5509,6 +5580,7 @@ function hpbTick(){
     h.answerLeft=Math.max(0,(h.answerLeft||0)-1);
     const qt=$('#qt');if(qt)qt.textContent='💣 BOMB · '+h.answerLeft+'s';
     const qb=$('#qbar');if(qb)qb.style.width=(h.answerLeft/8*100)+'%';
+    const tm=$('#timer');if(tm)tm.textContent='0:'+String(h.answerLeft).padStart(2,'0');
     if(h.answerLeft<=0){hpbAnswer(false);return}
   }
   if(h.holder!==0&&!h.busy&&h.status==='question'&&Date.now()>=h.botAt)hpbBotAct();
@@ -6277,6 +6349,7 @@ function startGame(shared,matchDiff){
   prepHide();
   lt.forEach(clearTimeout);
   const inRoom=!!(S.mp&&window.RVMP&&RVMP.room);
+  if(inRoom&&RVMP.room)rememberMpRoom(RVMP.room.code,S.mode,'playing');
   if(inRoom&&window.RVMP&&RVMP.watch)RVMP.watch(onRoomUpdate);
   const soloPace=S.mode==='Codebreaker'||S.mode==='Tower Defense';
   const srv=!!(inRoom&&!soloPace&&window.RVMP&&RVMP.snap&&RVMP.snap.status==='playing');
@@ -6546,7 +6619,7 @@ function board(){const b=$('#board'),old={};$$('.pl').forEach(e=>old[e.dataset.n
 b.innerHTML=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,c)=>c.s-a.s).map((p,k)=>`<div class="pl${p.me?' me':''}${k===0&&p.s>0?' lead':''}${p.out?' out':''}" data-n="${soloEsc(p.n)}" data-s="${p.s}"><span class="pos">#${k+1}</span>${friendAv(p,p.c)}<div class="n">${soloEsc(p.n)}</div><div class="s${old[p.n]!==undefined&&old[p.n]!==p.s?' bump':''}">${p.s}</div></div>`).join('');
 mv()}
 function clock(){G.left<=5&&G.left>0&&snd('tick');const tm=$('#timer');tm.style.setProperty('--p',G.left/(G.lim||15)*100);tm.style.setProperty('--rc',G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)');$('#timer').textContent=Math.floor(G.left/60)+':'+String(G.left%60).padStart(2,'0');$('#timer').classList.toggle('low',G.left<=5);const t=$('#tbar');t.style.width=G.left/(G.lim||15)*100+'%';t.style.background=G.left<=5?'var(--red)':G.left<=9?'var(--orange)':'var(--green)'}
-function showQ(keep){if(S.mode==='Blast Past')return hpbShowQ(keep);if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(!G.mp&&S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();const ccQuestion=S.mode==='Card Clash'&&G.card&&G.card.activeCard;$('#qnum').textContent=ccQuestion?'CARD CLASH · ANSWER TO PLAY':`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=ccQuestion?'100%':G.i/G.qs.length*100+'%';
+function showQ(keep){if(S.mode==='Blast Past')return hpbShowQ(keep);if(S.mode==='Quiz Royale'&&G.qr){G.qr.res=null;G.qr.newOut=[];G.qr.msg=G.qr.msg0;qrRender()}if(!G.mp&&S.mode==='Boss Battle'&&G.stage===3&&G.qs[G.i].t!=='id'&&G.qs[G.i].t!=='en'){const j=G.qs.findIndex((z,x)=>x>G.i&&(z.t==='id'||z.t==='en'));j>0&&([G.qs[G.i],G.qs[j]]=[G.qs[j],G.qs[G.i]])}const q=G.qs[G.i];G.done=false;G.typed='';if(!keep){G.skipLock=null;G.left=G.lim=(S.mode==='Boss Battle'&&G.stage===3)?Math.min(20,BASE[df()]):BASE[df()]}clock();const ccQuestion=S.mode==='Card Clash';$('#qnum').textContent=ccQuestion?'CARD CLASH · ANSWER TO PLAY':`Question ${G.i+1} / ${G.qs.length}`;$('#qbar').style.width=ccQuestion?'100%':G.i/G.qs.length*100+'%';
 $('#qt').textContent=LB[q.t];$('#qtext').textContent=q.q;const c=$('#qcard');c.classList.remove('slide','out');void c.offsetWidth;c.classList.add('slide');
 if(q.t==='id'||q.t==='en'){G.typedUndo=null;$('#box').innerHTML='<input class="in" id="ans" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false" placeholder="'+(q.t==='en'?'Answers, separated by commas':'Type your answer')+'"><div class="typed-row"><button class="btn yellow" onclick="typedSubmit()">Submit</button></div>';$('#ans').oninput=()=>{G.typed=$('#ans').value};$('#ans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();typedSubmit()}};
   /* Tapping anywhere on the card puts the cursor in the box (the phone may not
@@ -6813,6 +6886,7 @@ function quitGame(){
      keep its score. Only close a lobby/result room. */
   if(window.RVMP&&RVMP.room){
     const playing=!!(RVMP.snap&&RVMP.snap.status==='playing');
+    if(playing)rememberMpRoom(RVMP.room.code,S.mode,'playing');else forgetMpRoom();
     try{
       if(playing)RVMP.leave();
       else if(RVMP.host)RVMP.end();
@@ -6827,7 +6901,7 @@ function quitGame(){
 /* Log out: leave any room first, then hand over to the bridge, whose go('login')
    wrapper signs the Supabase session out and clears the cached accounts. */
 function logoutApp(){
-  const done=()=>{mpRunKey='';if(window.RVSocial)try{RVSocial.stop()}catch(e){}if(window.RVMP)try{RVMP.detach()}catch(e){}go('login')};
+  const done=()=>{mpRunKey='';forgetMpRoom();if(window.RVSocial)try{RVSocial.stop()}catch(e){}if(window.RVMP)try{RVMP.detach()}catch(e){}go('login')};
   if(window.RVMP&&RVMP.room){
     Promise.resolve().then(()=>{
       const playing=!!(RVMP.snap&&RVMP.snap.status==='playing');
@@ -6883,7 +6957,7 @@ function submitBugReport(){
     $('#bugErr').textContent=(e&&e.message)||'Could not send the report.';
   });
 }
-function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q),qt:q.t})})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),bonus=S.prac?0:30+Math.floor(Math.random()*21),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1)+bonus;let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();
+function finish(){qPop(false);dkClose();cqSet(false);document.body.classList.remove("alarm","cb-open");if(G.finished)return;G.finished=true;if(G.mp)forgetMpRoom();try{rmFinish()}catch(e){}if(G.sk&&G.sk.length){G.rv=G.rv||[];G.sk.forEach(q=>{if(!G.rv.some(r=>r.q===q.q))G.rv.push({i:Math.max(0,G.qs.indexOf(q)),q:q.q,ok:false,sk:true,my:'Skipped',c:ans(q),qt:q.t})})}lbRecord();const r=[...G.P].sort(S.mode==='Quiz Royale'?qrCmp:(a,b)=>b.s-a.s),pos=r.findIndex(p=>p.me)+1,m=r[pos-1],gain=S.prac?0:Math.round(m.s/10),bonus=S.prac?0:30+Math.floor(Math.random()*21),coins=S.prac?0:([30,20,10,5,3,2,1,1][pos-1]||1)+bonus;let up=0;S.coins+=coins;S.xp+=gain;while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;up=1}const x=S.x,t0=td();
 if(!S.prac){
   const q=qToday(),wasDone=!!q.done;q.n+=G.right;
   let qxp=0;
