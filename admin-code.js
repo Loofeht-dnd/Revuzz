@@ -5,7 +5,30 @@
  * Keep this file small enough to load with the game shell.
  */
 window.RVCODE = {
-  updated: '2026-12-17',
+  updated: '2026-12-19',
+  groups: [
+    { id: 'engine', icon: '🎮', label: 'Game engine' },
+    { id: 'multiplayer', icon: '🌐', label: 'Multiplayer' },
+    { id: 'accounts', icon: '🔐', label: 'Accounts & AI' },
+    { id: 'platform', icon: '🚚', label: 'Platform & delivery' },
+    { id: 'admin', icon: '🛡️', label: 'Admin & safety' }
+  ],
+  groupOf: {
+    shell: 'engine',
+    'mp-client': 'engine',
+    'mp-deadline': 'engine',
+    results: 'engine',
+    'mp-sync': 'multiplayer',
+    'mp-server': 'multiplayer',
+    auth: 'accounts',
+    ai: 'accounts',
+    proxy: 'platform',
+    config: 'platform',
+    'shell-cache': 'platform',
+    themes: 'platform',
+    'admin-sql': 'admin',
+    health: 'admin'
+  },
   items: [
     {
       id: 'shell',
