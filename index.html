@@ -5379,6 +5379,12 @@ function ccFinishSeat(seat){
   if(!c.finish.includes(seat)){
     c.finish.push(seat);G.P[seat].s=1000-(c.finish.length-1)*100;
     if(c.finish.length===1)c.winner=seat;
+    if(!c.mp&&G.P[seat].me&&c.finish.length===1){
+      c.over=1;G.over=1;G.win=1;
+      c.msg='🏆 You emptied your hand first — match over!';
+      burst(innerWidth/2,220,45);snd('win');board();setTimeout(finish,1300);
+      return true;
+    }
     c.msg=(G.P[seat].me?'🏆 You emptied your hand first!':('🏆 '+G.P[seat].n+' emptied their hand first!'))+' The table keeps playing.';
     if(G.P[seat].me){burst(innerWidth/2,220,45);snd('win')}
   }
